@@ -71,9 +71,10 @@ describe("live backends — real data, no fixtures", () => {
   })
 
   it("sqlite is a real database and accepts SELECT", async () => {
-    const schema = await sqliteSchema()
+    // runHelper's inferred return type omits ok/result; the runtime payload carries them.
+    const schema = (await sqliteSchema()) as { ok?: boolean }
     expect(schema.ok).toBe(true)
-    const q = await sqliteQuery("SELECT name FROM sqlite_master WHERE type='table'")
+    const q = (await sqliteQuery("SELECT name FROM sqlite_master WHERE type='table'")) as { ok?: boolean; result?: unknown }
     expect(q.ok).toBe(true)
     const names = ((q.result as { rows: Array<Array<string>> }).rows || []).map((r) => r[0])
     expect(names).toContain("hub_events")
