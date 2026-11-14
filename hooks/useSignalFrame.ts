@@ -9,8 +9,9 @@ import {
   publishWhisperBridgeEvent,
   type WhisperBridgeEvent,
 } from "@/lib/signalframe/whisper-bridge-client"
-import { nowIso } from "@/lib/signalframe/timestamps"
+import { nowIso, toIsoTimestamp } from "@/lib/signalframe/timestamps"
 import { normalizeLoadedState } from "@/lib/signalframe/normalize"
+import { INITIAL_RUNTIME_STATE, stateFromRelay, type RelayEvidence } from "@/lib/signalframe/runtime-state"
 
 const STORAGE_KEY = "signalframe_data"
 
@@ -160,13 +161,13 @@ export function useSignalFrame() {
       ...frameData,
       metadata: {
         sourcePingCount: 0,
-        syncState: "synced",
         mirrorStatus: "none",
         timestampDrift: 0,
         lastActivity: nowIso(),
         memoryUsage: 0,
-        connectionQuality: "excellent",
         ...frameData.metadata,
+        // Truth-only: a new frame has measured nothing yet.
+        ...INITIAL_RUNTIME_STATE,
       },
       title: frameData.title || title || "WhisperMesh",
       preferSeat: frameData.preferSeat || "twin-rag",
@@ -199,24 +200,45 @@ export function useSignalFrame() {
 
     // Optionally hydrate recent whisper bus messages into the default frame
     ;(async () => {
+      const setProbeState = (patch: Partial<Frame["metadata"]>, notice?: Message) =>
+        setFrames((prev) =>
+          prev.map((f) =>
+            f.id === frameId
+              ? {
+                  ...f,
+                  messages: notice && f.messages.length === 0 ? [notice] : f.messages,
+                  metadata: { ...f.metadata, ...patch },
+                }
+              : f,
+          ),
+        )
+      setProbeState({ syncState: "connecting" })
+      const t0 = typeof performance !== "undefined" ? performance.now() : Date.now()
       try {
         const res = await fetch("/api/signalframe/messages?channel=whisper&limit=12")
-        const data = await res.json()
-        if (!data?.ok || !Array.isArray(data.messages) || data.messages.length === 0) {
-          setFrames((prev) =>
-            prev.map((f) =>
-              f.id === frameId && f.messages.length === 0
-                ? {
-                    ...f,
-                    messages: [
-                      makeMessage(
-                        "**WhisperMesh online**\n\nGlass relay ready. Messages post to the team bus (channel: whisper). lattice_sync: false · HOLD_VYRNA_UNSYNC.",
-                        "system",
-                        "system",
-                      ),
-                    ],
-                  }
-                : f,
+        const rttMs = (typeof performance !== "undefined" ? performance.now() : Date.now()) - t0
+        const data = await res.json().catch(() => ({}))
+        if (!data?.ok) {
+          // Bus answered but did not return ok — report it, do not claim "online".
+          setProbeState(
+            { ...stateFromRelay({ kind: "response", ok: false, rttMs }) },
+            makeMessage(
+              `**WhisperMesh bus UNAVAILABLE** · history probe returned ${res.status} ${data?.error ? `(${String(data.error).slice(0, 80)})` : ""}· messages stay local until a relay succeeds. lattice_sync: false · HOLD_VYRNA_UNSYNC.`,
+              "system",
+              "system",
+            ),
+          )
+          return
+        }
+        // A successful read proves the bus endpoint is reachable, not that anything is synced yet.
+        const reachable = { syncState: "unknown" as const, connectionQuality: stateFromRelay({ kind: "response", ok: true, rttMs }).connectionQuality }
+        if (!Array.isArray(data.messages) || data.messages.length === 0) {
+          setProbeState(
+            reachable,
+            makeMessage(
+              "**WhisperMesh bus reachable** · no recent whisper traffic. Messages post to the team bus (channel: whisper). lattice_sync: false · HOLD_VYRNA_UNSYNC.",
+              "system",
+              "system",
             ),
           )
           return
@@ -224,13 +246,15 @@ export function useSignalFrame() {
         const hydratedMsgs: Message[] = (data.messages as ApiTeamMsg[])
           .slice()
           .reverse()
-          .map((m) =>
-            makeMessage(
+          .map((m) => ({
+            ...makeMessage(
               m.body,
               m.from === "operator" || m.from === "user" ? "user" : m.channel === "system" ? "system" : "assistant",
               m.channel === "system" ? "system" : "text",
             ),
-          )
+            // Keep the bus's own createdAt instead of inventing a load-time timestamp.
+            timestamp: toIsoTimestamp(m.createdAt) ?? nowIso(),
+          }))
         setFrames((prev) =>
           prev.map((f) =>
             f.id === frameId
@@ -247,12 +271,21 @@ export function useSignalFrame() {
                           ...hydratedMsgs,
                         ]
                       : f.messages,
+                  metadata: { ...f.metadata, ...reachable },
                 }
               : f,
           ),
         )
       } catch {
-        // Network optional — local frame still works
+        // Network optional — local frame still works, but say so.
+        setProbeState(
+          stateFromRelay({ kind: "network-error" }),
+          makeMessage(
+            "**WhisperMesh bus OFFLINE** · history probe failed (network). Local frame still works; SEND will retry the bus. lattice_sync: false.",
+            "system",
+            "system",
+          ),
+        )
       }
     })()
   }, [hydrated, frames.length, createFrame])
@@ -315,6 +348,8 @@ export function useSignalFrame() {
     ;(async () => {
       let busOk = false
       let busAck = "Relay queued (offline)."
+      let relayEvidence: RelayEvidence = { kind: "network-error" }
+      const t0 = typeof performance !== "undefined" ? performance.now() : Date.now()
       try {
         const res = await fetch("/api/signalframe/messages", {
           method: "POST",
@@ -325,8 +360,10 @@ export function useSignalFrame() {
             from: "operator",
           }),
         })
+        const rttMs = (typeof performance !== "undefined" ? performance.now() : Date.now()) - t0
         const data = await res.json().catch(() => ({}))
         busOk = Boolean(data?.ok)
+        relayEvidence = { kind: "response", ok: busOk, rttMs }
         busAck = busOk
           ? `**Whisper relayed** · id \`${String(data.id || "").slice(0, 8)}\` · channel ${data.channel || "whisper"} · lattice_sync: false · LOCAL MULTI-TAB`
           : `**Relay failed** · ${data?.error || res.statusText || "error"}`
@@ -421,9 +458,9 @@ export function useSignalFrame() {
                 ],
                 metadata: {
                   ...frame.metadata,
-                  syncState: busOk && seatOk ? "synced" : busOk ? "syncing" : "error",
+                  // Bus relay evidence only; seat reply status is reported in the message stream.
+                  ...stateFromRelay(relayEvidence),
                   lastActivity: nowIso(),
-                  connectionQuality: seatOk ? "excellent" : busOk ? "good" : "poor",
                 },
               }
             : frame,
@@ -483,7 +520,8 @@ export function useSignalFrame() {
           ...source.metadata,
           mirrorStatus: "mirrored",
           lastActivity: nowIso(),
-          syncState: "synced",
+          // Local copy — has not relayed anything itself.
+          ...INITIAL_RUNTIME_STATE,
         },
       }
       console.log("⟐ mirrorFrame · src=" + frameId.slice(0, 12) + " → " + mirrorId.slice(0, 12) + " · lattice_sync: false")
@@ -524,6 +562,8 @@ export function useSignalFrame() {
             ...sourceFrame.metadata,
             mirrorStatus: "none",
             lastActivity: nowIso(),
+            // Fork is a new local branch — no inherited transport claims.
+            ...INITIAL_RUNTIME_STATE,
           },
           // Deep-copy messages so fork diverges independently
           messages: sourceFrame.messages.map((m) => ({ ...m })),

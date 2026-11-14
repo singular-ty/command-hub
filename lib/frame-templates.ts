@@ -350,12 +350,12 @@ export function createFrameFromTemplate(template: FrameTemplate, customTitle?: s
     templateId: template.id,
     metadata: {
       sourcePingCount: 0,
-      syncState: "synced" as const,
+      syncState: "unknown" as const,
       mirrorStatus: "none" as const,
       timestampDrift: 0,
       lastActivity: nowIso(),
       memoryUsage: 0,
-      connectionQuality: "excellent" as const,
+      connectionQuality: "unknown" as const,
     },
   }
 }

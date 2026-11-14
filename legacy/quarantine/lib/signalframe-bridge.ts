@@ -26,12 +26,12 @@ export class SignalFrameBridge {
       messages: [],
       metadata: {
         sourcePingCount: 0,
-        syncState: "offline",
+        syncState: "unknown",
         mirrorStatus: "none",
         timestampDrift: 0,
         lastActivity: nowIso(),
         memoryUsage: 0,
-        connectionQuality: "excellent",
+        connectionQuality: "unknown",
       },
       position: { x: 100 + this.frames.size * 50, y: 100 + this.frames.size * 50 },
       size: { width: 600, height: 400 },
@@ -115,7 +115,8 @@ export class SignalFrameBridge {
         ...sourceFrame.metadata,
         mirrorStatus: "mirrored",
         lastActivity: nowIso(),
-        syncState: "synced",
+        syncState: "unknown",
+        connectionQuality: "unknown",
       },
     }
     sourceFrame.metadata = {

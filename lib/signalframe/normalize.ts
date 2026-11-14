@@ -8,6 +8,7 @@
  */
 import { MESSAGE_ROLES, type Frame, type Message, type MessageRole } from "@/types/signalframe"
 import { nowIso, toIsoTimestamp } from "./timestamps"
+import { INITIAL_RUNTIME_STATE } from "./runtime-state"
 
 export type LoadedSignalFrameState = {
   frames: Frame[]
@@ -53,6 +54,8 @@ export function normalizeFrame(raw: unknown): Frame | null {
     messages,
     metadata: {
       ...meta,
+      // Persisted sync/quality describe a previous session — never re-display them as current.
+      ...INITIAL_RUNTIME_STATE,
       lastActivity: toIsoTimestamp(rawMeta.lastActivity) ?? nowIso(),
     },
   }

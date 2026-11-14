@@ -22,13 +22,15 @@ export interface Message {
 
 export interface FrameMetadata {
   sourcePingCount: number
-  syncState: "synced" | "syncing" | "offline" | "error"
+  /** Truth-only: starts "unknown"; see lib/signalframe/runtime-state.ts for transitions. */
+  syncState: "unknown" | "connecting" | "syncing" | "synced" | "offline" | "error"
   mirrorStatus: "none" | "mirroring" | "mirrored"
   timestampDrift: number
   /** ISO-8601. Never assume a Date — use parseTimestamp/formatTimestamp. */
   lastActivity: IsoTimestamp
   memoryUsage: number
-  connectionQuality: "excellent" | "good" | "poor" | "critical"
+  /** Derived only from a measured bus RTT; "unknown" when nothing was measured. */
+  connectionQuality: "unknown" | "excellent" | "good" | "poor" | "critical"
 }
 
 export interface Frame {

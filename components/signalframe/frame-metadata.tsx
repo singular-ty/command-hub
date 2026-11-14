@@ -16,6 +16,7 @@ export function FrameMetadata({ metadata }: FrameMetadataProps) {
     switch (status) {
       case "synced":
         return "text-green-400"
+      case "connecting":
       case "syncing":
         return "text-yellow-400"
       case "offline":
