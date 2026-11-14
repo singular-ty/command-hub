@@ -44,7 +44,7 @@ describe("signalframe message roles", () => {
     expect(state.frames[0].messages.map((m) => m.sender)).toEqual(["user", "assistant", "system"])
     // content / ids untouched
     expect(state.frames[0].messages.map((m) => m.id)).toEqual(["a", "b", "c"])
-    expect(state.frames[0].messages[1].content).toBe("r")
+    expect(state.frames[0].messages[1].rawContent).toBe("r")
   })
 
   it("frame templates emit no legacy 'ai' sender", () => {

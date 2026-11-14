@@ -9,6 +9,7 @@
 import { MESSAGE_ROLES, type Frame, type Message, type MessageRole } from "@/types/signalframe"
 import { nowIso, toIsoTimestamp } from "./timestamps"
 import { INITIAL_RUNTIME_STATE } from "./runtime-state"
+import { processContent, reconcileFrameDisplay } from "./pipeline"
 
 export type LoadedSignalFrameState = {
   frames: Frame[]
@@ -33,9 +34,16 @@ export function normalizeRole(value: unknown, type?: unknown): MessageRole {
 
 export function normalizeMessage(raw: unknown): Message | null {
   if (!isRecord(raw)) return null
-  const m = raw as unknown as Message
+  // Legacy messages stored `content`; it becomes rawContent (preserved verbatim, never dropped).
+  const { content: legacyContent, ...rest } = raw as Record<string, unknown>
+  const rawContent =
+    typeof raw.rawContent === "string" ? raw.rawContent : typeof legacyContent === "string" ? legacyContent : ""
+  const m = rest as unknown as Message
   return {
     ...m,
+    // Display is always re-derived on load from rawContent (deterministic); placeholder mode raw,
+    // normalizeFrame then applies the frame's mode.
+    ...processContent(rawContent, "raw"),
     sender: normalizeRole(raw.sender, raw.type),
     timestamp: toIsoTimestamp(raw.timestamp) ?? nowIso(),
   }
@@ -49,9 +57,12 @@ export function normalizeFrame(raw: unknown): Frame | null {
   const messages = Array.isArray(raw.messages)
     ? raw.messages.map(normalizeMessage).filter((m): m is Message => m !== null)
     : []
+  const inputMode = raw.inputMode === "raw" ? "raw" : "filtered"
+  const [reconciled] = reconcileFrameDisplay([{ inputMode, piiMask: raw.piiMask === true, messages }])
   return {
     ...f,
-    messages,
+    inputMode,
+    messages: reconciled.messages,
     metadata: {
       ...meta,
       // Persisted sync/quality describe a previous session — never re-display them as current.

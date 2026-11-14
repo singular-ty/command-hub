@@ -6,9 +6,49 @@ export type MessageRole = "user" | "assistant" | "system" | "tool"
 
 export const MESSAGE_ROLES: readonly MessageRole[] = ["user", "assistant", "system", "tool"] as const
 
+/** RAW = source-preserving display; FILTERED = deterministic processor pipeline (lib/signalframe/pipeline.ts). */
+export type DisplayMode = "filtered" | "raw"
+
+export interface Citation {
+  url: string
+  label?: string
+  index?: number
+  kind: "reference" | "link"
+}
+
+export interface ExtractedMetadata {
+  chars: number
+  words: number
+  lines: number
+  headings: number
+  codeBlocks: number
+  codeLanguages: string[]
+  links: string[]
+}
+
+export interface MessageProcessing {
+  mode: DisplayMode
+  /** Processor ids that ran successfully, in order. Empty for RAW. */
+  processors: string[]
+  processorVersions: Record<string, string>
+  /** ISO-8601 */
+  processedAt: IsoTimestamp
+  errors: Array<{ processor: string; message: string }>
+  /** true when a processor failed and displayContent fell back to rawContent. */
+  fallback: boolean
+  extracted?: ExtractedMetadata
+  citations?: Citation[]
+  audit?: { rawSha256: string; displaySha256: string; rawLength: number; displayLength: number }
+  piiMasked?: boolean
+}
+
 export interface Message {
   id: string
-  content: string
+  /** Original provider / tool / operator text. Never mutated after creation. */
+  rawContent: string
+  /** Derived from rawContent by the current display mode. Safe to recompute at any time. */
+  displayContent: string
+  processing: MessageProcessing
   /** ISO-8601. Never assume a Date — use parseTimestamp/formatTimestamp. */
   timestamp: IsoTimestamp
   sender: MessageRole
@@ -42,7 +82,10 @@ export interface Frame {
   size: { width: number; height: number }
   isActive: boolean
   isMinimized: boolean
-  inputMode: "filtered" | "raw"
+  /** Display mode for this frame's messages (RAW = source-preserving, FILTERED = processor pipeline). */
+  inputMode: DisplayMode
+  /** Optional PII masking in FILTERED display only. Default off. */
+  piiMask?: boolean
   theme: FrameTheme
   /** Preferred S3v3n panel seat (local-first). Wired from frame templates. */
   preferSeat?: string

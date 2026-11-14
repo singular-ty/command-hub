@@ -10,6 +10,7 @@ import {
   type WhisperBridgeEvent,
 } from "@/lib/signalframe/whisper-bridge-client"
 import { nowIso, toIsoTimestamp } from "@/lib/signalframe/timestamps"
+import { processContent, reconcileFrameDisplay } from "@/lib/signalframe/pipeline"
 import { normalizeLoadedState } from "@/lib/signalframe/normalize"
 import { INITIAL_RUNTIME_STATE, stateFromRelay, type RelayEvidence } from "@/lib/signalframe/runtime-state"
 
@@ -29,9 +30,10 @@ function makeMessage(
   type: Message["type"] = "text",
   extra?: Message["metadata"],
 ): Message {
+  // Created source-preserving; reconcileFrameDisplay derives displayContent for the target frame's mode.
   return {
     id: `msg-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-    content,
+    ...processContent(content, "raw"),
     sender,
     timestamp: nowIso(),
     type,
@@ -40,7 +42,11 @@ function makeMessage(
 }
 
 export function useSignalFrame() {
-  const [frames, setFrames] = useState<Frame[]>([])
+  const [frames, setFramesState] = useState<Frame[]>([])
+  /** Every frames update passes through display reconciliation (RAW/FILTERED); rawContent is never touched. */
+  const setFrames = useCallback((update: Frame[] | ((prev: Frame[]) => Frame[])) => {
+    setFramesState((prev) => reconcileFrameDisplay(typeof update === "function" ? update(prev) : update))
+  }, [])
   const [activeFrameId, setActiveFrameId] = useState<string | null>(null)
   const [hydrated, setHydrated] = useState(false)
   const bootstrappedRef = useRef(false)

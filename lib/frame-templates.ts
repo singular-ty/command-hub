@@ -1,5 +1,9 @@
 import type { Message, Frame } from "@/types/signalframe"
 import { nowIso } from "@/lib/signalframe/timestamps"
+import { processContent } from "@/lib/signalframe/pipeline"
+
+/** Template seed: authored text only; rawContent/displayContent/processing are derived at frame creation. */
+export type TemplateSeedMessage = Omit<Message, "rawContent" | "displayContent" | "processing"> & { content: string }
 
 export interface FrameTemplate {
   id: string
@@ -10,7 +14,7 @@ export interface FrameTemplate {
   theme: "primary" | "success" | "warning" | "danger" | "info"
   /** Local-first S3v3n panel seat for frame SEND (twin-rag | axios | ghostlight-vault | ollama …). */
   defaultSeat: string
-  initialMessages: Message[]
+  initialMessages: TemplateSeedMessage[]
   defaultSettings: {
     inputMode: "filtered" | "raw"
     size: { width: number; height: number }
@@ -340,8 +344,9 @@ export function getTemplatesByCategory(category: FrameTemplate["category"]): Fra
 export function createFrameFromTemplate(template: FrameTemplate, customTitle?: string): Partial<Frame> {
   return {
     title: customTitle || template.name,
-    messages: template.initialMessages.map((msg) => ({
+    messages: template.initialMessages.map(({ content, ...msg }) => ({
       ...msg,
+      ...processContent(content, template.defaultSettings.inputMode),
       timestamp: nowIso(),
     })),
     inputMode: template.defaultSettings.inputMode,

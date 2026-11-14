@@ -347,6 +347,7 @@ export function SignalFrameWorkspace() {
             onUpdateTitle={(id, title) => updateFrame(id, { title })}
             onSendMessage={sendMessage}
             onToggleInputMode={(id, mode) => updateFrame(id, { inputMode: mode })}
+            onTogglePiiMask={(id, enabled) => updateFrame(id, { piiMask: enabled })}
             onMirror={mirrorFrame}
             onFork={forkFrame}
             onMute={muteFrame}
