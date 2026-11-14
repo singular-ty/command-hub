@@ -14,7 +14,7 @@ import fs from "fs"
 import path from "path"
 import { randomUUID } from "crypto"
 
-const DIR = path.join(process.cwd(), "local-data", "signalframe-presence")
+const DIR = process.env.S3V3N_PRESENCE_DIR || path.join(process.cwd(), "local-data", "signalframe-presence")
 const PRES_FILE = path.join(DIR, "presence.json")
 const NOTES_FILE = path.join(DIR, "engagement-notes.jsonl")
 const TTL_MS = 30_000
@@ -33,7 +33,10 @@ export interface Operator {
 export interface EngagementNote {
   id: string
   engagementId: string
+  /** Display label (legacy field name). */
   from: string
+  /** Server-assigned principal id of the poster (API path). Absent on legacy rows. */
+  principal?: string
   body: string
   createdAt: string
   lattice_sync: false
@@ -109,7 +112,7 @@ function pickColor(seed: string): string {
 }
 
 // ── engagement notes ────────────────────────────────────────────────────────
-export function postNote(input: { engagementId: string; from: string; body: string }): { ok: true; note: EngagementNote } | { ok: false; error: string } {
+export function postNote(input: { engagementId: string; from: string; body: string; principal?: string }): { ok: true; note: EngagementNote } | { ok: false; error: string } {
   const engagementId = (input.engagementId || "").trim().slice(0, 100)
   const body = (input.body || "").trim().slice(0, 4000)
   if (!engagementId) return { ok: false, error: "engagementId required" }
@@ -118,6 +121,7 @@ export function postNote(input: { engagementId: string; from: string; body: stri
     id: randomUUID(),
     engagementId,
     from: (input.from || "operator").slice(0, 60),
+    ...(input.principal ? { principal: input.principal.slice(0, 64) } : {}),
     body,
     createdAt: new Date().toISOString(),
     lattice_sync: false,

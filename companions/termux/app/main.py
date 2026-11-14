@@ -673,7 +673,7 @@ def presence_get(request: Request) -> HTMLResponse:
     cfg = load_config()
     if not cfg.get("hub_base_url"):
         return RedirectResponse("/setup", status_code=302)
-    resp = hub_request(cfg, "GET", "/api/signalframe/presence", auth=False)
+    resp = hub_request(cfg, "GET", "/api/signalframe/presence")
     return _render(
         request,
         "presence.html",
@@ -710,7 +710,7 @@ def presence_post(
             "from": name,
             "body": (body or "").strip()[:4000],
         }
-        resp = hub_request(cfg, "POST", "/api/signalframe/presence", body=payload, auth=False)
+        resp = hub_request(cfg, "POST", "/api/signalframe/presence", body=payload)
         if resp["ok"] and isinstance(resp["data"], dict) and resp["data"].get("ok"):
             flash = "Note posted to the hub."
             flash_kind = "ok"
@@ -728,7 +728,7 @@ def presence_post(
             "name": name,
             "workspace": (workspace or "").strip() or None,
         }
-        resp = hub_request(cfg, "POST", "/api/signalframe/presence", body=payload, auth=False)
+        resp = hub_request(cfg, "POST", "/api/signalframe/presence", body=payload)
         if resp["ok"] and isinstance(resp["data"], dict) and resp["data"].get("ok"):
             op = resp["data"].get("operator") or {}
             if isinstance(op, dict) and op.get("id"):
@@ -744,7 +744,7 @@ def presence_post(
             flash = f"Heartbeat failed: {err or 'unknown'}"
             flash_kind = "error"
 
-    listing = hub_request(cfg, "GET", "/api/signalframe/presence", auth=False)
+    listing = hub_request(cfg, "GET", "/api/signalframe/presence")
     return _render(
         request,
         "presence.html",

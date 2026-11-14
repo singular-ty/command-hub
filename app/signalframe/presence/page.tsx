@@ -5,8 +5,8 @@ import { Users, Send, StickyNote, Radio, ShieldCheck } from "lucide-react"
 import { SuiteShell, SuiteNavLink } from "@/components/offsec/suite-shell"
 
 type Operator = { id: string; name: string; color: string; workspace?: string; cursor?: { x: number; y: number; view?: string }; lastSeen: string }
-type Note = { id: string; engagementId: string; from: string; body: string; createdAt: string }
-type Msg = { id: string; channel: string; from: string; body: string; createdAt: string }
+type Note = { id: string; engagementId: string; from: string; principal?: string; body: string; createdAt: string }
+type Msg = { id: string; channel: string; from: string; displayName?: string; body: string; createdAt: string }
 
 function getOrMakeId(): string {
   try {
@@ -99,7 +99,7 @@ export default function PresencePage() {
     await fetch("/api/signalframe/presence", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "note", engagementId, from: name || "operator", body: noteBody }),
+      body: JSON.stringify({ action: "note", engagementId, displayName: name || "operator", body: noteBody }),
     })
     setNoteBody("")
     loadAll()
@@ -110,7 +110,7 @@ export default function PresencePage() {
     await fetch("/api/signalframe/messages", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ channel: "team", from: name || "operator", body: chatBody }),
+      body: JSON.stringify({ channel: "team", displayName: name || "operator", body: chatBody }),
     })
     setChatBody("")
     loadAll()
@@ -214,7 +214,10 @@ export default function PresencePage() {
             <ul className="mt-2 max-h-40 space-y-1 overflow-y-auto">
               {chat.map((m) => (
                 <li key={m.id} className="border-t border-[color:var(--ghost-line)]/40 pt-1">
-                  <span className="font-medium">{m.from}</span>{" "}
+                  <span className="font-medium">{m.displayName ?? m.from}</span>{" "}
+                  {m.displayName && m.displayName !== m.from && (
+                    <span className="text-[9px] text-[color:var(--ghost-dim)]">({m.from}) </span>
+                  )}
                   <span className="text-[9px] text-[color:var(--ghost-dim)]">{m.createdAt.slice(11, 19)}</span>
                   <div>{m.body}</div>
                 </li>

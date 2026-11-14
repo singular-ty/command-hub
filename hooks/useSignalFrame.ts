@@ -390,7 +390,8 @@ export function useSignalFrame() {
           body: JSON.stringify({
             channel: "whisper",
             body: trimmed,
-            from: "operator",
+            // Cosmetic label only — the server assigns identity from the operator session.
+            displayName: "operator",
           }),
         })
         const rttMs = (typeof performance !== "undefined" ? performance.now() : Date.now()) - t0

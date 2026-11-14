@@ -133,7 +133,7 @@ export function bindCommandHubDev(): void {
       const res = await fetch("/api/signalframe/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ channel: "whisper", body, from: "CommandHubDev" }),
+        body: JSON.stringify({ channel: "whisper", body, displayName: "CommandHubDev" }),
       })
       const data = await res.json().catch(() => ({ ok: false }))
       return {

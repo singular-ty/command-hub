@@ -147,3 +147,23 @@ then WhisperMesh transport abstraction, optional RelayDaemon, GlyphSnap / sigil2
 
 Mobile / responsive workspace regressions (scroll, resize, stacked mobile mode, z-index, touch drag, overflow)
 with browser tests, then WhisperMesh transport abstraction, optional RelayDaemon, GlyphSnap / sigil2vec-image.
+
+---
+
+## 2026-11-14T08:40Z — Security commits A (markdown) and B (message bus)
+
+- **A** `ae172cc` security: quarantine unsafe signalframe markdown renderer — reachability re-verified
+  (UNREACHABLE; helper already in `lib/_quarantine/` since `3e597cc`); regression lock + 12 hostile
+  fixtures × RAW/FILTERED through the live MessageBubble (`tests/signalframe/markdown-safety.test.ts`, 31 tests).
+  IMPLEMENTED · TESTED.
+- **B** security: gate signalframe message bus — `lib/signalframe/api-guard.ts` shared layer on all
+  `/api/signalframe/*` routes; new `/api/signalframe/session`; modes AUTHENTICATED OPERATOR BUS /
+  LOCAL DEVELOPMENT BUS (explicit `SIGNALFRAME_LOCAL_DEV_BUS=1`) / BUS LOCKED (default); route inventory and
+  open items in SECURITY_TODO.md (`tests/signalframe/api-guard.test.ts`, 29 tests). IMPLEMENTED · TESTED.
+- Tests: SignalFrame 84 → 144 passed. Full vitest 1 failed | 304 passed | 2 skipped (only failure:
+  pre-existing `tests/registry-index.test.ts` signature). `tsc --noEmit` 0 errors. `next build` exit 0
+  in temp worktree. Runtime smoke (`next start` on 127.0.0.1:3217, temp stores): locked → 503; local-dev →
+  labelled, spoofed `from` stored as `local-dev`, cross-origin 403, rebinding Host 403, SSE hello labelled;
+  token mode → anon 401, bearer 200, session login sets HttpOnly SameSite=Strict cookie, cookie GET/POST 200.
+- **Behaviour change:** with no `HUB_API_TOKEN` and no `SIGNALFRAME_LOCAL_DEV_BUS=1` the bus now returns 503
+  BUS LOCKED (previously open). Local workspace frames are unaffected (IndexedDB); bus relay reports failure truthfully.
