@@ -95,6 +95,8 @@ export interface Frame {
   isMuted?: boolean
   /** Source frame id when this frame is a Mirror copy. */
   mirrorSourceId?: string
+  /** Source frame id when this frame is a Fork (branch relationship, persisted in IndexedDB `branches`). */
+  forkSourceId?: string
 }
 
 export interface FrameTheme {

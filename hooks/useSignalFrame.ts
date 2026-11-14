@@ -11,10 +11,13 @@ import {
 } from "@/lib/signalframe/whisper-bridge-client"
 import { nowIso, toIsoTimestamp } from "@/lib/signalframe/timestamps"
 import { processContent, reconcileFrameDisplay } from "@/lib/signalframe/pipeline"
-import { normalizeLoadedState } from "@/lib/signalframe/normalize"
+import { bootPersistence, type PersistenceStatus } from "@/lib/signalframe/persistence/boot"
+import { saveSnapshot } from "@/lib/signalframe/persistence/store"
+import type { SignalFrameDb } from "@/lib/signalframe/persistence/db"
 import { INITIAL_RUNTIME_STATE, stateFromRelay, type RelayEvidence } from "@/lib/signalframe/runtime-state"
 
-const STORAGE_KEY = "signalframe_data"
+/** Debounce for IndexedDB snapshot writes (ms). */
+const SAVE_DEBOUNCE_MS = 250
 
 type ApiTeamMsg = {
   id: string
@@ -49,6 +52,8 @@ export function useSignalFrame() {
   }, [])
   const [activeFrameId, setActiveFrameId] = useState<string | null>(null)
   const [hydrated, setHydrated] = useState(false)
+  const dbRef = useRef<SignalFrameDb | null>(null)
+  const [persistence, setPersistence] = useState<PersistenceStatus>({ backend: "memory", notice: null, migration: null })
   const bootstrappedRef = useRef(false)
   const framesRef = useRef<Frame[]>([])
   useEffect(() => {
@@ -97,36 +102,58 @@ export function useSignalFrame() {
     // activeFrameId read at event time via closure; re-subscribe when it changes is fine
   }, [hydrated, activeFrameId])
 
-  // Load frames from localStorage on mount
+  // Load durable state from IndexedDB (one-time legacy localStorage import inside bootPersistence).
+  // localStorage["signalframe_data"] is no longer written — it is kept as a read-only backup.
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY)
-      if (saved) {
-        const data = normalizeLoadedState(JSON.parse(saved))
-        const loaded: Frame[] = data.frames
-        setFrames(loaded)
-        setActiveFrameId(data.activeFrameId || null)
+    let cancelled = false
+    ;(async () => {
+      let storage: Storage | null = null
+      try {
+        storage = window.localStorage
+      } catch {
+        storage = null
       }
-    } catch (error) {
-      console.error("Failed to load frames from storage:", error)
-    } finally {
-      setHydrated(true)
+      try {
+        const boot = await bootPersistence({ storage })
+        if (cancelled) {
+          boot.db?.close()
+          return
+        }
+        dbRef.current = boot.db
+        setPersistence({ backend: boot.backend, notice: boot.notice, migration: boot.migration })
+        setFrames(boot.state.frames)
+        setActiveFrameId(boot.state.activeFrameId)
+      } catch (error) {
+        if (!cancelled) {
+          setPersistence({
+            backend: "memory",
+            notice: `Persistence error (${error instanceof Error ? error.message : String(error)}) · in-memory only — changes are NOT saved.`,
+            migration: null,
+          })
+        }
+      } finally {
+        if (!cancelled) setHydrated(true)
+      }
+    })()
+    return () => {
+      cancelled = true
     }
-  }, [])
+  }, [setFrames])
 
-  // Save frames to localStorage whenever they change (after hydrate)
+  // Save snapshot to IndexedDB (debounced, one transaction per save). No-op in memory mode.
   useEffect(() => {
     if (!hydrated) return
-    try {
-      const data = {
-        frames,
-        activeFrameId,
-        timestamp: Date.now(),
-      }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
-    } catch (error) {
-      console.error("Failed to save frames to storage:", error)
-    }
+    const db = dbRef.current
+    if (!db) return
+    const t = setTimeout(() => {
+      saveSnapshot(db, { frames, activeFrameId }).catch((error) => {
+        setPersistence((p) => ({
+          ...p,
+          notice: `IndexedDB save failed (${error instanceof Error ? error.message : String(error)}) · latest changes may not be stored.`,
+        }))
+      })
+    }, SAVE_DEBOUNCE_MS)
+    return () => clearTimeout(t)
   }, [frames, activeFrameId, hydrated])
 
   const createFrame = useCallback((title?: string, templateId?: string) => {
@@ -564,6 +591,7 @@ export function useSignalFrame() {
           },
           isMuted: false,
           mirrorSourceId: undefined,
+          forkSourceId: sourceFrame.id,
           metadata: {
             ...sourceFrame.metadata,
             mirrorStatus: "none",
@@ -645,5 +673,7 @@ export function useSignalFrame() {
     muteFrame,
     revealFrame,
     hydrated,
+    /** Where state is stored this session + any operator-visible notice. */
+    persistence,
   }
 }
