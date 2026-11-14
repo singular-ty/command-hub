@@ -54,3 +54,26 @@ Action: both files moved, unmodified apart from the path, to
 `lib/_quarantine/signalframe-dormant/` (already excluded from `tsc` via `tsconfig.json` →
 `exclude: ["lib/_quarantine"]`) with a `DORMANT.md` label. They are **ARCHIVAL / RECONSTRUCTED**
 v0 material, not deleted.
+
+## Security commit A — re-verification and regression lock (2026-11-14)
+
+Re-ran the reachability search on `c45a342` (direct / barrel / dynamic imports, legacy components,
+test/demo routes, `dangerouslySetInnerHTML`, `parseMarkdown`, `renderMarkdown`, `highlightSyntax`).
+Result unchanged: the regex helper lives only at `lib/_quarantine/signalframe-dormant/` and has no
+importer; live SignalFrame renders `displayContent` / `content` as React text children (auto-escaped).
+Verdict **UNREACHABLE → quarantine path**; no react-markdown dependency added (none needed: no HTML sink).
+
+Locked by `tests/signalframe/markdown-safety.test.ts`:
+- transitive import graph from `app/signalframe/**` + `app/api/signalframe/**` (static, dynamic, `require`,
+  re-exports) must not reach `lib/_quarantine/**`, `signalframe-markdown`, or `lib/markdown.ts`;
+- no raw-HTML sink (`dangerouslySetInnerHTML`, `innerHTML=`, `insertAdjacentHTML`, `document.write`,
+  `eval`, `new Function`) in the SignalFrame part of that graph;
+- no file outside the quarantine imports it in any form;
+- 12 hostile fixtures (`<script>`, `<img onerror>`, `<svg onload>`, `javascript:` / obfuscated / `data:` links,
+  attribute breakout, `iframe srcdoc`, nested markdown, unclosed fence, comment tricks, autolink) × RAW and
+  FILTERED rendered through the live `MessageBubble`: zero elements/attributes created from input.
+- Mutation check: wiring `dangerouslySetInnerHTML` + a quarantine import into `message-bubble.tsx` → 19 failures.
+
+Still out of scope (not SignalFrame, not reachable from `/signalframe`): `components/frame/message-bubble.tsx`
+(legacy, uses escape-first `lib/markdown.ts`), `app/terminal`, `app/intelligence/messages`,
+`app/markdown-editor`, `components/CommandHub/legacy/MarkdownEditor.tsx` HTML sinks.
