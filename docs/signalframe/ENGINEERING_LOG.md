@@ -78,3 +78,72 @@ Engineering logs are provenance records, not a substitute for any legal filing.
 RAW / FILTERED data model (`rawContent` + `displayContent` + processing provenance) with tests, then
 IndexedDB migration (schema-versioned, idempotent, legacy backup retained), then mobile/UI regressions,
 then WhisperMesh transport abstraction, optional RelayDaemon, GlyphSnap / sigil2vec-image.
+
+---
+
+## 2026-11-14T07:36Z — Phase B (RAW/FILTERED) and Phase C (IndexedDB persistence)
+
+- **Repo / branch:** singularity-defense/command-hub · `feature/signalframe-whispermesh-rebuild`
+- **Parent:** `0482478` · **Operator:** Grok Bot (executor) on behalf of Christian Wilford (s3v3n)
+
+### Commits
+
+| Commit | Change | Label |
+|---|---|---|
+| `21d01c5` feat: implement raw and filtered response pipeline | `Message` = `rawContent` (never mutated) + `displayContent` + `processing {mode, processors, processorVersions, processedAt, errors, fallback, extracted?, citations?, audit?, piiMasked?}`. `lib/signalframe/pipeline.ts`: RAW = source-preserving (display === raw, no processors); FILTERED = markdown-normalize → metadata-extract → citation-attach → [pii-mask, opt-in] → audit (sha-256 of raw/display via `lib/signalframe/sha256.ts`). Processor failure → display falls back to raw, error recorded. Every frames update in `useSignalFrame` passes through `reconcileFrameDisplay`, so the existing `mode:` toggle (and new `pii:` toggle, off by default) re-derive display from raw. Legacy `content` → `rawContent` on load. | IMPLEMENTED · TESTED |
+| `594245a` feat: migrate signalframe persistence to indexeddb | `lib/signalframe/persistence/{db,store,migrate,boot}.ts` on `idb` 8.0.3 (already a dependency). Stores: frames, messages (key `[frameId,id]`), layout, branches, meta, quarantine. Schema v1 / migration v1. Legacy `signalframe_data` import: validate → one transaction → read-back verify → migration record `{schemaVersion, migrationVersion, migratedAt, imported, quarantined, verified, legacyBackupRetainedUntilSchemaVersion: 2}`. Legacy key never written/removed. Corrupt records quarantined verbatim. IndexedDB unavailable or migration failure → in-memory session, legacy shown read-only, visible notice. `Frame.forkSourceId` added so fork relationships persist. Hook no longer writes localStorage for frames. devDependency `fake-indexeddb` ^6.2.8 for tests. | IMPLEMENTED · TESTED |
+
+### Hypotheses
+
+- H4: RAW/FILTERED can be functional without ever losing the original text if display is a pure
+  function of `rawContent` + mode.
+- H5: Legacy localStorage state can be moved to IndexedDB idempotently, preserving ids, without risk
+  to the legacy copy, and with corrupt records reported instead of lost.
+
+### Tests (verbatim summaries)
+
+- `npx vitest run tests/signalframe` → `Test Files 7 passed (7) · Tests 84 passed (84)`
+  (pipeline 23, persistence 18 new; 43 pre-existing SignalFrame tests still pass)
+- `npx vitest run` (full) → `Test Files 1 failed | 31 passed (32) · Tests 1 failed | 244 passed | 2 skipped (247)`
+  — the failure is the pre-existing `tests/registry-index.test.ts` signature check.
+- `npx tsc --noEmit -p .` → 0 errors (unchanged from previous phase).
+- `next build` in a temp worktree at `594245a` → `build_exit=0`; `/signalframe` 32.4 kB (First Load 174 kB).
+  Pre-existing non-fatal output: @loaders.gl "Critical dependency" warnings; "Failed to initialize ADB:
+  spawn adb ENOENT" during page-data collection (no adb on this box; also present in the previous build).
+- Browser check (headless Chrome, fresh isolated profile, against the dev server on :3000 serving this
+  working tree; dev server not restarted):
+  - seeded legacy `signalframe_data` (1 good frame + 1 corrupt record) → UI `store indexeddb`, notice
+    "Migrated 1 frame(s) … 1 corrupt legacy record(s) QUARANTINED … legacy localStorage backup retained";
+    IDB v1 holds `frame-legacy-check`; migration record verified; quarantine 1; legacy key still present;
+    frame present after reload; 0 page errors.
+  - toggle `mode:filtered` → `mode:raw`: stored `rawContent` byte-identical before/after toggle and after
+    reload (`"line one   \r\n\r\n\r\n\r\nline two"`); display switched from normalized to raw; processors `[]`.
+
+### Results
+
+- H4 supported: tests show RAW display is byte-identical to raw, FILTERED creates a separate display,
+  frozen inputs are not mutated, repeated toggles never change raw, and processor failure falls back to raw
+  with the error recorded. Browser check confirms the live toggle path.
+- H5 supported for the tested cases: idempotent re-run (no writes, same records), concurrent double-run
+  converges, ids preserved, 6 corruption shapes quarantined verbatim, injected write failure and injected
+  read-back mismatch both leave legacy untouched, nothing imported, migration retried next load.
+
+### Limitations
+
+- Snapshot save is debounced 250 ms; a change made in the last 250 ms before the tab closes may not be stored.
+- Each save rewrites the whole snapshot in one transaction (fine at current sizes; not tuned for very large histories).
+- Quarantined records are stored but there is no UI to review or restore them yet.
+- Named tile-layout presets and snap/grid prefs remain in localStorage (classified as trivial UI prefs).
+  Per-frame geometry, active frame and frame order are in IndexedDB.
+- Legacy `signalframe_data` is frozen as a backup (no longer updated). Its removal is a later, explicit step
+  no earlier than schema v2.
+- FILTERED display is still rendered as plain pre-wrapped text (no markdown → HTML rendering added); citation
+  detection covers markdown links and numbered reference lines only.
+- PII masking is pattern-based (email, US-style phone, SSN, Luhn-valid card) — a display aid, not a DLP control.
+- The dev-server browser check ran on :3000, which another agent may also be using; it used a fresh browser
+  profile, so it touched no existing browser storage.
+
+### Next step
+
+Mobile / responsive workspace regressions (scroll, resize, stacked mobile mode, z-index, touch drag, overflow)
+with browser tests, then WhisperMesh transport abstraction, optional RelayDaemon, GlyphSnap / sigil2vec-image.
