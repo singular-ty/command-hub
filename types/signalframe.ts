@@ -1,7 +1,11 @@
+/** Canonical persisted/network timestamp: ISO-8601 string (see lib/signalframe/timestamps.ts). */
+export type IsoTimestamp = string
+
 export interface Message {
   id: string
   content: string
-  timestamp: Date
+  /** ISO-8601. Never assume a Date — use parseTimestamp/formatTimestamp. */
+  timestamp: IsoTimestamp
   sender: "user" | "ai"
   type: "text" | "code" | "system"
   metadata?: {
@@ -16,7 +20,8 @@ export interface FrameMetadata {
   syncState: "synced" | "syncing" | "offline" | "error"
   mirrorStatus: "none" | "mirroring" | "mirrored"
   timestampDrift: number
-  lastActivity: Date
+  /** ISO-8601. Never assume a Date — use parseTimestamp/formatTimestamp. */
+  lastActivity: IsoTimestamp
   memoryUsage: number
   connectionQuality: "excellent" | "good" | "poor" | "critical"
 }
@@ -56,6 +61,6 @@ export interface BridgePayload {
   frameId: string
   action: "send" | "mirror" | "fork" | "sync"
   data: any
-  timestamp: Date
+  timestamp: IsoTimestamp
   signature?: string
 }

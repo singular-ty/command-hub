@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { StatusIndicator } from "@/components/ui/status-indicator"
 import { ChevronDown, ChevronRight, Shield, Globe, Zap, Eye, Settings, RefreshCw } from "lucide-react"
 import type { FrameMetadata } from "@/types/signalframe"
+import { formatTimestamp } from "@/lib/signalframe/timestamps"
 
 interface ShadowRelayProps {
   frameId: string
@@ -194,7 +195,7 @@ export function ShadowRelay({ frameId, metadata }: ShadowRelayProps) {
           {loadError && <div className="text-[10px] text-red-400">{loadError}</div>}
           {privacy?.checkedAt && (
             <div className="text-[10px] text-dark-500">
-              checked {new Date(privacy.checkedAt).toLocaleString()}
+              checked {formatTimestamp(privacy.checkedAt, { format: "datetime" })}
             </div>
           )}
         </div>

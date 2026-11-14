@@ -1,4 +1,5 @@
 import type { Message, Frame } from "@/types/signalframe"
+import { nowIso } from "@/lib/signalframe/timestamps"
 
 export interface FrameTemplate {
   id: string
@@ -55,7 +56,7 @@ This frame is configured for comprehensive threat assessment and security analys
 
 **🔒 Secure analysis environment ready**`,
         sender: "ai",
-        timestamp: new Date(),
+        timestamp: nowIso(),
         type: "text",
         metadata: { tokens: 120, processingTime: 0 },
       },
@@ -106,7 +107,7 @@ Advanced intelligence gathering and open-source intelligence tools ready.
 
 **🌐 Global intelligence network connected**`,
         sender: "ai",
-        timestamp: new Date(),
+        timestamp: nowIso(),
         type: "text",
         metadata: { tokens: 140, processingTime: 0 },
       },
@@ -158,7 +159,7 @@ Advanced intelligence gathering and open-source intelligence tools ready.
 
 **🚀 Ready for secure messaging**`,
         sender: "ai",
-        timestamp: new Date(),
+        timestamp: nowIso(),
         type: "text",
         metadata: { tokens: 130, processingTime: 0 },
       },
@@ -214,7 +215,7 @@ Strategic planning and mission coordination interface ready.
 
 **⚡ Mission control ready**`,
         sender: "ai",
-        timestamp: new Date(),
+        timestamp: nowIso(),
         type: "text",
         metadata: { tokens: 135, processingTime: 0 },
       },
@@ -264,7 +265,7 @@ Preferred seat: local Twin-RAG (falls back to Axios / Ghostlight; Ollama when on
 
 **⚙️ Ready for review**`,
         sender: "ai",
-        timestamp: new Date(),
+        timestamp: nowIso(),
         type: "text",
         metadata: { tokens: 110, processingTime: 0 },
       },
@@ -341,7 +342,7 @@ export function createFrameFromTemplate(template: FrameTemplate, customTitle?: s
     title: customTitle || template.name,
     messages: template.initialMessages.map((msg) => ({
       ...msg,
-      timestamp: new Date(),
+      timestamp: nowIso(),
     })),
     inputMode: template.defaultSettings.inputMode,
     size: template.defaultSettings.size,
@@ -352,7 +353,7 @@ export function createFrameFromTemplate(template: FrameTemplate, customTitle?: s
       syncState: "synced" as const,
       mirrorStatus: "none" as const,
       timestampDrift: 0,
-      lastActivity: new Date(),
+      lastActivity: nowIso(),
       memoryUsage: 0,
       connectionQuality: "excellent" as const,
     },

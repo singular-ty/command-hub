@@ -3,13 +3,15 @@
 import { useState, useEffect } from "react"
 import { cn } from "@/lib/utils"
 import { User, Bot, Zap } from "lucide-react"
+import { formatTimestamp } from "@/lib/signalframe/timestamps"
 
 interface MessageBubbleProps {
   message: {
     id: string
     content: string
     sender: "user" | "assistant" | "system"
-    timestamp: Date
+    /** ISO-8601 (persisted) — legacy Date / epoch tolerated via formatTimestamp. */
+    timestamp: string | number | Date
     metadata?: {
       model?: string
       tokens?: number
@@ -136,7 +138,7 @@ export function MessageBubble({ message, className, showTimestamp = true, animat
             )}
           </div>
           {showTimestamp && (
-            <span className="text-xs text-dark-500 font-mono">{message.timestamp.toLocaleTimeString()}</span>
+            <span className="text-xs text-dark-500 font-mono">{formatTimestamp(message.timestamp)}</span>
           )}
         </div>
 

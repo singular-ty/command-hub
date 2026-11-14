@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { ChevronRightIcon } from "./frame-icons"
 import type { FrameMetadata } from "@/types/signalframe"
+import { formatTimestamp } from "@/lib/signalframe/timestamps"
 
 interface FrameMetadataProps {
   metadata: FrameMetadata
@@ -88,7 +89,7 @@ export function FrameMetadata({ metadata }: FrameMetadataProps) {
 
             <div className="pt-2 border-t border-slate-600">
               <div className="text-slate-400">Last Activity</div>
-              <div className="text-slate-200 text-xs">{metadata.lastActivity.toLocaleTimeString()}</div>
+              <div className="text-slate-200 text-xs">{formatTimestamp(metadata.lastActivity)}</div>
             </div>
           </div>
         </div>

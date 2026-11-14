@@ -9,6 +9,8 @@ import {
   publishWhisperBridgeEvent,
   type WhisperBridgeEvent,
 } from "@/lib/signalframe/whisper-bridge-client"
+import { nowIso } from "@/lib/signalframe/timestamps"
+import { normalizeLoadedState } from "@/lib/signalframe/normalize"
 
 const STORAGE_KEY = "signalframe_data"
 
@@ -30,7 +32,7 @@ function makeMessage(
     id: `msg-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
     content,
     sender,
-    timestamp: new Date(),
+    timestamp: nowIso(),
     type,
     metadata: extra,
   }
@@ -76,7 +78,7 @@ export function useSignalFrame() {
             ? {
                 ...f,
                 messages: [...f.messages, peerMsg, tag],
-                metadata: { ...f.metadata, lastActivity: new Date(), syncState: "synced" },
+                metadata: { ...f.metadata, lastActivity: nowIso(), syncState: "synced" },
               }
             : f,
         )
@@ -93,20 +95,8 @@ export function useSignalFrame() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY)
       if (saved) {
-        const data = JSON.parse(saved)
-        const loaded: Frame[] = (data.frames || []).map((f: Frame) => ({
-          ...f,
-          messages: (f.messages || []).map((m: Message) => ({
-            ...m,
-            timestamp: new Date(m.timestamp),
-          })),
-          metadata: {
-            ...f.metadata,
-            lastActivity: f.metadata?.lastActivity
-              ? new Date(f.metadata.lastActivity)
-              : new Date(),
-          },
-        }))
+        const data = normalizeLoadedState(JSON.parse(saved))
+        const loaded: Frame[] = data.frames
         setFrames(loaded)
         setActiveFrameId(data.activeFrameId || null)
       }
@@ -173,7 +163,7 @@ export function useSignalFrame() {
         syncState: "synced",
         mirrorStatus: "none",
         timestampDrift: 0,
-        lastActivity: new Date(),
+        lastActivity: nowIso(),
         memoryUsage: 0,
         connectionQuality: "excellent",
         ...frameData.metadata,
@@ -286,7 +276,7 @@ export function useSignalFrame() {
                     "system",
                   ),
                 ],
-                metadata: { ...frame.metadata, lastActivity: new Date() },
+                metadata: { ...frame.metadata, lastActivity: nowIso() },
               }
             : frame,
         ),
@@ -313,7 +303,7 @@ export function useSignalFrame() {
               metadata: {
                 ...frame.metadata,
                 sourcePingCount: frame.metadata.sourcePingCount + 1,
-                lastActivity: new Date(),
+                lastActivity: nowIso(),
                 syncState: "syncing",
               },
             }
@@ -432,7 +422,7 @@ export function useSignalFrame() {
                 metadata: {
                   ...frame.metadata,
                   syncState: busOk && seatOk ? "synced" : busOk ? "syncing" : "error",
-                  lastActivity: new Date(),
+                  lastActivity: nowIso(),
                   connectionQuality: seatOk ? "excellent" : busOk ? "good" : "poor",
                 },
               }
@@ -492,7 +482,7 @@ export function useSignalFrame() {
         metadata: {
           ...source.metadata,
           mirrorStatus: "mirrored",
-          lastActivity: new Date(),
+          lastActivity: nowIso(),
           syncState: "synced",
         },
       }
@@ -506,7 +496,7 @@ export function useSignalFrame() {
                 metadata: {
                   ...f.metadata,
                   mirrorStatus: "mirroring" as const,
-                  lastActivity: new Date(),
+                  lastActivity: nowIso(),
                 },
               }
             : f,
@@ -533,7 +523,7 @@ export function useSignalFrame() {
           metadata: {
             ...sourceFrame.metadata,
             mirrorStatus: "none",
-            lastActivity: new Date(),
+            lastActivity: nowIso(),
           },
           // Deep-copy messages so fork diverges independently
           messages: sourceFrame.messages.map((m) => ({ ...m })),
@@ -553,7 +543,7 @@ export function useSignalFrame() {
           ? {
               ...f,
               isMuted: true,
-              metadata: { ...f.metadata, lastActivity: new Date() },
+              metadata: { ...f.metadata, lastActivity: nowIso() },
               messages: [
                 ...f.messages,
                 makeMessage(
@@ -577,7 +567,7 @@ export function useSignalFrame() {
               ...f,
               isMuted: false,
               isMinimized: false,
-              metadata: { ...f.metadata, lastActivity: new Date() },
+              metadata: { ...f.metadata, lastActivity: nowIso() },
               messages: [
                 ...f.messages,
                 makeMessage(

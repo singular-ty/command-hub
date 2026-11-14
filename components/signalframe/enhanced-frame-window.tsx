@@ -12,6 +12,7 @@ import { useState, useRef, useEffect, useCallback } from "react"
 import { cn } from "@/lib/utils"
 import { X, Minus, Square, Copy as RestoreIcon, Send } from "lucide-react"
 import type { Frame } from "@/types/signalframe"
+import { parseTimestamp } from "@/lib/signalframe/timestamps"
 import type { WorkspaceBounds } from "./signal-frame-workspace"
 import { FrameToolbar } from "./frame-toolbar"
 import {
@@ -394,8 +395,8 @@ export function EnhancedFrameWindow({
                 <span>{m.sender === "user" ? "operator" : m.type === "system" ? "bus" : "relay"}</span>
                 <span>
                   {(() => {
-                    const d = new Date(m.timestamp)
-                    return isNaN(d.getTime()) ? "" : d.toTimeString().slice(0, 8)
+                    const d = parseTimestamp(m.timestamp)
+                    return d ? d.toTimeString().slice(0, 8) : ""
                   })()}
                 </span>
               </div>
