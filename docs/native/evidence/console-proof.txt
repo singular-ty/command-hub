@@ -1,0 +1,148 @@
+# Captured 2026-11-14 03:27 EST on the Command Hub build box by scripts/native/console-proof.sh
+# Run 1: default (no network)
+== host: Linux 6.12.113+ x86_64 | host user: box uid=1000 | host workdir: /tmp/chub-console-proof.Qkl7PN
+== host canary: /home/box exists on host? yes
+--- inside sandbox ---
+$ id
+uid=1000(operator) gid=1000(operator) groups=1000(operator)
+$ uname -a
+Linux sandbox 6.12.113+ #1 SMP PREEMPT_DYNAMIC Fri Nov 13 20:25:27 UTC 2026 x86_64 GNU/Linux
+$ hostname
+sandbox
+$ ls /
+bin
+dev
+etc
+lib
+lib64
+proc
+run
+sbin
+tmp
+usr
+work
+$ CapEff
+CapEff:	0000000000000000
+$ NoNewPrivs
+NoNewPrivs:	1
+$ ps (pid ns)
+1 10 11 2 9 
+$ env
+COMMAND_HUB_SANDBOX=bwrap
+HOME=/work
+LANG=C.UTF-8
+LOGNAME=operator
+PATH=/usr/local/bin:/usr/bin:/bin
+PIP_DISABLE_PIP_VERSION_CHECK=1
+PWD=/work
+SHLVL=1
+TERM=dumb
+USER=operator
+_=/usr/bin/env
+$ python3 -m venv test && test/bin/pip --version
+pip 25.1.1 from /work/test/lib/python3.13/site-packages/pip (python 3.13)
+$ test/bin/python -c ...
+venv prefix: /work/test | base: /usr
+--- isolation checks ---
+PASS  host home dir (/home/box) not visible
+PASS  /home does not exist
+PASS  /root not visible
+PASS  /workspace (host repos) not visible
+PASS  host /etc/shadow not visible
+PASS  /usr is read-only
+PASS  all effective capabilities dropped
+PASS  cannot create nested user namespace
+PASS  /work is writable
+PASS  host env secrets not inherited (no GITHUB_TOKEN/AWS_*)
+PASS  network: UNREACHABLE (default --unshare-net)
+--- back on host ---
+== files the sandbox created in the host workdir:
+total 12
+drwx------   3 box  box  4096 Nov 14 03:27 .
+drwxrwxrwt. 28 root root 4096 Nov 14 03:27 ..
+-rw-r--r--   1 box  box     0 Nov 14 03:27 .ok
+drwxr-xr-x   5 box  box  4096 Nov 14 03:27 test
+== sandbox exit code: 0
+
+# Run 2: --net (explicit network opt-in, pip install from PyPI)
+== host: Linux 6.12.113+ x86_64 | host user: box uid=1000 | host workdir: /tmp/chub-console-proof.mfUmtx
+== host canary: /home/box exists on host? yes
+--- inside sandbox ---
+$ id
+uid=1000(operator) gid=1000(operator) groups=1000(operator)
+$ uname -a
+Linux sandbox 6.12.113+ #1 SMP PREEMPT_DYNAMIC Fri Nov 13 20:25:27 UTC 2026 x86_64 GNU/Linux
+$ hostname
+sandbox
+$ ls /
+bin
+dev
+etc
+lib
+lib64
+proc
+run
+sbin
+tmp
+usr
+work
+$ CapEff
+CapEff:	0000000000000000
+$ NoNewPrivs
+NoNewPrivs:	1
+$ ps (pid ns)
+1 10 11 2 9 
+$ env
+COMMAND_HUB_SANDBOX=bwrap
+HOME=/work
+LANG=C.UTF-8
+LOGNAME=operator
+PATH=/usr/local/bin:/usr/bin:/bin
+PIP_DISABLE_PIP_VERSION_CHECK=1
+PWD=/work
+SHLVL=1
+TERM=dumb
+USER=operator
+_=/usr/bin/env
+$ python3 -m venv test && test/bin/pip --version
+pip 25.1.1 from /work/test/lib/python3.13/site-packages/pip (python 3.13)
+$ test/bin/python -c ...
+venv prefix: /work/test | base: /usr
+--- isolation checks ---
+PASS  host home dir (/home/box) not visible
+PASS  /home does not exist
+PASS  /root not visible
+PASS  /workspace (host repos) not visible
+PASS  host /etc/shadow not visible
+PASS  /usr is read-only
+PASS  all effective capabilities dropped
+PASS  cannot create nested user namespace
+PASS  /work is writable
+PASS  host env secrets not inherited (no GITHUB_TOKEN/AWS_*)
+INFO  network: REACHABLE (sandbox launched with --net)
+$ test/bin/pip install --quiet six
+six 1.17.0 installed into /work/test/lib/python3.13/site-packages/six.py
+--- back on host ---
+== files the sandbox created in the host workdir:
+total 16
+drwx------   4 box  box  4096 Nov 14 03:27 .
+drwxrwxrwt. 31 root root 4096 Nov 14 03:27 ..
+drwxr-xr-x   3 box  box  4096 Nov 14 03:27 .cache
+-rw-r--r--   1 box  box     0 Nov 14 03:27 .ok
+drwxr-xr-x   5 box  box  4096 Nov 14 03:27 test
+== sandbox exit code: 0
+
+# Run 3: --ephemeral (RAM-backed tmpfs /work)
+$ console-sandbox.sh --ephemeral -- bash -c "grep \" /work \" /proc/mounts"
+tmpfs /work tmpfs rw,nosuid,nodev,relatime,size=524288k,mode=755,uid=1000,gid=1000 0 0
+
+# Run 4: unsafe workdir refusals
+$ console-sandbox.sh --workdir / -- true
+console-sandbox: refusing unsafe workdir: /
+exit=2
+$ console-sandbox.sh --workdir /home/box -- true
+console-sandbox: refusing to expose the whole home directory: /home/box
+exit=2
+$ console-sandbox.sh --workdir /etc -- true
+console-sandbox: refusing unsafe workdir: /etc
+exit=2
