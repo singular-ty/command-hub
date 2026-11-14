@@ -1,12 +1,17 @@
 /** Canonical persisted/network timestamp: ISO-8601 string (see lib/signalframe/timestamps.ts). */
 export type IsoTimestamp = string
 
+/** Single role dialect for SignalFrame messages. Legacy "ai" is migrated to "assistant" on load. */
+export type MessageRole = "user" | "assistant" | "system" | "tool"
+
+export const MESSAGE_ROLES: readonly MessageRole[] = ["user", "assistant", "system", "tool"] as const
+
 export interface Message {
   id: string
   content: string
   /** ISO-8601. Never assume a Date — use parseTimestamp/formatTimestamp. */
   timestamp: IsoTimestamp
-  sender: "user" | "ai"
+  sender: MessageRole
   type: "text" | "code" | "system"
   metadata?: {
     tokens?: number

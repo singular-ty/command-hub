@@ -77,7 +77,7 @@ export class SignalFrameBridge {
           id: `msg_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
           content: `Echo: ${content}`,
           timestamp: nowIso(),
-          sender: "ai",
+          sender: "assistant",
           type: "text",
           metadata: {
             tokens: content.length,

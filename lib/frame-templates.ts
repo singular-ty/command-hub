@@ -55,7 +55,7 @@ This frame is configured for comprehensive threat assessment and security analys
 - \`export\` to save analysis results
 
 **🔒 Secure analysis environment ready**`,
-        sender: "ai",
+        sender: "assistant",
         timestamp: nowIso(),
         type: "text",
         metadata: { tokens: 120, processingTime: 0 },
@@ -106,7 +106,7 @@ Advanced intelligence gathering and open-source intelligence tools ready.
 - \`dns <domain>\` - DNS enumeration
 
 **🌐 Global intelligence network connected**`,
-        sender: "ai",
+        sender: "assistant",
         timestamp: nowIso(),
         type: "text",
         metadata: { tokens: 140, processingTime: 0 },
@@ -158,7 +158,7 @@ Advanced intelligence gathering and open-source intelligence tools ready.
 - \`audit\` - Security audit log
 
 **🚀 Ready for secure messaging**`,
-        sender: "ai",
+        sender: "assistant",
         timestamp: nowIso(),
         type: "text",
         metadata: { tokens: 130, processingTime: 0 },
@@ -214,7 +214,7 @@ Strategic planning and mission coordination interface ready.
 - \`alerts\` - Critical notifications
 
 **⚡ Mission control ready**`,
-        sender: "ai",
+        sender: "assistant",
         timestamp: nowIso(),
         type: "text",
         metadata: { tokens: 135, processingTime: 0 },
@@ -264,7 +264,7 @@ Preferred seat: local Twin-RAG (falls back to Axios / Ghostlight; Ollama when on
 - lattice_sync: false · HOLD_VYRNA_UNSYNC
 
 **⚙️ Ready for review**`,
-        sender: "ai",
+        sender: "assistant",
         timestamp: nowIso(),
         type: "text",
         metadata: { tokens: 110, processingTime: 0 },

@@ -60,13 +60,13 @@ export function useSignalFrame() {
           : `**Peer whisper** · id \`${ev.id.slice(0, 8)}\` · from \`${ev.from}\` · via ${ev.source}`
       const peerMsg = makeMessage(
         content,
-        ev.from === "operator" || ev.from === "user" ? "user" : "ai",
+        ev.from === "operator" || ev.from === "user" ? "user" : ev.channel === "system" ? "system" : "assistant",
         ev.channel === "system" ? "system" : "text",
         { tokens: Math.max(1, Math.round((ev.bodyLen || content.length) / 4)), model: `bridge:${ev.source}` },
       )
       const tag = makeMessage(
         `**LOCAL MULTI-TAB** · peer via ${ev.source} · tab=${ev.tabId} · id \`${ev.id.slice(0, 8)}\` · lattice_sync: false`,
-        "ai",
+        "system",
         "system",
         { tokens: 8, model: "whisper-bridge", processingTime: 0 },
       )
@@ -211,7 +211,7 @@ export function useSignalFrame() {
                     messages: [
                       makeMessage(
                         "**WhisperMesh online**\n\nGlass relay ready. Messages post to the team bus (channel: whisper). lattice_sync: false · HOLD_VYRNA_UNSYNC.",
-                        "ai",
+                        "system",
                         "system",
                       ),
                     ],
@@ -227,7 +227,7 @@ export function useSignalFrame() {
           .map((m) =>
             makeMessage(
               m.body,
-              m.from === "operator" || m.from === "user" ? "user" : "ai",
+              m.from === "operator" || m.from === "user" ? "user" : m.channel === "system" ? "system" : "assistant",
               m.channel === "system" ? "system" : "text",
             ),
           )
@@ -241,7 +241,7 @@ export function useSignalFrame() {
                       ? [
                           makeMessage(
                             "**WhisperMesh** — loaded recent whisper bus traffic (local). lattice_sync: false.",
-                            "ai",
+                            "system",
                             "system",
                           ),
                           ...hydratedMsgs,
@@ -272,7 +272,7 @@ export function useSignalFrame() {
                   ...frame.messages,
                   makeMessage(
                     "**Muted** · message not sent. Use Reveal to unmute. lattice_sync: false.",
-                    "ai",
+                    "system",
                     "system",
                   ),
                 ],
@@ -347,7 +347,7 @@ export function useSignalFrame() {
         busAck = "**Relay failed** · network error (message kept locally)."
       }
 
-      const busMessage = makeMessage(busAck, "ai", "system", {
+      const busMessage = makeMessage(busAck, "system", "system", {
         tokens: 12,
         processingTime: 0,
       })
@@ -376,7 +376,7 @@ export function useSignalFrame() {
 
         if (panel?.ok && replyText) {
           seatOk = true
-          aiMessage = makeMessage(replyText, "ai", "text", {
+          aiMessage = makeMessage(replyText, "assistant", "text", {
             tokens: Math.max(1, Math.round(replyText.split(/\s+/).length * 1.3)),
             model: `${seatUsed}:${modelUsed}`,
             processingTime: 0,
@@ -395,7 +395,7 @@ export function useSignalFrame() {
               : panel?.error || "no local seat reply"
           aiMessage = makeMessage(
             `**Seat offline / skipped** · preferSeat=\`${preferSeat}\` · ${detail} · lattice_sync: false · (not a fake reply)`,
-            "ai",
+            "system",
             "system",
             { tokens: 16, model: preferSeat, processingTime: 0 },
           )
@@ -403,7 +403,7 @@ export function useSignalFrame() {
       } catch {
         aiMessage = makeMessage(
           `**Seat unreachable** · preferSeat=\`${preferSeat}\` · panel network error · lattice_sync: false · (not a fake reply)`,
-          "ai",
+          "system",
           "system",
           { tokens: 12, model: preferSeat, processingTime: 0 },
         )
@@ -548,7 +548,7 @@ export function useSignalFrame() {
                 ...f.messages,
                 makeMessage(
                   "**Frame muted** · SEND blocked until Reveal. lattice_sync: false · HOLD_VYRNA_UNSYNC.",
-                  "ai",
+                  "system",
                   "system",
                 ),
               ],
@@ -572,7 +572,7 @@ export function useSignalFrame() {
                 ...f.messages,
                 makeMessage(
                   "**Frame revealed** · SEND restored · unmuted. lattice_sync: false · HOLD_VYRNA_UNSYNC.",
-                  "ai",
+                  "system",
                   "system",
                 ),
               ],

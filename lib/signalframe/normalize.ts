@@ -6,7 +6,7 @@
  * so it is unit-testable. It never drops a frame or message; malformed fields
  * are repaired with display-safe values.
  */
-import type { Frame, Message } from "@/types/signalframe"
+import { MESSAGE_ROLES, type Frame, type Message, type MessageRole } from "@/types/signalframe"
 import { nowIso, toIsoTimestamp } from "./timestamps"
 
 export type LoadedSignalFrameState = {
@@ -18,11 +18,24 @@ function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v)
 }
 
+/**
+ * Map any stored sender value onto the single MessageRole dialect.
+ * - legacy "ai" -> "assistant"
+ *   (except legacy "ai" + type "system", which were app-generated notices -> "system")
+ * - missing / unrecognised -> "system" (neutral; never attributed to a model)
+ */
+export function normalizeRole(value: unknown, type?: unknown): MessageRole {
+  if (value === "ai") return type === "system" ? "system" : "assistant"
+  if (typeof value === "string" && (MESSAGE_ROLES as readonly string[]).includes(value)) return value as MessageRole
+  return "system"
+}
+
 export function normalizeMessage(raw: unknown): Message | null {
   if (!isRecord(raw)) return null
   const m = raw as unknown as Message
   return {
     ...m,
+    sender: normalizeRole(raw.sender, raw.type),
     timestamp: toIsoTimestamp(raw.timestamp) ?? nowIso(),
   }
 }

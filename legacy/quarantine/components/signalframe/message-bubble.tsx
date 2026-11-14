@@ -4,12 +4,13 @@ import { useState, useEffect } from "react"
 import { cn } from "@/lib/utils"
 import { User, Bot, Zap } from "lucide-react"
 import { formatTimestamp } from "@/lib/signalframe/timestamps"
+import type { MessageRole } from "@/types/signalframe"
 
 interface MessageBubbleProps {
   message: {
     id: string
     content: string
-    sender: "user" | "assistant" | "system"
+    sender: MessageRole
     /** ISO-8601 (persisted) — legacy Date / epoch tolerated via formatTimestamp. */
     timestamp: string | number | Date
     metadata?: {
