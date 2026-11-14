@@ -3,10 +3,25 @@
 import { useEffect, useState, useCallback } from "react"
 import { TechButton } from "@/components/ui/tech-button"
 import { Badge } from "@/components/ui/badge"
-import { StatusIndicator } from "@/components/ui/status-indicator"
 import { ChevronDown, ChevronRight, Shield, Globe, Zap, Eye, Settings, RefreshCw } from "lucide-react"
 import type { FrameMetadata } from "@/types/signalframe"
 import { formatTimestamp } from "@/lib/signalframe/timestamps"
+import { deriveRelayTiles, toneFor, type PrivacyFetch, type TruthStatus } from "@/lib/signalframe/relay-status"
+import { getWhisperBridgeStatus, type WhisperBridgeStatus } from "@/lib/signalframe/whisper-bridge-client"
+
+/** Non-pulsing truth dot. Neutral (hollow) for NOT CONFIGURED / UNKNOWN — never implies a measured state. */
+function TruthDot({ status }: { status: TruthStatus }) {
+  const tone = toneFor(status)
+  const cls =
+    tone === "online"
+      ? "bg-green-500"
+      : tone === "degraded"
+        ? "bg-yellow-500"
+        : tone === "offline"
+          ? "bg-red-500"
+          : "border border-dark-500 bg-transparent"
+  return <span aria-label={status} data-truth-status={status} className={`inline-block h-2 w-2 rounded-full ${cls}`} />
+}
 
 interface ShadowRelayProps {
   frameId: string
@@ -45,16 +60,6 @@ type PrivacyStatusPayload = {
   error?: string
 }
 
-/** Chrome labels only — NEVER treated as live truth. */
-const RELAY_CHROME_LABELS = [
-  { name: "VPN", hint: "Operator WireGuard / host egress" },
-  { name: "Tor", hint: "SOCKS reachability from privacy status" },
-  { name: "ProxyChain", hint: "S3V3N_HTTP_PROXY first hop" },
-  { name: "Localhop", hint: "loopback / local seats" },
-  { name: "ObfsBridge", hint: "Operator infra (chrome only)" },
-  { name: "MeshRelay", hint: "Hive / mesh adjacency (chrome only)" },
-]
-
 export function ShadowRelay({ frameId, metadata }: ShadowRelayProps) {
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
     status: true,
@@ -66,22 +71,33 @@ export function ShadowRelay({ frameId, metadata }: ShadowRelayProps) {
   const [privacy, setPrivacy] = useState<PrivacyStatusPayload | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [privacyFetch, setPrivacyFetch] = useState<PrivacyFetch>({ state: "idle" })
+  const [bridge, setBridge] = useState<WhisperBridgeStatus | null>(null)
 
   const refresh = useCallback(async () => {
     setLoading(true)
     setLoadError(null)
+    setPrivacyFetch({ state: "loading" })
+    try {
+      setBridge(getWhisperBridgeStatus())
+    } catch {
+      setBridge(null)
+    }
     try {
       const res = await fetch("/api/privacy/status")
       const data = (await res.json().catch(() => ({}))) as PrivacyStatusPayload
       if (!res.ok || data?.ok === false) {
         setLoadError(data?.error || res.statusText || "privacy status failed")
         setPrivacy(null)
+        setPrivacyFetch({ state: "http-error", status: res.status, error: data?.error })
       } else {
         setPrivacy(data)
+        setPrivacyFetch({ state: "ok", egress: data.egress })
       }
     } catch {
       setLoadError("network error fetching /api/privacy/status")
       setPrivacy(null)
+      setPrivacyFetch({ state: "network-error" })
     } finally {
       setLoading(false)
     }
@@ -100,21 +116,7 @@ export function ShadowRelay({ frameId, metadata }: ShadowRelayProps) {
 
   const egress = privacy?.egress
   const mode = egress?.mode || "unknown"
-  const modeStatus =
-    mode === "direct" ? "warning" : mode === "vpn" || mode === "tor" || mode === "proxy-chain" ? "online" : "offline"
-
-  const chromeStatus = (name: string): "online" | "warning" | "offline" => {
-    if (!egress) return "offline"
-    if (name === "Tor") return egress.torReachable ? "online" : "offline"
-    if (name === "VPN") return mode === "vpn" ? "online" : "warning"
-    if (name === "ProxyChain") {
-      if (egress.proxyChainConfigured || (mode === "proxy-chain" && egress.proxyActive)) return "online"
-      if (mode === "proxy-chain") return "offline" // selected but not configured
-      return egress.httpProxyConfigured ? "warning" : "offline"
-    }
-    if (name === "Localhop") return mode === "direct" ? "online" : "warning"
-    return "warning"
-  }
+  const tiles = deriveRelayTiles({ privacy: privacyFetch, bridge })
 
   return (
     <div className="h-full overflow-y-auto bg-dark-100/20 border-l border-dark-300/30">
@@ -140,20 +142,20 @@ export function ShadowRelay({ frameId, metadata }: ShadowRelayProps) {
         <div className="cyber-panel bg-dark-200/20 border border-dark-300/30 rounded-sm p-2 space-y-2">
           <div className="flex items-center justify-between text-xs">
             <span className="text-dark-600">Egress mode</span>
-            <Badge variant={mode === "direct" ? "warning" : "success"} className="text-xs uppercase">
-              {loading ? "…" : mode}
+            <Badge variant={!egress ? "outline" : mode === "direct" ? "warning" : "success"} className="text-xs uppercase">
+              {loading ? "…" : egress ? mode : "UNKNOWN"}
             </Badge>
           </div>
           <div className="flex items-center justify-between text-xs">
             <span className="text-dark-600">HTTP proxy configured</span>
             <Badge variant={egress?.httpProxyConfigured ? "success" : "outline"} className="text-xs">
-              {egress?.httpProxyConfigured ? "YES" : "NO"}
+              {!egress ? "UNKNOWN" : egress.httpProxyConfigured ? "YES" : "NO"}
             </Badge>
           </div>
           <div className="flex items-center justify-between text-xs">
             <span className="text-dark-600">Proxy agent active</span>
             <Badge variant={egress?.proxyActive ? "success" : "outline"} className="text-xs">
-              {egress?.proxyActive ? "YES" : "NO"}
+              {!egress ? "UNKNOWN" : egress.proxyActive ? "YES" : "NO"}
             </Badge>
           </div>
           <div className="flex items-center justify-between text-xs">
@@ -181,8 +183,8 @@ export function ShadowRelay({ frameId, metadata }: ShadowRelayProps) {
           )}
           <div className="flex items-center justify-between text-xs">
             <span className="text-dark-600">Tor TCP</span>
-            <Badge variant={egress?.torReachable ? "success" : "warning"} className="text-xs">
-              {egress?.torReachable ? "REACHABLE" : "UNREACHABLE"}
+            <Badge variant={!egress ? "outline" : egress.torReachable ? "success" : "warning"} className="text-xs">
+              {!egress ? "UNKNOWN" : egress.torReachable ? "REACHABLE" : "UNREACHABLE"}
             </Badge>
           </div>
           {egress?.torSocks && (
@@ -207,9 +209,9 @@ export function ShadowRelay({ frameId, metadata }: ShadowRelayProps) {
           >
             <div className="flex items-center space-x-2">
               <Shield className="w-3 h-3 text-dark-700" />
-              <span className="font-mono text-xs uppercase tracking-wider text-dark-800">Relay Chrome</span>
+              <span className="font-mono text-xs uppercase tracking-wider text-dark-800">Relay Status</span>
               <Badge variant="outline" className="text-[9px]">
-                NOT LIVE LATENCY
+                TRUTH-ONLY · NO LATENCY
               </Badge>
             </div>
             {expandedSections.status ? (
@@ -221,40 +223,26 @@ export function ShadowRelay({ frameId, metadata }: ShadowRelayProps) {
 
           {expandedSections.status && (
             <div className="p-2 pt-0 space-y-2">
-              {RELAY_CHROME_LABELS.map((relay) => (
-                <div key={relay.name} className="flex items-center justify-between text-xs">
-                  <div className="flex items-center space-x-2">
-                    <StatusIndicator status={chromeStatus(relay.name)} size="sm" />
-                    <span className="text-dark-800">{relay.name}</span>
+              {tiles.map((tile) => (
+                <div key={tile.name} className="text-xs" data-relay-tile={tile.name}>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-2">
+                      <TruthDot status={tile.status} />
+                      <span className="text-dark-800">{tile.name}</span>
+                    </div>
+                    <span className="font-mono text-[10px] text-dark-600">
+                      {tile.status}
+                      {tile.uiOnly ? " · UI ONLY" : ""}
+                    </span>
                   </div>
-                  <span className="text-dark-500 text-[10px] max-w-[9rem] truncate" title={relay.hint}>
-                    {relay.name === "Tor"
-                      ? egress?.torReachable
-                        ? "TCP ok"
-                        : "TCP fail"
-                      : relay.name === "VPN"
-                        ? mode === "vpn"
-                          ? "mode=vpn"
-                          : "not active"
-                        : relay.name === "ProxyChain"
-                          ? mode === "proxy-chain"
-                            ? egress?.proxyChainConfigured || egress?.proxyActive
-                              ? "READY"
-                              : "NOT CFG"
-                            : egress?.httpProxyConfigured
-                              ? "proxy set"
-                              : "no proxy"
-                          : relay.name === "Localhop"
-                            ? mode === "direct"
-                              ? "direct"
-                              : mode
-                            : "chrome"}
-                  </span>
+                  <div className="pl-4 text-[9px] text-dark-500 break-words" title={tile.source}>
+                    {tile.detail} · src: {tile.source}
+                  </div>
                 </div>
               ))}
               <div className="text-[10px] text-dark-500 pt-1">
-                Country / latency mock numbers removed — bind truth to egress mode above. Frame sync:{" "}
-                {metadata.syncState}
+                No country / latency numbers are shown — none are measured. Frame sync:{" "}
+                {metadata.syncState.toUpperCase()}
               </div>
             </div>
           )}
@@ -280,20 +268,20 @@ export function ShadowRelay({ frameId, metadata }: ShadowRelayProps) {
             <div className="p-2 pt-0 space-y-2">
               <div className="flex justify-between text-xs">
                 <span className="text-dark-600">Analytics</span>
-                <Badge variant="success" className="text-xs">
-                  {privacy?.telemetry?.analytics || "OFF"}
+                <Badge variant={privacy?.telemetry?.analytics ? "success" : "outline"} className="text-xs">
+                  {privacy?.telemetry?.analytics || "UNKNOWN"}
                 </Badge>
               </div>
               <div className="flex justify-between text-xs">
                 <span className="text-dark-600">Body logging</span>
-                <Badge variant="success" className="text-xs">
-                  {privacy?.telemetry?.bodyLogging || "REFUSED"}
+                <Badge variant={privacy?.telemetry?.bodyLogging ? "success" : "outline"} className="text-xs">
+                  {privacy?.telemetry?.bodyLogging || "UNKNOWN"}
                 </Badge>
               </div>
               <div className="flex justify-between text-xs">
                 <span className="text-dark-600">Local encryption</span>
-                <Badge variant={privacy?.encryption?.available ? "success" : "warning"} className="text-xs">
-                  {privacy?.encryption?.available ? "AVAILABLE" : "UNAVAILABLE"}
+                <Badge variant={!privacy?.encryption ? "outline" : privacy.encryption.available ? "success" : "warning"} className="text-xs">
+                  {!privacy?.encryption ? "UNKNOWN" : privacy.encryption.available ? "AVAILABLE" : "UNAVAILABLE"}
                 </Badge>
               </div>
               <div className="flex justify-between text-xs">
@@ -304,7 +292,9 @@ export function ShadowRelay({ frameId, metadata }: ShadowRelayProps) {
               </div>
               <div className="flex justify-between text-xs">
                 <span className="text-dark-600">Overall mode</span>
-                <StatusIndicator status={modeStatus as "online" | "warning" | "offline"} size="sm" />
+                <Badge variant="outline" className="text-xs font-mono uppercase">
+                  {egress ? mode : "UNKNOWN"}
+                </Badge>
               </div>
             </div>
           )}
@@ -328,8 +318,8 @@ export function ShadowRelay({ frameId, metadata }: ShadowRelayProps) {
 
           {expandedSections.config && (
             <div className="p-2 pt-0 space-y-2 text-[10px] font-mono text-dark-600">
-              <div>S3V3N_EGRESS_MODE = {mode}</div>
-              <div>S3V3N_HTTP_PROXY = {egress?.httpProxyConfigured ? "set" : "unset"}</div>
+              <div>S3V3N_EGRESS_MODE = {egress ? mode : "UNKNOWN"}</div>
+              <div>S3V3N_HTTP_PROXY = {!egress ? "UNKNOWN" : egress.httpProxyConfigured ? "set" : "unset"}</div>
               <div>S3V3N_TOR_SOCKS = {egress?.torSocks || "default"}</div>
               <div className="text-dark-500 pt-1">
                 Set egress on host (WireGuard / Tor / proxy). App honors mode — no secrets in UI.
@@ -347,7 +337,7 @@ export function ShadowRelay({ frameId, metadata }: ShadowRelayProps) {
               <Eye className="w-3 h-3 text-dark-700" />
               <span className="font-mono text-xs uppercase tracking-wider text-dark-800">Threat Feed</span>
               <Badge variant="outline" className="text-[9px]">
-                MOCK CHROME
+                NOT CONFIGURED · UI ONLY
               </Badge>
             </div>
             {expandedSections.threats ? (
@@ -360,8 +350,8 @@ export function ShadowRelay({ frameId, metadata }: ShadowRelayProps) {
           {expandedSections.threats && (
             <div className="p-2 pt-0 space-y-2">
               <div className="text-[10px] text-dark-500">
-                Feed counts are UI chrome only — not live intel. Use Hive / Twin seats for Operator-owned
-                retrieval.
+                NOT CONFIGURED — no threat feed is connected to ShadowRelay, so no counts are shown. Use Hive /
+                Twin seats for Operator-owned retrieval.
               </div>
             </div>
           )}
