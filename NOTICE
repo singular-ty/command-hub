@@ -113,3 +113,9 @@ the live ATT&CK navigator.
   Source data: https://github.com/mitre-attack/attack-stix-data
 
 The bundled list is a subset for in-hub mapping, not the complete matrix.
+
+Brain Hemisphere runtime (lib/brain-hemisphere, app/brain, app/api/brain/runtime):
+  Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+  TypeScript port of the Kotlin brain-hemisphere engine
+  (singularity-defense/singular-ty-engines/brain-hemisphere). Local model fallback
+  uses Ollama (https://ollama.com, MIT) when the operator runs it.
