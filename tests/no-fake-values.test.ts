@@ -21,6 +21,7 @@ const GUARDS: Array<{ file: string; forbidden: RegExp[] }> = [
   { file: "components/audio/resonance-equalizer.tsx", forbidden: [/Math\.random/] },
   { file: "components/hub/harmonic-monitor.tsx", forbidden: [/Math\.random/] },
   { file: "components/hub/singularity-hub.tsx", forbidden: [/Math\.random/, /useState\(0\.95\)/] },
+  { file: "components/hub/ironmirror-logs.tsx", forbidden: [/SAMPLE_LOGS/, /resonance_integrity: 0\.95/] },
 ]
 
 describe("real-data sweep guard", () => {
