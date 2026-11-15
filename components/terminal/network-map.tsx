@@ -14,13 +14,16 @@ interface NetworkNode {
   y: number
   name: string
   status: "normal" | "warning" | "critical"
+  detail?: string
 }
 
 interface NetworkLink {
   source: string
   target: string
   status: "normal" | "warning" | "critical"
+  /** measured Mbps on the link's interface */
   traffic?: number
+  label?: string
 }
 
 export function NetworkMap({ type }: NetworkMapProps) {
@@ -29,219 +32,52 @@ export function NetworkMap({ type }: NetworkMapProps) {
   const [selectedNode, setSelectedNode] = useState<string | null>(null)
   const [hoveredNode, setHoveredNode] = useState<string | null>(null)
 
-  // Generate random network data
+  const [feed, setFeed] = useState<{ state: "loading" | "ok" | "error"; message: string | null; generatedAt: string | null }>({
+    state: "loading",
+    message: "reading /api/live/topology",
+    generatedAt: null,
+  })
+
+  // Real local topology: interfaces, default gateway, neighbor table, IDS detections (lib/live/topology.ts)
   useEffect(() => {
-    const newNodes: NetworkNode[] = []
-    const newLinks: NetworkLink[] = []
-
-    // Create nodes based on map type
-    if (type === "topology") {
-      // Create a router
-      newNodes.push({
-        id: "router-1",
-        type: "router",
-        x: 50,
-        y: 50,
-        name: "Main Router",
-        status: "normal",
-      })
-
-      // Create a firewall
-      newNodes.push({
-        id: "firewall-1",
-        type: "firewall",
-        x: 50,
-        y: 20,
-        name: "Firewall",
-        status: "normal",
-      })
-
-      // Create servers
-      for (let i = 0; i < 3; i++) {
-        newNodes.push({
-          id: `server-${i + 1}`,
-          type: "server",
-          x: 20 + i * 30,
-          y: 80,
-          name: `Server ${i + 1}`,
-          status: Math.random() > 0.8 ? "warning" : "normal",
+    let cancelled = false
+    const load = async () => {
+      try {
+        const r = await fetch(`/api/live/topology?type=${type}`, { cache: "no-store" })
+        const body = await r.json().catch(() => ({}))
+        if (cancelled) return
+        if (r.status >= 400 || !body.ok) {
+          setNodes([])
+          setLinks([])
+          setFeed({ state: "error", message: `topology unavailable: ${body.error || `HTTP ${r.status}`}`, generatedAt: null })
+          return
+        }
+        setNodes(Array.isArray(body.nodes) ? body.nodes : [])
+        setLinks(Array.isArray(body.links) ? body.links : [])
+        const neighborCount = Array.isArray(body.neighbors) ? body.neighbors.length : 0
+        setFeed({
+          state: "ok",
+          message:
+            [
+              `${neighborCount} neighbor${neighborCount === 1 ? "" : "s"}`,
+              body.gateway ? `gw ${body.gateway.ip}` : "no default gateway",
+              type === "threats" ? `${body.threatsRecorded ?? 0} IDS detections (medium+)` : null,
+              body.note,
+            ]
+              .filter(Boolean)
+              .join(" · ") || null,
+          generatedAt: body.generatedAt || null,
         })
-      }
-
-      // Create clients
-      for (let i = 0; i < 5; i++) {
-        newNodes.push({
-          id: `client-${i + 1}`,
-          type: "client",
-          x: 10 + i * 20,
-          y: 20 + Math.random() * 60,
-          name: `Client ${i + 1}`,
-          status: Math.random() > 0.9 ? "warning" : "normal",
-        })
-      }
-
-      // Create links
-      // Router to firewall
-      newLinks.push({
-        source: "router-1",
-        target: "firewall-1",
-        status: "normal",
-        traffic: 80 + Math.floor(Math.random() * 20),
-      })
-
-      // Router to servers
-      for (let i = 0; i < 3; i++) {
-        newLinks.push({
-          source: "router-1",
-          target: `server-${i + 1}`,
-          status: Math.random() > 0.8 ? "warning" : "normal",
-          traffic: 20 + Math.floor(Math.random() * 60),
-        })
-      }
-
-      // Clients to router
-      for (let i = 0; i < 5; i++) {
-        newLinks.push({
-          source: `client-${i + 1}`,
-          target: "router-1",
-          status: Math.random() > 0.9 ? "warning" : "normal",
-          traffic: 5 + Math.floor(Math.random() * 15),
-        })
-      }
-    } else if (type === "threats") {
-      // Create a router
-      newNodes.push({
-        id: "router-1",
-        type: "router",
-        x: 50,
-        y: 50,
-        name: "Main Router",
-        status: "warning",
-      })
-
-      // Create a firewall
-      newNodes.push({
-        id: "firewall-1",
-        type: "firewall",
-        x: 50,
-        y: 20,
-        name: "Firewall",
-        status: "warning",
-      })
-
-      // Create servers
-      for (let i = 0; i < 3; i++) {
-        newNodes.push({
-          id: `server-${i + 1}`,
-          type: "server",
-          x: 20 + i * 30,
-          y: 80,
-          name: `Server ${i + 1}`,
-          status: i === 1 ? "critical" : "normal",
-        })
-      }
-
-      // Create threats
-      for (let i = 0; i < 3; i++) {
-        newNodes.push({
-          id: `threat-${i + 1}`,
-          type: "threat",
-          x: 10 + i * 40,
-          y: 10 + Math.random() * 20,
-          name: `Threat ${i + 1}`,
-          status: i === 0 ? "critical" : "warning",
-        })
-      }
-
-      // Create links
-      // Router to firewall
-      newLinks.push({
-        source: "router-1",
-        target: "firewall-1",
-        status: "warning",
-        traffic: 90,
-      })
-
-      // Router to servers
-      for (let i = 0; i < 3; i++) {
-        newLinks.push({
-          source: "router-1",
-          target: `server-${i + 1}`,
-          status: i === 1 ? "critical" : "normal",
-          traffic: i === 1 ? 95 : 30 + Math.floor(Math.random() * 20),
-        })
-      }
-
-      // Threats to firewall
-      for (let i = 0; i < 3; i++) {
-        newLinks.push({
-          source: `threat-${i + 1}`,
-          target: "firewall-1",
-          status: i === 0 ? "critical" : "warning",
-          traffic: i === 0 ? 100 : 60 + Math.floor(Math.random() * 20),
-        })
-      }
-    } else if (type === "traffic") {
-      // Create a router
-      newNodes.push({
-        id: "router-1",
-        type: "router",
-        x: 50,
-        y: 50,
-        name: "Main Router",
-        status: "normal",
-      })
-
-      // Create servers
-      for (let i = 0; i < 4; i++) {
-        newNodes.push({
-          id: `server-${i + 1}`,
-          type: "server",
-          x: 20 + i * 20,
-          y: 80,
-          name: `Server ${i + 1}`,
-          status: "normal",
-        })
-      }
-
-      // Create clients
-      for (let i = 0; i < 8; i++) {
-        newNodes.push({
-          id: `client-${i + 1}`,
-          type: "client",
-          x: 10 + i * 10,
-          y: 10 + Math.random() * 30,
-          name: `Client ${i + 1}`,
-          status: "normal",
-        })
-      }
-
-      // Create links with varying traffic
-      // Router to servers
-      for (let i = 0; i < 4; i++) {
-        const traffic = 20 + Math.floor(Math.random() * 80)
-        newLinks.push({
-          source: "router-1",
-          target: `server-${i + 1}`,
-          status: traffic > 80 ? "warning" : traffic > 60 ? "warning" : "normal",
-          traffic,
-        })
-      }
-
-      // Clients to router
-      for (let i = 0; i < 8; i++) {
-        const traffic = 5 + Math.floor(Math.random() * 40)
-        newLinks.push({
-          source: `client-${i + 1}`,
-          target: "router-1",
-          status: traffic > 30 ? "warning" : "normal",
-          traffic,
-        })
+      } catch (e) {
+        if (!cancelled) setFeed({ state: "error", message: e instanceof Error ? e.message : "network error", generatedAt: null })
       }
     }
-
-    setNodes(newNodes)
-    setLinks(newLinks)
+    void load()
+    const interval = setInterval(load, 5000)
+    return () => {
+      cancelled = true
+      clearInterval(interval)
+    }
   }, [type])
 
   const handleNodeClick = (nodeId: string) => {
@@ -252,6 +88,10 @@ export function NetworkMap({ type }: NetworkMapProps) {
     <div className="bg-dark-100/50 border border-dark-300 rounded-sm p-2 h-[300px] relative">
       <div className="absolute top-2 left-2 font-mono text-xs text-dark-600">
         {type.charAt(0).toUpperCase() + type.slice(1)} Network Map
+        <div className={feed.state === "error" ? "text-accent-red-500" : "text-dark-500"}>
+          {feed.message}
+          {feed.generatedAt ? ` · ${new Date(feed.generatedAt).toLocaleTimeString()}` : ""}
+        </div>
       </div>
 
       {/* Network visualization */}
@@ -264,7 +104,7 @@ export function NetworkMap({ type }: NetworkMapProps) {
           if (!sourceNode || !targetNode) return null
 
           // Calculate line thickness based on traffic
-          const lineWidth = link.traffic ? Math.max(1, Math.min(5, link.traffic / 20)) : 1
+          const lineWidth = link.traffic ? Math.max(1, Math.min(5, 1 + Math.log10(1 + link.traffic * 10))) : 1
 
           return (
             <g key={`${link.source}-${link.target}`}>
@@ -285,14 +125,15 @@ export function NetworkMap({ type }: NetworkMapProps) {
               />
 
               {/* Traffic indicator */}
-              {type === "traffic" && link.traffic && (
+              {type === "traffic" && link.traffic !== undefined && (
                 <text
                   x={`${(sourceNode.x + targetNode.x) / 2}%`}
                   y={`${(sourceNode.y + targetNode.y) / 2 - 2}%`}
                   className="fill-dark-600 text-[8px] font-mono"
                   textAnchor="middle"
                 >
-                  {link.traffic}%
+                  {link.label ? `${link.label} ` : ""}
+                  {link.traffic} Mb/s
                 </text>
               )}
             </g>
@@ -416,6 +257,9 @@ export function NetworkMap({ type }: NetworkMapProps) {
               {nodes.find((n) => n.id === selectedNode)?.status}
             </span>
           </div>
+          {nodes.find((n) => n.id === selectedNode)?.detail && (
+            <div className="text-dark-600 font-mono break-all">{nodes.find((n) => n.id === selectedNode)?.detail}</div>
+          )}
           <div className="flex justify-between text-dark-600">
             <span>Connections:</span>
             <span>{links.filter((l) => l.source === selectedNode || l.target === selectedNode).length}</span>
