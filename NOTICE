@@ -119,3 +119,10 @@ Brain Hemisphere runtime (lib/brain-hemisphere, app/brain, app/api/brain/runtime
   TypeScript port of the Kotlin brain-hemisphere engine
   (singularity-defense/singular-ty-engines/brain-hemisphere). Local model fallback
   uses Ollama (https://ollama.com, MIT) when the operator runs it.
+
+Compute fabric / SigPod (lib/compute-fabric, app/sigpod, app/api/sigpod):
+  Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+  Local-first node and model registry, route log, artifact provenance, and a
+  single-account HTTP adapter for a user-supplied RunPod or OpenAI-compatible
+  endpoint. Optional local runtimes: Ollama (https://ollama.com, MIT),
+  LM Studio, llama.cpp, vLLM — only when the operator runs them.
