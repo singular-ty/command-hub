@@ -1,3 +1,4 @@
+import { SOURCE_WEIGHTS, SOURCE_WEIGHT_BASIS } from "./source-weights"
 interface ThreatCrowdResponse {
   response_code: string
   resolutions?: Array<{
@@ -21,6 +22,8 @@ export interface ThreatCrowdResult {
   scans: number
   permalink?: string
   confidence: number
+  /** What `confidence` means — see lib/threat-intel/source-weights.ts */
+  confidence_basis?: string
 }
 
 export async function analyzeWithThreatCrowd(target: string): Promise<ThreatCrowdResult | null> {
@@ -46,7 +49,8 @@ export async function analyzeWithThreatCrowd(target: string): Promise<ThreatCrow
         hashes: 0,
         references: 0,
         scans: 0,
-        confidence: 0.5,
+        confidence: SOURCE_WEIGHTS.threatcrowd_no_data,
+        confidence_basis: SOURCE_WEIGHT_BASIS,
       }
     }
 
@@ -72,7 +76,8 @@ export async function analyzeWithThreatCrowd(target: string): Promise<ThreatCrow
       references,
       scans,
       permalink: data.permalink,
-      confidence: 0.7,
+      confidence: SOURCE_WEIGHTS.threatcrowd,
+      confidence_basis: SOURCE_WEIGHT_BASIS,
     }
   } catch (error) {
     console.error("ThreatCrowd analysis failed:", error)

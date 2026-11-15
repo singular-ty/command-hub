@@ -4,6 +4,7 @@ import { analyzeWithGreyNoise, type GreyNoiseResult } from "./greynoise"
 import { analyzeWithOTX, type OTXResult } from "./otx"
 import { analyzeWithCensys, type CensysResult } from "./censys"
 import { analyzeWithThreatCrowd, type ThreatCrowdResult } from "./threatcrowd"
+import { AGGREGATE_WEIGHT_BASIS } from "./source-weights"
 
 export type ThreatIntelResult =
   | VirusTotalResult
@@ -18,6 +19,8 @@ export interface AggregatedThreatIntel {
   overall_reputation: number
   risk_level: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL"
   confidence: number
+  /** What `confidence` means — see lib/threat-intel/source-weights.ts */
+  confidence_basis?: string
   sources: ThreatIntelResult[]
   summary: {
     total_sources: number
@@ -149,6 +152,7 @@ export async function aggregateThreatIntelligence(target: string): Promise<Aggre
     overall_reputation: overallReputation,
     risk_level: riskLevel,
     confidence: Math.round(overallConfidence * 100) / 100,
+    confidence_basis: AGGREGATE_WEIGHT_BASIS,
     sources,
     summary: {
       total_sources: 6, // Total possible sources
