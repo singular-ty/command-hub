@@ -24,12 +24,18 @@ function resolveBrainCmd(): { cmd: string; args: string[] } | null {
   const candidates = [
     process.env.BRAIN_HEMISPHERE_JAR?.trim(),
     "/workspace/singular-ty-engines/brain-hemisphere/build/libs/brain-hemisphere-0.1.0.jar",
+    // feature/brain-hemisphere-runtime worktree + recovered mirror (box layout)
+    "/workspace/worktrees/engines-brain/brain-hemisphere/build/libs/brain-hemisphere-0.1.0.jar",
+    "/workspace/mirrors/singular-ty/singular-ty-engines/brain-hemisphere/build/libs/brain-hemisphere-0.1.0.jar",
     path.resolve(process.cwd(), "../../singular-ty-engines/brain-hemisphere/build/libs/brain-hemisphere-0.1.0.jar"),
     path.resolve(process.cwd(), "../../../../singular-ty-engines/brain-hemisphere/build/libs/brain-hemisphere-0.1.0.jar"),
   ].filter(Boolean) as string[]
   const jarPath = candidates.find((c) => fs.existsSync(c))
   if (!jarPath) return null
-  return { cmd: "java", args: ["-jar", jarPath] }
+  // Prefer $JAVA_HOME/bin/java (e.g. JAVA_HOME=/workspace/jdk17) when java is not on PATH
+  const javaHome = process.env.JAVA_HOME?.trim()
+  const javaBin = javaHome && fs.existsSync(path.join(javaHome, "bin", "java")) ? path.join(javaHome, "bin", "java") : "java"
+  return { cmd: javaBin, args: ["-jar", jarPath] }
 }
 
 function runBrain(payload: object, timeoutMs = 8000): Promise<object> {
@@ -113,7 +119,8 @@ export async function POST(req: Request) {
   try {
     const body = await req.json().catch(() => ({}))
     const action = typeof body?.action === "string" ? body.action : "status"
-    const result = await runBrain({ ...body, action })
+    // ask may call the local model (Kotlin OllamaModelClient) — allow longer than the 8s default
+    const result = await runBrain({ ...body, action }, action === "ask" ? 120_000 : 8000)
     return NextResponse.json({ ...result, hold: HOLD, lattice_sync: false, bridge: "brain-hemisphere" })
   } catch (e) {
     return NextResponse.json(
