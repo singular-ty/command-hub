@@ -1,0 +1,12 @@
+FROM ./moondream2-text-model-q4_k_m.gguf
+FROM ./moondream2-mmproj-f16.gguf
+
+TEMPLATE """{{ if .System }}{{ .System }}
+
+{{ end }}{{ if .Prompt }}Question: {{ .Prompt }}
+
+Answer:{{ end }}{{ .Response }}"""
+
+PARAMETER stop <|endoftext|>
+PARAMETER stop Question:
+PARAMETER temperature 0

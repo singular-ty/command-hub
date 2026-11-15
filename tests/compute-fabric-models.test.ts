@@ -54,6 +54,7 @@ describe("declared roster", () => {
     expect(names).toEqual([
       "Mistral-7B",
       "Mixtral",
+      "moondream2",
       "LLaVA",
       "MiniCPM-V 4.5",
       "MiniCPM-o 2.6",
