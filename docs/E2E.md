@@ -38,13 +38,13 @@ Useful env:
 | --- | --- |
 | `/sigpod` | Active node id, reachability, CPU model / logical CPUs, present model names, and RunPod status match `GET /api/sigpod`. |
 | `/signalframe/compute` | Measured Frame heading; RunPod status from the snapshot; no invented "MESH ACTIVE"; empty job stays empty. |
-| `/nex` | Authenticated `POST /api/nex` with a unique marker completes through the live local model; the page shows that operator text, the model reply, route class, model name, and route / provenance ids. |
+| `/nex` | The page form, after the in-memory token field is filled, submits a unique marker through `POST /api/nex`; the transcript shows the operator text, a live local-model reply, route class, model name, and route / provenance ids. |
 | `/brain` | After pasting the token into the in-memory field, pool size, embedder id, and model mode match `GET /api/brain/runtime`. |
 | `/shdl` | After pasting the token, HAM-6 status / measured-axes count, embedder id, model mode, and lane ids match `GET /api/shdl`. Unmeasured axes stay "not measured". |
 | Auth | Unauthenticated `POST /api/nex`, `GET /api/brain/runtime`, `GET /api/shdl`, and `POST /api/sigpod` return **401** when the token is configured. |
 | `/glyphsnap` | Isolated `GLYPHSNAP_DATA_DIR` (never the operator dataset). Empty start; save writes strokes/PNGs whose SHA-256 matches `meta.json`; Identify uses the SIGIL2VEC fallback pack and the page says it is not trained on his drawings; Train refuses below the per-class minimum with counts. |
 
-`GET /api/sigpod`, `POST /api/sigpod` with `action=refresh` or `status`, and `GET /api/nex` remain unauthenticated status reads, as implemented on main. Mutating SigPod actions (`add_node`, `route`, `submit_job`, `record_artifact`) require the token and return 401 without it. The `/nex` page form does not attach a hub token; the e2e seeds a turn through the authenticated API and then checks what the page renders.
+`GET /api/sigpod`, `POST /api/sigpod` with `action=refresh` or `status`, and `GET /api/nex` remain unauthenticated status reads, as implemented on main. Mutating SigPod actions (`add_node`, `route`, `submit_job`, `record_artifact`) require the token and return 401 without it. The `/nex` page form attaches `HUB_API_TOKEN` from an in-memory field, the same way `/brain` does.
 
 ## Artifacts
 

@@ -1,6 +1,6 @@
 # NEX
 
-NEX is the operator-facing **agent identity layer**, not a model. It takes a request, assembles measured context, picks a GhostRelay route class, may call registered tools, completes through the routed model, and records a transcript plus provenance.
+NEX is the operator-facing **agent identity layer**, not a model. The `/nex` form attaches `Authorization: Bearer <HUB_API_TOKEN>` from an in-memory field (same pattern as `/brain`; the token is not persisted). It takes a request, assembles measured context, picks a GhostRelay route class, may call registered tools, completes through the routed model, and records a transcript plus provenance.
 
 Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
 

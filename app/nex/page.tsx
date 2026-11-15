@@ -20,18 +20,26 @@ export default function NexPage() {
   const [busy, setBusy] = useState(false)
   const [text, setText] = useState("")
   const [formMsg, setFormMsg] = useState<string | null>(null)
+  // HUB_API_TOKEN — held in memory only, same pattern as /brain. Never persisted.
+  const [token, setToken] = useState("")
+
+  const headers = useCallback((): Record<string, string> => {
+    const h: Record<string, string> = { "content-type": "application/json" }
+    if (token) h.Authorization = `Bearer ${token}`
+    return h
+  }, [token])
 
   const load = useCallback(async () => {
     setError(null)
     try {
-      const r = await fetch("/api/nex?limit=50", { cache: "no-store" })
+      const r = await fetch("/api/nex?limit=50", { cache: "no-store", headers: headers() })
       const data = (await r.json()) as { ok?: boolean; turns?: NexTurn[]; error?: string }
       if (!r.ok || data.ok === false) throw new Error(data.error || `http ${r.status}`)
       setTurns((data.turns ?? []).slice().reverse())
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     }
-  }, [])
+  }, [headers])
 
   useEffect(() => {
     void load()
@@ -45,7 +53,7 @@ export default function NexPage() {
     try {
       const r = await fetch("/api/nex", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: headers(),
         body: JSON.stringify({ action: "turn", text, privacy: "local-only" }),
       })
       const data = await r.json()
@@ -104,7 +112,16 @@ export default function NexPage() {
               onChange={(e) => setText(e.target.value)}
               placeholder="Ask NEX. Default privacy is local-only."
             />
-            <div className="mt-2 flex items-center gap-2">
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <input
+                type="password"
+                value={token}
+                onChange={(e) => setToken(e.target.value)}
+                placeholder="Hub API token"
+                autoComplete="off"
+                className="w-40 rounded border border-zinc-700 bg-black/60 px-2 py-1 text-xs text-zinc-200"
+                title="HUB_API_TOKEN — kept in memory for this tab only"
+              />
               <button type="submit" className="ghost-btn inline-flex items-center gap-1.5" disabled={busy || !text.trim()}>
                 <Send className="h-3.5 w-3.5" /> Send
               </button>
