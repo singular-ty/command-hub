@@ -12,12 +12,16 @@ test("/nex form sends a turn and shows a real model reply and route trace", asyn
   await page.goto("/nex")
   await expect(page.getByRole("heading", { name: /agent loop/i })).toBeVisible({ timeout: 45_000 })
   await fillHubToken(page)
-  await page.getByPlaceholder("Ask NEX. Default privacy is local-only.").fill(text)
+  const box = page.getByPlaceholder("Ask NEX. Default privacy is local-only.")
+  await box.click()
+  // fill() can set the DOM value without React onChange on this controlled textarea, which leaves Send disabled.
+  await box.pressSequentially(text, { delay: 5 })
+  await expect(page.getByRole("button", { name: /send/i })).toBeEnabled()
   await page.getByRole("button", { name: /send/i }).click()
-
-  await expect(page.getByText(marker, { exact: false })).toBeVisible({ timeout: 120_000 })
+  // The operator text stays in the textarea until the POST finishes; do not treat that as a transcript hit.
+  await expect(box).toHaveValue("", { timeout: 120_000 })
   const article = page.locator("article").filter({ hasText: marker })
-  await expect(article).toBeVisible()
+  await expect(article).toBeVisible({ timeout: 30_000 })
   await expect(article.getByText(/^NEX:/)).toBeVisible()
   const reply = (await article.locator("p").filter({ hasText: /^NEX:/ }).innerText()).replace(/^NEX:\s*/, "").trim()
   expect(reply.length, "model reply on the page was empty").toBeGreaterThan(0)

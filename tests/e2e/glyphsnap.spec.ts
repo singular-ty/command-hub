@@ -94,7 +94,7 @@ test("/glyphsnap empty start, save with SHA-256, fallback identify, train refuse
   // Save clears the canvas; identify on a fresh drawing with no captures pack (isolated dir).
   await page.getByRole("button", { name: "Identify" }).first().click()
   await drawStroke(page)
-  await page.locator("button.bg-cyan-600", { hasText: /^Identify$/ }).click()
+  await page.getByRole("button", { name: "Identify" }).nth(1).click()
   await expect(page.getByText(/printed procedural glyphs, not your drawings/i)).toBeVisible({ timeout: 120_000 })
   const identified = await pageText(page)
   expect(identified).toMatch(/printed procedural glyphs, not your drawings/i)
