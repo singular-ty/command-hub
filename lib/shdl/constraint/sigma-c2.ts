@@ -12,7 +12,8 @@
  *   R6 critical_action      GOVERNOR_MODE=gatekeeper (default) and the action kind/tool is critical
  *                           (forget/delete/purge/reset/override/… or kind admin|memory_write) → require_approval
  *   R7 passive_mode         BLACKFRAME_MODE=passive → require_approval for every action
- *   R8 fdce_containment     lane isolated by FDCE, or FDCE in HOLD → require_approval
+ *   R8 fdce_containment     lane held by FDCE (recheck failed), or global FDCE HOLD → require_approval
+ *                           (an ISOLATED lane is not gated here: FDCE freezes its write-back instead)
  *
  * Commander approval is a real queue: require_approval creates a pending request bound to a
  * SHA-256 hash of the action. Only an authenticated operator can approve it (API route), and an
@@ -51,7 +52,7 @@ export type PolicyResult = {
   mode: { governor: string; blackframe: string }
 }
 
-export type ContainmentView = { isolatedLanes: () => string[]; hold: () => boolean }
+export type ContainmentView = { heldLanes: () => string[]; hold: () => boolean }
 
 export type ApprovalRequest = {
   id: string
@@ -188,7 +189,7 @@ export class SigmaC2L {
     if (mode.blackframe === "passive") hits.push({ rule: "R7_passive_mode", effect: "require_approval", reason: "BLACKFRAME_MODE=passive" })
     const c = this.opts.containment
     if (c?.hold()) hits.push({ rule: "R8_fdce_containment", effect: "require_approval", reason: "fdce_hold" })
-    else if (c?.isolatedLanes().includes(lane.id)) hits.push({ rule: "R8_fdce_containment", effect: "require_approval", reason: `fdce_isolated:${lane.id}` })
+    else if (c?.heldLanes().includes(lane.id)) hits.push({ rule: "R8_fdce_containment", effect: "require_approval", reason: `fdce_held:${lane.id}` })
     return hits
   }
 

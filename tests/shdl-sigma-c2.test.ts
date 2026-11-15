@@ -67,11 +67,11 @@ describe("ΣC²-L rules", () => {
     expect(mk({}, { governor: "autonomy", blackframe: "autonomy" }).s.evaluate({ kind: "admin", lane: "build", tool: "brain.teach" }).decision).toBe("allow")
     expect(mk({}, { governor: "autonomy", blackframe: "passive" }).s.evaluate(ask("build")).decision).toBe("require_approval")
   })
-  it("R8 FDCE isolation / hold → require_approval", () => {
-    const iso = mk({ containment: { isolatedLanes: () => ["defense"], hold: () => false } }).s
-    expect(iso.evaluate(ask("defense")).hits.map((h) => h.reason)).toContain("fdce_isolated:defense")
+  it("R8 FDCE held lane / global hold → require_approval", () => {
+    const iso = mk({ containment: { heldLanes: () => ["defense"], hold: () => false } }).s
+    expect(iso.evaluate(ask("defense")).hits.map((h) => h.reason)).toContain("fdce_held:defense")
     expect(iso.evaluate(ask("build")).decision).toBe("allow")
-    const hold = mk({ containment: { isolatedLanes: () => [], hold: () => true } }).s
+    const hold = mk({ containment: { heldLanes: () => [], hold: () => true } }).s
     expect(hold.evaluate(ask("build")).decision).toBe("require_approval")
   })
   it("isCritical + actionHash are deterministic", () => {
