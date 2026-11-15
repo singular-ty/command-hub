@@ -25,7 +25,7 @@ artifact upload ─▶ hashed original (compute-fabric artifact) ─▶ parse/no
 | Anomalies (robust MAD z ≥ 3.5; plain z-score fallback, labeled) | `dsp.ts detectOutliers` | **TESTED** | flags pcap inter-arrival gaps, USGS `mag`, log rate |
 | Event store + WhisperMesh summary (`postTeamMessage`, channel `system`) | `lib/echopulse/events.ts` | **TESTED** | bus messages hold metadata only; the full event stays in the local store |
 | API `/api/echopulse` (fail-closed `requireHubAuth`) | `app/api/echopulse/route.ts` | **TESTED** | route test: 401 without a token; WAV upload → artifact + event |
-| Console `/echopulse` | `app/echopulse/page.tsx` | **BUILT** | type-checks; not exercised in a browser in this PR |
+| Console `/echopulse` | `app/echopulse/page.tsx` | **TESTED** (browser) | `tests/e2e/echopulse-kepler.spec.ts`: headless Chromium uploads `dtmf9.wav`, panel shows `dtmf:9`, the SHA-256 and `confidence: not computed`; API cross-checked |
 | Live SDR capture | — | **MISSING / UNTESTED** | see below |
 | tshark / dissector-level decode | — | **MISSING** | only port-table application labels (`well-known-port-table`) |
 | Modulation recognition | — | **MISSING** | needs a labeled corpus; no classifier ships, so no confidence is shown |
@@ -54,5 +54,5 @@ Tests: `echopulse-dsp` (12), `echopulse-ingest` (15), `echopulse-pipeline` (9), 
 | Live SDR capture (RTL-SDR, HackRF, USRP) | No radio is attached to this box | SoapySDR plus a device driver on a node, a capture adapter that writes SigMF (data + meta with `core:datetime`, `core:frequency`, `core:sample_rate`) into this pipeline, and a known transmitter or beacon to check against |
 | Location for RF captures | Public captures have no `core:geolocation` | A capture node that records its own GNSS fix into SigMF |
 | Protocol dissection beyond port labels | No tshark on the hub path | tshark on the node, plus parity tests against Wireshark's own dissection of the same captures |
-| `/echopulse` UI in a browser | Not run in a browser for this PR | Start the private build, sign in with a hub token, upload the fixtures, and check the map, panel and timeline |
+| Map layer for located events in a browser | Fixtures uploaded in e2e carry no coordinates; also MapLibre basemap/points did not paint in headless Chromium: the hub CSP `worker-src 'self'` blocks MapLibre's blob worker (pre-existing; affects the legacy Kepler page too, CSP not changed here). The surface still reports the computed point count (89 PTS). | Upload a located artifact (USGS CSV) in e2e and allow MapLibre's worker in the CSP (`worker-src 'self' blob:`), an operator security decision |
 | Live hub on :3000 | The running :3000 instance serves the public tree, not this private branch | Deploy the private main build |
