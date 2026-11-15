@@ -4,7 +4,7 @@ export const runtime = "nodejs"
 import { NextResponse } from "next/server"
 import { requireHubAuth } from "@/lib/security/api-auth"
 import { HOLD, ROUTE_CLASSES, ghostRelayHttpComplete, ghostRelayRoute, ghostRelaySnapshot } from "@/lib/ghostrelay"
-import type { RouteClass } from "@/lib/ghostrelay"
+import type { HttpAdapterKind, RouteClass } from "@/lib/ghostrelay"
 import type { ModelCapability, PrivacyPolicy } from "@/lib/compute-fabric/types"
 
 /**
@@ -60,13 +60,13 @@ export async function POST(req: Request) {
     const denied = requireHubAuth(req, { surface: "ghostrelay:complete", requireInSecureMode: true })
     if (denied) return denied
     const provider = typeof body.provider === "string" ? body.provider : ""
-    const allowed = new Set(["groq", "anthropic", "openrouter", "openai", "openai-compatible"])
+    const allowed = new Set(["groq", "anthropic", "openrouter", "openai", "openai-compatible", "xai", "venice"])
     if (!allowed.has(provider)) {
-      return NextResponse.json({ ok: false, error: "provider must be groq, anthropic, openrouter, openai, or openai-compatible", hold: HOLD, lattice_sync: false }, { status: 400 })
+      return NextResponse.json({ ok: false, error: "provider must be groq, anthropic, openrouter, openai, openai-compatible, xai, or venice", hold: HOLD, lattice_sync: false }, { status: 400 })
     }
     const privacy: PrivacyPolicy = body.privacy === "remote-ok" ? "remote-ok" : "local-only"
     const result = await ghostRelayHttpComplete({
-      provider: provider as "groq" | "anthropic" | "openrouter" | "openai" | "openai-compatible",
+      provider: provider as HttpAdapterKind,
       messages: Array.isArray(body.messages) ? (body.messages as { role: "system" | "user" | "assistant"; content: string }[]) : [],
       model: typeof body.model === "string" ? body.model : undefined,
       privacy,

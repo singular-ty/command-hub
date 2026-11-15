@@ -11,7 +11,7 @@ import type { ProbeHooks } from "@/lib/compute-fabric/probe"
 import { hasPrivateTag, isPrivateLocked } from "./classes"
 import type { GhostRelayRouteRequest, RouteClass } from "./types"
 
-export type HttpAdapterKind = "groq" | "anthropic" | "openrouter" | "openai-compatible" | "openai"
+export type HttpAdapterKind = "groq" | "anthropic" | "openrouter" | "openai-compatible" | "openai" | "xai" | "venice"
 
 export interface GhostRelayHttpRequest {
   provider: HttpAdapterKind
@@ -57,6 +57,18 @@ const DEFAULTS: Record<HttpAdapterKind, { urlEnv: string[]; keyEnv: string[]; de
     urlEnv: ["OPENAI_BASE_URL"],
     keyEnv: ["OPENAI_API_KEY"],
     defaultBase: "https://api.openai.com/v1",
+    path: "/chat/completions",
+  },
+  xai: {
+    urlEnv: ["XAI_BASE_URL"],
+    keyEnv: ["XAI_API_KEY"],
+    defaultBase: "https://api.x.ai/v1",
+    path: "/chat/completions",
+  },
+  venice: {
+    urlEnv: ["VENICE_API_URL"],
+    keyEnv: ["VENICE_API_KEY"],
+    defaultBase: "https://api.venice.ai/api/v1",
     path: "/chat/completions",
   },
   "openai-compatible": {
@@ -180,6 +192,8 @@ export async function ghostRelayHttpComplete(
     (req.provider === "groq" ? envOf(hooks).GROQ_OPS_MODEL?.trim() : undefined) ||
     (req.provider === "anthropic" ? envOf(hooks).ANTHROPIC_MODEL?.trim() : undefined) ||
     (req.provider === "openrouter" ? envOf(hooks).OPENROUTER_MODEL?.trim() : undefined) ||
+    (req.provider === "xai" ? envOf(hooks).XAI_OPS_MODEL?.trim() : undefined) ||
+    (req.provider === "venice" ? envOf(hooks).VENICE_OPS_MODEL?.trim() : undefined) ||
     (req.provider === "openai" || req.provider === "openai-compatible"
       ? envOf(hooks).OPENAI_OPS_MODEL?.trim() || envOf(hooks).COMPUTE_OPENAI_MODEL?.trim()
       : undefined) ||
