@@ -74,3 +74,18 @@ Run: `npm run test:e2e` against a live hub on this box (`next dev` at 127.0.0.1:
 | 2026-11-15 03:10 | `/glyphsnap` | Page not present on private main (404); spec skips rather than inventing assertions | 1 skipped `tests/e2e/glyphsnap.spec.ts` | DESIGNED (page not on main) | Add real-data assertions when `/glyphsnap` lands |
 | 2026-11-15 03:10 | E2E suite | `npm run test:e2e` (headless Chromium) | 9 passed, 1 skipped, 0 failed — 10 tests, 13.4s Playwright (29s including hub start + Ollama pre-warm) | TESTED on this box | GitHub Actions CI has no local Ollama; e2e is not in the required CI job |
 | 2026-11-15 03:10 | Typecheck (branch) | `tsc --noEmit` | Same 5 pre-existing errors; 0 new | Known pre-existing | Dedicated fix branch |
+
+## EchoPulse + Kepler Engine + Tumbleweed — 2026-11-15 03:45 America/New_York (`feature/echopulse-kepler`)
+
+| Date (America/New_York) | Surface | Case | Result | Real vs designed | Further validation needs |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-15 03:45 | EchoPulse DSP | FFT/Welch/peaks/bands/outliers on labeled TEST SIGNALs | 12/12 `tests/echopulse-dsp.test.ts` | TESTED | — |
+| 2026-11-15 03:45 | EchoPulse ingest | Public Wireshark captures, Commons WAV, CAMRAS SigMF, USGS CSV, loghub Apache; hashes re-verified | 15/15 `tests/echopulse-ingest.test.ts` | TESTED on public samples | — |
+| 2026-11-15 03:45 | EchoPulse pipeline | DTMF 9 → `dtmf:9` by rule; 2600 Hz TEST SIGNAL not labeled; SigMF frequency from metadata; data-column locations only; bus summaries | 9/9 `tests/echopulse-pipeline.test.ts` | TESTED | Live SDR (hardware) |
+| 2026-11-15 03:45 | EchoPulse vs scipy | DTMF peaks within 0.5 Hz; SLIM top-3 within 1 bin | 2/2 `tests/echopulse-parity.test.ts` | TESTED | — |
+| 2026-11-15 03:45 | Kepler ingest / extract / graph | Validation errors; rules; grounded LLM (injected); entity/edge tables; gazetteer; IndexedDB (fake-indexeddb); store; hand-off | 4 + 15 + 7 = 26/26 | TESTED | — |
+| 2026-11-15 03:45 | Kepler live Ollama | qwen2.5:0.5b grounded extraction (3 kept, 0 dropped) + AXIOS job end-to-end | 2/2 `tests/kepler-engine-live-ollama.test.ts` | TESTED on this box | Larger local model for quality |
+| 2026-11-15 03:45 | Routes | 401 without token; WAV upload → artifact + event; build/save/hand-off; Tumbleweed load (685 entities, DOCUMENTED stated edges, CORRELATED candidates) | 6/6 `tests/echopulse-kepler-routes.test.ts` | TESTED | — |
+| 2026-11-15 03:45 | Browser e2e | Headless Chromium: `/echopulse` WAV upload shows `dtmf:9` + SHA-256; Kepler engine loads Tumbleweed (685 entities, 633 relationships), caches in IndexedDB, cache survives reload | 2/2 `tests/e2e/echopulse-kepler.spec.ts` | TESTED | Map paint blocked by existing CSP (see BUILD_LOG) |
+| 2026-11-15 03:45 | Full suite (branch) | `vitest run` | 446 passed, 1 failed, 3 skipped (73 files). The failure was `shdl-integration` live Ollama timing out at 120 s under full-suite load; re-run alone: 10/10 passed | No new failures | — |
+| 2026-11-15 03:45 | Typecheck (branch) | `tsc --noEmit` | Same 5 pre-existing errors; 0 new | Known pre-existing | Dedicated fix branch |
