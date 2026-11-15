@@ -147,3 +147,38 @@ Branch: `test/e2e-pages` off private main (`de650c8`, after PR #8).
 - `/glyphsnap` is not on main; the spec skips on 404 and does not touch in-flight glyphsnap files. `fix/real-data-sweep` and `feature/echopulse-kepler` files were not edited.
 - Latest run on this box: **9 passed, 1 skipped, 0 failed**. A live NEX turn produced a non-empty local-model reply and a `routed_local` trace that the `/nex` page rendered. `/sigpod` showed probed `hub-local` values matching the API (including present models).
 - `tsc --noEmit`: same 5 pre-existing errors, 0 new. E2E is not added to the required GitHub Actions job (no Ollama there).
+
+## 2026-11-15 03:45 America/New_York — EchoPulse + Kepler Intelligence Engine + Operation Tumbleweed corpus
+
+Branch: `feature/echopulse-kepler`, rebased onto private main `f314198` (after PRs #8–#10). Credit: Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+
+### Built
+
+- **EchoPulse** (`lib/echopulse`, `/api/echopulse`, `/echopulse`; see `docs/ECHOPULSE.md`).
+  - Ingests pcap/pcapng, WAV, SigMF/raw IQ, telemetry CSV/JSON and logs.
+  - DSP features and robust-MAD anomalies, all OBSERVED. Confidence is null unless computed.
+  - Location comes only from the artifact itself.
+  - The original is stored as a hashed compute-fabric artifact. Events go to the local store, with a metadata-only summary on the existing WhisperMesh team bus (used as-is).
+- **Kepler Intelligence Engine** (`lib/kepler-engine`, `/api/kepler-engine`, `/intelligence/kepler/engine`; see `docs/KEPLER_ENGINE.md`).
+  - Validated CSV/GeoJSON/JSON ingest.
+  - Rules extraction, plus optional grounded local-Ollama extraction labeled INFERRED.
+  - Normalize/dedupe, then relationships: DOCUMENTED stated edges and CORRELATED candidates.
+  - Offline GeoNames gazetteer; countries and states are never placed.
+  - Server store plus IndexedDB cache.
+  - Hand-off to AXIOS/Heimdall as compute-fabric jobs, with output stored as INFERRED.
+  - Rendering uses the existing `KeplerModule`.
+- **Operation Tumbleweed** (`data/tumbleweed`, `scripts/tumbleweed`, `docs/TUMBLEWEED_DOSSIER.md`).
+  - `operation-tumbleweed.csv` was **not found** anywhere. The corpus was built from the original website (34 pages with text, 12 empty stubs), 28 research documents and 59 vault conversations.
+  - Result: 685 entities, all DOCUMENTED / unverified; 133 stated edges; 500 of 16 796 co-mention candidates; 89 places located.
+  - Raw text stays on the box. 31 credential-looking lines were dropped.
+  - Patent registry check: 82 of 90 cited numbers exist, 8 do not. Several of the most-cited numbers resolve to unrelated inventions (table in the dossier).
+- **Module map**: `docs/progress/HUB_MODULE_MAP.md` has 28 rows: 17 TESTED, 7 BUILT, 1 STUB, 2 MISSING, 1 SUPERSEDED. Its LIVE column refers to the :3000 instance, which serves the public tree.
+
+### Untestable / further validation
+
+1. **Live SDR capture**: there is no radio on this box. It needs a SoapySDR device, a capture adapter writing SigMF, and a known beacon.
+2. **RF geolocation**: public captures carry no `core:geolocation`. It needs a capture node that records a GNSS fix.
+3. **Protocol dissection**: only port-table labels exist so far. It needs tshark on a node plus parity tests against Wireshark.
+4. **Visible map paint in a browser**: the existing CSP `worker-src 'self'` blocks MapLibre's blob worker (pre-existing, not changed here). Allowing `blob:` workers is an operator decision.
+5. **Data-Dumps_OperationTumbleweed** (about 6 MB) is not yet ingested.
+6. **Patent number vs claimed subject**: matching each against its claim needs per-citation review.

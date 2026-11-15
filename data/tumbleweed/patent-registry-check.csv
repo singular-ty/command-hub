@@ -1,0 +1,91 @@
+entity_id,patent_as_cited,registry_number_tried,url,http_status,result,registry_title,checked_at_utc
+patent:us5981795,US5981795,US5981795,https://patents.google.com/patent/US5981795/en,200,found,Method for the N-denitration of N-nitro-dinitroaniline in a homogeneous phase,2026-11-15T08:07:17Z
+patent:us10829835,US10829835,US10829835,https://patents.google.com/patent/US10829835/en,200,found,Method for the treatment of an object contaminated with metallic particles,2026-11-15T08:07:18Z
+patent:us9123456,US9123456,US9123456,https://patents.google.com/patent/US9123456/en,200,found,"High frequency cable, high frequency coil and method for manufacturing high frequency cable",2026-11-15T08:07:20Z
+patent:us6986874,US6986874,US6986874,https://patents.google.com/patent/US6986874/en,200,found,Method and apparatus for the production of nitrogen trifluoride,2026-11-15T08:07:21Z
+patent:us9912849,US9912849,US9912849,https://patents.google.com/patent/US9912849/en,200,found,Mobile device and optical imaging lens thereof,2026-11-15T08:07:23Z
+patent:us10256732,US10256732,US10256732B2,https://patents.google.com/patent/US10256732B2/en,200,found,Power conversion system and method of operating the same,2026-11-15T08:07:25Z
+patent:us7654311,US7654311,US7654311B2,https://patents.google.com/patent/US7654311B2/en,200,found,Thermal management of systems having localized regions of elevated heat flux,2026-11-15T08:07:28Z
+patent:us7689261,US7689261,US7689261,https://patents.google.com/patent/US7689261/en,200,found,Cardiac display methods and apparatus,2026-11-15T08:07:30Z
+patent:us10987634,US10987634,US10987634,https://patents.google.com/patent/US10987634/en,200,found,Method and device for flushing diffusiophoretic water filter,2026-11-15T08:07:31Z
+patent:us12345678,US12345678,US12345678,https://patents.google.com/patent/US12345678/en,404,not-found,,2026-11-15T08:07:36Z
+patent:us10923948,US10923948,US10923948,https://patents.google.com/patent/US10923948/en,200,found,Method and apparatus for electrical load control network,2026-11-15T08:07:38Z
+patent:us9023456,US9023456,US9023456B2,https://patents.google.com/patent/US9023456B2/en,200,found,Profiled wire screen for process flow and other applications,2026-11-15T08:07:41Z
+patent:us8654321,US8654321,US8654321,https://patents.google.com/patent/US8654321/en,200,found,Testing of optical cable using optical time domain reflectometry,2026-11-15T08:07:42Z
+patent:us9999999,US9999999,US9999999B2,https://patents.google.com/patent/US9999999B2/en,200,found,Injector for plastic material injection molding apparatus,2026-11-15T08:07:45Z
+patent:us11012345,US11012345,US11012345,https://patents.google.com/patent/US11012345/en,200,found,"Data transmission method, device, and system",2026-11-15T08:07:47Z
+patent:us20080267665a1,US20080267665A1,US20080267665A1,https://patents.google.com/patent/US20080267665A1/en,200,found,Optical device,2026-11-15T08:07:48Z
+patent:us10876321,US10876321,US10876321B1,https://patents.google.com/patent/US10876321B1/en,200,found,Locks configured to deter cylinder removal,2026-11-15T08:07:52Z
+patent:us4877027,US4877027,US4877027,https://patents.google.com/patent/US4877027/en,200,found,Hearing system,2026-11-15T08:07:54Z
+patent:us7876123,US7876123,US7876123,https://patents.google.com/patent/US7876123/en,200,found,High speed multiple memory interface I/O cell,2026-11-15T08:07:55Z
+patent:us8543210,US8543210,US8543210,https://patents.google.com/patent/US8543210/en,200,found,Device and implantation system for electrical stimulation of biological systems,2026-11-15T08:07:57Z
+patent:us9876543,US9876543,US9876543,https://patents.google.com/patent/US9876543/en,200,found,Systems and methods for channel state information exchange,2026-11-15T08:07:58Z
+patent:us10234567,US10234567,US10234567,https://patents.google.com/patent/US10234567/en,200,found,"Location awareness apparatus, vehicle having the same and method for controlling the apparatus",2026-11-15T08:08:00Z
+patent:us3629521,US3629521,US3629521,https://patents.google.com/patent/US3629521/en,200,found,Hearing systems,2026-11-15T08:08:01Z
+patent:us20305678,US20305678,US20305678,https://patents.google.com/patent/US20305678/en,404,not-found,,2026-11-15T08:08:07Z
+patent:us20130011834a1,US20130011834A1,US20130011834A1,https://patents.google.com/patent/US20130011834A1/en,200,found,Mean dna copy number of chromosomal regions is of prognostic significance in cancer,2026-11-15T08:08:08Z
+patent:us5159703,US5159703,US5159703,https://patents.google.com/patent/US5159703/en,200,found,Silent subliminal presentation system,2026-11-15T08:08:09Z
+patent:us8765432,US8765432,US8765432,https://patents.google.com/patent/US8765432/en,200,found,Targeted drug phosphorylcholine polymer conjugates,2026-11-15T08:08:11Z
+patent:us7782332,US7782332,US7782332,https://patents.google.com/patent/US7782332/en,200,found,Image displaying device,2026-11-15T08:08:13Z
+patent:us60881744,US60881744,US60881744,https://patents.google.com/patent/US60881744/en,404,not-found,,2026-11-15T08:08:18Z
+patent:us6587729,US6587729,US6587729,https://patents.google.com/patent/US6587729/en,200,found,Apparatus for audibly communicating speech using the radio frequency hearing effect,2026-11-15T08:08:19Z
+patent:us7654321,US7654321,US7654321,https://patents.google.com/patent/US7654321/en,200,found,Formation fluid sampling apparatus and methods,2026-11-15T08:08:21Z
+patent:us5123899,US5123899,US5123899A,https://patents.google.com/patent/US5123899A/en,200,found,Method and system for altering consciousness,2026-11-15T08:08:26Z
+patent:us4717343,US4717343,US4717343A,https://patents.google.com/patent/US4717343A/en,200,found,Method of changing a person's behavior,2026-11-15T08:08:32Z
+patent:us5356368,US5356368,US5356368,https://patents.google.com/patent/US5356368/en,200,found,Method of and apparatus for inducing desired states of consciousness,2026-11-15T08:08:33Z
+patent:us5507291,US5507291,US5507291A,https://patents.google.com/patent/US5507291A/en,200,found,Method and an associated apparatus for remotely determining information as to person's emotional state,2026-11-15T08:08:39Z
+patent:us5784124,US5784124,US5784124,https://patents.google.com/patent/US5784124/en,200,found,Supraliminal method of education with particular application behavior modification,2026-11-15T08:08:40Z
+patent:us6506148,US6506148,US6506148B2,https://patents.google.com/patent/US6506148B2/en,200,found,Nervous system manipulation by electromagnetic fields from monitors,2026-11-15T08:08:43Z
+patent:us6091994,US6091994,US6091994A,https://patents.google.com/patent/US6091994A/en,200,found,Pulsative manipulation of nervous systems,2026-11-15T08:08:49Z
+patent:us20060145019a1,US20060145019A1,US20060145019A1,https://patents.google.com/patent/US20060145019A1/en,200,found,Triangular spacecraft,2026-11-15T08:08:50Z
+patent:us10144532b2,US10144532B2,US10144532B2,https://patents.google.com/patent/US10144532B2/en,200,found,Craft using an inertial mass reduction device,2026-11-15T08:14:05Z
+patent:us10345678,US10345678,US10345678B2,https://patents.google.com/patent/US10345678B2/en,200,found,Sum frequency generator in the microwave domain for quantum communication and computation applications,2026-11-15T08:08:54Z
+patent:us20050026333a1,US20050026333A1,US20050026333A1,https://patents.google.com/patent/US20050026333A1/en,200,found,Method of fabricating an ultra-narrow channel semiconductor device,2026-11-15T08:08:56Z
+patent:us20060168937a1,US20060168937A1,US20060168937A1,https://patents.google.com/patent/US20060168937A1/en,200,found,Magnetic monopole spacecraft,2026-11-15T08:14:11Z
+patent:us20060180473a1,US20060180473A1,US20060180473A1,https://patents.google.com/patent/US20060180473A1/en,200,found,Water energy generator,2026-11-15T08:08:59Z
+patent:us20170369970a1,US20170369970A1,US20170369970A1,https://patents.google.com/patent/US20170369970A1/en,200,found,High-entropy superalloy,2026-11-15T08:14:18Z
+patent:us20230298765a1,US20230298765A1,US20230298765A1,https://patents.google.com/patent/US20230298765A1/en,200,found,Computer-implemented process for predicting health risk in real-time,2026-11-15T08:09:02Z
+patent:us10123456,US10123456,US10123456,https://patents.google.com/patent/US10123456/en,200,found,Phase change material heat sink using additive manufacturing and method,2026-11-15T08:09:03Z
+patent:us11070532,US11070532,US11070532,https://patents.google.com/patent/US11070532/en,200,found,Methods for communicating data utilizing sessionless dynamic encryption,2026-11-15T08:09:05Z
+patent:us20190278549a1,US20190278549A1,US20190278549A1,https://patents.google.com/patent/US20190278549A1/en,200,found,Information processing apparatus and method of controlling the same,2026-11-15T08:09:06Z
+patent:us10364267,US10364267,US10364267,https://patents.google.com/patent/US10364267/en,200,found,Deuterated bile acid derivatives as FXR/TGR5 agonists and methods of use thereof,2026-11-15T08:09:08Z
+patent:us10513353b2,US10513353B2,US10513353B2,https://patents.google.com/patent/US10513353B2/en,200,found,Segmented current magnetic field propulsion system,2026-11-15T08:09:09Z
+patent:us20120256377a1,US20120256377A1,US20120256377A1,https://patents.google.com/patent/US20120256377A1/en,200,found,Methods for  playing games,2026-11-15T08:14:24Z
+patent:us20190119982a1,US20190119982A1,US20190119982A1,https://patents.google.com/patent/US20190119982A1/en,200,found,Apparatus and method for extending door brake lifespan,2026-11-15T08:09:12Z
+patent:us9543210,US9543210,US9543210,https://patents.google.com/patent/US9543210/en,200,found,Forming crown active regions for FinFETs,2026-11-15T08:09:14Z
+patent:us9765432,US9765432,US9765432,https://patents.google.com/patent/US9765432/en,200,found,Dual-direction chemical delivery system for ALD/CVD chambers,2026-11-15T08:09:16Z
+patent:us10391526,US10391526,US10391526,https://patents.google.com/patent/US10391526/en,200,found,Electrostatic chuck cleaning fixture,2026-11-15T08:09:17Z
+patent:us10472702b2,US10472702B2,US10472702B2,https://patents.google.com/patent/US10472702B2/en,200,found,High-entropy superalloy,2026-11-15T08:09:18Z
+patent:us10529532,US10529532,US10529532,https://patents.google.com/patent/US10529532/en,200,found,Ion source and ion implantation apparatus,2026-11-15T08:09:20Z
+patent:us10959674,US10959674,US10959674,https://patents.google.com/patent/US10959674/en,200,found,"Communication devices, methods, and systems",2026-11-15T08:09:21Z
+patent:us11234567,US11234567,US11234567B2,https://patents.google.com/patent/US11234567B2/en,200,found,Vacuum cleaner tool having a rotatable duct for moving between a use position and storage position on a vacuum cleaner,2026-11-15T08:09:25Z
+patent:us12043587,US12043587,US12043587,https://patents.google.com/patent/US12043587/en,200,found,"Simultaneous dehydration, oligomerization, and cracking of C2-C5 alcohols",2026-11-15T08:09:26Z
+patent:us15678910,US15678910,US15678910,https://patents.google.com/patent/US15678910/en,404,not-found,,2026-11-15T08:09:31Z
+patent:us20030197093a1,US20030197093A1,US20030197093A1,https://patents.google.com/patent/US20030197093A1/en,200,found,Magnetic vortex wormhole generator,2026-11-15T08:14:31Z
+patent:us20040200925a1,US20040200925A1,US20040200925A1,https://patents.google.com/patent/US20040200925A1/en,200,found,Cavitating oil hyperspace energy generator,2026-11-15T08:09:34Z
+patent:us20050236478a1,US20050236478A1,US20050236478A1,https://patents.google.com/patent/US20050236478A1/en,200,found,Port and cargo security,2026-11-15T08:09:36Z
+patent:us20070285325a1,US20070285325A1,US20070285325A1,https://patents.google.com/patent/US20070285325A1/en,200,found,Chi energy amplifier,2026-11-15T08:09:37Z
+patent:us20180012345a1,US20180012345A1,US20180012345A1,https://patents.google.com/patent/US20180012345A1/en,200,found,Maturity determination device and maturity determination method,2026-11-15T08:09:38Z
+patent:us20230567,US20230567,US20230567,https://patents.google.com/patent/US20230567/en,404,not-found,,2026-11-15T08:14:37Z
+patent:us20230567890a1,US20230567890A1,US20230567890A1,https://patents.google.com/patent/US20230567890A1/en,404,not-found,,2026-11-15T08:09:45Z
+patent:us3792081,US3792081,US3792081A,https://patents.google.com/patent/US3792081A/en,200,found,Esters of hydantoic acid,2026-11-15T08:09:51Z
+patent:us3951134,US3951134,US3951134,https://patents.google.com/patent/US3951134/en,200,found,Apparatus and method for remotely monitoring and altering brain waves,2026-11-15T08:09:52Z
+patent:us4515732,US4515732,US4515732,https://patents.google.com/patent/US4515732/en,200,found,Conversion of acetonitrile to glycolonitrile and/or glycolamide,2026-11-15T08:09:53Z
+patent:us6470214,US6470214,US6470214B1,https://patents.google.com/patent/US6470214B1/en,200,found,Method and device for implementing the radio frequency hearing effect,2026-11-15T08:09:58Z
+patent:us6543210,US6543210,US6543210,https://patents.google.com/patent/US6543210/en,200,found,Cutting machine with improved cutting mechanism,2026-11-15T08:09:59Z
+patent:us6580310b2,US6580310B2,US6580310B2,https://patents.google.com/patent/US6580310B2/en,200,found,Double flux quantum superconductor driver,2026-11-15T08:10:01Z
+patent:us7332189,US7332189,US7332189,https://patents.google.com/patent/US7332189/en,200,found,Process and apparatus for forming a wave chip product,2026-11-15T08:10:02Z
+patent:us7458792,US7458792,US7458792,https://patents.google.com/patent/US7458792/en,200,found,Sintered metal rotor of a rotary piston pump,2026-11-15T08:10:04Z
+patent:us7704448,US7704448,US7704448,https://patents.google.com/patent/US7704448/en,200,found,High temperature-resistant niobium wire,2026-11-15T08:10:05Z
+patent:us7749554,US7749554,US7749554,https://patents.google.com/patent/US7749554/en,200,found,Method for coating stents,2026-11-15T08:10:07Z
+patent:us7987654,US7987654,US7987654,https://patents.google.com/patent/US7987654/en,200,found,"Methods and systems for shipping, packaging and/or displaying kayaks and other sporting goods",2026-11-15T08:10:08Z
+patent:us8124065,US8124065,US8124065B2,https://patents.google.com/patent/US8124065B2/en,200,found,Cytokine Protein Family,2026-11-15T08:10:11Z
+patent:us8320651,US8320651,US8320651,https://patents.google.com/patent/US8320651/en,200,found,Image reporting method and system,2026-11-15T08:10:13Z
+patent:us8741688,US8741688,US8741688,https://patents.google.com/patent/US8741688/en,200,found,Methods of forming a metal chalcogenide material,2026-11-15T08:10:14Z
+patent:us87654321,US87654321,US87654321,https://patents.google.com/patent/US87654321/en,404,not-found,,2026-11-15T08:10:20Z
+patent:us8960347,US8960347,US8960347,https://patents.google.com/patent/US8960347/en,200,found,Modular snorkel system for off-road vehicles,2026-11-15T08:10:21Z
+patent:us8987654,US8987654,US8987654,https://patents.google.com/patent/US8987654/en,404,not-found,,2026-11-15T08:10:26Z
+patent:us9112138,US9112138,US9112138,https://patents.google.com/patent/US9112138/en,200,found,Methods of forming resistive memory elements,2026-11-15T08:10:28Z
+patent:us9212168,US9212168,US9212168,https://patents.google.com/patent/US9212168/en,200,found,Hepatitis C virus inhibitors,2026-11-15T08:10:29Z
+patent:us9352416b2,US9352416B2,US9352416B2,https://patents.google.com/patent/US9352416B2/en,200,found,"Niobium based superconducting radio frequency(SCRF) cavities comprising niobium components joined by laser welding, method and apparatus for manufacturing such cavities",2026-11-15T08:14:44Z
+patent:us9882163,US9882163,US9882163,https://patents.google.com/patent/US9882163/en,200,found,Display device having a groove that partially accommodates sealing material and manufacturing method thereof,2026-11-15T08:10:32Z

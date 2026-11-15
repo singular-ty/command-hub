@@ -1,0 +1,634 @@
+from_id,from_name,to_id,to_name,relationship,evidence_class,status,supporting_records,method
+organization:raytheon,Raytheon Technologies,program:operation-tumbleweed,Operation Tumbleweed,mentions,DOCUMENTED,stated,2,record-subject
+organization:raytheon,Raytheon Technologies,organization:department-of-defense,Department of Defense,mentions,DOCUMENTED,stated,2,record-subject
+organization:raytheon,Raytheon Technologies,organization:national-aeronautics-and-space-administration,National Aeronautics and Space Administration,mentions,DOCUMENTED,stated,2,record-subject
+organization:aecom,AECOM,program:operation-tumbleweed,Operation Tumbleweed,mentions,DOCUMENTED,stated,1,record-subject
+organization:aecom,AECOM,organization:department-of-defense,Department of Defense,mentions,DOCUMENTED,stated,1,record-subject
+organization:bechtel,Bechtel Corporation,program:operation-tumbleweed,Operation Tumbleweed,mentions,DOCUMENTED,stated,1,record-subject
+organization:bechtel,Bechtel Corporation,organization:department-of-defense,Department of Defense,mentions,DOCUMENTED,stated,1,record-subject
+organization:bechtel,Bechtel Corporation,organization:lockheed-martin,Lockheed Martin,mentions,DOCUMENTED,stated,1,record-subject
+organization:bechtel,Bechtel Corporation,organization:raytheon,Raytheon Technologies,mentions,DOCUMENTED,stated,1,record-subject
+organization:bechtel,Bechtel Corporation,organization:northrop-grumman,Northrop Grumman,mentions,DOCUMENTED,stated,1,record-subject
+organization:bechtel,Bechtel Corporation,organization:advanced-construction,Advanced Construction Inc.,mentions,DOCUMENTED,stated,1,record-subject
+organization:bechtel,Bechtel Corporation,technology:stealth,stealth,mentions,DOCUMENTED,stated,1,record-subject
+organization:bechtel,Bechtel Corporation,location:delaware,Delaware,mentions,DOCUMENTED,stated,1,record-subject
+organization:bechtel,Bechtel Corporation,location:panama,Panama,mentions,DOCUMENTED,stated,1,record-subject
+organization:bechtel,Bechtel Corporation,location:british-virgin-islands,British Virgin Islands,mentions,DOCUMENTED,stated,1,record-subject
+organization:bechtel,Bechtel Corporation,location:switzerland,Switzerland,mentions,DOCUMENTED,stated,1,record-subject
+organization:boeing,Boeing,program:operation-tumbleweed,Operation Tumbleweed,mentions,DOCUMENTED,stated,1,record-subject
+organization:boeing,Boeing,organization:lockheed-martin,Lockheed Martin,mentions,DOCUMENTED,stated,1,record-subject
+organization:boeing,Boeing,organization:national-aeronautics-and-space-administration,National Aeronautics and Space Administration,mentions,DOCUMENTED,stated,1,record-subject
+organization:department-of-energy,Department of Energy,program:operation-tumbleweed,Operation Tumbleweed,mentions,DOCUMENTED,stated,1,record-subject
+organization:department-of-energy,Department of Energy,location:delaware,Delaware,mentions,DOCUMENTED,stated,1,record-subject
+organization:department-of-energy,Department of Energy,location:panama,Panama,mentions,DOCUMENTED,stated,1,record-subject
+organization:department-of-energy,Department of Energy,organization:sigma,Sigma Corporation,mentions,DOCUMENTED,stated,1,record-subject
+organization:department-of-energy,Department of Energy,organization:energy-solutions,Energy Solutions Inc.,mentions,DOCUMENTED,stated,1,record-subject
+organization:department-of-energy,Department of Energy,location:cayman-islands,Cayman Islands,mentions,DOCUMENTED,stated,1,record-subject
+organization:dyncorp,DynCorp International,program:operation-tumbleweed,Operation Tumbleweed,mentions,DOCUMENTED,stated,1,record-subject
+organization:dyncorp,DynCorp International,organization:department-of-defense,Department of Defense,mentions,DOCUMENTED,stated,1,record-subject
+organization:dyncorp,DynCorp International,organization:united-states-agency,United States Agency,mentions,DOCUMENTED,stated,1,record-subject
+organization:fluor,Fluor Corporation,program:operation-tumbleweed,Operation Tumbleweed,mentions,DOCUMENTED,stated,1,record-subject
+organization:fluor,Fluor Corporation,organization:department-of-defense,Department of Defense,mentions,DOCUMENTED,stated,1,record-subject
+organization:fluor,Fluor Corporation,organization:bechtel,Bechtel Corporation,mentions,DOCUMENTED,stated,1,record-subject
+organization:fluor,Fluor Corporation,organization:lockheed-martin,Lockheed Martin,mentions,DOCUMENTED,stated,1,record-subject
+organization:fluor,Fluor Corporation,organization:raytheon,Raytheon Technologies,mentions,DOCUMENTED,stated,1,record-subject
+organization:fluor,Fluor Corporation,organization:northrop-grumman,Northrop Grumman,mentions,DOCUMENTED,stated,1,record-subject
+organization:fluor,Fluor Corporation,technology:stealth,stealth,mentions,DOCUMENTED,stated,1,record-subject
+organization:fluor,Fluor Corporation,location:delaware,Delaware,mentions,DOCUMENTED,stated,1,record-subject
+organization:fluor,Fluor Corporation,location:panama,Panama,mentions,DOCUMENTED,stated,1,record-subject
+organization:fluor,Fluor Corporation,location:british-virgin-islands,British Virgin Islands,mentions,DOCUMENTED,stated,1,record-subject
+organization:fluor,Fluor Corporation,location:switzerland,Switzerland,mentions,DOCUMENTED,stated,1,record-subject
+organization:fluor,Fluor Corporation,organization:advanced-technologies-consortium,Advanced Technologies Consortium,mentions,DOCUMENTED,stated,1,record-subject
+organization:general-atomics,General Atomics,program:operation-tumbleweed,Operation Tumbleweed,mentions,DOCUMENTED,stated,1,record-subject
+organization:general-atomics,General Atomics,organization:department-of-defense,Department of Defense,mentions,DOCUMENTED,stated,1,record-subject
+organization:general-atomics,General Atomics,organization:lockheed-martin,Lockheed Martin,mentions,DOCUMENTED,stated,1,record-subject
+organization:general-atomics,General Atomics,organization:raytheon,Raytheon Technologies,mentions,DOCUMENTED,stated,1,record-subject
+organization:general-atomics,General Atomics,location:delaware,Delaware,mentions,DOCUMENTED,stated,1,record-subject
+organization:general-atomics,General Atomics,location:panama,Panama,mentions,DOCUMENTED,stated,1,record-subject
+organization:general-atomics,General Atomics,location:british-virgin-islands,British Virgin Islands,mentions,DOCUMENTED,stated,1,record-subject
+organization:general-atomics,General Atomics,location:switzerland,Switzerland,mentions,DOCUMENTED,stated,1,record-subject
+organization:general-atomics,General Atomics,organization:national-aeronautics-and-space-administration,National Aeronautics and Space Administration,mentions,DOCUMENTED,stated,1,record-subject
+organization:general-atomics,General Atomics,technology:directed-energy,directed energy,mentions,DOCUMENTED,stated,1,record-subject
+organization:general-atomics,General Atomics,technology:laser,laser,mentions,DOCUMENTED,stated,1,record-subject
+organization:general-atomics,General Atomics,organization:advanced-systems,Advanced Systems LLC,mentions,DOCUMENTED,stated,1,record-subject
+organization:general-atomics,General Atomics,organization:defense-technologies-consortium,Defense Technologies Consortium,mentions,DOCUMENTED,stated,1,record-subject
+organization:general-atomics,General Atomics,technology:electromagnetic,electromagnetic,mentions,DOCUMENTED,stated,1,record-subject
+organization:general-atomics,General Atomics,technology:drone,drone,mentions,DOCUMENTED,stated,1,record-subject
+organization:general-atomics,General Atomics,technology:uav,uav,mentions,DOCUMENTED,stated,1,record-subject
+organization:honeywell,Honeywell,program:operation-tumbleweed,Operation Tumbleweed,mentions,DOCUMENTED,stated,1,record-subject
+organization:honeywell,Honeywell,organization:department-of-defense,Department of Defense,mentions,DOCUMENTED,stated,1,record-subject
+organization:honeywell,Honeywell,organization:lockheed-martin,Lockheed Martin,mentions,DOCUMENTED,stated,1,record-subject
+organization:honeywell,Honeywell,organization:raytheon,Raytheon Technologies,mentions,DOCUMENTED,stated,1,record-subject
+organization:honeywell,Honeywell,location:british-virgin-islands,British Virgin Islands,mentions,DOCUMENTED,stated,1,record-subject
+organization:honeywell,Honeywell,location:switzerland,Switzerland,mentions,DOCUMENTED,stated,1,record-subject
+organization:honeywell,Honeywell,organization:national-aeronautics-and-space-administration,National Aeronautics and Space Administration,mentions,DOCUMENTED,stated,1,record-subject
+organization:honeywell,Honeywell,organization:department-of-energy,Department of Energy,mentions,DOCUMENTED,stated,1,record-subject
+organization:honeywell,Honeywell,location:cayman-islands,Cayman Islands,mentions,DOCUMENTED,stated,1,record-subject
+organization:honeywell,Honeywell,organization:advanced-defense-technologies,Advanced Defense Technologies LLC,mentions,DOCUMENTED,stated,1,record-subject
+organization:honeywell,Honeywell,technology:directed-energy,directed energy,mentions,DOCUMENTED,stated,1,record-subject
+organization:honeywell,Honeywell,technology:laser,laser,mentions,DOCUMENTED,stated,1,record-subject
+organization:honeywell,Honeywell,location:luxembourg,Luxembourg,mentions,DOCUMENTED,stated,1,record-subject
+organization:kbr,KBR,program:operation-tumbleweed,Operation Tumbleweed,mentions,DOCUMENTED,stated,1,record-subject
+organization:kbr,KBR,organization:department-of-defense,Department of Defense,mentions,DOCUMENTED,stated,1,record-subject
+organization:raytheon,Raytheon Technologies,organization:lockheed-martin,Lockheed Martin,mentions,DOCUMENTED,stated,1,record-subject
+organization:raytheon,Raytheon Technologies,location:delaware,Delaware,mentions,DOCUMENTED,stated,1,record-subject
+organization:raytheon,Raytheon Technologies,location:panama,Panama,mentions,DOCUMENTED,stated,1,record-subject
+organization:raytheon,Raytheon Technologies,location:british-virgin-islands,British Virgin Islands,mentions,DOCUMENTED,stated,1,record-subject
+organization:raytheon,Raytheon Technologies,location:switzerland,Switzerland,mentions,DOCUMENTED,stated,1,record-subject
+organization:raytheon,Raytheon Technologies,organization:boeing,Boeing,mentions,DOCUMENTED,stated,1,record-subject
+organization:raytheon,Raytheon Technologies,organization:advanced-missile-systems,Advanced Missile Systems Inc.,mentions,DOCUMENTED,stated,1,record-subject
+organization:raytheon,Raytheon Technologies,organization:global-defense-consortium,Global Defense Consortium,mentions,DOCUMENTED,stated,1,record-subject
+organization:leidos,Leidos,program:operation-tumbleweed,Operation Tumbleweed,mentions,DOCUMENTED,stated,1,record-subject
+organization:leidos,Leidos,organization:department-of-defense,Department of Defense,mentions,DOCUMENTED,stated,1,record-subject
+organization:leidos,Leidos,organization:national-aeronautics-and-space-administration,National Aeronautics and Space Administration,mentions,DOCUMENTED,stated,1,record-subject
+organization:lockheed-martin,Lockheed Martin,program:operation-tumbleweed,Operation Tumbleweed,mentions,DOCUMENTED,stated,1,record-subject
+organization:lockheed-martin,Lockheed Martin,organization:boeing,Boeing,mentions,DOCUMENTED,stated,1,record-subject
+organization:lockheed-martin,Lockheed Martin,organization:national-aeronautics-and-space-administration,National Aeronautics and Space Administration,mentions,DOCUMENTED,stated,1,record-subject
+organization:northrop-grumman,Northrop Grumman,program:operation-tumbleweed,Operation Tumbleweed,mentions,DOCUMENTED,stated,1,record-subject
+organization:northrop-grumman,Northrop Grumman,technology:stealth,stealth,mentions,DOCUMENTED,stated,1,record-subject
+organization:northrop-grumman,Northrop Grumman,organization:boeing,Boeing,mentions,DOCUMENTED,stated,1,record-subject
+organization:northrop-grumman,Northrop Grumman,organization:national-aeronautics-and-space-administration,National Aeronautics and Space Administration,mentions,DOCUMENTED,stated,1,record-subject
+organization:northrop-grumman,Northrop Grumman,technology:uav,uav,mentions,DOCUMENTED,stated,1,record-subject
+program:operation-looking-glass,Operation Looking Glass,program:operation-tumbleweed,Operation Tumbleweed,mentions,DOCUMENTED,stated,1,record-subject
+program:operation-looking-glass,Operation Looking Glass,organization:lockheed-martin,Lockheed Martin,mentions,DOCUMENTED,stated,1,record-subject
+program:operation-looking-glass,Operation Looking Glass,organization:raytheon,Raytheon Technologies,mentions,DOCUMENTED,stated,1,record-subject
+program:operation-looking-glass,Operation Looking Glass,organization:northrop-grumman,Northrop Grumman,mentions,DOCUMENTED,stated,1,record-subject
+program:operation-looking-glass,Operation Looking Glass,technology:quantum,quantum,mentions,DOCUMENTED,stated,1,record-subject
+program:operation-looking-glass,Operation Looking Glass,program:majestic-12,Majestic-12,mentions,DOCUMENTED,stated,1,record-subject
+program:operation-looking-glass,Operation Looking Glass,organization:l3harris,L3Harris Technologies,mentions,DOCUMENTED,stated,1,record-subject
+program:operation-looking-glass,Operation Looking Glass,technology:quantum-computing,quantum computing,mentions,DOCUMENTED,stated,1,record-subject
+program:operation-looking-glass,Operation Looking Glass,technology:artificial-intelligence,artificial intelligence,mentions,DOCUMENTED,stated,1,record-subject
+organization:palantir,Palantir Technologies,program:operation-tumbleweed,Operation Tumbleweed,mentions,DOCUMENTED,stated,1,record-subject
+organization:palantir,Palantir Technologies,organization:department-of-defense,Department of Defense,mentions,DOCUMENTED,stated,1,record-subject
+organization:palantir,Palantir Technologies,location:switzerland,Switzerland,mentions,DOCUMENTED,stated,1,record-subject
+organization:palantir,Palantir Technologies,organization:national-aeronautics-and-space-administration,National Aeronautics and Space Administration,mentions,DOCUMENTED,stated,1,record-subject
+organization:palantir,Palantir Technologies,location:cayman-islands,Cayman Islands,mentions,DOCUMENTED,stated,1,record-subject
+organization:palantir,Palantir Technologies,organization:central-intelligence-agency,Central Intelligence Agency,mentions,DOCUMENTED,stated,1,record-subject
+organization:parsons,Parsons Corporation,program:operation-tumbleweed,Operation Tumbleweed,mentions,DOCUMENTED,stated,1,record-subject
+organization:parsons,Parsons Corporation,organization:department-of-defense,Department of Defense,mentions,DOCUMENTED,stated,1,record-subject
+program:project-aurora,Project Aurora,program:operation-tumbleweed,Operation Tumbleweed,mentions,DOCUMENTED,stated,1,record-subject
+program:project-aurora,Project Aurora,organization:lockheed-martin,Lockheed Martin,mentions,DOCUMENTED,stated,1,record-subject
+program:project-aurora,Project Aurora,organization:raytheon,Raytheon Technologies,mentions,DOCUMENTED,stated,1,record-subject
+program:project-aurora,Project Aurora,organization:northrop-grumman,Northrop Grumman,mentions,DOCUMENTED,stated,1,record-subject
+program:project-aurora,Project Aurora,technology:stealth,stealth,mentions,DOCUMENTED,stated,1,record-subject
+program:project-aurora,Project Aurora,organization:lockheed-martin-skunk-works,Skunk Works,mentions,DOCUMENTED,stated,1,record-subject
+program:project-aurora,Project Aurora,technology:hypersonic,hypersonic,mentions,DOCUMENTED,stated,1,record-subject
+program:project-aurora,Project Aurora,technology:reverse-engineering,reverse engineering,mentions,DOCUMENTED,stated,1,record-subject
+organization:raytheon,Raytheon Technologies,technology:drone,drone,mentions,DOCUMENTED,stated,1,record-subject
+organization:ryder-systems,"Ryder Systems, Inc.",program:operation-tumbleweed,Operation Tumbleweed,mentions,DOCUMENTED,stated,1,record-subject
+organization:ryder-systems,"Ryder Systems, Inc.",organization:department-of-defense,Department of Defense,mentions,DOCUMENTED,stated,1,record-subject
+organization:sandia-national-laboratories,Sandia National Laboratories,program:operation-tumbleweed,Operation Tumbleweed,mentions,DOCUMENTED,stated,1,record-subject
+organization:sandia-national-laboratories,Sandia National Laboratories,location:delaware,Delaware,mentions,DOCUMENTED,stated,1,record-subject
+organization:sandia-national-laboratories,Sandia National Laboratories,location:panama,Panama,mentions,DOCUMENTED,stated,1,record-subject
+organization:sandia-national-laboratories,Sandia National Laboratories,organization:department-of-energy,Department of Energy,mentions,DOCUMENTED,stated,1,record-subject
+organization:sandia-national-laboratories,Sandia National Laboratories,location:cayman-islands,Cayman Islands,mentions,DOCUMENTED,stated,1,record-subject
+organization:sandia-national-laboratories,Sandia National Laboratories,organization:sandia,Sandia Corporation,mentions,DOCUMENTED,stated,1,record-subject
+organization:sandia-national-laboratories,Sandia National Laboratories,organization:advanced-research,Advanced Research Inc.,mentions,DOCUMENTED,stated,1,record-subject
+organization:sandia-national-laboratories,Sandia National Laboratories,organization:national-defense-consortium,National Defense Consortium,mentions,DOCUMENTED,stated,1,record-subject
+program:tr-3b-black-manta,TR-3B,program:operation-tumbleweed,Operation Tumbleweed,mentions,DOCUMENTED,stated,1,record-subject
+program:tr-3b-black-manta,TR-3B,organization:lockheed-martin,Lockheed Martin,mentions,DOCUMENTED,stated,1,record-subject
+program:tr-3b-black-manta,TR-3B,organization:northrop-grumman,Northrop Grumman,mentions,DOCUMENTED,stated,1,record-subject
+program:tr-3b-black-manta,TR-3B,technology:stealth,stealth,mentions,DOCUMENTED,stated,1,record-subject
+program:tr-3b-black-manta,TR-3B,organization:battelle,Battelle Memorial Institute,mentions,DOCUMENTED,stated,1,record-subject
+program:tr-3b-black-manta,TR-3B,technology:antigravity,anti-gravity,mentions,DOCUMENTED,stated,1,record-subject
+program:tr-3b-black-manta,TR-3B,technology:directed-energy,directed energy,mentions,DOCUMENTED,stated,1,record-subject
+organization:lockheed-martin,Lockheed Martin,organization:northrop-grumman,Northrop Grumman,co-mentioned,CORRELATED,candidate,500,same-record-co-occurrence
+technology:niobium,niobium,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,462,same-record-co-occurrence
+technology:alloy,alloy,technology:niobium,niobium,co-mentioned,CORRELATED,candidate,460,same-record-co-occurrence
+organization:lockheed-martin,Lockheed Martin,organization:lockheed-martin-skunk-works,Skunk Works,co-mentioned,CORRELATED,candidate,451,same-record-co-occurrence
+organization:boeing,Boeing,organization:lockheed-martin,Lockheed Martin,co-mentioned,CORRELATED,candidate,451,same-record-co-occurrence
+organization:lockheed-martin,Lockheed Martin,technology:hypersonic,hypersonic,co-mentioned,CORRELATED,candidate,438,same-record-co-occurrence
+technology:neural-interface,neural interface,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,435,same-record-co-occurrence
+organization:lockheed-martin,Lockheed Martin,organization:raytheon,Raytheon Technologies,co-mentioned,CORRELATED,candidate,432,same-record-co-occurrence
+technology:hypersonic,hypersonic,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,411,same-record-co-occurrence
+organization:northrop-grumman,Northrop Grumman,organization:raytheon,Raytheon Technologies,co-mentioned,CORRELATED,candidate,408,same-record-co-occurrence
+organization:lockheed-martin-skunk-works,Skunk Works,organization:northrop-grumman,Northrop Grumman,co-mentioned,CORRELATED,candidate,408,same-record-co-occurrence
+organization:lockheed-martin-skunk-works,Skunk Works,technology:hypersonic,hypersonic,co-mentioned,CORRELATED,candidate,407,same-record-co-occurrence
+technology:alloy,alloy,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,407,same-record-co-occurrence
+technology:hypersonic,hypersonic,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,405,same-record-co-occurrence
+technology:directed-energy,directed energy,technology:hypersonic,hypersonic,co-mentioned,CORRELATED,candidate,401,same-record-co-occurrence
+organization:lockheed-martin,Lockheed Martin,technology:directed-energy,directed energy,co-mentioned,CORRELATED,candidate,399,same-record-co-occurrence
+technology:directed-energy,directed energy,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,399,same-record-co-occurrence
+organization:raytheon,Raytheon Technologies,technology:directed-energy,directed energy,co-mentioned,CORRELATED,candidate,392,same-record-co-occurrence
+organization:lockheed-martin,Lockheed Martin,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,385,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,organization:lockheed-martin,Lockheed Martin,co-mentioned,CORRELATED,candidate,383,same-record-co-occurrence
+technology:neural-interface,neural interface,technology:niobium,niobium,co-mentioned,CORRELATED,candidate,373,same-record-co-occurrence
+organization:boeing,Boeing,organization:northrop-grumman,Northrop Grumman,co-mentioned,CORRELATED,candidate,371,same-record-co-occurrence
+organization:northrop-grumman,Northrop Grumman,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,368,same-record-co-occurrence
+technology:advanced-materials,advanced materials,technology:directed-energy,directed energy,co-mentioned,CORRELATED,candidate,366,same-record-co-occurrence
+organization:northrop-grumman,Northrop Grumman,technology:hypersonic,hypersonic,co-mentioned,CORRELATED,candidate,363,same-record-co-occurrence
+technology:directed-energy,directed energy,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,363,same-record-co-occurrence
+organization:lockheed-martin-skunk-works,Skunk Works,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,357,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,organization:lockheed-martin-skunk-works,Skunk Works,co-mentioned,CORRELATED,candidate,356,same-record-co-occurrence
+technology:alloy,alloy,technology:hypersonic,hypersonic,co-mentioned,CORRELATED,candidate,353,same-record-co-occurrence
+program:project-aurora,Project Aurora,technology:hypersonic,hypersonic,co-mentioned,CORRELATED,candidate,349,same-record-co-occurrence
+organization:boeing,Boeing,organization:raytheon,Raytheon Technologies,co-mentioned,CORRELATED,candidate,347,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,technology:directed-energy,directed energy,co-mentioned,CORRELATED,candidate,347,same-record-co-occurrence
+organization:northrop-grumman,Northrop Grumman,technology:directed-energy,directed energy,co-mentioned,CORRELATED,candidate,344,same-record-co-occurrence
+organization:boeing,Boeing,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,343,same-record-co-occurrence
+organization:defense-advanced-research-projects-agency,Defense Advanced Research Projects Agency,technology:niobium,niobium,co-mentioned,CORRELATED,candidate,341,same-record-co-occurrence
+organization:lockheed-martin,Lockheed Martin,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,338,same-record-co-occurrence
+organization:lockheed-martin,Lockheed Martin,technology:alloy,alloy,co-mentioned,CORRELATED,candidate,336,same-record-co-occurrence
+technology:directed-energy,directed energy,technology:neural-interface,neural interface,co-mentioned,CORRELATED,candidate,328,same-record-co-occurrence
+organization:lockheed-martin,Lockheed Martin,program:project-aurora,Project Aurora,co-mentioned,CORRELATED,candidate,327,same-record-co-occurrence
+technology:directed-energy,directed energy,technology:niobium,niobium,co-mentioned,CORRELATED,candidate,327,same-record-co-occurrence
+organization:raytheon,Raytheon Technologies,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,321,same-record-co-occurrence
+organization:lockheed-martin-skunk-works,Skunk Works,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,318,same-record-co-occurrence
+organization:northrop-grumman,Northrop Grumman,program:project-aurora,Project Aurora,co-mentioned,CORRELATED,candidate,316,same-record-co-occurrence
+organization:lockheed-martin-skunk-works,Skunk Works,program:project-aurora,Project Aurora,co-mentioned,CORRELATED,candidate,316,same-record-co-occurrence
+organization:boeing,Boeing,organization:lockheed-martin-skunk-works,Skunk Works,co-mentioned,CORRELATED,candidate,314,same-record-co-occurrence
+organization:defense-advanced-research-projects-agency,Defense Advanced Research Projects Agency,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,313,same-record-co-occurrence
+technology:quantum,quantum,technology:synthetic-telepathy,synthetic telepathy,co-mentioned,CORRELATED,candidate,313,same-record-co-occurrence
+organization:raytheon,Raytheon Technologies,technology:hypersonic,hypersonic,co-mentioned,CORRELATED,candidate,308,same-record-co-occurrence
+organization:boeing,Boeing,technology:hypersonic,hypersonic,co-mentioned,CORRELATED,candidate,307,same-record-co-occurrence
+organization:lockheed-martin-skunk-works,Skunk Works,technology:directed-energy,directed energy,co-mentioned,CORRELATED,candidate,307,same-record-co-occurrence
+organization:lockheed-martin-skunk-works,Skunk Works,organization:raytheon,Raytheon Technologies,co-mentioned,CORRELATED,candidate,302,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,organization:northrop-grumman,Northrop Grumman,co-mentioned,CORRELATED,candidate,298,same-record-co-occurrence
+program:project-aurora,Project Aurora,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,297,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,organization:raytheon,Raytheon Technologies,co-mentioned,CORRELATED,candidate,296,same-record-co-occurrence
+technology:neural-interface,neural interface,technology:synthetic-telepathy,synthetic telepathy,co-mentioned,CORRELATED,candidate,296,same-record-co-occurrence
+organization:lockheed-martin,Lockheed Martin,technology:reverse-engineering,reverse engineering,co-mentioned,CORRELATED,candidate,295,same-record-co-occurrence
+technology:electromagnetic,electromagnetic,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,295,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,organization:boeing,Boeing,co-mentioned,CORRELATED,candidate,294,same-record-co-occurrence
+technology:directed-energy,directed energy,technology:electromagnetic,electromagnetic,co-mentioned,CORRELATED,candidate,294,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,293,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,technology:alloy,alloy,co-mentioned,CORRELATED,candidate,292,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,technology:hypersonic,hypersonic,co-mentioned,CORRELATED,candidate,289,same-record-co-occurrence
+technology:quantum,quantum,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,289,same-record-co-occurrence
+technology:hypersonic,hypersonic,technology:reverse-engineering,reverse engineering,co-mentioned,CORRELATED,candidate,286,same-record-co-occurrence
+technology:directed-energy,directed energy,technology:reverse-engineering,reverse engineering,co-mentioned,CORRELATED,candidate,286,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,organization:northrop-grumman,Northrop Grumman,co-mentioned,CORRELATED,candidate,285,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,technology:reverse-engineering,reverse engineering,co-mentioned,CORRELATED,candidate,284,same-record-co-occurrence
+technology:advanced-materials,advanced materials,technology:niobium,niobium,co-mentioned,CORRELATED,candidate,283,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,organization:honeywell,Honeywell,co-mentioned,CORRELATED,candidate,276,same-record-co-occurrence
+organization:boeing,Boeing,technology:directed-energy,directed energy,co-mentioned,CORRELATED,candidate,274,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,organization:bechtel,Bechtel Corporation,co-mentioned,CORRELATED,candidate,272,same-record-co-occurrence
+organization:honeywell,Honeywell,technology:directed-energy,directed energy,co-mentioned,CORRELATED,candidate,270,same-record-co-occurrence
+technology:quantum,quantum,technology:reverse-engineering,reverse engineering,co-mentioned,CORRELATED,candidate,269,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,organization:lockheed-martin,Lockheed Martin,co-mentioned,CORRELATED,candidate,268,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,technology:directed-energy,directed energy,co-mentioned,CORRELATED,candidate,268,same-record-co-occurrence
+program:majestic-12,Majestic-12,technology:reverse-engineering,reverse engineering,co-mentioned,CORRELATED,candidate,267,same-record-co-occurrence
+technology:hypersonic,hypersonic,technology:neural-interface,neural interface,co-mentioned,CORRELATED,candidate,267,same-record-co-occurrence
+technology:directed-energy,directed energy,technology:metamaterial,metamaterials,co-mentioned,CORRELATED,candidate,266,same-record-co-occurrence
+organization:general-atomics,General Atomics,organization:raytheon,Raytheon Technologies,co-mentioned,CORRELATED,candidate,265,same-record-co-occurrence
+technology:niobium,niobium,technology:superconductor,superconducting,co-mentioned,CORRELATED,candidate,265,same-record-co-occurrence
+organization:lockheed-martin-skunk-works,Skunk Works,technology:reverse-engineering,reverse engineering,co-mentioned,CORRELATED,candidate,262,same-record-co-occurrence
+technology:electromagnetic,electromagnetic,technology:metamaterial,metamaterials,co-mentioned,CORRELATED,candidate,262,same-record-co-occurrence
+technology:reverse-engineering,reverse engineering,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,261,same-record-co-occurrence
+technology:directed-energy,directed energy,technology:laser,laser,co-mentioned,CORRELATED,candidate,259,same-record-co-occurrence
+location:cayman-islands,Cayman Islands,location:delaware,Delaware,co-mentioned,CORRELATED,candidate,258,same-record-co-occurrence
+technology:stealth,stealth,technology:uav,uav,co-mentioned,CORRELATED,candidate,258,same-record-co-occurrence
+program:majestic-12,Majestic-12,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,258,same-record-co-occurrence
+technology:hypersonic,hypersonic,technology:niobium,niobium,co-mentioned,CORRELATED,candidate,258,same-record-co-occurrence
+organization:northrop-grumman,Northrop Grumman,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,257,same-record-co-occurrence
+organization:lockheed-martin-skunk-works,Skunk Works,technology:alloy,alloy,co-mentioned,CORRELATED,candidate,257,same-record-co-occurrence
+organization:defense-advanced-research-projects-agency,Defense Advanced Research Projects Agency,technology:alloy,alloy,co-mentioned,CORRELATED,candidate,255,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,255,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,technology:hypersonic,hypersonic,co-mentioned,CORRELATED,candidate,254,same-record-co-occurrence
+technology:advanced-materials,advanced materials,technology:hypersonic,hypersonic,co-mentioned,CORRELATED,candidate,253,same-record-co-occurrence
+technology:advanced-materials,advanced materials,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,252,same-record-co-occurrence
+organization:northrop-grumman,Northrop Grumman,technology:reverse-engineering,reverse engineering,co-mentioned,CORRELATED,candidate,250,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,organization:lockheed-martin-skunk-works,Skunk Works,co-mentioned,CORRELATED,candidate,250,same-record-co-occurrence
+program:project-aurora,Project Aurora,technology:directed-energy,directed energy,co-mentioned,CORRELATED,candidate,249,same-record-co-occurrence
+technology:advanced-materials,advanced materials,technology:neural-interface,neural interface,co-mentioned,CORRELATED,candidate,249,same-record-co-occurrence
+location:cayman-islands,Cayman Islands,organization:bechtel,Bechtel Corporation,co-mentioned,CORRELATED,candidate,248,same-record-co-occurrence
+technology:electromagnetic,electromagnetic,technology:neural-interface,neural interface,co-mentioned,CORRELATED,candidate,246,same-record-co-occurrence
+organization:general-atomics,General Atomics,technology:directed-energy,directed energy,co-mentioned,CORRELATED,candidate,245,same-record-co-occurrence
+technology:quantum,quantum,technology:quantum-computing,quantum computing,co-mentioned,CORRELATED,candidate,244,same-record-co-occurrence
+technology:alloy,alloy,technology:directed-energy,directed energy,co-mentioned,CORRELATED,candidate,244,same-record-co-occurrence
+program:majestic-12,Majestic-12,technology:hypersonic,hypersonic,co-mentioned,CORRELATED,candidate,243,same-record-co-occurrence
+organization:defense-advanced-research-projects-agency,Defense Advanced Research Projects Agency,technology:neural-interface,neural interface,co-mentioned,CORRELATED,candidate,242,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,241,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,organization:raytheon,Raytheon Technologies,co-mentioned,CORRELATED,candidate,241,same-record-co-occurrence
+program:majestic-12,Majestic-12,technology:directed-energy,directed energy,co-mentioned,CORRELATED,candidate,241,same-record-co-occurrence
+organization:boeing,Boeing,program:project-aurora,Project Aurora,co-mentioned,CORRELATED,candidate,239,same-record-co-occurrence
+location:cayman-islands,Cayman Islands,technology:directed-energy,directed energy,co-mentioned,CORRELATED,candidate,239,same-record-co-occurrence
+organization:general-atomics,General Atomics,technology:drone,drone,co-mentioned,CORRELATED,candidate,237,same-record-co-occurrence
+organization:lockheed-martin-skunk-works,Skunk Works,program:majestic-12,Majestic-12,co-mentioned,CORRELATED,candidate,236,same-record-co-occurrence
+location:cayman-islands,Cayman Islands,organization:lockheed-martin,Lockheed Martin,co-mentioned,CORRELATED,candidate,235,same-record-co-occurrence
+technology:metamaterial,metamaterials,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,235,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,organization:general-atomics,General Atomics,co-mentioned,CORRELATED,candidate,234,same-record-co-occurrence
+technology:directed-energy,directed energy,technology:uav,uav,co-mentioned,CORRELATED,candidate,234,same-record-co-occurrence
+organization:defense-advanced-research-projects-agency,Defense Advanced Research Projects Agency,technology:synthetic-telepathy,synthetic telepathy,co-mentioned,CORRELATED,candidate,233,same-record-co-occurrence
+organization:raytheon,Raytheon Technologies,program:project-aurora,Project Aurora,co-mentioned,CORRELATED,candidate,232,same-record-co-occurrence
+location:cayman-islands,Cayman Islands,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,232,same-record-co-occurrence
+technology:metamaterial,metamaterials,technology:neural-interface,neural interface,co-mentioned,CORRELATED,candidate,232,same-record-co-occurrence
+technology:directed-energy,directed energy,technology:drone,drone,co-mentioned,CORRELATED,candidate,231,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,technology:reverse-engineering,reverse engineering,co-mentioned,CORRELATED,candidate,231,same-record-co-occurrence
+technology:electromagnetic,electromagnetic,technology:niobium,niobium,co-mentioned,CORRELATED,candidate,229,same-record-co-occurrence
+organization:general-atomics,General Atomics,organization:lockheed-martin,Lockheed Martin,co-mentioned,CORRELATED,candidate,227,same-record-co-occurrence
+organization:honeywell,Honeywell,organization:northrop-grumman,Northrop Grumman,co-mentioned,CORRELATED,candidate,226,same-record-co-occurrence
+organization:lockheed-martin,Lockheed Martin,technology:niobium,niobium,co-mentioned,CORRELATED,candidate,226,same-record-co-occurrence
+organization:boeing,Boeing,technology:reverse-engineering,reverse engineering,co-mentioned,CORRELATED,candidate,225,same-record-co-occurrence
+organization:boeing,Boeing,technology:alloy,alloy,co-mentioned,CORRELATED,candidate,225,same-record-co-occurrence
+technology:drone,drone,technology:uav,uav,co-mentioned,CORRELATED,candidate,225,same-record-co-occurrence
+technology:niobium,niobium,technology:synthetic-telepathy,synthetic telepathy,co-mentioned,CORRELATED,candidate,225,same-record-co-occurrence
+organization:northrop-grumman,Northrop Grumman,technology:uav,uav,co-mentioned,CORRELATED,candidate,224,same-record-co-occurrence
+organization:lockheed-martin,Lockheed Martin,technology:antigravity,anti-gravity,co-mentioned,CORRELATED,candidate,223,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,program:majestic-12,Majestic-12,co-mentioned,CORRELATED,candidate,223,same-record-co-occurrence
+organization:defense-advanced-research-projects-agency,Defense Advanced Research Projects Agency,organization:lockheed-martin,Lockheed Martin,co-mentioned,CORRELATED,candidate,223,same-record-co-occurrence
+technology:antigravity,anti-gravity,technology:hypersonic,hypersonic,co-mentioned,CORRELATED,candidate,222,same-record-co-occurrence
+organization:boeing,Boeing,organization:general-atomics,General Atomics,co-mentioned,CORRELATED,candidate,222,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,program:project-aurora,Project Aurora,co-mentioned,CORRELATED,candidate,221,same-record-co-occurrence
+organization:general-atomics,General Atomics,organization:l3harris,L3Harris Technologies,co-mentioned,CORRELATED,candidate,221,same-record-co-occurrence
+organization:lockheed-martin,Lockheed Martin,technology:advanced-materials,advanced materials,co-mentioned,CORRELATED,candidate,221,same-record-co-occurrence
+organization:honeywell,Honeywell,organization:raytheon,Raytheon Technologies,co-mentioned,CORRELATED,candidate,220,same-record-co-occurrence
+organization:l3harris,L3Harris Technologies,organization:raytheon,Raytheon Technologies,co-mentioned,CORRELATED,candidate,220,same-record-co-occurrence
+organization:general-atomics,General Atomics,organization:northrop-grumman,Northrop Grumman,co-mentioned,CORRELATED,candidate,220,same-record-co-occurrence
+technology:advanced-materials,advanced materials,technology:alloy,alloy,co-mentioned,CORRELATED,candidate,220,same-record-co-occurrence
+technology:alloy,alloy,technology:reverse-engineering,reverse engineering,co-mentioned,CORRELATED,candidate,219,same-record-co-occurrence
+location:cayman-islands,Cayman Islands,organization:battelle,Battelle Memorial Institute,co-mentioned,CORRELATED,candidate,218,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,217,same-record-co-occurrence
+organization:lockheed-martin,Lockheed Martin,program:majestic-12,Majestic-12,co-mentioned,CORRELATED,candidate,216,same-record-co-occurrence
+technology:drone,drone,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,215,same-record-co-occurrence
+technology:hypersonic,hypersonic,technology:uav,uav,co-mentioned,CORRELATED,candidate,214,same-record-co-occurrence
+organization:northrop-grumman,Northrop Grumman,program:majestic-12,Majestic-12,co-mentioned,CORRELATED,candidate,213,same-record-co-occurrence
+program:project-aurora,Project Aurora,technology:reverse-engineering,reverse engineering,co-mentioned,CORRELATED,candidate,213,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,organization:fluor,Fluor Corporation,co-mentioned,CORRELATED,candidate,213,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,organization:boeing,Boeing,co-mentioned,CORRELATED,candidate,212,same-record-co-occurrence
+technology:alloy,alloy,technology:neural-interface,neural interface,co-mentioned,CORRELATED,candidate,212,same-record-co-occurrence
+location:cayman-islands,Cayman Islands,organization:lockheed-martin-skunk-works,Skunk Works,co-mentioned,CORRELATED,candidate,210,same-record-co-occurrence
+organization:general-atomics,General Atomics,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,208,same-record-co-occurrence
+organization:lockheed-martin-skunk-works,Skunk Works,program:zodiac-program,Zodiac Program,co-mentioned,CORRELATED,candidate,207,same-record-co-occurrence
+organization:lockheed-martin-skunk-works,Skunk Works,technology:neural-interface,neural interface,co-mentioned,CORRELATED,candidate,207,same-record-co-occurrence
+organization:department-of-energy,Department of Energy,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,207,same-record-co-occurrence
+technology:antigravity,anti-gravity,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,207,same-record-co-occurrence
+organization:raytheon,Raytheon Technologies,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,206,same-record-co-occurrence
+organization:northrop-grumman,Northrop Grumman,program:zodiac-program,Zodiac Program,co-mentioned,CORRELATED,candidate,206,same-record-co-occurrence
+organization:lockheed-martin-skunk-works,Skunk Works,technology:antigravity,anti-gravity,co-mentioned,CORRELATED,candidate,205,same-record-co-occurrence
+location:cayman-islands,Cayman Islands,location:switzerland,Switzerland,co-mentioned,CORRELATED,candidate,205,same-record-co-occurrence
+organization:raytheon,Raytheon Technologies,technology:drone,drone,co-mentioned,CORRELATED,candidate,205,same-record-co-occurrence
+organization:raytheon,Raytheon Technologies,technology:uav,uav,co-mentioned,CORRELATED,candidate,205,same-record-co-occurrence
+organization:l3harris,L3Harris Technologies,organization:lockheed-martin,Lockheed Martin,co-mentioned,CORRELATED,candidate,204,same-record-co-occurrence
+organization:department-of-energy,Department of Energy,technology:directed-energy,directed energy,co-mentioned,CORRELATED,candidate,203,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,program:majestic-12,Majestic-12,co-mentioned,CORRELATED,candidate,203,same-record-co-occurrence
+location:cayman-islands,Cayman Islands,technology:hypersonic,hypersonic,co-mentioned,CORRELATED,candidate,202,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,organization:urs,URS Corporation,co-mentioned,CORRELATED,candidate,202,same-record-co-occurrence
+technology:alloy,alloy,technology:superconductor,superconducting,co-mentioned,CORRELATED,candidate,202,same-record-co-occurrence
+organization:boeing,Boeing,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,201,same-record-co-occurrence
+organization:honeywell,Honeywell,organization:lockheed-martin,Lockheed Martin,co-mentioned,CORRELATED,candidate,201,same-record-co-occurrence
+location:cayman-islands,Cayman Islands,organization:northrop-grumman,Northrop Grumman,co-mentioned,CORRELATED,candidate,201,same-record-co-occurrence
+organization:lockheed-martin,Lockheed Martin,technology:uav,uav,co-mentioned,CORRELATED,candidate,201,same-record-co-occurrence
+organization:lockheed-martin,Lockheed Martin,technology:neural-interface,neural interface,co-mentioned,CORRELATED,candidate,201,same-record-co-occurrence
+organization:general-atomics,General Atomics,technology:uav,uav,co-mentioned,CORRELATED,candidate,200,same-record-co-occurrence
+organization:general-atomics,General Atomics,organization:lockheed-martin-skunk-works,Skunk Works,co-mentioned,CORRELATED,candidate,200,same-record-co-occurrence
+technology:alloy,alloy,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,200,same-record-co-occurrence
+organization:raytheon,Raytheon Technologies,technology:reverse-engineering,reverse engineering,co-mentioned,CORRELATED,candidate,199,same-record-co-occurrence
+organization:northrop-grumman,Northrop Grumman,technology:antigravity,anti-gravity,co-mentioned,CORRELATED,candidate,199,same-record-co-occurrence
+technology:metamaterial,metamaterials,technology:niobium,niobium,co-mentioned,CORRELATED,candidate,199,same-record-co-occurrence
+program:zodiac-program,Zodiac Program,technology:hypersonic,hypersonic,co-mentioned,CORRELATED,candidate,198,same-record-co-occurrence
+program:majestic-12,Majestic-12,program:project-aurora,Project Aurora,co-mentioned,CORRELATED,candidate,197,same-record-co-occurrence
+program:majestic-12,Majestic-12,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,196,same-record-co-occurrence
+organization:boeing,Boeing,organization:l3harris,L3Harris Technologies,co-mentioned,CORRELATED,candidate,194,same-record-co-occurrence
+organization:lockheed-martin-skunk-works,Skunk Works,technology:niobium,niobium,co-mentioned,CORRELATED,candidate,194,same-record-co-occurrence
+organization:l3harris,L3Harris Technologies,organization:northrop-grumman,Northrop Grumman,co-mentioned,CORRELATED,candidate,193,same-record-co-occurrence
+organization:lockheed-martin-skunk-works,Skunk Works,technology:uav,uav,co-mentioned,CORRELATED,candidate,192,same-record-co-occurrence
+technology:quantum,quantum,technology:superconductor,superconducting,co-mentioned,CORRELATED,candidate,192,same-record-co-occurrence
+location:cayman-islands,Cayman Islands,organization:honeywell,Honeywell,co-mentioned,CORRELATED,candidate,191,same-record-co-occurrence
+organization:general-atomics,General Atomics,technology:hypersonic,hypersonic,co-mentioned,CORRELATED,candidate,191,same-record-co-occurrence
+program:project-aurora,Project Aurora,program:zodiac-program,Zodiac Program,co-mentioned,CORRELATED,candidate,189,same-record-co-occurrence
+organization:defense-advanced-research-projects-agency,Defense Advanced Research Projects Agency,technology:directed-energy,directed energy,co-mentioned,CORRELATED,candidate,189,same-record-co-occurrence
+technology:electromagnetic,electromagnetic,technology:hypersonic,hypersonic,co-mentioned,CORRELATED,candidate,189,same-record-co-occurrence
+organization:northrop-grumman,Northrop Grumman,technology:alloy,alloy,co-mentioned,CORRELATED,candidate,188,same-record-co-occurrence
+location:delaware,Delaware,organization:lockheed-martin,Lockheed Martin,co-mentioned,CORRELATED,candidate,185,same-record-co-occurrence
+location:delaware,Delaware,organization:bechtel,Bechtel Corporation,co-mentioned,CORRELATED,candidate,183,same-record-co-occurrence
+program:project-aurora,Project Aurora,program:tr-3b-black-manta,TR-3B,co-mentioned,CORRELATED,candidate,183,same-record-co-occurrence
+technology:advanced-materials,advanced materials,technology:reverse-engineering,reverse engineering,co-mentioned,CORRELATED,candidate,183,same-record-co-occurrence
+organization:lockheed-martin,Lockheed Martin,program:tr-3b-black-manta,TR-3B,co-mentioned,CORRELATED,candidate,182,same-record-co-occurrence
+organization:boeing,Boeing,program:majestic-12,Majestic-12,co-mentioned,CORRELATED,candidate,181,same-record-co-occurrence
+technology:alloy,alloy,technology:antigravity,anti-gravity,co-mentioned,CORRELATED,candidate,181,same-record-co-occurrence
+location:cayman-islands,Cayman Islands,technology:neural-interface,neural interface,co-mentioned,CORRELATED,candidate,181,same-record-co-occurrence
+organization:boeing,Boeing,technology:uav,uav,co-mentioned,CORRELATED,candidate,181,same-record-co-occurrence
+program:zodiac-program,Zodiac Program,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,181,same-record-co-occurrence
+location:switzerland,Switzerland,organization:bechtel,Bechtel Corporation,co-mentioned,CORRELATED,candidate,180,same-record-co-occurrence
+location:delaware,Delaware,technology:hypersonic,hypersonic,co-mentioned,CORRELATED,candidate,180,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,technology:uav,uav,co-mentioned,CORRELATED,candidate,180,same-record-co-occurrence
+program:project-aurora,Project Aurora,technology:uav,uav,co-mentioned,CORRELATED,candidate,179,same-record-co-occurrence
+organization:national-aeronautics-and-space-administration,National Aeronautics and Space Administration,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,179,same-record-co-occurrence
+technology:hypersonic,hypersonic,technology:synthetic-telepathy,synthetic telepathy,co-mentioned,CORRELATED,candidate,178,same-record-co-occurrence
+location:cayman-islands,Cayman Islands,organization:raytheon,Raytheon Technologies,co-mentioned,CORRELATED,candidate,177,same-record-co-occurrence
+technology:electromagnetic,electromagnetic,technology:laser,laser,co-mentioned,CORRELATED,candidate,177,same-record-co-occurrence
+organization:boeing,Boeing,technology:drone,drone,co-mentioned,CORRELATED,candidate,176,same-record-co-occurrence
+technology:alloy,alloy,technology:synthetic-telepathy,synthetic telepathy,co-mentioned,CORRELATED,candidate,175,same-record-co-occurrence
+organization:lockheed-martin,Lockheed Martin,program:zodiac-program,Zodiac Program,co-mentioned,CORRELATED,candidate,174,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,organization:general-atomics,General Atomics,co-mentioned,CORRELATED,candidate,174,same-record-co-occurrence
+location:delaware,Delaware,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,174,same-record-co-occurrence
+location:cayman-islands,Cayman Islands,technology:reverse-engineering,reverse engineering,co-mentioned,CORRELATED,candidate,174,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,technology:antigravity,anti-gravity,co-mentioned,CORRELATED,candidate,173,same-record-co-occurrence
+program:project-aurora,Project Aurora,technology:antigravity,anti-gravity,co-mentioned,CORRELATED,candidate,173,same-record-co-occurrence
+organization:northrop-grumman,Northrop Grumman,program:tr-3b-black-manta,TR-3B,co-mentioned,CORRELATED,candidate,172,same-record-co-occurrence
+location:delaware,Delaware,organization:lockheed-martin-skunk-works,Skunk Works,co-mentioned,CORRELATED,candidate,172,same-record-co-occurrence
+organization:boeing,Boeing,technology:antigravity,anti-gravity,co-mentioned,CORRELATED,candidate,171,same-record-co-occurrence
+organization:lockheed-martin,Lockheed Martin,technology:electromagnetic,electromagnetic,co-mentioned,CORRELATED,candidate,171,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,technology:drone,drone,co-mentioned,CORRELATED,candidate,171,same-record-co-occurrence
+organization:urs,URS Corporation,technology:reverse-engineering,reverse engineering,co-mentioned,CORRELATED,candidate,171,same-record-co-occurrence
+organization:lockheed-martin-skunk-works,Skunk Works,technology:advanced-materials,advanced materials,co-mentioned,CORRELATED,candidate,171,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,program:project-aurora,Project Aurora,co-mentioned,CORRELATED,candidate,170,same-record-co-occurrence
+technology:brain-computer-interface,brain-computer interface,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,170,same-record-co-occurrence
+location:delaware,Delaware,organization:raytheon,Raytheon Technologies,co-mentioned,CORRELATED,candidate,169,same-record-co-occurrence
+technology:antigravity,anti-gravity,technology:reverse-engineering,reverse engineering,co-mentioned,CORRELATED,candidate,169,same-record-co-occurrence
+organization:raytheon,Raytheon Technologies,program:zodiac-program,Zodiac Program,co-mentioned,CORRELATED,candidate,168,same-record-co-occurrence
+program:project-aurora,Project Aurora,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,168,same-record-co-occurrence
+organization:honeywell,Honeywell,organization:lockheed-martin-skunk-works,Skunk Works,co-mentioned,CORRELATED,candidate,168,same-record-co-occurrence
+location:cayman-islands,Cayman Islands,organization:department-of-energy,Department of Energy,co-mentioned,CORRELATED,candidate,167,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,technology:niobium,niobium,co-mentioned,CORRELATED,candidate,167,same-record-co-occurrence
+organization:leidos,Leidos,organization:raytheon,Raytheon Technologies,co-mentioned,CORRELATED,candidate,166,same-record-co-occurrence
+organization:urs,URS Corporation,program:majestic-12,Majestic-12,co-mentioned,CORRELATED,candidate,166,same-record-co-occurrence
+technology:laser,laser,technology:metamaterial,metamaterials,co-mentioned,CORRELATED,candidate,166,same-record-co-occurrence
+organization:lockheed-martin-skunk-works,Skunk Works,program:tr-3b-black-manta,TR-3B,co-mentioned,CORRELATED,candidate,165,same-record-co-occurrence
+organization:l3harris,L3Harris Technologies,technology:directed-energy,directed energy,co-mentioned,CORRELATED,candidate,165,same-record-co-occurrence
+location:switzerland,Switzerland,technology:directed-energy,directed energy,co-mentioned,CORRELATED,candidate,164,same-record-co-occurrence
+program:operation-tumbleweed,Operation Tumbleweed,technology:niobium,niobium,co-mentioned,CORRELATED,candidate,164,same-record-co-occurrence
+technology:advanced-materials,advanced materials,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,164,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,organization:urs,URS Corporation,co-mentioned,CORRELATED,candidate,164,same-record-co-occurrence
+location:cayman-islands,Cayman Islands,technology:niobium,niobium,co-mentioned,CORRELATED,candidate,163,same-record-co-occurrence
+technology:advanced-materials,advanced materials,technology:electromagnetic,electromagnetic,co-mentioned,CORRELATED,candidate,163,same-record-co-occurrence
+organization:lockheed-martin,Lockheed Martin,technology:drone,drone,co-mentioned,CORRELATED,candidate,162,same-record-co-occurrence
+organization:defense-advanced-research-projects-agency,Defense Advanced Research Projects Agency,organization:lockheed-martin-skunk-works,Skunk Works,co-mentioned,CORRELATED,candidate,162,same-record-co-occurrence
+program:tr-3b-black-manta,TR-3B,technology:hypersonic,hypersonic,co-mentioned,CORRELATED,candidate,161,same-record-co-occurrence
+organization:general-atomics,General Atomics,organization:honeywell,Honeywell,co-mentioned,CORRELATED,candidate,161,same-record-co-occurrence
+location:cayman-islands,Cayman Islands,organization:defense-advanced-research-projects-agency,Defense Advanced Research Projects Agency,co-mentioned,CORRELATED,candidate,161,same-record-co-occurrence
+organization:northrop-grumman,Northrop Grumman,technology:drone,drone,co-mentioned,CORRELATED,candidate,161,same-record-co-occurrence
+organization:northrop-grumman,Northrop Grumman,technology:neural-interface,neural interface,co-mentioned,CORRELATED,candidate,160,same-record-co-occurrence
+organization:department-of-energy,Department of Energy,technology:niobium,niobium,co-mentioned,CORRELATED,candidate,159,same-record-co-occurrence
+organization:honeywell,Honeywell,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,159,same-record-co-occurrence
+organization:l3harris,L3Harris Technologies,organization:leidos,Leidos,co-mentioned,CORRELATED,candidate,157,same-record-co-occurrence
+technology:brain-computer-interface,brain-computer interface,technology:directed-energy,directed energy,co-mentioned,CORRELATED,candidate,157,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,organization:l3harris,L3Harris Technologies,co-mentioned,CORRELATED,candidate,156,same-record-co-occurrence
+technology:niobium,niobium,technology:reverse-engineering,reverse engineering,co-mentioned,CORRELATED,candidate,156,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,technology:advanced-materials,advanced materials,co-mentioned,CORRELATED,candidate,156,same-record-co-occurrence
+location:delaware,Delaware,organization:northrop-grumman,Northrop Grumman,co-mentioned,CORRELATED,candidate,155,same-record-co-occurrence
+technology:antigravity,anti-gravity,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,155,same-record-co-occurrence
+organization:dyncorp,DynCorp International,organization:l3harris,L3Harris Technologies,co-mentioned,CORRELATED,candidate,155,same-record-co-occurrence
+patent:us5981795,US5981795,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,155,same-record-co-occurrence
+organization:urs,URS Corporation,technology:directed-energy,directed energy,co-mentioned,CORRELATED,candidate,155,same-record-co-occurrence
+organization:lockheed-martin,Lockheed Martin,program:operation-tumbleweed,Operation Tumbleweed,co-mentioned,CORRELATED,candidate,154,same-record-co-occurrence
+program:tr-3b-black-manta,TR-3B,technology:reverse-engineering,reverse engineering,co-mentioned,CORRELATED,candidate,154,same-record-co-occurrence
+location:delaware,Delaware,technology:directed-energy,directed energy,co-mentioned,CORRELATED,candidate,154,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,organization:honeywell,Honeywell,co-mentioned,CORRELATED,candidate,154,same-record-co-occurrence
+organization:northrop-grumman,Northrop Grumman,technology:advanced-materials,advanced materials,co-mentioned,CORRELATED,candidate,154,same-record-co-occurrence
+organization:raytheon,Raytheon Technologies,program:majestic-12,Majestic-12,co-mentioned,CORRELATED,candidate,153,same-record-co-occurrence
+organization:lockheed-martin,Lockheed Martin,technology:synthetic-telepathy,synthetic telepathy,co-mentioned,CORRELATED,candidate,152,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,organization:defense-advanced-research-projects-agency,Defense Advanced Research Projects Agency,co-mentioned,CORRELATED,candidate,152,same-record-co-occurrence
+program:zodiac-program,Zodiac Program,technology:directed-energy,directed energy,co-mentioned,CORRELATED,candidate,152,same-record-co-occurrence
+program:tr-3b-black-manta,TR-3B,technology:antigravity,anti-gravity,co-mentioned,CORRELATED,candidate,151,same-record-co-occurrence
+organization:palantir,Palantir Technologies,organization:raytheon,Raytheon Technologies,co-mentioned,CORRELATED,candidate,151,same-record-co-occurrence
+location:cayman-islands,Cayman Islands,technology:alloy,alloy,co-mentioned,CORRELATED,candidate,151,same-record-co-occurrence
+technology:directed-energy,directed energy,technology:synthetic-telepathy,synthetic telepathy,co-mentioned,CORRELATED,candidate,151,same-record-co-occurrence
+organization:honeywell,Honeywell,technology:hypersonic,hypersonic,co-mentioned,CORRELATED,candidate,151,same-record-co-occurrence
+organization:national-aeronautics-and-space-administration,National Aeronautics and Space Administration,technology:niobium,niobium,co-mentioned,CORRELATED,candidate,151,same-record-co-occurrence
+location:delaware,Delaware,location:switzerland,Switzerland,co-mentioned,CORRELATED,candidate,150,same-record-co-occurrence
+organization:general-atomics,General Atomics,organization:palantir,Palantir Technologies,co-mentioned,CORRELATED,candidate,150,same-record-co-occurrence
+program:project-aurora,Project Aurora,technology:alloy,alloy,co-mentioned,CORRELATED,candidate,150,same-record-co-occurrence
+organization:l3harris,L3Harris Technologies,organization:lockheed-martin-skunk-works,Skunk Works,co-mentioned,CORRELATED,candidate,150,same-record-co-occurrence
+organization:honeywell,Honeywell,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,150,same-record-co-occurrence
+organization:lockheed-martin-skunk-works,Skunk Works,technology:drone,drone,co-mentioned,CORRELATED,candidate,150,same-record-co-occurrence
+technology:hypersonic,hypersonic,technology:metamaterial,metamaterials,co-mentioned,CORRELATED,candidate,150,same-record-co-occurrence
+location:cayman-islands,Cayman Islands,technology:synthetic-telepathy,synthetic telepathy,co-mentioned,CORRELATED,candidate,149,same-record-co-occurrence
+organization:l3harris,L3Harris Technologies,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,149,same-record-co-occurrence
+technology:drone,drone,technology:hypersonic,hypersonic,co-mentioned,CORRELATED,candidate,149,same-record-co-occurrence
+technology:neural-interface,neural interface,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,149,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,technology:uav,uav,co-mentioned,CORRELATED,candidate,148,same-record-co-occurrence
+technology:advanced-materials,advanced materials,technology:metamaterial,metamaterials,co-mentioned,CORRELATED,candidate,148,same-record-co-occurrence
+organization:defense-advanced-research-projects-agency,Defense Advanced Research Projects Agency,technology:electromagnetic,electromagnetic,co-mentioned,CORRELATED,candidate,148,same-record-co-occurrence
+organization:raytheon,Raytheon Technologies,technology:satellite,satellite,co-mentioned,CORRELATED,candidate,147,same-record-co-occurrence
+organization:lockheed-martin-skunk-works,Skunk Works,organization:urs,URS Corporation,co-mentioned,CORRELATED,candidate,147,same-record-co-occurrence
+program:zodiac-program,Zodiac Program,technology:reverse-engineering,reverse engineering,co-mentioned,CORRELATED,candidate,146,same-record-co-occurrence
+organization:honeywell,Honeywell,organization:l3harris,L3Harris Technologies,co-mentioned,CORRELATED,candidate,146,same-record-co-occurrence
+organization:lockheed-martin-skunk-works,Skunk Works,technology:synthetic-telepathy,synthetic telepathy,co-mentioned,CORRELATED,candidate,146,same-record-co-occurrence
+organization:boeing,Boeing,program:zodiac-program,Zodiac Program,co-mentioned,CORRELATED,candidate,145,same-record-co-occurrence
+location:cayman-islands,Cayman Islands,technology:advanced-materials,advanced materials,co-mentioned,CORRELATED,candidate,145,same-record-co-occurrence
+organization:lockheed-martin,Lockheed Martin,technology:satellite,satellite,co-mentioned,CORRELATED,candidate,144,same-record-co-occurrence
+organization:boeing,Boeing,organization:honeywell,Honeywell,co-mentioned,CORRELATED,candidate,144,same-record-co-occurrence
+organization:boeing,Boeing,organization:palantir,Palantir Technologies,co-mentioned,CORRELATED,candidate,144,same-record-co-occurrence
+organization:department-of-energy,Department of Energy,technology:quantum-computing,quantum computing,co-mentioned,CORRELATED,candidate,144,same-record-co-occurrence
+technology:electromagnetic,electromagnetic,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,144,same-record-co-occurrence
+organization:defense-advanced-research-projects-agency,Defense Advanced Research Projects Agency,organization:northrop-grumman,Northrop Grumman,co-mentioned,CORRELATED,candidate,143,same-record-co-occurrence
+program:majestic-12,Majestic-12,technology:uav,uav,co-mentioned,CORRELATED,candidate,143,same-record-co-occurrence
+location:cayman-islands,Cayman Islands,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,142,same-record-co-occurrence
+patent:us5981795,US5981795,technology:hypersonic,hypersonic,co-mentioned,CORRELATED,candidate,142,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,organization:dyncorp,DynCorp International,co-mentioned,CORRELATED,candidate,141,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,organization:palantir,Palantir Technologies,co-mentioned,CORRELATED,candidate,141,same-record-co-occurrence
+organization:general-atomics,General Atomics,program:project-aurora,Project Aurora,co-mentioned,CORRELATED,candidate,141,same-record-co-occurrence
+organization:raytheon,Raytheon Technologies,technology:alloy,alloy,co-mentioned,CORRELATED,candidate,141,same-record-co-occurrence
+organization:department-of-energy,Department of Energy,technology:reverse-engineering,reverse engineering,co-mentioned,CORRELATED,candidate,141,same-record-co-occurrence
+technology:brain-computer-interface,brain-computer interface,technology:neural-interface,neural interface,co-mentioned,CORRELATED,candidate,141,same-record-co-occurrence
+organization:raytheon,Raytheon Technologies,technology:neural-interface,neural interface,co-mentioned,CORRELATED,candidate,141,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,technology:advanced-materials,advanced materials,co-mentioned,CORRELATED,candidate,141,same-record-co-occurrence
+organization:boeing,Boeing,technology:satellite,satellite,co-mentioned,CORRELATED,candidate,140,same-record-co-occurrence
+program:majestic-12,Majestic-12,program:zodiac-program,Zodiac Program,co-mentioned,CORRELATED,candidate,140,same-record-co-occurrence
+organization:honeywell,Honeywell,organization:palantir,Palantir Technologies,co-mentioned,CORRELATED,candidate,140,same-record-co-occurrence
+program:tr-3b-black-manta,TR-3B,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,140,same-record-co-occurrence
+organization:raytheon,Raytheon Technologies,technology:advanced-materials,advanced materials,co-mentioned,CORRELATED,candidate,139,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,technology:alloy,alloy,co-mentioned,CORRELATED,candidate,139,same-record-co-occurrence
+location:switzerland,Switzerland,organization:lockheed-martin-skunk-works,Skunk Works,co-mentioned,CORRELATED,candidate,139,same-record-co-occurrence
+program:project-aurora,Project Aurora,technology:drone,drone,co-mentioned,CORRELATED,candidate,139,same-record-co-occurrence
+organization:defense-advanced-research-projects-agency,Defense Advanced Research Projects Agency,organization:raytheon,Raytheon Technologies,co-mentioned,CORRELATED,candidate,139,same-record-co-occurrence
+organization:department-of-energy,Department of Energy,technology:advanced-materials,advanced materials,co-mentioned,CORRELATED,candidate,138,same-record-co-occurrence
+organization:northrop-grumman,Northrop Grumman,organization:palantir,Palantir Technologies,co-mentioned,CORRELATED,candidate,138,same-record-co-occurrence
+organization:boeing,Boeing,organization:leidos,Leidos,co-mentioned,CORRELATED,candidate,138,same-record-co-occurrence
+person:eric-w-davis,Eric W. Davis,person:harold-puthoff,Harold Puthoff,co-mentioned,CORRELATED,candidate,138,same-record-co-occurrence
+location:cayman-islands,Cayman Islands,program:project-aurora,Project Aurora,co-mentioned,CORRELATED,candidate,138,same-record-co-occurrence
+technology:hypersonic,hypersonic,technology:satellite,satellite,co-mentioned,CORRELATED,candidate,137,same-record-co-occurrence
+organization:dyncorp,DynCorp International,organization:general-atomics,General Atomics,co-mentioned,CORRELATED,candidate,137,same-record-co-occurrence
+patent:us5981795,US5981795,program:project-aurora,Project Aurora,co-mentioned,CORRELATED,candidate,137,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,organization:department-of-energy,Department of Energy,co-mentioned,CORRELATED,candidate,136,same-record-co-occurrence
+location:delaware,Delaware,organization:battelle,Battelle Memorial Institute,co-mentioned,CORRELATED,candidate,136,same-record-co-occurrence
+location:delaware,Delaware,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,135,same-record-co-occurrence
+organization:dyncorp,DynCorp International,organization:leidos,Leidos,co-mentioned,CORRELATED,candidate,135,same-record-co-occurrence
+organization:lockheed-martin-skunk-works,Skunk Works,person:harold-puthoff,Harold Puthoff,co-mentioned,CORRELATED,candidate,135,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,technology:drone,drone,co-mentioned,CORRELATED,candidate,135,same-record-co-occurrence
+location:delaware,Delaware,technology:neural-interface,neural interface,co-mentioned,CORRELATED,candidate,135,same-record-co-occurrence
+location:cayman-islands,Cayman Islands,location:panama,Panama,co-mentioned,CORRELATED,candidate,134,same-record-co-occurrence
+organization:general-atomics,General Atomics,organization:leidos,Leidos,co-mentioned,CORRELATED,candidate,134,same-record-co-occurrence
+location:switzerland,Switzerland,organization:honeywell,Honeywell,co-mentioned,CORRELATED,candidate,134,same-record-co-occurrence
+organization:boeing,Boeing,technology:advanced-materials,advanced materials,co-mentioned,CORRELATED,candidate,134,same-record-co-occurrence
+technology:antigravity,anti-gravity,technology:directed-energy,directed energy,co-mentioned,CORRELATED,candidate,134,same-record-co-occurrence
+location:switzerland,Switzerland,organization:lockheed-martin,Lockheed Martin,co-mentioned,CORRELATED,candidate,133,same-record-co-occurrence
+location:switzerland,Switzerland,organization:northrop-grumman,Northrop Grumman,co-mentioned,CORRELATED,candidate,133,same-record-co-occurrence
+program:zodiac-program,Zodiac Program,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,133,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,organization:leidos,Leidos,co-mentioned,CORRELATED,candidate,133,same-record-co-occurrence
+organization:lockheed-martin-skunk-works,Skunk Works,person:eric-w-davis,Eric W. Davis,co-mentioned,CORRELATED,candidate,133,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,person:harold-puthoff,Harold Puthoff,co-mentioned,CORRELATED,candidate,133,same-record-co-occurrence
+organization:northrop-grumman,Northrop Grumman,technology:electromagnetic,electromagnetic,co-mentioned,CORRELATED,candidate,133,same-record-co-occurrence
+technology:satellite,satellite,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,133,same-record-co-occurrence
+technology:electromagnetic,electromagnetic,technology:synthetic-telepathy,synthetic telepathy,co-mentioned,CORRELATED,candidate,133,same-record-co-occurrence
+organization:lockheed-martin,Lockheed Martin,organization:palantir,Palantir Technologies,co-mentioned,CORRELATED,candidate,132,same-record-co-occurrence
+organization:leidos,Leidos,organization:lockheed-martin,Lockheed Martin,co-mentioned,CORRELATED,candidate,132,same-record-co-occurrence
+organization:leidos,Leidos,organization:northrop-grumman,Northrop Grumman,co-mentioned,CORRELATED,candidate,132,same-record-co-occurrence
+organization:fluor,Fluor Corporation,organization:parsons,Parsons Corporation,co-mentioned,CORRELATED,candidate,132,same-record-co-occurrence
+organization:lockheed-martin,Lockheed Martin,patent:us5981795,US5981795,co-mentioned,CORRELATED,candidate,132,same-record-co-occurrence
+organization:defense-advanced-research-projects-agency,Defense Advanced Research Projects Agency,technology:hypersonic,hypersonic,co-mentioned,CORRELATED,candidate,132,same-record-co-occurrence
+organization:northrop-grumman,Northrop Grumman,technology:niobium,niobium,co-mentioned,CORRELATED,candidate,132,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,person:eric-w-davis,Eric W. Davis,co-mentioned,CORRELATED,candidate,131,same-record-co-occurrence
+person:harold-puthoff,Harold Puthoff,technology:hypersonic,hypersonic,co-mentioned,CORRELATED,candidate,131,same-record-co-occurrence
+organization:department-of-energy,Department of Energy,organization:lockheed-martin,Lockheed Martin,co-mentioned,CORRELATED,candidate,131,same-record-co-occurrence
+organization:lockheed-martin,Lockheed Martin,technology:laser,laser,co-mentioned,CORRELATED,candidate,131,same-record-co-occurrence
+program:project-aurora,Project Aurora,technology:advanced-materials,advanced materials,co-mentioned,CORRELATED,candidate,131,same-record-co-occurrence
+organization:fluor,Fluor Corporation,technology:directed-energy,directed energy,co-mentioned,CORRELATED,candidate,131,same-record-co-occurrence
+technology:alloy,alloy,technology:electromagnetic,electromagnetic,co-mentioned,CORRELATED,candidate,131,same-record-co-occurrence
+location:delaware,Delaware,technology:niobium,niobium,co-mentioned,CORRELATED,candidate,131,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,program:zodiac-program,Zodiac Program,co-mentioned,CORRELATED,candidate,130,same-record-co-occurrence
+program:majestic-12,Majestic-12,technology:alloy,alloy,co-mentioned,CORRELATED,candidate,130,same-record-co-occurrence
+organization:dyncorp,DynCorp International,organization:raytheon,Raytheon Technologies,co-mentioned,CORRELATED,candidate,129,same-record-co-occurrence
+organization:lockheed-martin,Lockheed Martin,person:harold-puthoff,Harold Puthoff,co-mentioned,CORRELATED,candidate,129,same-record-co-occurrence
+person:eric-w-davis,Eric W. Davis,technology:hypersonic,hypersonic,co-mentioned,CORRELATED,candidate,129,same-record-co-occurrence
+organization:department-of-energy,Department of Energy,organization:honeywell,Honeywell,co-mentioned,CORRELATED,candidate,129,same-record-co-occurrence
+technology:neural-interface,neural interface,technology:quantum-computing,quantum computing,co-mentioned,CORRELATED,candidate,129,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,technology:niobium,niobium,co-mentioned,CORRELATED,candidate,129,same-record-co-occurrence
+organization:general-atomics,General Atomics,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,128,same-record-co-occurrence
+organization:raytheon,Raytheon Technologies,technology:niobium,niobium,co-mentioned,CORRELATED,candidate,128,same-record-co-occurrence
+organization:honeywell,Honeywell,technology:reverse-engineering,reverse engineering,co-mentioned,CORRELATED,candidate,128,same-record-co-occurrence
+location:switzerland,Switzerland,organization:raytheon,Raytheon Technologies,co-mentioned,CORRELATED,candidate,127,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,program:tr-3b-black-manta,TR-3B,co-mentioned,CORRELATED,candidate,127,same-record-co-occurrence
+organization:northrop-grumman,Northrop Grumman,technology:satellite,satellite,co-mentioned,CORRELATED,candidate,127,same-record-co-occurrence
+organization:aecom,AECOM,organization:kbr,KBR,co-mentioned,CORRELATED,candidate,127,same-record-co-occurrence
+organization:lockheed-martin,Lockheed Martin,person:eric-w-davis,Eric W. Davis,co-mentioned,CORRELATED,candidate,127,same-record-co-occurrence
+organization:defense-advanced-research-projects-agency,Defense Advanced Research Projects Agency,technology:advanced-materials,advanced materials,co-mentioned,CORRELATED,candidate,127,same-record-co-occurrence
+organization:aecom,AECOM,organization:fluor,Fluor Corporation,co-mentioned,CORRELATED,candidate,126,same-record-co-occurrence
+organization:l3harris,L3Harris Technologies,organization:palantir,Palantir Technologies,co-mentioned,CORRELATED,candidate,126,same-record-co-occurrence
+technology:directed-energy,directed energy,technology:quantum-computing,quantum computing,co-mentioned,CORRELATED,candidate,126,same-record-co-occurrence
+organization:l3harris,L3Harris Technologies,technology:hypersonic,hypersonic,co-mentioned,CORRELATED,candidate,126,same-record-co-occurrence
+location:delaware,Delaware,technology:reverse-engineering,reverse engineering,co-mentioned,CORRELATED,candidate,126,same-record-co-occurrence
+location:switzerland,Switzerland,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,126,same-record-co-occurrence
+program:majestic-12,Majestic-12,technology:antigravity,anti-gravity,co-mentioned,CORRELATED,candidate,125,same-record-co-occurrence
+organization:department-of-energy,Department of Energy,program:majestic-12,Majestic-12,co-mentioned,CORRELATED,candidate,125,same-record-co-occurrence
+organization:aecom,AECOM,organization:parsons,Parsons Corporation,co-mentioned,CORRELATED,candidate,125,same-record-co-occurrence
+person:harold-puthoff,Harold Puthoff,technology:alloy,alloy,co-mentioned,CORRELATED,candidate,125,same-record-co-occurrence
+technology:hypersonic,hypersonic,technology:superconductor,superconducting,co-mentioned,CORRELATED,candidate,125,same-record-co-occurrence
+organization:national-aeronautics-and-space-administration,National Aeronautics and Space Administration,technology:alloy,alloy,co-mentioned,CORRELATED,candidate,125,same-record-co-occurrence
+organization:lockheed-martin,Lockheed Martin,organization:national-aeronautics-and-space-administration,National Aeronautics and Space Administration,co-mentioned,CORRELATED,candidate,124,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,organization:parsons,Parsons Corporation,co-mentioned,CORRELATED,candidate,124,same-record-co-occurrence
+organization:fluor,Fluor Corporation,organization:kbr,KBR,co-mentioned,CORRELATED,candidate,124,same-record-co-occurrence
+organization:general-atomics,General Atomics,technology:alloy,alloy,co-mentioned,CORRELATED,candidate,124,same-record-co-occurrence
+technology:laser,laser,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,124,same-record-co-occurrence
+organization:palantir,Palantir Technologies,technology:directed-energy,directed energy,co-mentioned,CORRELATED,candidate,124,same-record-co-occurrence
+organization:honeywell,Honeywell,program:majestic-12,Majestic-12,co-mentioned,CORRELATED,candidate,124,same-record-co-occurrence
+organization:leidos,Leidos,organization:saic,SAIC,co-mentioned,CORRELATED,candidate,124,same-record-co-occurrence
+organization:kbr,KBR,organization:parsons,Parsons Corporation,co-mentioned,CORRELATED,candidate,123,same-record-co-occurrence
+person:eric-w-davis,Eric W. Davis,technology:alloy,alloy,co-mentioned,CORRELATED,candidate,123,same-record-co-occurrence
+organization:defense-advanced-research-projects-agency,Defense Advanced Research Projects Agency,technology:metamaterial,metamaterials,co-mentioned,CORRELATED,candidate,123,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,technology:neural-interface,neural interface,co-mentioned,CORRELATED,candidate,123,same-record-co-occurrence
+program:majestic-12,Majestic-12,technology:advanced-materials,advanced materials,co-mentioned,CORRELATED,candidate,122,same-record-co-occurrence
+organization:honeywell,Honeywell,program:project-aurora,Project Aurora,co-mentioned,CORRELATED,candidate,122,same-record-co-occurrence
+organization:metawave,MetaWave Corp.,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,122,same-record-co-occurrence
+organization:lockheed-martin-skunk-works,Skunk Works,technology:electromagnetic,electromagnetic,co-mentioned,CORRELATED,candidate,122,same-record-co-occurrence
+technology:metamaterial,metamaterials,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,122,same-record-co-occurrence
+location:panama,Panama,location:switzerland,Switzerland,co-mentioned,CORRELATED,candidate,121,same-record-co-occurrence
+organization:dyncorp,DynCorp International,organization:fluor,Fluor Corporation,co-mentioned,CORRELATED,candidate,121,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,organization:l3harris,L3Harris Technologies,co-mentioned,CORRELATED,candidate,121,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,technology:synthetic-telepathy,synthetic telepathy,co-mentioned,CORRELATED,candidate,121,same-record-co-occurrence
+patent:us5981795,US5981795,technology:uav,uav,co-mentioned,CORRELATED,candidate,121,same-record-co-occurrence
+organization:northrop-grumman,Northrop Grumman,program:operation-tumbleweed,Operation Tumbleweed,co-mentioned,CORRELATED,candidate,120,same-record-co-occurrence
+program:majestic-12,Majestic-12,program:tr-3b-black-manta,TR-3B,co-mentioned,CORRELATED,candidate,120,same-record-co-occurrence
+organization:lockheed-martin-skunk-works,Skunk Works,technology:satellite,satellite,co-mentioned,CORRELATED,candidate,120,same-record-co-occurrence
+organization:fluor,Fluor Corporation,organization:general-atomics,General Atomics,co-mentioned,CORRELATED,candidate,120,same-record-co-occurrence
+organization:fluor,Fluor Corporation,technology:reverse-engineering,reverse engineering,co-mentioned,CORRELATED,candidate,120,same-record-co-occurrence
+technology:neural-interface,neural interface,technology:superconductor,superconducting,co-mentioned,CORRELATED,candidate,120,same-record-co-occurrence
+organization:l3harris,L3Harris Technologies,technology:drone,drone,co-mentioned,CORRELATED,candidate,120,same-record-co-occurrence
+organization:fluor,Fluor Corporation,organization:l3harris,L3Harris Technologies,co-mentioned,CORRELATED,candidate,119,same-record-co-occurrence
+location:switzerland,Switzerland,organization:battelle,Battelle Memorial Institute,co-mentioned,CORRELATED,candidate,119,same-record-co-occurrence
+technology:laser,laser,technology:neural-interface,neural interface,co-mentioned,CORRELATED,candidate,119,same-record-co-occurrence
+organization:boeing,Boeing,person:harold-puthoff,Harold Puthoff,co-mentioned,CORRELATED,candidate,118,same-record-co-occurrence
+organization:lockheed-martin-skunk-works,Skunk Works,patent:us5981795,US5981795,co-mentioned,CORRELATED,candidate,118,same-record-co-occurrence
+person:eric-w-davis,Eric W. Davis,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,118,same-record-co-occurrence
+organization:urs,URS Corporation,technology:hypersonic,hypersonic,co-mentioned,CORRELATED,candidate,118,same-record-co-occurrence
+organization:fluor,Fluor Corporation,organization:urs,URS Corporation,co-mentioned,CORRELATED,candidate,118,same-record-co-occurrence
+organization:raytheon,Raytheon Technologies,organization:urs,URS Corporation,co-mentioned,CORRELATED,candidate,118,same-record-co-occurrence
+organization:raytheon,Raytheon Technologies,program:operation-tumbleweed,Operation Tumbleweed,co-mentioned,CORRELATED,candidate,117,same-record-co-occurrence
+program:project-aurora,Project Aurora,technology:satellite,satellite,co-mentioned,CORRELATED,candidate,117,same-record-co-occurrence
+organization:aecom,AECOM,organization:bechtel,Bechtel Corporation,co-mentioned,CORRELATED,candidate,117,same-record-co-occurrence
+program:operation-tumbleweed,Operation Tumbleweed,technology:alloy,alloy,co-mentioned,CORRELATED,candidate,117,same-record-co-occurrence
+organization:department-of-energy,Department of Energy,technology:alloy,alloy,co-mentioned,CORRELATED,candidate,117,same-record-co-occurrence
+location:switzerland,Switzerland,technology:hypersonic,hypersonic,co-mentioned,CORRELATED,candidate,117,same-record-co-occurrence
+organization:northrop-grumman,Northrop Grumman,technology:synthetic-telepathy,synthetic telepathy,co-mentioned,CORRELATED,candidate,117,same-record-co-occurrence
+organization:lockheed-martin-skunk-works,Skunk Works,technology:metamaterial,metamaterials,co-mentioned,CORRELATED,candidate,117,same-record-co-occurrence
+organization:boeing,Boeing,person:eric-w-davis,Eric W. Davis,co-mentioned,CORRELATED,candidate,116,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,organization:department-of-energy,Department of Energy,co-mentioned,CORRELATED,candidate,116,same-record-co-occurrence
+organization:sandia-national-laboratories,Sandia National Laboratories,technology:directed-energy,directed energy,co-mentioned,CORRELATED,candidate,116,same-record-co-occurrence
+organization:defense-advanced-research-projects-agency,Defense Advanced Research Projects Agency,organization:white-sands-missile-range,White Sands Missile Range,co-mentioned,CORRELATED,candidate,116,same-record-co-occurrence
+organization:northrop-grumman,Northrop Grumman,patent:us5981795,US5981795,co-mentioned,CORRELATED,candidate,116,same-record-co-occurrence
+organization:defense-advanced-research-projects-agency,Defense Advanced Research Projects Agency,technology:antigravity,anti-gravity,co-mentioned,CORRELATED,candidate,116,same-record-co-occurrence
+organization:fluor,Fluor Corporation,program:majestic-12,Majestic-12,co-mentioned,CORRELATED,candidate,116,same-record-co-occurrence
+location:delaware,Delaware,location:panama,Panama,co-mentioned,CORRELATED,candidate,115,same-record-co-occurrence
+organization:boeing,Boeing,program:tr-3b-black-manta,TR-3B,co-mentioned,CORRELATED,candidate,115,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,technology:satellite,satellite,co-mentioned,CORRELATED,candidate,115,same-record-co-occurrence
+location:delaware,Delaware,organization:honeywell,Honeywell,co-mentioned,CORRELATED,candidate,115,same-record-co-occurrence
+organization:department-of-energy,Department of Energy,organization:sandia-national-laboratories,Sandia National Laboratories,co-mentioned,CORRELATED,candidate,115,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,technology:neural-interface,neural interface,co-mentioned,CORRELATED,candidate,115,same-record-co-occurrence
+organization:boeing,Boeing,organization:defense-advanced-research-projects-agency,Defense Advanced Research Projects Agency,co-mentioned,CORRELATED,candidate,115,same-record-co-occurrence
+location:delaware,Delaware,technology:synthetic-telepathy,synthetic telepathy,co-mentioned,CORRELATED,candidate,115,same-record-co-occurrence
+organization:bechtel,Bechtel Corporation,organization:kbr,KBR,co-mentioned,CORRELATED,candidate,114,same-record-co-occurrence
+program:project-serpo,Project Serpo,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,114,same-record-co-occurrence
+location:delaware,Delaware,program:project-aurora,Project Aurora,co-mentioned,CORRELATED,candidate,114,same-record-co-occurrence
+organization:raytheon,Raytheon Technologies,technology:electromagnetic,electromagnetic,co-mentioned,CORRELATED,candidate,114,same-record-co-occurrence
+organization:general-atomics,General Atomics,technology:advanced-materials,advanced materials,co-mentioned,CORRELATED,candidate,114,same-record-co-occurrence
+organization:palantir,Palantir Technologies,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,114,same-record-co-occurrence
+technology:brain-computer-interface,brain-computer interface,technology:electromagnetic,electromagnetic,co-mentioned,CORRELATED,candidate,114,same-record-co-occurrence
+organization:defense-advanced-research-projects-agency,Defense Advanced Research Projects Agency,technology:superconductor,superconducting,co-mentioned,CORRELATED,candidate,114,same-record-co-occurrence
+organization:northrop-grumman,Northrop Grumman,technology:metamaterial,metamaterials,co-mentioned,CORRELATED,candidate,114,same-record-co-occurrence
+location:panama,Panama,organization:bechtel,Bechtel Corporation,co-mentioned,CORRELATED,candidate,113,same-record-co-occurrence
+technology:niobium,niobium,technology:quantum-computing,quantum computing,co-mentioned,CORRELATED,candidate,113,same-record-co-occurrence
+organization:urs,URS Corporation,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,113,same-record-co-occurrence
+location:nevada,Nevada,organization:lockheed-martin,Lockheed Martin,co-mentioned,CORRELATED,candidate,113,same-record-co-occurrence
+technology:brain-computer-interface,brain-computer interface,technology:metamaterial,metamaterials,co-mentioned,CORRELATED,candidate,113,same-record-co-occurrence
+location:delaware,Delaware,technology:alloy,alloy,co-mentioned,CORRELATED,candidate,113,same-record-co-occurrence
+organization:boeing,Boeing,program:operation-tumbleweed,Operation Tumbleweed,co-mentioned,CORRELATED,candidate,112,same-record-co-occurrence
+program:operation-tumbleweed,Operation Tumbleweed,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,112,same-record-co-occurrence
+organization:honeywell,Honeywell,organization:leidos,Leidos,co-mentioned,CORRELATED,candidate,112,same-record-co-occurrence
+organization:northrop-grumman,Northrop Grumman,technology:laser,laser,co-mentioned,CORRELATED,candidate,112,same-record-co-occurrence
+organization:honeywell,Honeywell,technology:advanced-materials,advanced materials,co-mentioned,CORRELATED,candidate,112,same-record-co-occurrence
+patent:us5981795,US5981795,technology:directed-energy,directed energy,co-mentioned,CORRELATED,candidate,112,same-record-co-occurrence
+organization:urs,URS Corporation,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,112,same-record-co-occurrence
+location:nevada,Nevada,technology:quantum,quantum,co-mentioned,CORRELATED,candidate,112,same-record-co-occurrence
+organization:raytheon,Raytheon Technologies,technology:metamaterial,metamaterials,co-mentioned,CORRELATED,candidate,112,same-record-co-occurrence
+program:tr-3b-black-manta,TR-3B,technology:directed-energy,directed energy,co-mentioned,CORRELATED,candidate,111,same-record-co-occurrence
+organization:raytheon,Raytheon Technologies,technology:laser,laser,co-mentioned,CORRELATED,candidate,111,same-record-co-occurrence
+location:cayman-islands,Cayman Islands,program:majestic-12,Majestic-12,co-mentioned,CORRELATED,candidate,111,same-record-co-occurrence
+organization:battelle,Battelle Memorial Institute,organization:fluor,Fluor Corporation,co-mentioned,CORRELATED,candidate,111,same-record-co-occurrence
+person:harold-puthoff,Harold Puthoff,technology:stealth,stealth,co-mentioned,CORRELATED,candidate,111,same-record-co-occurrence
+organization:l3harris,L3Harris Technologies,organization:saic,SAIC,co-mentioned,CORRELATED,candidate,111,same-record-co-occurrence
+organization:boeing,Boeing,organization:dyncorp,DynCorp International,co-mentioned,CORRELATED,candidate,110,same-record-co-occurrence
+organization:fluor,Fluor Corporation,organization:honeywell,Honeywell,co-mentioned,CORRELATED,candidate,110,same-record-co-occurrence
+person:harold-puthoff,Harold Puthoff,program:project-aurora,Project Aurora,co-mentioned,CORRELATED,candidate,110,same-record-co-occurrence
+organization:department-of-energy,Department of Energy,technology:neural-interface,neural interface,co-mentioned,CORRELATED,candidate,110,same-record-co-occurrence
