@@ -23,10 +23,10 @@ CSV / GeoJSON / JSON ─▶ validate ─▶ records + citations ─▶ rules ext
 | Geocoding: data coordinates, or the offline GeoNames gazetteer (12 852 places) | `geocode.ts`, `gazetteer/` | **TESTED** | qualified/unique match → DOCUMENTED; ambiguous → INFERRED; countries/states are never placed |
 | Kepler datasets (nodes + edges; `confidence: null`, `threat_level: "unrated"`) | `kepler-format.ts` | **TESTED** | |
 | Server store (`local-data/kepler-engine`) | `store.ts` | **TESTED** | |
-| IndexedDB cache `CommandHubKeplerEngine` (graphs, entities, relationships, mapState; re-linking) | `idb-cache.ts` | **TESTED** (fake-indexeddb) | not yet run in a real browser |
+| IndexedDB cache `CommandHubKeplerEngine` (graphs, entities, relationships, mapState; re-linking) | `idb-cache.ts` | **TESTED** (fake-indexeddb + Chromium) | e2e: cache note after load and `last cached graph … (685 entities)` after reload |
 | AXIOS / Heimdall hand-off (artifact + `kepler.entity-analysis.*` job, local only) | `handoff.ts` | **TESTED** | output stored as INFERRED; with no model the job is marked failed with the reason |
 | API `/api/kepler-engine` (fail-closed auth) | `app/api/kepler-engine/route.ts` | **TESTED** | `echopulse-kepler-routes` (3 Kepler cases) |
-| Page `/intelligence/kepler/engine` | `app/intelligence/kepler/engine/page.tsx` | **BUILT** | not exercised in a browser in this PR |
+| Page `/intelligence/kepler/engine` | `app/intelligence/kepler/engine/page.tsx` | **TESTED** (browser) | e2e loads Tumbleweed: 685 entities, 633 relationships, corpus mention counts, no OBSERVED badge |
 
 ## Evidence classes
 
@@ -52,6 +52,6 @@ Built offline from GeoNames (CC BY 4.0) by `scripts/kepler/build_gazetteer.py`. 
 
 | Item | Why | Requirements |
 |---|---|---|
-| Page in a real browser (map render, IndexedDB persistence across reloads) | No browser run in this PR | Private build, hub token, load the Tumbleweed dataset, reload, confirm the cache note |
+| Visible map paint in a browser | MapLibre basemap/points did not paint in headless Chromium: the hub CSP `worker-src 'self'` blocks MapLibre's blob worker (pre-existing; affects the legacy Kepler page too, CSP not changed here). The surface still reports the computed point count (89 PTS). | Operator decision to allow `blob:` workers in the CSP, then a screenshot assertion on painted points |
 | Larger local models for extraction quality | Only 0.5B text model installed | Pull a larger instruct model, compare grounded keep/drop rates on the same records |
 | Mapbox layer | Needs a `pk.` token in env; the OSM/tactical fallbacks are used without one | Operator-provided token |
