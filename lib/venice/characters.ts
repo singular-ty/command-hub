@@ -44,6 +44,9 @@ export type CharacterPackSummary = {
   hasReadme: boolean
   dir: string
   notes?: string
+  /** Live data binding (see lib/venice/bindings.ts); null for digest-only packs. */
+  binding: string | null
+  aliases: string[]
 }
 
 function scrub(text: string): string {
@@ -147,6 +150,8 @@ export function listCharacterPacks(q?: string): CharacterPackSummary[] {
       hasReadme,
       dir: `data/venice-characters/${m.id}`,
       notes: m.notes,
+      binding: typeof m.binding === "string" ? m.binding : null,
+      aliases: Array.isArray(m.aliases) ? m.aliases.filter((a): a is string => typeof a === "string") : [],
     })
   }
   packs.sort((a, b) => a.id.localeCompare(b.id))

@@ -9,11 +9,14 @@ import {
   readPackDigest,
   createEmptyPack,
 } from "@/lib/venice/characters"
+import { bindingStatus, isPackBinding, queryBinding } from "@/lib/venice/bindings"
 
 /**
  * GET /api/venice/characters
  *   ?q=axios — filter local packs
  *   ?id=axios-vedic&digest=1 — open local digest markdown
+ *   ?id=ghostlight&query=… — live query through the pack's binding (ghostlight-vault | operator-twin)
+ *   ?live=1 — add the live binding status of bound packs to the list
  * POST /api/venice/characters
  *   { id, name?, role?, notes? } — create empty pack under data/venice-characters only
  *
@@ -24,6 +27,21 @@ export async function GET(req: NextRequest) {
     const q = req.nextUrl.searchParams.get("q") || undefined
     const id = req.nextUrl.searchParams.get("id")
     const digest = req.nextUrl.searchParams.get("digest")
+    const query = req.nextUrl.searchParams.get("query")
+    const live = req.nextUrl.searchParams.get("live")
+
+    if (id && query !== null) {
+      const pack = listCharacterPacks().find((p) => p.id === id)
+      if (!pack) return NextResponse.json({ ok: false, error: "pack not found", hold: HOLD, lattice_sync: false }, { status: 404 })
+      if (!isPackBinding(pack.binding)) {
+        return NextResponse.json(
+          { ok: false, error: "pack has no live data binding (digest-only pack)", pack: id, hold: HOLD, lattice_sync: false },
+          { status: 400 },
+        )
+      }
+      const result = await queryBinding(pack.binding, query)
+      return NextResponse.json({ ...result, pack: id, hold: HOLD, lattice_sync: false, generatedAt: new Date().toISOString() }, { status: result.ok ? 200 : result.needs ? 503 : 400 })
+    }
 
     if (id && (digest === "1" || digest === "true")) {
       const result = readPackDigest(id)
@@ -56,7 +74,18 @@ export async function GET(req: NextRequest) {
     }
 
     const packs = listCharacterPacks(q)
+    const bindings =
+      live === "1" || live === "true"
+        ? Object.fromEntries(
+            await Promise.all(
+              packs
+                .filter((p) => isPackBinding(p.binding))
+                .map(async (p) => [p.id, await bindingStatus(p.binding as "ghostlight-vault" | "operator-twin")] as const),
+            ),
+          )
+        : undefined
     return NextResponse.json({
+      bindings,
       ok: true,
       hold: HOLD,
       lattice_sync: false,
