@@ -9,6 +9,7 @@
  * Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
  */
 import { canonicalKey, entityId } from "./normalize"
+import { rowEvidence } from "./extract-rules"
 import type { DatasetRecord, Entity, EntityType, Relationship } from "./types"
 
 export function buildRelationships(datasetId: string, records: DatasetRecord[], entities: Map<string, Entity>, opts: { maxPerRecord?: number } = {}): Relationship[] {
@@ -45,6 +46,21 @@ export function buildRelationships(datasetId: string, records: DatasetRecord[], 
       const a = entityId(st, canonicalKey(st, src))
       const b = entityId(tt, canonicalKey(tt, dst))
       if (entities.has(a) && entities.has(b)) bump(a, b, "documented-relation", rec.fields.relationship || null, "DOCUMENTED", "dataset-columns", false, rec.recordId)
+    }
+    // edge-table rows that reference entity ids directly (e.g. data/tumbleweed/tumbleweed-relations.csv);
+    // the row's own evidence class and candidate status are kept, so CORRELATED stays a candidate
+    const fid = rec.fields.from_id
+    const tid = rec.fields.to_id
+    if (fid && tid && entities.has(fid) && entities.has(tid)) {
+      const ev = rowEvidence(rec, "DOCUMENTED")
+      const rel = rec.fields.relationship || ""
+      const type: Relationship["type"] = rel === "co-mentioned" ? "co-mentioned" : rel === "mentions" ? "mentions" : "documented-relation"
+      const candidate = ev === "CORRELATED" || rec.fields.status === "candidate"
+      bump(fid, tid, type, type === "documented-relation" ? rel || null : null, ev, rec.fields.method || "dataset-columns", candidate, rec.recordId)
+      const n = Number(rec.fields.supporting_records)
+      const [a, b] = type === "co-mentioned" ? [fid, tid].sort() : [fid, tid]
+      const e = edges.get(`${type}:${a}->${b}${type === "documented-relation" && rel ? `:${rel}` : ""}`)
+      if (e && Number.isFinite(n) && n > e.weight) e.weight = n
     }
     const subjectName = rec.fields.subject
     const subjectType = (rec.fields.subject_type as EntityType) || "organization"

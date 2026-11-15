@@ -108,3 +108,26 @@ describe("local-model extraction guard", () => {
     expect(r.perRecord.size).toBe(0)
   })
 })
+
+describe("entity and edge tables", () => {
+  it("an entity-table row is the entity: identifier and alias columns are not mined as text", async () => {
+    const { buildEntityGraph } = await import("@/lib/kepler-engine")
+    const csv = "entity_id,name,type,aliases,mention_count\ntechnology:quantum-computing,quantum computing,technology,quantum computers,12\n"
+    const { graph } = await buildEntityGraph([{ bytes: new TextEncoder().encode(csv), filename: "entities.csv" }])
+    expect(graph.entities.map((e) => e.id)).toEqual(["technology:quantum-computing"])
+    expect(graph.entities[0].attributes.mention_count).toBe("12")
+  })
+  it("edge-table rows keep their own evidence class; CORRELATED rows stay candidates", async () => {
+    const { buildEntityGraph } = await import("@/lib/kepler-engine")
+    const ents = "name,type\nBoeing,organization\nLockheed Martin,organization\n"
+    const edges =
+      "from_id,from_name,to_id,to_name,relationship,evidence_class,status,supporting_records,method\n" +
+      "organization:boeing,Boeing,organization:lockheed-martin,Lockheed Martin,co-mentioned,CORRELATED,candidate,7,same-record-co-occurrence\n"
+    const { graph } = await buildEntityGraph([
+      { bytes: new TextEncoder().encode(ents), filename: "e.csv" },
+      { bytes: new TextEncoder().encode(edges), filename: "r.csv" },
+    ])
+    expect(graph.relationships).toHaveLength(1)
+    expect(graph.relationships[0]).toMatchObject({ type: "co-mentioned", evidenceClass: "CORRELATED", candidate: true, weight: 7 })
+  })
+})

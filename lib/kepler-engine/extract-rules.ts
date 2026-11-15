@@ -57,7 +57,8 @@ export function entityFromColumns(rec: DatasetRecord, evidence: EvidenceClass): 
   }
   if (!name || !map[type]) return null
   const attrs: Record<string, string> = {}
-  for (const k of ["description", "notes", "claim_status", "role", "date"]) if (rec.fields[k]) attrs[k] = rec.fields[k]
+  for (const k of ["description", "notes", "claim_status", "role", "date", "scope", "aliases", "mention_count", "source_count", "source_kinds", "first_cited", "last_cited", "geo_method", "geonameid"])
+    if (rec.fields[k]) attrs[k] = rec.fields[k]
   return { type: map[type], surface: name.trim(), method: "dataset-column", field: "name", evidenceClass: evidence, attributes: attrs }
 }
 
@@ -65,11 +66,16 @@ export function extractRules(rec: DatasetRecord, opts: { evidence?: EvidenceClas
   const evidence = rowEvidence(rec, opts.evidence ?? "DOCUMENTED")
   const g = opts.gazetteer ?? loadGazetteer()
   const out: RawMention[] = []
+  // edge-table rows are relationships, not text to mine
+  if (rec.fields.from_id && rec.fields.to_id) return out
   const col = entityFromColumns(rec, evidence)
   if (col) out.push(col)
+  // an entity-table row is the entity itself; only its free-text columns are mined for further mentions
+  const textFields = col ? new Set(["description", "notes", "summary", "text"]) : null
   const skip = new Set(["name", "type", "evidence_class", "claim_status", "source_kind", "source_id", "source_title", "source_date", "source_sha256", "conversation_id", "url", "sha256"])
   for (const [field, value] of Object.entries(rec.fields)) {
     if (!value || skip.has(field) || !Number.isNaN(Number(value))) continue
+    if (textFields && !textFields.has(field)) continue
     const add = (type: EntityType, surface: string, method: ExtractionMethod, attributes?: Record<string, string>) =>
       out.push({ type, surface: surface.trim(), method, field, evidenceClass: evidence, attributes })
     const pats = new Set<string>()
