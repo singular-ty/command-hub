@@ -42,7 +42,7 @@ Useful env:
 | `/brain` | After pasting the token into the in-memory field, pool size, embedder id, and model mode match `GET /api/brain/runtime`. |
 | `/shdl` | After pasting the token, HAM-6 status / measured-axes count, embedder id, model mode, and lane ids match `GET /api/shdl`. Unmeasured axes stay "not measured". |
 | Auth | Unauthenticated `POST /api/nex`, `GET /api/brain/runtime`, `GET /api/shdl`, and `POST /api/sigpod` return **401** when the token is configured. |
-| `/glyphsnap` | Skipped until that page exists on private main (in-flight branch is not used). |
+| `/glyphsnap` | Isolated `GLYPHSNAP_DATA_DIR` (never the operator dataset). Empty start; save writes strokes/PNGs whose SHA-256 matches `meta.json`; Identify uses the SIGIL2VEC fallback pack and the page says it is not trained on his drawings; Train refuses below the per-class minimum with counts. |
 
 `GET /api/sigpod`, `POST /api/sigpod` with `action=refresh` or `status`, and `GET /api/nex` remain unauthenticated status reads, as implemented on main. Mutating SigPod actions (`add_node`, `route`, `submit_job`, `record_artifact`) require the token and return 401 without it. The `/nex` page form does not attach a hub token; the e2e seeds a turn through the authenticated API and then checks what the page renders.
 

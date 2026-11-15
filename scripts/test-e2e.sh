@@ -31,11 +31,15 @@ else
 fi
 
 DATA_ROOT="${E2E_DATA_DIR:-${ROOT}/test-results/e2e-data}"
-mkdir -p "${DATA_ROOT}/fabric" "${DATA_ROOT}/nex" "${DATA_ROOT}/brain" "${DATA_ROOT}/bus" "${DATA_ROOT}/screenshots"
+mkdir -p "${DATA_ROOT}/fabric" "${DATA_ROOT}/nex" "${DATA_ROOT}/brain" "${DATA_ROOT}/bus" "${DATA_ROOT}/glyphsnap" "${DATA_ROOT}/screenshots"
 export COMPUTE_FABRIC_DATA_DIR="${DATA_ROOT}/fabric"
 export NEX_DATA_DIR="${DATA_ROOT}/nex"
 export BRAIN_DATA_DIR="${DATA_ROOT}/brain"
 export S3V3N_TEAM_BUS_DIR="${DATA_ROOT}/bus"
+export GLYPHSNAP_DATA_DIR="${DATA_ROOT}/glyphsnap"
+# Isolated identify/train engines — never the operator capture dataset.
+export SYMTRAIN_ENGINES_DIR="${SYMTRAIN_ENGINES_DIR:-/workspace/symtrain-real}"
+export SYMTRAIN_PYTHON="${SYMTRAIN_PYTHON:-/workspace/symtrain-venv/bin/python}"
 
 # Do not reuse an unrelated hub (a different tree is often already on :3000).
 if curl -sf --max-time 1 "${E2E_BASE_URL}/api/sigpod" >/dev/null 2>&1; then
@@ -85,7 +89,7 @@ if [[ "${ok}" != "1" ]]; then
   exit 1
 fi
 echo "e2e: hub is up."
-for path in /sigpod /signalframe/compute /nex /brain /shdl /api/sigpod /api/nex; do
+for path in /sigpod /signalframe/compute /nex /brain /shdl /glyphsnap /api/sigpod /api/nex; do
   curl -sf --max-time 30 "${E2E_BASE_URL}${path}" >/dev/null || true
 done
 
