@@ -113,3 +113,16 @@ Mutating actions honor `requireHubAuth` when `SECURE_MODE=1` or a hub token is c
 - `docs/DIMM_DRIVE.md` — RAM-disk tier
 - `docs/GPU_MESH.md` — planning stub for paid GPU peers (keys presence only)
 - `docs/BRAIN_HEMISPHERE_RUNTIME.md` — symbolic pool + local model fallback
+
+
+## Spine surfaces (Heimdall, GhostRelay, WhisperMesh, SignalFrame)
+
+Added on `feature/spine-heimdall-relay`. Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+
+- **Heimdall health** — `GET /api/heimdall/health` probes hub-process, Ollama, the SignalFrame bus, the compute fabric, and Ghostlight Vault. Heartbeats expire; a stale service is `offline`, not invented online. Restart is recorded only after a Commander-approved action (`commanderApproved: true`) and is **not executed** as a process signal (`approved_not_executed`). No auto-kill.
+- **GhostRelay** — `GET|POST /api/ghostrelay`. Local Ollama is probed. Remote adapters (RunPod, OpenAI, xAI, Groq, Venice, OpenAI-compatible) stay `not_configured` until their env is set. Routes use the existing local-first policy.
+- **WhisperMesh compute events** — `lib/signalframe/compute-events.ts` and `GET /api/signalframe/compute-events`. Normalized route/job/node/artifact events on the existing system bus. Artifacts travel by id and sha256. No prompt bodies or keys.
+- **SignalFrame compute/job Frame** — template `compute-job` and live panel `/signalframe/compute`. Shows route, model, node, transport, and provenance from `/api/sigpod`.
+- **Legacy SigPodModule** — now reads `/api/sigpod`. `lib/runpod/synthetic-mesh-node.ts` is kept as a quarantined stub and is not used for connection or inference status.
+
+Mutating routes use `requireHubAuth` as-is (`requireInSecureMode: true`). That file was not edited.
