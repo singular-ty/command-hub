@@ -42,7 +42,11 @@ async function drawStroke(page: import("@playwright/test").Page): Promise<void> 
 
 test("/glyphsnap empty start, save with SHA-256, fallback identify, train refuses below minimum", async ({ page }) => {
   const root = dataDir()
-  expect(fs.existsSync(path.join(root, "captures")) ? fs.readdirSync(path.join(root, "captures")).length : 0).toBe(0)
+  const capturesRoot = path.join(root, "captures")
+  // Isolated e2e dir only (dataDir() refuses operator paths). Start empty even if a prior run left files.
+  if (fs.existsSync(capturesRoot)) fs.rmSync(capturesRoot, { recursive: true, force: true })
+  fs.mkdirSync(capturesRoot, { recursive: true })
+  expect(fs.readdirSync(capturesRoot)).toEqual([])
 
   await page.goto("/glyphsnap")
   await expect(page.getByPlaceholder("Hub token (session only)")).toBeVisible({ timeout: 45_000 })

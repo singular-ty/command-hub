@@ -40,13 +40,20 @@ export async function api(
 
 /** Type the Hub API token field, then refresh. /brain and /shdl use "Hub API token"; /glyphsnap uses a different placeholder. */
 export async function fillHubToken(page: Page, opts: { placeholder?: string; waitUntilAuthorized?: boolean } = {}): Promise<void> {
-  const input = page.getByPlaceholder(opts.placeholder ?? "Hub API token")
-  await expect(input).toBeVisible()
+  const placeholder = opts.placeholder ?? "Hub API token"
+  const input = page.locator(`input[placeholder="${placeholder}"]`)
+  await expect(input).toBeVisible({ timeout: 45_000 })
+  await input.click()
   await input.fill(hubToken())
+  await input.dispatchEvent("input")
+  await input.dispatchEvent("change")
   await expect(input).toHaveValue(hubToken())
-  // Click refresh only after the controlled input has the token, so the request is authorized.
   const refresh = page.getByRole("button", { name: /refresh/i }).first()
-  if (await refresh.count()) await refresh.click()
+  if (await refresh.count()) {
+    const pending = page.waitForResponse((r) => r.url().includes("/api/") && r.request().method() === "GET", { timeout: 45_000 }).catch(() => null)
+    await refresh.click()
+    await pending
+  }
   if (opts.waitUntilAuthorized !== false) {
     await expect(page.locator("main")).not.toContainText(/unauthorized/i, { timeout: 45_000 })
   }

@@ -37,6 +37,8 @@ export NEX_DATA_DIR="${DATA_ROOT}/nex"
 export BRAIN_DATA_DIR="${DATA_ROOT}/brain"
 export S3V3N_TEAM_BUS_DIR="${DATA_ROOT}/bus"
 export GLYPHSNAP_DATA_DIR="${DATA_ROOT}/glyphsnap"
+rm -rf "${GLYPHSNAP_DATA_DIR}"
+mkdir -p "${GLYPHSNAP_DATA_DIR}"
 # Isolated identify/train engines — never the operator capture dataset.
 export SYMTRAIN_ENGINES_DIR="${SYMTRAIN_ENGINES_DIR:-/workspace/symtrain-real}"
 export SYMTRAIN_PYTHON="${SYMTRAIN_PYTHON:-/workspace/symtrain-venv/bin/python}"
