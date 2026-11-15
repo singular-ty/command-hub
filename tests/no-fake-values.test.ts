@@ -29,6 +29,7 @@ const GUARDS: Array<{ file: string; forbidden: RegExp[] }> = [
   { file: "components/CommandHub/modules/CommandHubExplorer.tsx", forbidden: [/mockItems/] },
   { file: "components/CommandHub/modules/LegacyModuleLoader.tsx", forbidden: [/mockLegacyModules/, /Simulate (scanning|mounting)/] },
   { file: "components/CommandHub/legacy/LiamERD.tsx", forbidden: [/mockData/, /JOHN MITCHELL/, /Math\.random/] },
+  { file: "lib/consciousness/anti-suppression-defense.ts", forbidden: [/Math\.random\(\)\s*<\s*0\.05/, /for demonstration/] },
 ]
 
 describe("real-data sweep guard", () => {
