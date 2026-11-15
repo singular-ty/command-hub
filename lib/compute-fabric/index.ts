@@ -102,3 +102,6 @@ export {
 export type { RouteRequest } from "./policy"
 
 export { recordRoute, listRoutes, routesForRequest } from "./route-log"
+
+export { sha256Bytes, toBytes, recordArtifact, listArtifacts, getArtifact, readArtifactBytes } from "./artifacts"
+export type { ArtifactInput } from "./artifacts"
