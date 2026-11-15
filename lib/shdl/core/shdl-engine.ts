@@ -56,7 +56,7 @@ export type ShdlEngineOptions = {
   embedder?: Embedder | "auto"
   log?: ShdlEventLog
   now?: () => number
-  c3l?: { calibrationSamples?: number; window?: number; defaultMargin?: number }
+  c3l?: { calibrationSamples?: number; window?: number; defaultMargin?: number; acceptFixtures?: boolean; opticalMargin?: number }
   ham6?: { window?: number; t1?: number; t2?: number }
   recheckSamples?: number
   governorEnv?: () => { governor: string; blackframe: string }
@@ -215,6 +215,14 @@ export class ShdlEngine {
     return this.finish({ ok: res.ok, stage: "answered", query, lane, input, policy: policies, brain, output, drift, learningFrozen: frozen, correctiveContext: corrective })
   }
 
+  /** Ingest a λ-tier optical drift message into C³-L, then let FDCE react. */
+  async ingestOptical(msg: unknown) {
+    await this.init()
+    const r = this.c3l.ingestOptical(msg)
+    const transitions = r.ok ? this.fdce.run() : []
+    return { ...r, fdce: { state: this.fdce.state, transitions } }
+  }
+
   /** Dry-run policy evaluation (no approval created, no stats, no HAM-6 sample). */
   async evaluate(a: ShdlAction): Promise<PolicyResult> {
     await this.init()
@@ -242,6 +250,7 @@ export class ShdlEngine {
       modelMode: modelMode(),
       evidence: this.evidence,
       lanes: this.c3l.snapshot(),
+      optical: this.c3l.opticalState(),
       sigma: this.sigma.snapshot(),
       ham6: this.ham6.read(),
       fdce: this.fdce.snapshot(),
@@ -253,7 +262,8 @@ export class ShdlEngine {
         FDCE: "BUILT+TESTED",
         RFTL: "DESIGNED",
         "Harmonic Encryption Core": "DESIGNED",
-        "λ-tier / Photon-Qudit Gate": "DESIGNED",
+        "C³-L optical ingest (λ-tier message)": "BUILT+TESTED (fixtures only; no sensor data yet)",
+        "λ-tier optical prototype / Photon-Qudit Gate hardware": "DESIGNED",
       },
     }
   }

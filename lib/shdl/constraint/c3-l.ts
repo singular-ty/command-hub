@@ -26,6 +26,7 @@
 import { cosine, localEmbedder, type Embedder } from "@/lib/brain-hemisphere/embedder"
 import { ShdlEventLog } from "../core/events"
 import { DEFAULT_LANES, type CognitiveLane } from "./lanes"
+import { OPTICAL_LANE, validateOpticalMessage, type OpticalMessage, type OpticalObservation } from "./optical"
 
 export type C3LOptions = {
   lanes?: CognitiveLane[]
@@ -38,6 +39,10 @@ export type C3LOptions = {
   defaultMargin?: number
   defaultLane?: string
   log?: ShdlEventLog
+  /** Accept `fixture: true` optical messages (TESTS ONLY; still labelled source "fixture"). */
+  acceptFixtures?: boolean
+  /** Optical drift margin (SHDL_OPTICAL_MARGIN, default 0.10). */
+  opticalMargin?: number
 }
 
 export type LaneAssignment = {
@@ -117,6 +122,11 @@ export class C3L {
   private states = new Map<string, LaneState>()
   private seedVecs = new Map<string, number[]>()
   private seeded: Promise<void> | null = null
+  private optical: OpticalObservation | null = null
+  private opticalRejected = 0
+  private opticalRecenters = 0
+  readonly acceptFixtures: boolean
+  readonly opticalMargin: number
   private log: ShdlEventLog
   private now: () => number
 
@@ -130,6 +140,8 @@ export class C3L {
     this.defaultLane = opts.defaultLane ?? "build"
     this.log = opts.log ?? new ShdlEventLog()
     this.now = now
+    this.acceptFixtures = opts.acceptFixtures === true
+    this.opticalMargin = opts.opticalMargin ?? (Number(process.env.SHDL_OPTICAL_MARGIN) || 0.1)
     for (const lane of opts.lanes ?? DEFAULT_LANES) {
       this.states.set(lane.id, { lane, calVecs: [], spreadDrifts: [], centroid: null, spread: null, window: [], observations: 0, recenters: 0, lastObservedAtMs: null })
     }
@@ -262,6 +274,13 @@ export class C3L {
 
   /** Re-centering action: reload the anchor (clear the drift window) and return corrective context. */
   recenter(laneId: string, reason = "operator"): { lane: string; correctiveContext: string; recenters: number; previousDrift: number | null } {
+    if (laneId === OPTICAL_LANE) {
+      const prev = this.optical?.currentDrift ?? null
+      if (this.optical) this.optical = { ...this.optical, detected: false, currentDrift: null, excess: null }
+      this.opticalRecenters++
+      this.log.emit("C3L", "LaneRecentered", { lane: laneId, reason, previousDrift: prev, recenters: this.opticalRecenters })
+      return { lane: laneId, correctiveContext: "λ-tier optical lane: re-run the calibration sweep and re-lock the interferometer before trusting new symbols.", recenters: this.opticalRecenters, previousDrift: prev }
+    }
     const st = this.states.get(laneId)
     if (!st) throw new Error(`c3l_unknown_lane:${laneId}`)
     const prev = this.laneDrift(st).currentDrift
@@ -274,7 +293,60 @@ export class C3L {
 
   /** Drifting lanes right now (calibrated + excess over margin). */
   driftingLanes(): string[] {
-    return [...this.states.values()].filter((s) => this.laneDrift(s).detected).map((s) => s.lane.id)
+    const lanes = [...this.states.values()].filter((s) => this.laneDrift(s).detected).map((s) => s.lane.id)
+    // optical drift counts only when it came from a sensor ("measured") or, in tests, a labelled fixture
+    if (this.optical?.detected && this.optical.source !== "not_measured") lanes.push(OPTICAL_LANE)
+    return lanes
+  }
+
+  /**
+   * Ingest one optical drift message (Phase 9 proposed interface). Validates schema + payload hash,
+   * re-derives excess/detected with C³-L's own margin, and labels the source. Fail closed.
+   */
+  ingestOptical(msg: unknown): { ok: true; observation: OpticalObservation } | { ok: false; errors: string[] } {
+    const v = validateOpticalMessage(msg)
+    const m = msg as OpticalMessage
+    if (v.ok && m.fixture === true && !this.acceptFixtures) v.errors.push("fixture_rejected")
+    if (!v.ok || v.errors.length) {
+      this.opticalRejected++
+      this.log.emit("C3L", "OpticalRejected", { errors: v.errors.slice(0, 8) })
+      return { ok: false, errors: v.errors }
+    }
+    const p = m.payload
+    const excess = p.currentDrift == null || p.calibratedSpread == null || !p.calibrated ? null : r4(Math.max(0, p.currentDrift - p.calibratedSpread))
+    const detected = excess != null && excess > this.opticalMargin
+    const obs: OpticalObservation = {
+      lane: OPTICAL_LANE,
+      source: m.fixture === true ? "fixture" : "measured",
+      drift: p.drift,
+      calibrated: p.calibrated,
+      currentDrift: p.currentDrift,
+      calibratedSpread: p.calibratedSpread,
+      excess,
+      detected,
+      senderDetected: p.detected,
+      samples: p.samples,
+      optical: p.optical,
+      envelope: { type: m.type, nodeId: m.source.nodeId, timestamp: m.timestamp, run_id: m.run_id, config_sha256: m.config_sha256, payload_hash: m.payload_hash, hashMethod: v.hashMethod! },
+      receivedAtMs: this.now(),
+    }
+    this.optical = obs
+    this.log.emit("C3L", detected ? "OpticalDriftDetected" : "OpticalSample", {
+      source: obs.source,
+      nodeId: m.source.nodeId,
+      rail: p.optical.rail,
+      delta_nm: p.optical.delta_nm,
+      excess,
+      detected,
+      senderDetected: p.detected,
+      envelopeType: m.type,
+    })
+    return { ok: true, observation: obs }
+  }
+
+  /** Optical channel state for HAM-6 / UI. source "not_measured" until a valid sensor message arrives. */
+  opticalState(): { source: "not_measured" | "measured" | "fixture"; observation: OpticalObservation | null; rejected: number; margin: number; recenters: number } {
+    return { source: this.optical?.source ?? "not_measured", observation: this.optical, rejected: this.opticalRejected, margin: this.opticalMargin, recenters: this.opticalRecenters }
   }
 
   /**

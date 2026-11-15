@@ -1,0 +1,38 @@
+{
+  "FIXTURE_NOTE": "TEST FIXTURE - illustrative values from the Phase 9 Page, NOT sensor data. Hash made with Python json.dumps(sort_keys=True).",
+  "fixture": true,
+  "type": "shdl.drift.detected",
+  "source": {
+    "nodeId": "LAMBDA-BB-01"
+  },
+  "timestamp": "2026-11-15T02:40:00.000-05:00",
+  "run_id": "20261115T024000-0500",
+  "config_sha256": "b0d4913f313bf0e18b6ec2d81d84ff748bdd415a26cb32243978b22b248567bc",
+  "payload": {
+    "axis": "optical",
+    "lane": "lambda_tier",
+    "drift": 0.31,
+    "calibrated": true,
+    "currentDrift": 0.27,
+    "calibratedSpread": 0.08,
+    "excess": 0.19,
+    "detected": true,
+    "samples": 412,
+    "optical": {
+      "rail": "L1",
+      "wavelength_nm": 532.5,
+      "observed_nm": 533.1,
+      "delta_nm": 0.6,
+      "phase_deg": 90.5,
+      "phase_est_deg": 118.5,
+      "fringe_visibility": 0.71,
+      "intensity_ratio": {
+        "L1": 0.92,
+        "L2": 0.03,
+        "L3": 0.03,
+        "L4": 0.02
+      }
+    }
+  },
+  "payload_hash": "ba17d263d8df5a4b8407ffffba57ae80048bd22a01616f7ca6fa8403acf528b4"
+}
