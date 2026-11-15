@@ -8,12 +8,13 @@ import {
   listCharacterPacks,
   readPackDigest,
   createEmptyPack,
+  searchCharacterPacks,
 } from "@/lib/venice/characters"
 import { bindingStatus, isPackBinding, queryBinding } from "@/lib/venice/bindings"
 
 /**
  * GET /api/venice/characters
- *   ?q=axios — filter local packs
+ *   ?q=axios — ranked search over manifest fields, aliases and digest text
  *   ?id=axios-vedic&digest=1 — open local digest markdown
  *   ?id=ghostlight&query=… — live query through the pack's binding (ghostlight-vault | operator-twin)
  *   ?live=1 — add the live binding status of bound packs to the list
@@ -73,7 +74,9 @@ export async function GET(req: NextRequest) {
       })
     }
 
-    const packs = listCharacterPacks(q)
+    // Ranked search over manifest fields, aliases and digest text (real pack data on disk).
+    const results = searchCharacterPacks(q)
+    const packs = results.map((r) => r.pack)
     const bindings =
       live === "1" || live === "true"
         ? Object.fromEntries(
@@ -95,6 +98,14 @@ export async function GET(req: NextRequest) {
       charactersDirAbs: CHARACTERS_DIR,
       count: packs.length,
       packs,
+      results: results.map((r) => ({
+        id: r.pack.id,
+        score: r.score,
+        matched: r.matched,
+        snippet: r.snippet,
+        sourcesPresent: r.sourcesPresent,
+        sourcesTotal: r.sourcesTotal,
+      })),
       reclaim: "/reclaim",
       fullRecall: "/workspace/venice-vault/packs/FULL_RECALL_2026-09-24/",
       venice_pulse:
