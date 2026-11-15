@@ -8,7 +8,8 @@ import { probeOllama, OLLAMA_BASE } from "@/lib/ai/ops-router"
 
 /**
  * Local Ship-as-API equivalent for S3v3n Panel of Experts.
- * POST { prompt, preferSeat?, includeOwnedCloud?, sessionId? }
+ * POST { prompt, preferSeat?, includeOwnedCloud?, seats?, handoff?: { from, to }, sessionId? }
+ * Every seat answers from a real source or returns unavailable + needs. No mock fallback.
  * Never logs prompt/response bodies. Never exposes upstream secrets.
  */
 export async function POST(req: Request) {
@@ -23,7 +24,12 @@ export async function POST(req: Request) {
     const includeOwnedCloud =
       body?.includeOwnedCloud === undefined ? true : Boolean(body.includeOwnedCloud)
 
-    const result = await runS3v3nPanel(prompt, { preferSeat, includeOwnedCloud })
+    const seats = Array.isArray(body?.seats) ? body.seats.filter((x: unknown): x is string => typeof x === "string") : undefined
+    const handoff =
+      body?.handoff && typeof body.handoff.from === "string" && typeof body.handoff.to === "string"
+        ? { from: body.handoff.from as string, to: body.handoff.to as string }
+        : undefined
+    const result = await runS3v3nPanel(prompt, { preferSeat, includeOwnedCloud, seats, handoff })
 
     // Optional evidence: hash only (no body)
     const promptHash = createHash("sha256").update(prompt).digest("hex").slice(0, 16)
@@ -37,6 +43,10 @@ export async function POST(req: Request) {
       leaderboard: result.leaderboard,
       aggregate: result.aggregate,
       adapters: result.adapters,
+      seats: result.seats,
+      handoff: result.handoff,
+      messages: result.messages,
+      runId: result.runId,
       sessionId: typeof body?.sessionId === "string" ? body.sessionId : undefined,
       evidence: evidencePath ? { path: evidencePath, promptHash } : undefined,
       lattice_sync: false,
@@ -81,8 +91,8 @@ export async function GET() {
         status: ollama.online ? "online" : "offline",
       },
     },
-    privacyModes: ["PRIVATE_LOCAL", "PRIVATE_VENICE", "MOCK_ZERO_EGRESS"],
-    note: "POST { prompt } for fan-out. Prefer local seats; refuse scrape/spoof.",
+    privacyModes: ["PRIVATE_LOCAL", "PRIVATE_VENICE", "OWNED_CLOUD", "NO_SEAT_ANSWERED"],
+    note: "POST { prompt } for fan-out over real seats; unavailable seats say what they need. handoff:{from,to} passes one seat's output to another (logged on the WhisperMesh whisper channel, metadata only). Seat messages: GET /api/s3v3n-panel/messages.",
     privacyFortress: "/privacy",
     privacyStatus: "/api/privacy/status",
     lattice_sync: false,
