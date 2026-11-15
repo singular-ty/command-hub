@@ -1,0 +1,41 @@
+{
+  "id": "symtrain-real-20261115T074511Z-11d2d01c",
+  "teacher": "dev-operator",
+  "students": [
+    "axios",
+    "heimdall",
+    "twin",
+    "s3v3n-panel"
+  ],
+  "modality": "sigil2vec",
+  "title": "SYMTRAIN real run 20261115T074511Z-11d2d01c: 9-glyph classifier",
+  "summary": "Real CPU training on procedurally rendered glyphs (synthetic). Held-out font-family test accuracy 0.9937 (chance 0.1111); best epoch 8.",
+  "content": "{\"runId\": \"20261115T074511Z-11d2d01c\", \"model\": \"symtrain-glyph-mlp-v1\", \"glyphs\": [\"Σ\", \"Δ\", \"Ω\", \"Φ\", \"Ψ\", \"λ\", \"π\", \"∞\", \"Θ\"], \"final\": {\"train\": {\"loss\": 0.005418, \"accuracy\": 0.999124}, \"val\": {\"loss\": 0.022768, \"accuracy\": 0.993056}, \"test\": {\"loss\": 0.017468, \"accuracy\": 0.993687}, \"test_clean\": {\"loss\": 0.00115, \"accuracy\": 1.0}, \"test_embedding_centroid_accuracy\": 0.993687, \"chance_accuracy\": 0.111111}}",
+  "tags": [
+    "symtrain",
+    "real-train",
+    "sigil2vec",
+    "synthetic-procedural-glyphs"
+  ],
+  "dimmPaths": [
+    "packs/20261115T074511Z-11d2d01c/checkpoint.npz",
+    "packs/20261115T074511Z-11d2d01c/metrics.json"
+  ],
+  "metrics": {
+    "dryRun": false,
+    "loss": 0.017468,
+    "steps": 1008,
+    "score": 0.993687
+  },
+  "strainMode": "none",
+  "omniverse": {
+    "status": "unavailable",
+    "reason": "No Omniverse SDK/license on this host"
+  },
+  "holdFlags": [
+    "HOLD_VYRNA_UNSYNC"
+  ],
+  "createdAt": "2026-11-15T07:45:11Z",
+  "lattice_sync": false,
+  "hold": "HOLD_VYRNA_UNSYNC"
+}

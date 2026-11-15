@@ -241,3 +241,61 @@ export async function defaultPostJson(
     clearTimeout(t)
   }
 }
+
+// ---------------------------------------------------------------------------
+// ADD-ONLY: RunPod serverless job submit (Σ3D-SYMTRAIN GPU training path).
+// Same env contract as runPodChat. Sends nothing unless an endpoint env is set.
+// Live submission is untested on the build box (no endpoint configured).
+// Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+// ---------------------------------------------------------------------------
+export interface RunPodJobResult {
+  ok: boolean
+  status: "submitted" | "not_configured" | "error" | "timeout"
+  submitted: boolean
+  jobId: string | null
+  remoteStatus: string | null
+  latencyMs: number
+  error?: string
+  httpStatus?: number | null
+}
+
+export function runPodRunUrl(hooks?: ProbeHooks): string | null {
+  const resolved = resolveRunPodEndpoint(hooks)
+  if (!resolved) return null
+  const p = (envOf(hooks).RUNPOD_RUN_PATH || "/run").trim()
+  return `${resolved.baseUrl}${p.startsWith("/") ? "" : "/"}${p}`
+}
+
+export function buildSymtrainJobBody(lessonPacks: unknown[], spec: Record<string, unknown> = {}) {
+  return { input: { task: "symtrain.train_real", lessonPacks, spec } }
+}
+
+export async function runPodSubmitJob(body: unknown, hooks?: ProbeHooks, timeoutMs = 30_000): Promise<RunPodJobResult> {
+  const started = Date.now()
+  const url = runPodRunUrl(hooks)
+  if (!url) {
+    return { ok: false, status: "not_configured", submitted: false, jobId: null, remoteStatus: null, latencyMs: 0, error: NOT_CONFIGURED_NOTE }
+  }
+  const headers: Record<string, string> = { "content-type": "application/json", accept: "application/json" }
+  const key = runPodApiKey(hooks)
+  if (key) headers.authorization = `Bearer ${key}`
+  const post = hooks?.postJson ?? defaultPostJson
+  const res = await post(url, headers, body, timeoutMs)
+  const latencyMs = Date.now() - started
+  if (res.error === "timeout") {
+    return { ok: false, status: "timeout", submitted: false, jobId: null, remoteStatus: null, latencyMs, error: `timeout after ${timeoutMs}ms`, httpStatus: res.status }
+  }
+  if (!res.ok) {
+    return { ok: false, status: "error", submitted: false, jobId: null, remoteStatus: null, latencyMs, error: res.error || "request failed", httpStatus: res.status }
+  }
+  const rec = res.body && typeof res.body === "object" ? (res.body as Record<string, unknown>) : {}
+  return {
+    ok: true,
+    status: "submitted",
+    submitted: true,
+    jobId: typeof rec.id === "string" ? rec.id : null,
+    remoteStatus: typeof rec.status === "string" ? rec.status : null,
+    latencyMs,
+    httpStatus: res.status,
+  }
+}

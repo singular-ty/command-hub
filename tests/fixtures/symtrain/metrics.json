@@ -1,0 +1,399 @@
+{
+  "dryRun": false,
+  "runId": "20261115T074511Z-11d2d01c",
+  "model": "symtrain-glyph-mlp-v1",
+  "dataset": {
+    "source": "procedural-from-installed-fonts",
+    "label": "real synthetic training data: glyphs rendered procedurally from installed fonts (not a user-drawn glyph set)",
+    "glyphs": [
+      "Σ",
+      "Δ",
+      "Ω",
+      "Φ",
+      "Ψ",
+      "λ",
+      "π",
+      "∞",
+      "Θ"
+    ],
+    "fontFamilies": {
+      "train": [
+        "Cardo",
+        "Liberation Serif",
+        "Press Start 2P",
+        "Alegreya Sans SC",
+        "Jura",
+        "Pretendard",
+        "Literata",
+        "Droid Sans",
+        "Source Sans 3",
+        "Fira Sans",
+        "Inter",
+        "Oi",
+        "URW Bookman",
+        "DotGothic16",
+        "Tektur",
+        "Ubuntu",
+        "GFS Didot",
+        "Dela Gothic One",
+        "Cousine",
+        "Open Sans",
+        "Droid Serif",
+        "Liberation Sans",
+        "B612",
+        "BIZ UDPMincho",
+        "Source Serif Pro",
+        "Playpen Sans",
+        "Eczar",
+        "Roboto Slab",
+        "Manrope",
+        "Play",
+        "News Cycle",
+        "Gothic A1",
+        "Anonymous Pro",
+        "Source Sans Pro",
+        "Syne",
+        "Alegreya",
+        "Alegreya SC"
+      ],
+      "val": [
+        "Carlito",
+        "Comfortaa",
+        "Mansalva",
+        "DejaVu Serif",
+        "IBM Plex Sans",
+        "Tinos",
+        "P052",
+        "DejaVu Sans"
+      ],
+      "test": [
+        "Vollkorn",
+        "Comic Relief",
+        "Inter Tight",
+        "Roboto",
+        "EB Garamond",
+        "Arimo",
+        "URW Gothic",
+        "Nimbus Roman",
+        "Alegreya Sans",
+        "Nimbus Sans",
+        "C059"
+      ]
+    },
+    "fontsFingerprint": "80268b2e03e863396bf4b76b17cd387173d2935dfcd8a07a8b4541480852b0f0",
+    "counts": {
+      "train": 7992,
+      "val": 576,
+      "test": 792,
+      "test_clean": 99
+    },
+    "splitRule": "disjoint font families; test families never used for training or model selection"
+  },
+  "seed": 1337,
+  "config": {
+    "epochs": 40,
+    "seed": 1337,
+    "per_font_train": 24,
+    "per_font_eval": 8,
+    "lr": 0.001,
+    "batch_size": 128,
+    "hidden": 256,
+    "weight_decay": 0.0001,
+    "patience": 8
+  },
+  "steps": 1008,
+  "epochsRun": 16,
+  "bestEpoch": 8,
+  "trainSeconds": 12.19,
+  "lossCurve": [
+    {
+      "epoch": 1,
+      "steps": 63,
+      "train_batch_loss_mean": 0.572652,
+      "train_loss": 0.149179,
+      "train_acc": 0.958458,
+      "val_loss": 0.10567,
+      "val_acc": 0.970486
+    },
+    {
+      "epoch": 2,
+      "steps": 126,
+      "train_batch_loss_mean": 0.158404,
+      "train_loss": 0.065044,
+      "train_acc": 0.983358,
+      "val_loss": 0.064389,
+      "val_acc": 0.972222
+    },
+    {
+      "epoch": 3,
+      "steps": 189,
+      "train_batch_loss_mean": 0.095335,
+      "train_loss": 0.035661,
+      "train_acc": 0.991992,
+      "val_loss": 0.056354,
+      "val_acc": 0.984375
+    },
+    {
+      "epoch": 4,
+      "steps": 252,
+      "train_batch_loss_mean": 0.080416,
+      "train_loss": 0.024064,
+      "train_acc": 0.994995,
+      "val_loss": 0.050218,
+      "val_acc": 0.979167
+    },
+    {
+      "epoch": 5,
+      "steps": 315,
+      "train_batch_loss_mean": 0.06294,
+      "train_loss": 0.025696,
+      "train_acc": 0.992868,
+      "val_loss": 0.027395,
+      "val_acc": 0.991319
+    },
+    {
+      "epoch": 6,
+      "steps": 378,
+      "train_batch_loss_mean": 0.060142,
+      "train_loss": 0.012308,
+      "train_acc": 0.997998,
+      "val_loss": 0.026462,
+      "val_acc": 0.991319
+    },
+    {
+      "epoch": 7,
+      "steps": 441,
+      "train_batch_loss_mean": 0.051775,
+      "train_loss": 0.005896,
+      "train_acc": 0.999875,
+      "val_loss": 0.035271,
+      "val_acc": 0.987847
+    },
+    {
+      "epoch": 8,
+      "steps": 504,
+      "train_batch_loss_mean": 0.047865,
+      "train_loss": 0.005418,
+      "train_acc": 0.999124,
+      "val_loss": 0.022768,
+      "val_acc": 0.993056
+    },
+    {
+      "epoch": 9,
+      "steps": 567,
+      "train_batch_loss_mean": 0.045439,
+      "train_loss": 0.003357,
+      "train_acc": 0.999875,
+      "val_loss": 0.023302,
+      "val_acc": 0.991319
+    },
+    {
+      "epoch": 10,
+      "steps": 630,
+      "train_batch_loss_mean": 0.043531,
+      "train_loss": 0.002761,
+      "train_acc": 1.0,
+      "val_loss": 0.032512,
+      "val_acc": 0.989583
+    },
+    {
+      "epoch": 11,
+      "steps": 693,
+      "train_batch_loss_mean": 0.041685,
+      "train_loss": 0.002443,
+      "train_acc": 1.0,
+      "val_loss": 0.027497,
+      "val_acc": 0.987847
+    },
+    {
+      "epoch": 12,
+      "steps": 756,
+      "train_batch_loss_mean": 0.040591,
+      "train_loss": 0.001982,
+      "train_acc": 1.0,
+      "val_loss": 0.023888,
+      "val_acc": 0.991319
+    },
+    {
+      "epoch": 13,
+      "steps": 819,
+      "train_batch_loss_mean": 0.039409,
+      "train_loss": 0.001687,
+      "train_acc": 1.0,
+      "val_loss": 0.024978,
+      "val_acc": 0.991319
+    },
+    {
+      "epoch": 14,
+      "steps": 882,
+      "train_batch_loss_mean": 0.038017,
+      "train_loss": 0.001678,
+      "train_acc": 1.0,
+      "val_loss": 0.02346,
+      "val_acc": 0.991319
+    },
+    {
+      "epoch": 15,
+      "steps": 945,
+      "train_batch_loss_mean": 0.036887,
+      "train_loss": 0.001517,
+      "train_acc": 1.0,
+      "val_loss": 0.022946,
+      "val_acc": 0.991319
+    },
+    {
+      "epoch": 16,
+      "steps": 1008,
+      "train_batch_loss_mean": 0.035558,
+      "train_loss": 0.001389,
+      "train_acc": 1.0,
+      "val_loss": 0.023692,
+      "val_acc": 0.991319
+    }
+  ],
+  "final": {
+    "train": {
+      "loss": 0.005418,
+      "accuracy": 0.999124
+    },
+    "val": {
+      "loss": 0.022768,
+      "accuracy": 0.993056
+    },
+    "test": {
+      "loss": 0.017468,
+      "accuracy": 0.993687
+    },
+    "test_clean": {
+      "loss": 0.00115,
+      "accuracy": 1.0
+    },
+    "test_embedding_centroid_accuracy": 0.993687,
+    "chance_accuracy": 0.111111
+  },
+  "perClassTestAccuracy": {
+    "Σ": 1.0,
+    "Δ": 0.977273,
+    "Ω": 1.0,
+    "Φ": 1.0,
+    "Ψ": 1.0,
+    "λ": 0.977273,
+    "π": 0.988636,
+    "∞": 1.0,
+    "Θ": 1.0
+  },
+  "confusionTest": [
+    [
+      88,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      86,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      88,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      88,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      88,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      2,
+      0,
+      0,
+      0,
+      86,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      87,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      88,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      88
+    ]
+  ],
+  "paramsSha256": "9c6d791cbb2f6935ca2ef5d2b68a744e2125088718d3c966e9e81eb86e0259dd",
+  "env": {
+    "python": "3.13.5",
+    "numpy": "2.5.4",
+    "machine": "x86_64",
+    "system": "Linux",
+    "device": "cpu"
+  },
+  "gpu": "none",
+  "omniverse": "unavailable",
+  "hold": "HOLD_VYRNA_UNSYNC",
+  "lattice_sync": false,
+  "credit": "Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC"
+}
