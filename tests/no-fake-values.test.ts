@@ -20,6 +20,7 @@ const GUARDS: Array<{ file: string; forbidden: RegExp[] }> = [
   { file: "components/CommandHub/modules/BeastWagonVisualization.tsx", forbidden: [/Math\.random/, /battery: 87\.5/] },
   { file: "components/audio/resonance-equalizer.tsx", forbidden: [/Math\.random/] },
   { file: "components/hub/harmonic-monitor.tsx", forbidden: [/Math\.random/] },
+  { file: "components/hub/singularity-hub.tsx", forbidden: [/Math\.random/, /useState\(0\.95\)/] },
 ]
 
 describe("real-data sweep guard", () => {
