@@ -23,7 +23,7 @@ export type CognitiveLane = {
   /**
    * Drift is flagged when the lane's current drift exceeds its calibrated spread by more than this
    * margin (cosine-distance units). null → C³-L default for the bound embedder
-   * (model embedder 0.10, local lexical embedder 0.04).
+   * (model embedder 0.10, local lexical embedder 0.06).
    */
   driftMargin: number | null
   /** Every action in this lane needs Commander approval (ΣC²-L rule R5). */

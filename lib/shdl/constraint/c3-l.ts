@@ -6,12 +6,13 @@
  *     seed text is most similar (cosine) to the task text. Scores are returned.
  *  2. observe(): measures pattern drift of an observed exchange (query + answer) against the
  *     lane's baseline centroid:  drift = 1 − cos(observation, centroid).
- *       • calibration: the first `calibrationSamples` observations build the centroid
- *         (mean of their vectors) and record the calibrated spread (their mean drift).
- *       • after calibration the centroid is frozen (the anchor). The lane's current drift is the
- *         mean of the last `window` observation drifts.
+ *       • calibration phase A: the first K = `calibrationSamples` observations build the centroid
+ *         (mean of their vectors), which is then frozen (the anchor).
+ *       • calibration phase B: the next K observations are measured against the frozen centroid;
+ *         their mean drift is the calibrated spread (an out-of-sample estimate of normal drift).
+ *       • after calibration the lane's current drift is the mean of the last `window` drifts.
  *       • excess = max(0, currentDrift − calibratedSpread). Drift is DETECTED when excess > margin
- *         (lane.driftMargin, or the embedder default: model 0.10, local lexical 0.04).
+ *         (lane.driftMargin, or the embedder default: model 0.10, local lexical 0.06).
  *  3. recenter(): re-centering action — clears the drift window (reloads the anchor), counts the
  *     recenter, and returns the lane's constraint text as corrective context (feedback, no rewrite).
  *
@@ -19,7 +20,6 @@
  * (ollama:nomic-embed-text when local Ollama has it, else local-hashed-ngram-v1 = lexical only).
  * One C³-L instance is bound to ONE embedder id so baselines are never compared across vector spaces.
  * If the embedder errors, the observation is returned with error set and drift NOT measured.
- * Calibrated spread uses leave-one-out (each calibration vector vs the centroid of the others).
  *
  * Author: Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
  */
@@ -81,6 +81,7 @@ export type LaneRuntimeState = {
 type LaneState = {
   lane: CognitiveLane
   calVecs: number[][]
+  spreadDrifts: number[]
   centroid: number[] | null
   spread: number | null
   window: number[]
@@ -104,13 +105,6 @@ function meanVec(vs: number[][]): number[] {
 
 const r4 = (x: number) => Number(x.toFixed(4))
 
-/** Leave-one-out spread: mean of 1 − cos(vᵢ, centroid of the other vectors). Single sample → 0. */
-function looSpread(vs: number[][]): number {
-  if (vs.length < 2) return 0
-  let s = 0
-  for (let i = 0; i < vs.length; i++) s += 1 - cosine(vs[i], meanVec(vs.filter((_, j) => j !== i)))
-  return s / vs.length
-}
 
 export class C3L {
   readonly embedderId: string
@@ -129,15 +123,15 @@ export class C3L {
   constructor(opts: C3LOptions = {}, now: () => number = Date.now) {
     this.embedder = opts.embedder ?? localEmbedder
     this.embedderId = this.embedder.id
-    this.calibrationSamples = Math.max(1, opts.calibrationSamples ?? (Number(process.env.SHDL_C3L_CALIBRATION) || 5))
+    this.calibrationSamples = Math.max(1, opts.calibrationSamples ?? (Number(process.env.SHDL_C3L_CALIBRATION) || 3))
     this.windowSize = Math.max(1, opts.window ?? (Number(process.env.SHDL_C3L_WINDOW) || 3))
     this.minAssignScore = opts.minAssignScore ?? (this.embedder.kind === "model" ? 0.3 : 0.08)
-    this.defaultMargin = opts.defaultMargin ?? (Number(process.env.SHDL_C3L_MARGIN) || (this.embedder.kind === "model" ? 0.1 : 0.04))
+    this.defaultMargin = opts.defaultMargin ?? (Number(process.env.SHDL_C3L_MARGIN) || (this.embedder.kind === "model" ? 0.1 : 0.06))
     this.defaultLane = opts.defaultLane ?? "build"
     this.log = opts.log ?? new ShdlEventLog()
     this.now = now
     for (const lane of opts.lanes ?? DEFAULT_LANES) {
-      this.states.set(lane.id, { lane, calVecs: [], centroid: null, spread: null, window: [], observations: 0, recenters: 0, lastObservedAtMs: null })
+      this.states.set(lane.id, { lane, calVecs: [], spreadDrifts: [], centroid: null, spread: null, window: [], observations: 0, recenters: 0, lastObservedAtMs: null })
     }
     if (!this.states.has(this.defaultLane)) throw new Error(`c3l_default_lane_missing:${this.defaultLane}`)
   }
@@ -210,19 +204,30 @@ export class C3L {
       const error = `embedder_error:${e instanceof Error ? e.message : String(e)}`
       this.log.emit("C3L", "EmbedderError", { stage: "observe", lane: laneId, embedder: this.embedderId, error })
       const d = this.laneDrift(st)
-      return { lane: laneId, drift: NaN, calibrated: st.centroid != null, currentDrift: d.currentDrift, calibratedSpread: st.spread, excess: d.excess, detected: d.detected, samples: st.observations, error }
+      return { lane: laneId, drift: NaN, calibrated: st.spread != null, currentDrift: d.currentDrift, calibratedSpread: st.spread, excess: d.excess, detected: d.detected, samples: st.observations, error }
     }
     st.observations++
     st.lastObservedAtMs = this.now()
+    // calibration phase A: build the centroid from the first K observations
     if (!st.centroid) {
       st.calVecs.push(v)
       const c = meanVec(st.calVecs)
       const drift = r4(1 - cosine(v, c))
       if (st.calVecs.length >= this.calibrationSamples) {
         st.centroid = c
-        st.spread = r4(looSpread(st.calVecs))
         st.calVecs = []
-        this.log.emit("C3L", "LaneCalibrated", { lane: laneId, spread: st.spread, samples: this.calibrationSamples, embedder: this.embedderId })
+        this.log.emit("C3L", "LaneCentroidFrozen", { lane: laneId, samples: this.calibrationSamples, embedder: this.embedderId })
+      }
+      return { lane: laneId, drift, calibrated: false, currentDrift: null, calibratedSpread: null, excess: null, detected: false, samples: st.observations }
+    }
+    // calibration phase B: out-of-sample drift of the next K observations vs the frozen centroid = spread
+    if (st.spread == null) {
+      const drift = r4(1 - cosine(v, st.centroid))
+      st.spreadDrifts.push(drift)
+      if (st.spreadDrifts.length >= this.calibrationSamples) {
+        st.spread = r4(st.spreadDrifts.reduce((a, b) => a + b, 0) / st.spreadDrifts.length)
+        st.spreadDrifts = []
+        this.log.emit("C3L", "LaneCalibrated", { lane: laneId, spread: st.spread, samples: 2 * this.calibrationSamples, embedder: this.embedderId })
       }
       return { lane: laneId, drift, calibrated: false, currentDrift: null, calibratedSpread: st.spread, excess: null, detected: false, samples: st.observations }
     }
@@ -245,7 +250,7 @@ export class C3L {
   }
 
   private laneDrift(st: LaneState): { currentDrift: number | null; excess: number | null; detected: boolean } {
-    if (!st.centroid || st.window.length === 0) return { currentDrift: null, excess: null, detected: false }
+    if (!st.centroid || st.spread == null || st.window.length === 0) return { currentDrift: null, excess: null, detected: false }
     const currentDrift = r4(st.window.reduce((a, b) => a + b, 0) / st.window.length)
     const excess = r4(Math.max(0, currentDrift - (st.spread ?? 0)))
     return { currentDrift, excess, detected: excess > this.margin(st.lane) }
@@ -302,8 +307,13 @@ export class C3L {
         allowedMemoryScopes: s.lane.allowedMemoryScopes,
         rftlProfile: s.lane.rftlProfile,
         observations: s.observations,
-        calibrated: s.centroid != null,
-        calibrationProgress: s.centroid ? "done" : `${s.calVecs.length}/${this.calibrationSamples}`,
+        calibrated: s.spread != null,
+        calibrationProgress:
+          s.spread != null
+            ? "done"
+            : s.centroid
+              ? `spread ${s.spreadDrifts.length}/${this.calibrationSamples}`
+              : `centroid ${s.calVecs.length}/${this.calibrationSamples}`,
         calibratedSpread: s.spread,
         currentDrift: d.currentDrift,
         excess: d.excess,
