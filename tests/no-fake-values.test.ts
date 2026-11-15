@@ -1,0 +1,26 @@
+/**
+ * Regression guard for the real-data sweep (docs/progress/MOCK_INVENTORY.md).
+ * Each entry is a user-reachable file whose fake value source was replaced;
+ * the listed patterns (the old fake source) must not come back.
+ */
+import { describe, it, expect } from "vitest"
+import fs from "fs"
+import path from "path"
+
+const GUARDS: Array<{ file: string; forbidden: RegExp[] }> = [
+  { file: "app/page.tsx", forbidden: [/Math\.random/, /Simulate real-time updates/, /All systems operational/] },
+  { file: "hooks/useRealPhoneSuite.ts", forbidden: [/Math\.random/, /Ion Cannon Enhanced/, /LIBERATED-CONSCIOUSNESS/] },
+  { file: "app/intelligence/sigint/page.tsx", forbidden: [/Math\.random/, /Encrypted payload/] },
+  { file: "app/ai-autonomy-tests/page.tsx", forbidden: [/mockTests/, /mockLogs/, /Math\.random/] },
+  { file: "components/terminal/network-map.tsx", forbidden: [/Math\.random/] },
+  { file: "app/intelligence/messages/page.tsx", forbidden: [/Math\.random/, /462\.675 MHz/, /ALPHA-7/] },
+]
+
+describe("real-data sweep guard", () => {
+  for (const g of GUARDS) {
+    it(`${g.file} has no fake value source`, () => {
+      const src = fs.readFileSync(path.join(process.cwd(), g.file), "utf8")
+      for (const re of g.forbidden) expect(src).not.toMatch(re)
+    })
+  }
+})
