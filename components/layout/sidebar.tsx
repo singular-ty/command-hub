@@ -58,6 +58,7 @@ import {
   Menu,
   X,
   PhoneCall,
+  Server,
 } from "lucide-react"
 import { NetworkIntelligencePanel } from "@/components/system/network-intelligence-panel"
 import { SystemControlPanel } from "@/components/system/system-control-panel"
@@ -376,6 +377,7 @@ const navigationItems: NavItem[] = [
       { title: "AI Caller (Grok Bot)", href: "/ai-caller", icon: PhoneCall, status: "new" },
       { title: "AI Ops Hub", href: "/ai-hub", icon: Brain, status: "new" },
       { title: "Compute / AI Pool", href: "/compute", icon: Cpu, status: "new" },
+      { title: "SigPod / Compute Fabric", href: "/sigpod", icon: Server, status: "new" },
       { title: "Brain Hemisphere", href: "/brain", icon: Brain, status: "new" },
       { title: "SHDL Runtime", href: "/shdl", icon: ShieldCheck, status: "new" },
       { title: "Triadic Local AI", href: "/triadic", icon: Cpu, status: "new" },

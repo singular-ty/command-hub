@@ -224,6 +224,10 @@ export default function ComputePage() {
               <HardDrive className="h-3.5 w-3.5" />
               DIMM Drive
             </Link>
+            <Link href="/sigpod" className="ghost-btn inline-flex items-center gap-1.5">
+              <Server className="h-3.5 w-3.5" />
+              SigPod fabric
+            </Link>
             <Link href="/dev-operator" className="ghost-btn inline-flex items-center gap-1.5">
               <Cpu className="h-3.5 w-3.5" />
               Dev Operator
