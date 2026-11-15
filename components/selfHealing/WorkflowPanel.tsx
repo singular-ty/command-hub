@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { analyzeDrift } from "@/lib/selfHealing/AgentCore"
 import { storeProposal, getProposals } from "@/lib/selfHealing/Vault"
-import { getMultiModelResponses } from "@/lib/selfHealing/BuildShipHarness"
+import { getPanelOutcome } from "@/lib/selfHealing/BuildShipHarness"
 import { logVault } from "@/lib/vaultWriter"
 import { speak, playAudioBlob } from "@/lib/audio"
 
@@ -87,10 +87,18 @@ export default function SelfHealingWorkflow() {
     addLog("🧠 Consulting AI panel for recommendations...")
 
     const prompt = `System issue detected: ${selectedProposal.analysis.notes}. Recommend action.`
-    const responses = await getMultiModelResponses(prompt)
+    const { responses, unavailable } = await getPanelOutcome(prompt)
 
     setModelResponses(responses)
-    addLog(`✅ Received ${responses.length} model recommendations`)
+    for (const u of unavailable) {
+      addLog(`⛔ Seat ${u.seat} unavailable${u.needs ? ` — needs ${u.needs}` : ` — ${u.detail}`}`)
+    }
+    if (responses.length === 0) {
+      addLog("⛔ No panel seat answered; nothing to recommend (no simulated answers)")
+      setStatus("idle")
+      return
+    }
+    addLog(`✅ Received ${responses.length} real seat answer(s)`)
 
     // Find consensus
     const consensus = findConsensus(responses)
@@ -298,7 +306,7 @@ export default function SelfHealingWorkflow() {
               <div key={i} className="mb-2 pb-2 border-b border-gray-800 last:border-0">
                 <div className="flex justify-between">
                   <span className="font-bold">{response.model}</span>
-                  <span>Confidence: {response.confidence}</span>
+                  <span>{response.confidence == null ? "agreement: not measured" : `agreement: ${response.confidence}`}</span>
                 </div>
                 <div className="text-sm">{response.response}</div>
               </div>
