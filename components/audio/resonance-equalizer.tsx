@@ -19,10 +19,12 @@ interface EQBand {
 }
 
 interface AIMetrics {
-  resonanceSync: number
-  harmonicBalance: number
-  spatialDepth: number
-  neuralCoherence: number
+  // null = not measured (no audio analyser is attached to a playing source in this panel)
+  resonanceSync: number | null
+  /** computed: EQ flatness = 100 − mean |gain| / 12 dB × 100 */
+  harmonicBalance: number | null
+  spatialDepth: number | null
+  neuralCoherence: number | null
 }
 
 const AI_MODES = [
@@ -52,30 +54,19 @@ export function ResonanceEqualizer({ onClose }: ResonanceEqualizerProps) {
     { frequency: "16kHz", gain: 0, q: 1.0 },
   ])
 
-  const [aiMetrics, setAiMetrics] = useState<AIMetrics>({
-    resonanceSync: 75,
-    harmonicBalance: 82,
-    spatialDepth: 68,
-    neuralCoherence: 91,
-  })
-
   const [selectedMode, setSelectedMode] = useState("UserSync")
   const [isPlaying, setIsPlaying] = useState(false)
   const [masterVolume, setMasterVolume] = useState(75)
 
-  // Simulate real-time AI metrics updates
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setAiMetrics((prev) => ({
-        resonanceSync: Math.max(0, Math.min(100, prev.resonanceSync + (Math.random() - 0.5) * 10)),
-        harmonicBalance: Math.max(0, Math.min(100, prev.harmonicBalance + (Math.random() - 0.5) * 8)),
-        spatialDepth: Math.max(0, Math.min(100, prev.spatialDepth + (Math.random() - 0.5) * 12)),
-        neuralCoherence: Math.max(0, Math.min(100, prev.neuralCoherence + (Math.random() - 0.5) * 6)),
-      }))
-    }, 2000)
-
-    return () => clearInterval(interval)
-  }, [])
+  // Only harmonicBalance has a defined, computable measure here (flatness of the current EQ curve).
+  // The others need a real audio analyser and stay null ("not measured") instead of random-walking.
+  const meanAbsGain = eqBands.reduce((sum, b) => sum + Math.abs(b.gain), 0) / Math.max(1, eqBands.length)
+  const aiMetrics: AIMetrics = {
+    resonanceSync: null,
+    harmonicBalance: Number(Math.max(0, Math.min(100, 100 - (meanAbsGain / 12) * 100)).toFixed(1)),
+    spatialDepth: null,
+    neuralCoherence: null,
+  }
 
   const updateBandGain = (index: number, gain: number) => {
     setEqBands((prev) => prev.map((band, i) => (i === index ? { ...band, gain } : band)))
@@ -85,7 +76,8 @@ export function ResonanceEqualizer({ onClose }: ResonanceEqualizerProps) {
     setEqBands((prev) => prev.map((band) => ({ ...band, gain: 0 })))
   }
 
-  const getMetricColor = (value: number) => {
+  const getMetricColor = (value: number | null) => {
+    if (value === null) return "text-gray-500"
     if (value >= 80) return "text-green-400"
     if (value >= 60) return "text-yellow-400"
     return "text-red-400"
@@ -217,40 +209,40 @@ export function ResonanceEqualizer({ onClose }: ResonanceEqualizerProps) {
                     <div className="flex justify-between text-sm mb-1">
                       <span className="text-gray-400">Resonance Sync</span>
                       <span className={`font-mono ${getMetricColor(aiMetrics.resonanceSync)}`}>
-                        {aiMetrics.resonanceSync.toFixed(1)}%
+                        {aiMetrics.resonanceSync === null ? "not measured" : `${aiMetrics.resonanceSync.toFixed(1)}%`}
                       </span>
                     </div>
-                    <Progress value={aiMetrics.resonanceSync} className="h-2" />
+                    <Progress value={aiMetrics.resonanceSync ?? 0} className="h-2" />
                   </div>
 
                   <div>
                     <div className="flex justify-between text-sm mb-1">
                       <span className="text-gray-400">Harmonic Balance</span>
                       <span className={`font-mono ${getMetricColor(aiMetrics.harmonicBalance)}`}>
-                        {aiMetrics.harmonicBalance.toFixed(1)}%
+                        {aiMetrics.harmonicBalance === null ? "not measured" : `${aiMetrics.harmonicBalance.toFixed(1)}%`}
                       </span>
                     </div>
-                    <Progress value={aiMetrics.harmonicBalance} className="h-2" />
+                    <Progress value={aiMetrics.harmonicBalance ?? 0} className="h-2" />
                   </div>
 
                   <div>
                     <div className="flex justify-between text-sm mb-1">
                       <span className="text-gray-400">Spatial Depth</span>
                       <span className={`font-mono ${getMetricColor(aiMetrics.spatialDepth)}`}>
-                        {aiMetrics.spatialDepth.toFixed(1)}%
+                        {aiMetrics.spatialDepth === null ? "not measured" : `${aiMetrics.spatialDepth.toFixed(1)}%`}
                       </span>
                     </div>
-                    <Progress value={aiMetrics.spatialDepth} className="h-2" />
+                    <Progress value={aiMetrics.spatialDepth ?? 0} className="h-2" />
                   </div>
 
                   <div>
                     <div className="flex justify-between text-sm mb-1">
                       <span className="text-gray-400">Neural Coherence</span>
                       <span className={`font-mono ${getMetricColor(aiMetrics.neuralCoherence)}`}>
-                        {aiMetrics.neuralCoherence.toFixed(1)}%
+                        {aiMetrics.neuralCoherence === null ? "not measured" : `${aiMetrics.neuralCoherence.toFixed(1)}%`}
                       </span>
                     </div>
-                    <Progress value={aiMetrics.neuralCoherence} className="h-2" />
+                    <Progress value={aiMetrics.neuralCoherence ?? 0} className="h-2" />
                   </div>
                 </div>
               </div>
