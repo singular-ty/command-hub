@@ -18,6 +18,7 @@
  * Commander approval is a real queue: require_approval creates a pending request bound to a
  * SHA-256 hash of the action. Only an authenticated operator can approve it (API route), and an
  * approval is single-use and expires (SHDL_APPROVAL_TTL_MS, default 15 min). deny is never overridable.
+ * Sub-actions of an approved request in the same lane (coveredBy) ride on that one approval.
  * Nothing here is random. (Note: lib/AutonomyGovernor.ts still uses Math.random for its demo
  * approval; ΣC²-L does not call it.)
  *
@@ -198,13 +199,21 @@ export class SigmaC2L {
    * request for this exact action, the approval is consumed and the action is allowed.
    * `record:false` = dry run (no approval request created, no stats).
    */
-  evaluate(a: ShdlAction, o: { approvalId?: string | null; record?: boolean } = {}): PolicyResult {
+  evaluate(a: ShdlAction, o: { approvalId?: string | null; record?: boolean; coveredBy?: PolicyResult | null } = {}): PolicyResult {
     const record = o.record !== false
     const hits = this.rules(a)
     const hash = actionHash(a)
     let decision: PolicyDecision = hits.reduce<PolicyDecision>((d, h) => (rank[h.effect] > rank[d] ? h.effect : d), "allow")
     const res: PolicyResult = { decision, hits, actionHash: hash, lane: a.lane, mode: this.mode() }
-    if (decision === "require_approval" && record) {
+    // A sub-action of an already Commander-approved request in the SAME lane (e.g. the model tool
+    // an approved ask needs) is covered by that approval. deny is never covered.
+    if (decision === "require_approval" && o.coveredBy?.approvedBy && o.coveredBy.lane === a.lane && o.coveredBy.decision === "allow") {
+      decision = "allow"
+      res.decision = "allow"
+      res.approvalId = o.coveredBy.approvalId
+      res.approvedBy = o.coveredBy.approvedBy
+      res.hits = [...hits, { rule: "COMMANDER_APPROVAL", effect: "allow", reason: `covered_by:${o.coveredBy.approvalId}` }]
+    } else if (decision === "require_approval" && record) {
       const used = o.approvalId ? this.approvals.consume(o.approvalId, hash) : null
       if (used) {
         decision = "allow"

@@ -113,6 +113,19 @@ describe("Commander approval queue", () => {
     expect(s.approvals.get(id2)!.status).toBe("expired")
     expect(s.evaluate(ask("restricted", "q2"), { approvalId: id2 }).decision).toBe("require_approval")
   })
+  it("coveredBy: a same-lane sub-action rides on an approved request; deny is never covered", () => {
+    const { s } = mk()
+    const a = ask("restricted")
+    const id = s.evaluate(a).approvalId!
+    s.approvals.decide(id, true, "commander")
+    const parent = s.evaluate(a, { approvalId: id })
+    const sub = s.evaluate({ kind: "tool", lane: "restricted", tool: "model.local" }, { coveredBy: parent })
+    expect(sub).toMatchObject({ decision: "allow", approvedBy: "commander" })
+    expect(s.evaluate({ kind: "tool", lane: "restricted", tool: "nmap" }, { coveredBy: parent }).decision).toBe("deny")
+    expect(s.evaluate({ kind: "tool", lane: "build", tool: "brain.teach", text: null } as ShdlAction, { coveredBy: parent }).decision).toBe("allow")
+    expect(s.evaluate({ kind: "admin", lane: "build", tool: "brain.teach" }, { coveredBy: parent }).decision).toBe("require_approval") // other lane
+  })
+
   it("dry run (record:false) creates no approval and no stats", () => {
     const { s } = mk()
     const r = s.evaluate(ask("restricted"), { record: false })
