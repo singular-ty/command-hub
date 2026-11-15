@@ -27,6 +27,7 @@ const GUARDS: Array<{ file: string; forbidden: RegExp[] }> = [
   { file: "hooks/useResonance.ts", forbidden: [/amplitude: 0\.3 \+ Math\.random/, /baseFrequency \+ \(Math\.random/] },
   { file: "components/recon/LeakMonitor.tsx", forbidden: [/mockBreaches/, /BreachDirectory, DeHashed/] },
   { file: "components/CommandHub/modules/CommandHubExplorer.tsx", forbidden: [/mockItems/] },
+  { file: "components/CommandHub/modules/LegacyModuleLoader.tsx", forbidden: [/mockLegacyModules/, /Simulate (scanning|mounting)/] },
 ]
 
 describe("real-data sweep guard", () => {
