@@ -26,7 +26,7 @@ This is the **Singularity Hub** markdown editor with live preview capabilities.
 \`\`\`javascript
 const consciousness = {
   field: "active",
-  coherence: 0.87,
+  coherence: null, // not measured
   resonance: "stable"
 };
 \`\`\`
