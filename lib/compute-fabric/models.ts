@@ -40,6 +40,13 @@ export const DECLARED_MODEL_ROSTER: DeclaredModelProfile[] = [
     matchTokens: ["mixtral"],
   },
   {
+    id: "moondream2",
+    name: "moondream2",
+    capabilities: ["vision", "text"],
+    notes: "Small CPU-capable vision model (official GGUF + mmproj, installed locally when present).",
+    matchTokens: ["moondream2", "moondream"],
+  },
+  {
     id: "llava",
     name: "LLaVA",
     capabilities: ["vision", "text"],

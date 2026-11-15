@@ -111,3 +111,29 @@ Branch: `feature/shdl-runtime` (private `singularity-defense/command-hub`). Merg
 5. **/shdl in a browser** — needs a Playwright/browser pass against a running hub with a token.
 6. **Cross-process safe-link replay (F8)** — the nonce cache is per process; needs a persistent nonce store to test CLI-to-CLI replay.
 7. **Answer quality** — SHDL measures integrity signals, not correctness. In the live run the 0.5B model described `nmap -sV` wrongly (it is service/version detection), and that answer was learned into the pool. A correctness check is not built.
+
+## 2026-11-15 02:55 America/New_York — VISION install + NEX agent loop
+
+Branch: `feature/spine-nex-vision`, rebased onto private main after PRs #4–#7.
+
+### VISION on this box
+
+- `ollama pull` is blocked. Downloaded official `moondream/moondream2-gguf` from Hugging Face: mmproj F16 and text F16. SHA-256 matched the published LFS oids.
+- Text GGUF quantized on this host with `llama-quantize` to Q4_K_M; SHA-256 computed after quantization (`281794214ce6044b5a3572e9b4e5176398dd8c9f2b2d7f99e2bf2ad44d9c4cea`).
+- `ollama create moondream2` with `docs/vision/Modelfile.moondream2`. `ollama show` reports vision + 1.4B Q4_K_M.
+- Fabric probe marks `moondream2` present / available / vision.
+- Live `/api/chat` image description (fixture `tests/fixtures/vision-red-square-blue-bar.png`): first measured sentence was “A white square with a red border is centered against a white background, creating a striking contrast.” (blue bar not named). A later re-run after rebase returned “A white and blue calendar with a red square in the center.” (white, blue, and red named). Wording varies; both are measured.
+- An earlier Modelfile without the `Answer:` template returned an empty completion; that is documented, not hidden.
+
+### NEX agent loop
+
+- `lib/nex`: context (brain-hemisphere pool + Ghostlight Vault when available), route-class picker, tool gate (`requireHubAuth` on the API; destructive tools need a verified Commander token bound to the action and target `autonomy`; read-only tools go through `authorize("read")`; a client `approved: true` is not accepted), live Ollama client only in runtime, transcript + WhisperMesh + provenance. Tokens are not written into the transcript (`commanderTokenPresent` only).
+- `/nex` and `GET/POST /api/nex`.
+- After rebasing onto main (PRs #4–#7, including F1–F10), the tool gate uses the deterministic AutonomyGovernor and Commander token verifier as-is. Those security-fix files were not edited.
+
+### Untestable / further validation
+
+- Vault-backed context: Ghostlight Vault is not required to be up on this box; tests cover the unavailable path. To VALIDATED: run a turn against a live vault with known ingested text and confirm the excerpt appears.
+- A populated brain-hemisphere pool on this host: unit tests inject a pool. To VALIDATED: a turn against the operator's real `pool.json`.
+- Live DEEP/GPU-heavy/RunPod and paid remotes: still no endpoint/keys here (same as the prior slice).
+- Vision accuracy: moondream2 named white and red, wording varies between runs (one probe missed the blue bar). Further fixtures would better bound accuracy; that is model quality, not install fraud.
