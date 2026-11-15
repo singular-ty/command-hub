@@ -15,6 +15,7 @@ function present(name: string, extra: Partial<ModelRecord> = {}): ModelRecord {
     name,
     capabilities: name.includes("embed") ? ["embedding"] : ["text"],
     presence: "present",
+    available: true,
     runtime: "ollama",
     nodeId: LOCAL_NODE_ID,
     baseUrl: "http://127.0.0.1:11434",
@@ -73,7 +74,7 @@ describe("RunPod adapter", () => {
   })
 
   it("is a single-account HTTP client against the user-supplied endpoint", async () => {
-    let captured: { url: string; headers: Record<string, string>; body: unknown } | null = null
+    let captured: { url: string; headers: Record<string, string>; body: unknown } | undefined
     const status = runPodStatus({
       env: { RUNPOD_ENDPOINT: "https://api.example-runpod.test/v2/abc/", RUNPOD_API_KEY: "secret-test-key" },
     })

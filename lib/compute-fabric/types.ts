@@ -119,6 +119,8 @@ export interface FabricNode {
   /** Human-readable, never invented as "online". */
   reachabilityNote: string
   probedAt: number | null
+  lastHeartbeatAt?: number | null
+  heartbeatExpiresAt?: number | null
   capability: NodeCapability | null
   maturity: Maturity
 }
@@ -128,6 +130,8 @@ export interface ModelRecord {
   name: string
   capabilities: ModelCapability[]
   presence: ModelPresence
+  /** True only when presence is "present" (observed on a reachable runtime). */
+  available: boolean
   runtime: RuntimeKind | null
   nodeId: string | null
   baseUrl: string | null
@@ -169,6 +173,18 @@ export interface ArtifactRecord {
   label?: string
 }
 
+export interface ArtifactReference {
+  artifactId: string
+  sha256?: string
+}
+
+export interface JobProvenance {
+  sourceNodeId: string | null
+  model: string | null
+  routeRequestId: string | null
+  decidedAt: number | null
+}
+
 export type FabricJobStatus =
   | "queued"
   | "dispatching"
@@ -183,11 +199,13 @@ export interface FabricJob {
   capability: ModelCapability
   privacy: PrivacyPolicy
   modelPreference?: string
+  inputs: ArtifactReference[]
   status: FabricJobStatus
   createdAt: number
   startedAt: number | null
   finishedAt: number | null
   route: RouteDecision | null
+  provenance: JobProvenance
   error: string | null
   artifactId: string | null
   resultPreview: string | null
@@ -211,11 +229,14 @@ export interface FabricSnapshot {
   generatedAt: number
   localNodeId: string
   nodes: FabricNode[]
+  /** Historical recovered machines. Not current inventory. */
+  retiredNodes: FabricNode[]
   models: ModelRecord[]
   runpod: RunPodAdapterStatus
   routes: RouteDecision[]
   jobs: FabricJob[]
   artifacts: ArtifactRecord[]
+  nodeConfigPath: string
   hold: typeof HOLD
   lattice_sync: false
 }

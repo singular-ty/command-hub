@@ -24,6 +24,8 @@ export type {
   RouteTarget,
   RouteDecision,
   ArtifactRecord,
+  ArtifactReference,
+  JobProvenance,
   FabricJobStatus,
   FabricJob,
   RunPodAdapterStatus,
@@ -63,6 +65,10 @@ export {
   buildLocalNode,
   listNodes,
   getNode,
+  DEFAULT_HEARTBEAT_TTL_MS,
+  heartbeatTtlMs,
+  applyHeartbeatExpiry,
+  recordHeartbeat,
 } from "./nodes"
 export type { NodeConfig } from "./nodes"
 
@@ -105,3 +111,10 @@ export { recordRoute, listRoutes, routesForRequest } from "./route-log"
 
 export { sha256Bytes, toBytes, recordArtifact, listArtifacts, getArtifact, readArtifactBytes } from "./artifacts"
 export type { ArtifactInput } from "./artifacts"
+
+export { listFabricJobs, getFabricJob, submitFabricJob, updateFabricJob, attachRouteToJob } from "./jobs"
+export type { JobSubmitInput } from "./jobs"
+
+export { fabricSnapshot } from "./snapshot"
+
+export { nodeConfigPath, writeNodeConfigs, addNodeConfig } from "./nodes"

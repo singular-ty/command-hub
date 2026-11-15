@@ -63,6 +63,7 @@ describe("declared roster", () => {
     ])
     for (const m of notInstalledModels(models)) {
       expect(m.presence).toBe("not_installed")
+      expect(m.available).toBe(false)
       expect(m.source).toBe("declared_roster")
       expect(m.nodeId).toBeNull()
       expect(m.runtime).toBeNull()
@@ -82,7 +83,7 @@ describe("present models from probed runtimes", () => {
     )
     const present = presentModels(models)
     expect(present.map((m) => m.name)).toEqual(["qwen2.5:0.5b", "nomic-embed-text:latest"])
-    expect(present.every((m) => m.presence === "present" && m.source === "probed")).toBe(true)
+    expect(present.every((m) => m.presence === "present" && m.available === true && m.source === "probed")).toBe(true)
     expect(present.every((m) => m.nodeId === LOCAL_NODE_ID && m.runtime === "ollama")).toBe(true)
     expect(inferCapabilities("qwen2.5:0.5b")).toEqual(["text"])
     expect(inferCapabilities("nomic-embed-text:latest")).toEqual(["embedding"])

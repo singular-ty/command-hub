@@ -10,6 +10,9 @@ import {
   listNodes,
   buildLocalNode,
   probeLocalCapability,
+  applyHeartbeatExpiry,
+  recordHeartbeat,
+  DEFAULT_HEARTBEAT_TTL_MS,
 } from "@/lib/compute-fabric/nodes"
 import {
   extractModelNames,
@@ -256,5 +259,34 @@ describe("listNodes", () => {
     expect(node.label).toBe("Command Hub host (test-host)")
     expect(node.role).toBe("local_probe")
     expect(node.declaredHardware.machine).toMatch(/this Command Hub process host/)
+  })
+})
+
+describe("node heartbeats", () => {
+  it("keeps a fresh heartbeat as probed and expires a stale one to offline", async () => {
+    const node = await buildLocalNode(hooks())
+    expect(node.lastHeartbeatAt).toBe(1_700_000_000_000)
+    const fresh = applyHeartbeatExpiry(node, 1_700_000_000_000 + 1_000, DEFAULT_HEARTBEAT_TTL_MS)
+    expect(fresh.reachability).toBe("probed")
+    const stale = applyHeartbeatExpiry(node, 1_700_000_000_000 + DEFAULT_HEARTBEAT_TTL_MS + 1, DEFAULT_HEARTBEAT_TTL_MS)
+    expect(stale.reachability).toBe("offline")
+    expect(stale.reachabilityNote).toMatch(/offline/)
+    expect(stale.capability).toEqual(node.capability)
+  })
+
+  it("does not move retired historical machines to offline via TTL", () => {
+    const retired = retiredNodes()[0]
+    const after = applyHeartbeatExpiry(retired, Date.now() + 10_000_000, 1)
+    expect(after.reachability).toBe("retired")
+    expect(recordHeartbeat(retired, Date.now()).reachability).toBe("retired")
+  })
+
+  it("recordHeartbeat refreshes an expired node", async () => {
+    const node = await buildLocalNode(hooks())
+    const stale = applyHeartbeatExpiry(node, 1_700_000_000_000 + DEFAULT_HEARTBEAT_TTL_MS + 1, DEFAULT_HEARTBEAT_TTL_MS)
+    expect(stale.reachability).toBe("offline")
+    const revived = recordHeartbeat(stale, 1_700_000_060_000, DEFAULT_HEARTBEAT_TTL_MS)
+    expect(revived.reachability).toBe("probed")
+    expect(revived.lastHeartbeatAt).toBe(1_700_000_060_000)
   })
 })

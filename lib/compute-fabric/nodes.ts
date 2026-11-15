@@ -8,11 +8,58 @@
  *
  * Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
  */
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import path from "node:path"
 import { probeCpu, probeGpu, probeHostname, probeOsPrettyName, probeRam, probeRuntime, probeRuntimes, type ProbeHooks } from "./probe"
 import type { FabricNode, NodeCapability, NodeRole, RuntimeKind } from "./types"
+import { ensureDir, fabricDataDir } from "./store"
 
 export const LOCAL_NODE_ID = "hub-local"
+
+/** Default heartbeat TTL. A node with a stale heartbeat is offline, not online. */
+export const DEFAULT_HEARTBEAT_TTL_MS = 60_000
+
+export function heartbeatTtlMs(env: Record<string, string | undefined> = process.env): number {
+  const raw = env.COMPUTE_FABRIC_HEARTBEAT_TTL_MS?.trim()
+  const n = raw ? Number(raw) : DEFAULT_HEARTBEAT_TTL_MS
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : DEFAULT_HEARTBEAT_TTL_MS
+}
+
+export function applyHeartbeatExpiry(node: FabricNode, now = Date.now(), ttlMs = DEFAULT_HEARTBEAT_TTL_MS): FabricNode {
+  if (node.reachability === "retired") return node
+  const beat = node.lastHeartbeatAt ?? node.probedAt
+  if (beat == null) {
+    return { ...node, lastHeartbeatAt: null, heartbeatExpiresAt: null }
+  }
+  const expires = beat + ttlMs
+  if (now <= expires) {
+    return { ...node, lastHeartbeatAt: beat, heartbeatExpiresAt: expires }
+  }
+  return {
+    ...node,
+    lastHeartbeatAt: beat,
+    heartbeatExpiresAt: expires,
+    reachability: "offline",
+    reachabilityNote: `offline — last heartbeat at ${beat}, TTL ${ttlMs} ms expired`,
+  }
+}
+
+export function recordHeartbeat(
+  node: FabricNode,
+  at = Date.now(),
+  ttlMs = DEFAULT_HEARTBEAT_TTL_MS,
+): FabricNode {
+  if (node.reachability === "retired") return node
+  return {
+    ...node,
+    lastHeartbeatAt: at,
+    probedAt: node.probedAt ?? at,
+    heartbeatExpiresAt: at + ttlMs,
+    reachability: node.capability ? "probed" : node.reachability === "configured_not_reachable" ? "configured_not_reachable" : "probed",
+    reachabilityNote: node.capability ? `heartbeat at ${at}` : node.reachabilityNote,
+  }
+}
+
 
 export const RETIRED_NOTE =
   "retired — historical, from the recovery document; this hardware is no longer in service"
@@ -203,18 +250,40 @@ export function parseNodeConfigList(raw: string): NodeConfig[] {
  * Load operator-added nodes from COMPUTE_FABRIC_NODES (JSON array) or
  * COMPUTE_FABRIC_NODES_FILE (path to the same JSON). Empty is valid.
  */
+export function nodeConfigPath(env: Record<string, string | undefined> = process.env): string {
+  const file = env.COMPUTE_FABRIC_NODES_FILE?.trim()
+  if (file) return file
+  return path.join(fabricDataDir(env), "nodes.json")
+}
+
 export function loadNodeConfigs(hooks?: ProbeHooks): NodeConfig[] {
   const env = hooks?.env ?? process.env
   const fromEnv = env.COMPUTE_FABRIC_NODES?.trim()
   if (fromEnv) return parseNodeConfigList(fromEnv)
-  const file = env.COMPUTE_FABRIC_NODES_FILE?.trim()
-  if (!file) return []
+  const file = nodeConfigPath(env)
   try {
     if (!existsSync(file)) return []
     return parseNodeConfigList(readFileSync(file, "utf8"))
   } catch {
     return []
   }
+}
+
+export function writeNodeConfigs(configs: NodeConfig[], env: Record<string, string | undefined> = process.env): string {
+  const file = nodeConfigPath(env)
+  ensureDir(path.dirname(file))
+  writeFileSync(file, `${JSON.stringify(configs, null, 2)}\n`, "utf8")
+  return file
+}
+
+/** Add or replace an operator-configured node in the on-disk registry (not the retired list). */
+export function addNodeConfig(input: unknown, env: Record<string, string | undefined> = process.env): NodeConfig {
+  const cfg = parseNodeConfig(input)
+  if (!cfg) throw new Error("node config requires id and baseUrl")
+  const existing = loadNodeConfigs({ env }).filter((n) => n.id !== cfg.id)
+  const next = [...existing, cfg]
+  writeNodeConfigs(next, env)
+  return cfg
 }
 
 export async function buildConfiguredNode(config: NodeConfig, hooks?: ProbeHooks): Promise<FabricNode> {
@@ -237,6 +306,8 @@ export async function buildConfiguredNode(config: NodeConfig, hooks?: ProbeHooks
     reachability: reachable ? "probed" : "configured_not_reachable",
     reachabilityNote: reachable ? `probed at ${config.baseUrl}` : CONFIGURED_NOT_REACHABLE,
     probedAt: now,
+    lastHeartbeatAt: now,
+    heartbeatExpiresAt: now + heartbeatTtlMs(hooks?.env ?? process.env),
     capability: {
       cpu: { source: "unavailable", modelName: null, architecture: null, logicalCpus: null, hypervisor: null },
       ram: { source: "unavailable", memTotalBytes: null, memAvailableBytes: null },
@@ -276,6 +347,8 @@ export async function buildLocalNode(hooks?: ProbeHooks): Promise<FabricNode> {
     reachability: "probed",
     reachabilityNote: "probed on this host",
     probedAt: now,
+    lastHeartbeatAt: now,
+    heartbeatExpiresAt: now + heartbeatTtlMs(hooks?.env ?? process.env),
     capability,
     maturity: "TESTED",
   }
@@ -286,9 +359,12 @@ export async function buildLocalNode(hooks?: ProbeHooks): Promise<FabricNode> {
  * endpoints. Retired historical machines are not included.
  */
 export async function listNodes(hooks?: ProbeHooks): Promise<FabricNode[]> {
+  const env = hooks?.env ?? process.env
+  const now = hooks?.now ? hooks.now() : Date.now()
+  const ttl = heartbeatTtlMs(env)
   const local = await buildLocalNode(hooks)
   const configured = await Promise.all(loadNodeConfigs(hooks).map((cfg) => buildConfiguredNode(cfg, hooks)))
-  return [local, ...configured]
+  return [local, ...configured].map((n) => applyHeartbeatExpiry(n, now, ttl))
 }
 
 export function getNode(nodes: FabricNode[], id: string): FabricNode | undefined {
