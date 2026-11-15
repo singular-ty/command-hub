@@ -7,7 +7,7 @@ import {
   presentModels,
   notInstalledModels,
 } from "@/lib/compute-fabric/models"
-import { LOCAL_NODE_ID, declaredNodes } from "@/lib/compute-fabric/nodes"
+import { LOCAL_NODE_ID } from "@/lib/compute-fabric/nodes"
 import type { FabricNode, RuntimeEndpoint } from "@/lib/compute-fabric/types"
 
 function runtime(partial: Partial<RuntimeEndpoint> & { runtime: RuntimeEndpoint["runtime"] }): RuntimeEndpoint {
@@ -42,7 +42,7 @@ function localWith(runtimes: RuntimeEndpoint[]): FabricNode[] {
     },
     maturity: "TESTED",
   }
-  return [local, ...declaredNodes()]
+  return [local]
 }
 
 describe("declared roster", () => {

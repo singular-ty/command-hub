@@ -1,9 +1,12 @@
 import { describe, it, expect } from "vitest"
 import {
-  DECLARED_NODES,
-  DECLARED_NOT_REACHABLE,
+  RETIRED_NODES,
+  RETIRED_NOTE,
+  CONFIGURED_NOT_REACHABLE,
   LOCAL_NODE_ID,
-  declaredNodes,
+  retiredNodes,
+  isActiveNode,
+  parseNodeConfigList,
   listNodes,
   buildLocalNode,
   probeLocalCapability,
@@ -53,9 +56,9 @@ function hooks(over: Partial<ProbeHooks> = {}): ProbeHooks {
   }
 }
 
-describe("node registry seed", () => {
-  it("seeds every declared operator node from the recovered topology", () => {
-    const ids = declaredNodes().map((n) => n.id)
+describe("retired historical nodes", () => {
+  it("keeps recovered devices as retired history, not current inventory", () => {
+    const ids = retiredNodes().map((n) => n.id)
     expect(ids).toEqual([
       "EchoNexus_Prime_42",
       "P16",
@@ -65,38 +68,27 @@ describe("node registry seed", () => {
       "EchoCommPi",
       "T7",
     ])
-    expect(DECLARED_NODES).toHaveLength(7)
+    expect(RETIRED_NODES).toHaveLength(7)
+    expect(retiredNodes().every((n) => n.reachability === "retired")).toBe(true)
+    expect(retiredNodes().every((n) => n.reachabilityNote === RETIRED_NOTE)).toBe(true)
+    expect(retiredNodes().every((n) => !isActiveNode(n))).toBe(true)
+    expect(retiredNodes().every((n) => n.capability === null && n.probedAt === null)).toBe(true)
   })
 
-  it("marks declared nodes as declared, not reachable from here, with no invented capability", () => {
-    for (const node of declaredNodes()) {
-      expect(node.reachability).toBe("declared_not_reachable")
-      expect(node.reachabilityNote).toBe(DECLARED_NOT_REACHABLE)
-      expect(node.capability).toBeNull()
-      expect(node.probedAt).toBeNull()
-      expect(node.maturity).toBe("DESIGNED")
-    }
-  })
-
-  it("records declared hardware without inventing a CPU SKU for EchoNexus_Prime_42", () => {
-    const prime = declaredNodes().find((n) => n.id === "EchoNexus_Prime_42")!
+  it("records historical hardware for EchoNexus_Prime_42 and T7 without treating them as live", () => {
+    const prime = retiredNodes().find((n) => n.id === "EchoNexus_Prime_42")!
     expect(prime.declaredHardware.gpu).toBe("NVIDIA RTX 4070")
     expect(prime.declaredHardware.machine).toBe("ASUS Z790")
-    expect(prime.declaredHardware.os).toBe("EndeavourOS")
-    expect(prime.declaredHardware.cpu).toBeUndefined()
-    expect(prime.role).toBe("primary_gpu")
-  })
-
-  it("labels T7 as storage, not a compute node", () => {
-    const t7 = declaredNodes().find((n) => n.id === "T7")!
+    expect(prime.declaredHardware.notes).toMatch(/Retired/)
+    const t7 = retiredNodes().find((n) => n.id === "T7")!
     expect(t7.role).toBe("storage")
     expect(t7.declaredHardware.machine).toMatch(/T7 Shield/)
   })
 
-  it("does not let callers mutate the seed", () => {
-    const copy = declaredNodes()
+  it("does not let callers mutate the retired list", () => {
+    const copy = retiredNodes()
     copy[0].id = "mutated"
-    expect(DECLARED_NODES[0].id).toBe("EchoNexus_Prime_42")
+    expect(RETIRED_NODES[0].id).toBe("EchoNexus_Prime_42")
   })
 })
 
@@ -181,7 +173,7 @@ describe("live probes", () => {
 })
 
 describe("listNodes", () => {
-  it("returns the probed local host plus declared nodes, without promoting declared nodes to probed", async () => {
+  it("returns only the probed local host when no extra nodes are configured", async () => {
     const nodes = await listNodes(
       hooks({
         fetchJson: async (url) => {
@@ -197,15 +189,66 @@ describe("listNodes", () => {
         },
       }),
     )
-    expect(nodes[0].id).toBe(LOCAL_NODE_ID)
+    expect(nodes.map((n) => n.id)).toEqual([LOCAL_NODE_ID])
     expect(nodes[0].reachability).toBe("probed")
     expect(nodes[0].capability?.cpu.modelName).toBe("Intel(R) Xeon(R) Processor")
     expect(nodes[0].capability?.ram.memTotalBytes).toBe(16386416 * 1024)
     expect(nodes[0].capability?.gpu.present).toBe(false)
     expect(nodes[0].capability?.runtimes.find((r) => r.runtime === "ollama")?.models).toEqual(["qwen2.5:0.5b"])
     expect(nodes[0].capability?.hostname).toBe("test-host")
-    expect(nodes.slice(1).every((n) => n.reachability === "declared_not_reachable")).toBe(true)
-    expect(nodes).toHaveLength(8)
+    expect(nodes.some((n) => n.reachability === "retired")).toBe(false)
+    expect(nodes.some((n) => n.id === "EchoNexus_Prime_42" || n.id === "T7")).toBe(false)
+  })
+
+  it("probes an operator-configured endpoint and does not invent reachability", async () => {
+    const nodes = await listNodes(
+      hooks({
+        env: {
+          COMPUTE_FABRIC_NODES: JSON.stringify([
+            { id: "phone-termux", label: "Phone Termux Ollama", role: "field", runtime: "ollama", baseUrl: "http://10.0.0.20:11434" },
+          ]),
+        },
+        fetchJson: async (url) => {
+          if (url.includes("10.0.0.20:11434")) {
+            return { ok: true, status: 200, latencyMs: 9, body: { models: [{ name: "qwen2.5:0.5b" }] } }
+          }
+          return { ok: false, status: null, body: null, latencyMs: 1, error: "connection refused" }
+        },
+      }),
+    )
+    expect(nodes.map((n) => n.id)).toEqual([LOCAL_NODE_ID, "phone-termux"])
+    const phone = nodes[1]
+    expect(phone.reachability).toBe("probed")
+    expect(phone.role).toBe("field")
+    expect(phone.capability?.runtimes[0].models).toEqual(["qwen2.5:0.5b"])
+  })
+
+  it("marks a configured but unreachable endpoint as configured_not_reachable", async () => {
+    const nodes = await listNodes(
+      hooks({
+        env: {
+          COMPUTE_FABRIC_NODES: JSON.stringify([{ id: "runpod-primary", baseUrl: "https://example.invalid/v1", runtime: "vllm" }]),
+        },
+      }),
+    )
+    expect(nodes[1].id).toBe("runpod-primary")
+    expect(nodes[1].reachability).toBe("configured_not_reachable")
+    expect(nodes[1].reachabilityNote).toBe(CONFIGURED_NOT_REACHABLE)
+    expect(nodes[1].capability?.runtimes[0].reachable).toBe(false)
+  })
+
+  it("parses a node-config list and rejects records without id+baseUrl", () => {
+    const cfgs = parseNodeConfigList(
+      JSON.stringify([
+        { id: "phone-termux", baseUrl: "http://10.0.0.20:11434/", role: "field" },
+        { id: "hub-local", baseUrl: "http://127.0.0.1:11434" },
+        { id: "missing-url" },
+        { baseUrl: "http://x" },
+      ]),
+    )
+    expect(cfgs).toEqual([
+      { id: "phone-termux", baseUrl: "http://10.0.0.20:11434", runtime: "ollama", role: "field", label: "phone-termux", machine: undefined, notes: undefined },
+    ])
   })
 
   it("buildLocalNode labels the host honestly", async () => {

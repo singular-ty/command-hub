@@ -50,14 +50,21 @@ export type { ProbeHooks, HttpProbeResult } from "./probe"
 
 export {
   LOCAL_NODE_ID,
-  DECLARED_NOT_REACHABLE,
-  DECLARED_NODES,
-  declaredNodes,
+  RETIRED_NOTE,
+  CONFIGURED_NOT_REACHABLE,
+  RETIRED_NODES,
+  retiredNodes,
+  isActiveNode,
+  parseNodeConfig,
+  parseNodeConfigList,
+  loadNodeConfigs,
+  buildConfiguredNode,
   probeLocalCapability,
   buildLocalNode,
   listNodes,
   getNode,
 } from "./nodes"
+export type { NodeConfig } from "./nodes"
 
 export {
   DECLARED_MODEL_ROSTER,

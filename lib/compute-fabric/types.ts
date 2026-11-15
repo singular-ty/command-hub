@@ -14,7 +14,8 @@ export type Maturity = "DESIGNED" | "BUILT" | "TESTED" | "VALIDATED"
 
 export type NodeReachability =
   | "probed"
-  | "declared_not_reachable"
+  | "configured_not_reachable"
+  | "retired"
   | "offline"
   | "unknown"
 
