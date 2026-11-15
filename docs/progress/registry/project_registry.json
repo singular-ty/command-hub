@@ -53,7 +53,7 @@
       "name": "Heimdall / Heimdallr / Heimdal Bridge",
       "plane": "control",
       "maturity": "TESTED",
-      "maturity_note": null,
+      "maturity_note": "PR #3 slice: Heimdall health probes + heartbeat TESTED (heimdall-health 5/5, re-run 2026-11-15). Approved restarts are recorded, not executed (DESIGNED).",
       "project_status": [
         "CONFIRMED BY OPERATOR",
         "DOCUMENTED IN VAULT",
@@ -76,21 +76,23 @@
       "id": "ghostrelay",
       "name": "GhostRelay",
       "plane": "control",
-      "maturity": "DESIGNED",
-      "maturity_note": null,
+      "maturity": "TESTED",
+      "maturity_note": "Per PR #3 (feature/spine-heimdall-relay, merged 6a65ebf): local Ollama route + route-class policy TESTED; paid HTTP adapters BUILT with the key/policy gate TESTED; live paid completions not run (no keys on this box). Re-run 2026-11-15: ghostrelay 4/4, ghostrelay-classes 9/9, ghostrelay-http 5/5.",
       "project_status": [
         "CONFIRMED BY OPERATOR",
         "DOCUMENTED IN VAULT",
-        "SPARSE SOURCE EVIDENCE"
+        "SPARSE SOURCE EVIDENCE",
+        "IMPLEMENTED",
+        "TESTED"
       ],
       "provenance": [
         "not yet determined (first assistant mention calls it 'the dad's build')"
       ],
-      "claim_status": "Routing design DOCUMENTED. A hub compute router exists and is TESTED (tests/compute-router.test.ts 9/9) but is not named GhostRelay.",
+      "claim_status": "Routing design DOCUMENTED. A hub compute router exists and is TESTED (tests/compute-router.test.ts 9/9) but is not named GhostRelay. Update 2026-11-15: GhostRelay now exists as lib/ghostrelay + /api/ghostrelay (PR #3), local route and class policy TESTED.",
       "first_seen_et": "2025-08-06 12:09 AM ET, assistant, \"OS hardening steps\"",
       "repo": "singularity-defense/command-hub",
-      "path": "components/CommandHub/PhoneSuite.tsx",
-      "tests": null,
+      "path": "lib/ghostrelay",
+      "tests": "hub ghostrelay 4/4, ghostrelay-classes 9/9, ghostrelay-http 5/5 (2026-11-15)",
       "notes": "Vault: 63 hits / 10 chats. singularity-defense/command-hub @ fdf6ab8 (private main): named only in components/CommandHub/PhoneSuite.tsx UI.; Measured by code: no metric claimed; Next: Name the existing compute router GhostRelay or add a GhostRelay adapter over it, with a provider-health test."
     },
     {
@@ -235,7 +237,7 @@
       "name": "SignalFrame",
       "plane": "control",
       "maturity": "TESTED",
-      "maturity_note": null,
+      "maturity_note": "PR #3 slice: compute/job Frame + /signalframe/compute TESTED (compute-job-frame 4/4, re-run 2026-11-15). Other revealing tools DESIGNED.",
       "project_status": [
         "CONFIRMED BY OPERATOR",
         "DOCUMENTED IN VAULT",
@@ -259,7 +261,7 @@
       "name": "WhisperMesh",
       "plane": "control",
       "maturity": "TESTED",
-      "maturity_note": null,
+      "maturity_note": "PR #3 slice: WhisperMesh compute events on the system bus TESTED (compute-events 3/3, re-run 2026-11-15). Canonical WhisperMesh.ts recovery still DESIGNED.",
       "project_status": [
         "CONFIRMED BY OPERATOR",
         "DOCUMENTED IN VAULT",
@@ -1401,8 +1403,8 @@
       "id": "compute-fabric",
       "name": "Compute fabric",
       "plane": "compute",
-      "maturity": "IN PROGRESS",
-      "maturity_note": null,
+      "maturity": "TESTED",
+      "maturity_note": "TESTED 2026-11-15 03:40 AM ET on fix/real-data-sweep (rebased on main f314198): compute-fabric-* 44/44 (artifacts, jobs, models, nodes, policy, snapshot, trained-packs), compute-router 9/9, compute-jobs 5/5. Not VALIDATED: no real remote GPU job has run end to end (no RUNPOD_ENDPOINT on this box).",
       "project_status": [
         "CONFIRMED BY OPERATOR",
         "DOCUMENTED IN VAULT",
@@ -1414,11 +1416,11 @@
         "CO-DESIGNED",
         "AI-ASSISTED IMPLEMENTATION"
       ],
-      "claim_status": "Compute router TESTED (9/9); RunPod tier is a stub; local rigs RETIRED, so remote providers carry the load.",
+      "claim_status": "Compute router TESTED (9/9); RunPod tier is a stub; local rigs RETIRED, so remote providers carry the load. Update 2026-11-15: fabric registry/policy/jobs/models/nodes suites TESTED (44/44).",
       "first_seen_et": "2026-11-11, hub commit 8ade11a (compute-router test)",
       "repo": "singularity-defense/command-hub",
       "path": "tests/compute-router.test.ts",
-      "tests": "hub compute-router 9/9, compute-jobs 5/5",
+      "tests": "hub compute-fabric-* 44/44, compute-router 9/9, compute-jobs 5/5 (2026-11-15)",
       "notes": "hub@fdf6ab8: tests/compute-router.test.ts (added 8ade11a, 2026-11-11), tests/compute-jobs.test.ts 5/5; engines: termux_engine/backends/runpod_ollama.py.; Measured by code: no metric claimed; Next: One real job routed to a remote GPU provider end to end."
     }
   ]
