@@ -1,0 +1,4 @@
+name,type,description,latitude,longitude,evidence_class
+TEST FIXTURE Site A,location,TEST FIXTURE row with its own coordinates,35.0,-106.0,OBSERVED
+Los Alamos National Laboratory,organization,"TEST FIXTURE: located in Los Alamos, NM; works with Sandia National Laboratories on niobium research",,,
+TEST FIXTURE bad coords,location,coordinates out of range,123,456,
