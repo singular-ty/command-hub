@@ -14,6 +14,7 @@ const GUARDS: Array<{ file: string; forbidden: RegExp[] }> = [
   { file: "app/ai-autonomy-tests/page.tsx", forbidden: [/mockTests/, /mockLogs/, /Math\.random/] },
   { file: "components/terminal/network-map.tsx", forbidden: [/Math\.random/] },
   { file: "app/intelligence/messages/page.tsx", forbidden: [/Math\.random/, /462\.675 MHz/, /ALPHA-7/] },
+  { file: "components/3d/network-visualization.tsx", forbidden: [/Math\.random/] },
 ]
 
 describe("real-data sweep guard", () => {
