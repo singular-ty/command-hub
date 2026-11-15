@@ -89,3 +89,16 @@ Run: `npm run test:e2e` against a live hub on this box (`next dev` at 127.0.0.1:
 | 2026-11-15 03:45 | Browser e2e | Headless Chromium: `/echopulse` WAV upload shows `dtmf:9` + SHA-256; Kepler engine loads Tumbleweed (685 entities, 633 relationships), caches in IndexedDB, cache survives reload | 2/2 `tests/e2e/echopulse-kepler.spec.ts` | TESTED | Map paint blocked by existing CSP (see BUILD_LOG) |
 | 2026-11-15 03:45 | Full suite (branch) | `vitest run` | 446 passed, 1 failed, 3 skipped (73 files). The failure was `shdl-integration` live Ollama timing out at 120 s under full-suite load; re-run alone: 10/10 passed | No new failures | — |
 | 2026-11-15 03:45 | Typecheck (branch) | `tsc --noEmit` | Same 5 pre-existing errors; 0 new | Known pre-existing | Dedicated fix branch |
+
+
+## E2E follow-ups after GlyphSnap — 2026-11-15 03:54 America/New_York (`fix/e2e-followups`, rebased onto `0f7b530`)
+
+| Date (America/New_York) | Surface | Case | Result | Real vs designed | Further validation needs |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-15 03:54 | `/glyphsnap` | Isolated temp dataset: empty start; Save writes SHA-256 metadata; Identify fallback-model label and “not trained on his drawings”; Train refuses below minimum with per-label counts | 1/1 `tests/e2e/glyphsnap.spec.ts` | TESTED | Train path above the minimum on an isolated pack (not the operator dataset) |
+| 2026-11-15 03:54 | `/nex` form | In-memory hub token; form POST of a unique marker; page shows live local-model reply, route, and provenance; transcript API matches | 1/1 `tests/e2e/nex.spec.ts` | TESTED | Vault-backed context; named DEEP/GPU-heavy routes |
+| 2026-11-15 03:54 | SigPod auth | `POST /api/sigpod` `refresh` without a token is 401; `GET /api/sigpod` stays 200 | 1/1 in `tests/e2e/auth.spec.ts` (suite 5/5) | TESTED | — |
+| 2026-11-15 03:54 | Fabric policy | Text route prefers a text-primary model over moondream when both are present; vision still wins if named or alone | 11/11 `tests/compute-fabric-policy.test.ts` | TESTED | — |
+| 2026-11-15 03:54 | E2E suite | `npm run test:e2e` after rebase onto PR #11 (includes EchoPulse / Kepler browser specs) | **13 passed, 0 failed, 0 skipped**, 31.2s Playwright | TESTED on this box | GitHub Actions CI has no local Ollama; e2e is not in the required CI job |
+| 2026-11-15 03:54 | Typecheck (branch) | `tsc --noEmit` | Same 5 pre-existing errors; 0 new | Known pre-existing | Dedicated fix branch |
+| 2026-11-15 03:54 | Public `s3v3nlabs/command-hub` | Equivalent unauthenticated probe-triggering routes? Report only; not pushed | Public main `3541ba4` has no `/api/sigpod`. Unauth probes remain: GET `/api/ai/ops/status`, GET `/api/s3v3n-panel`, GET `/api/compute` (default + `health`), POST `/api/compute` `health`, GET `/api/handsfree/status`; plus unauth POST `/api/s3v3n-panel` and POST `/api/triadic/ollama-chat` (more than probes) | Report only | Operator decision whether to require a hub token on those public routes |
