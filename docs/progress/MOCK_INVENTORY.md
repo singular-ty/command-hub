@@ -219,3 +219,17 @@ Test fixtures that are honestly synthetic and used only by smoke tests (not coun
 - Reachability is a static import crawl; dynamic `import()` with computed paths and server-side `spawn` of scripts are only partially covered (known spawns added by hand).
 - Unreached files are still risky: re-importing any of them into a page would put fake values on screen. Recommended: move to `_quarantine/` in a dedicated PR once the operator approves (add-only rule means not done here).
 - Physical-frequency, biological and 'consciousness' metrics have no measured source anywhere in the code; their CLAIM STATUS is HYPOTHESIS.
+
+## Sweep results — 2026-11-15 03:50 America/New_York (`fix/real-data-sweep`)
+
+Add-only update; the tables above are the 02:49 ET snapshot.
+
+| Bucket | Before | After |
+| --- | --- | --- |
+| User-reachable, unlabeled / label-needed | 41 | **0** |
+| User-reachable, labeled stub/demo | 10 | 10 (left labeled; needs in TEST_MATRIX) |
+| Not reachable | 95 | 95 (out of scope) |
+
+Status of the 41: 39 fixed on this branch (one commit each; see BUILD_LOG). 2 (`lib/selfHealing/AgentCore.ts`, `lib/selfHealing/Replay.ts`) were already made deterministic by PR #4 (F3/F10) before this branch rebased. Kepler and `lib/sigma-lane/lanes.ts` were first deferred for branch conflicts; both became free (PR #4 merged; the echopulse branch does not touch `app/intelligence/kepler/page.tsx`) and are fixed.
+
+How each was resolved: real source (live sys / adb / rtl_power / vitest / topology / IDS / messages / gpsd / mic FFT / HIBP / fs / legacy scan / ERD store / LLM / Kepler vault), honest NOT MEASURED or not-connected state, or an explicit basis label on a fixed value that is kept unchanged (forecast, threat-intel weights, CCTV priors, Sacred Hall design constants, curated quotes).

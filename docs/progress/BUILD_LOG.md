@@ -147,3 +147,53 @@ Branch: `test/e2e-pages` off private main (`de650c8`, after PR #8).
 - `/glyphsnap` is not on main; the spec skips on 404 and does not touch in-flight glyphsnap files. `fix/real-data-sweep` and `feature/echopulse-kepler` files were not edited.
 - Latest run on this box: **9 passed, 1 skipped, 0 failed**. A live NEX turn produced a non-empty local-model reply and a `routed_local` trace that the `/nex` page rendered. `/sigpod` showed probed `hub-local` values matching the API (including present models).
 - `tsc --noEmit`: same 5 pre-existing errors, 0 new. E2E is not added to the required GitHub Actions job (no Ollama there).
+
+---
+
+## 2026-11-15 03:45 America/New_York — real-data sweep (MOCK_INVENTORY user-reachable fakes)
+
+Branch: `fix/real-data-sweep` (private `singularity-defense/command-hub`), rebased on private main `f314198` (after PRs #4, #6, #7, #8, #9, #10). One fix per commit; 42 commits (including the GlyphSnap sidebar link and this docs commit). Standing rule applied: no fake, mock or demo values shown as real. Where there is no real source, the UI shows NOT MEASURED, an empty state, or what is needed to connect one.
+
+Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+
+### Counts (from `docs/progress/MOCK_INVENTORY.md`, generated 02:49 ET)
+
+| Bucket | Before | After |
+| --- | --- | --- |
+| User-reachable, unlabeled / label-needed | 41 | 0 |
+| — fixed on this branch | — | 39 |
+| — already fixed upstream by PR #4 (F3/F10: `lib/selfHealing/AgentCore.ts`, `Replay.ts`) | — | 2 |
+| User-reachable, labeled stub/demo (left labeled) | 10 | 10 (needs listed in TEST_MATRIX) |
+| Not reachable from any page/route | 95 | 95 (not touched) |
+
+### Top 5 (done first)
+
+1. **Home dashboard** (`app/page.tsx`): polls `/api/live/sys` (5 s) plus `/api/heimdall/health` and `/api/audit/timeline` (30 s). New `cpu.instantPct` (interval delta) in `lib/live/sys.ts`. Mapping in `lib/dashboard/home-live.ts`.
+2. **Phone suite battery** (`hooks/useRealPhoneSuite.ts`): calls the real adb routes (`/api/adb/devices`, `/api/adb/[deviceId]/battery`, …) via `lib/phonesuite/real-adb-client.ts`. No adb or device → the route's error is shown.
+3. **SIGINT** (`app/intelligence/sigint/page.tsx`): new `GET /api/sigint/spectrum` runs one `rtl_power` sweep (argv only, clamped freq range) via `lib/live/rtlsdr.ts`; with no receiver it says "No receiver attached" and what is needed (RTL-SDR dongle + `rtl-sdr` tools).
+4. **AI autonomy tests** (`app/ai-autonomy-tests/page.tsx`): `GET/POST /api/ai/autonomy-tests` spawns `vitest --reporter=json` on the autonomy suites and stores runs in `local-data/test-runs` (`lib/testing/autonomy-runs.ts`).
+5. **Network map** (`components/terminal/network-map.tsx`): `/api/live/topology` from `/proc/net/dev` rates, `ip -j addr/route/neigh` (fallback `/proc/net/arp`) and IDS detections (`lib/live/topology.ts`), deterministic layout.
+
+### Everything else fixed (one commit each)
+
+- Typecheck: 5 pre-existing `tsc` errors fixed without behavior change (`lib/caller` speaker union, `lib/live/osint.ts` cast, `lib/live/db.ts` return types). `tsc --noEmit` now 0 errors.
+- Messages page → `/api/live/messages` + measured byte entropy (`lib/live/message-metrics.ts`); also escapes HTML (XSS fix).
+- 3D network visualization → `/api/live/topology`; 3D system health → `/api/live/sys` + topology.
+- PhoneSuite: SIP trunks start disconnected and say no SIP client is wired; IMEI shows "not implemented" (canned IMEI removed).
+- BeastWagon: telemetry from `/api/live/beastwagon` (gpsd TPV parsing in `lib/live/beastwagon-view.ts`); fields null when absent.
+- Resonance EQ: harmonic balance = EQ flatness; other metrics "not measured". Harmonic monitor: real mic FFT on LISTEN.
+- Singularity hub COHERENCE, app header and terminal badge: NOT MEASURED.
+- IRONMIRROR logs from recorded IDS detections. Command executor: status/network/scan via live panels and `/api/live/recon`; consciousness commands print "not measured". Conscious terminal metrics computed from session input. `useResonance` heartbeat at fixed design amplitude/Hz.
+- Leak monitor → `/api/live/leaks` (HIBP catalog, XposedOrNot, HIBP per-account with key). Explorer → `/api/live/fs`. Legacy module loader → new `GET /api/modules/legacy` (`lib/modules/legacy-scan.ts`, real stat/imports/route refs). LiamERD → operator board persisted via `GET/PUT /api/erd` (`local-data/erd/board.json`), empty on fresh install.
+- Anti-suppression: safety-override check scans observed text (was a 5% coin flip). Heimdal daemon temporal query: no 0.95 "simulation" claim. v0 bridge: replies from `POST /api/llm/chat` with provider/model attribution, or "no provider configured".
+- Signalframe status coherence null; markdown starter doc no 0.87; sigma-lane coherence = 1 − Δt.
+- Labeled bases (values unchanged): forecast `confidence_basis`, threat-intel source weights (`lib/threat-intel/source-weights.ts`), CCTV recon-import priors, Sacred Hall design constants (claim status HYPOTHESIS; random field walk removed), curated "wisdom" quotes picked deterministically.
+- Kepler page opens with the operator's stored datasets (browser vault); the bundled sample only loads from the existing demo button, now named DEMO / fictional.
+- Registry: compute fabric → TESTED; GhostRelay → TESTED per PR #3; Heimdall / WhisperMesh / SignalFrame notes per PR #3 (`validate_registry.py`: VALID).
+- Guard: `tests/no-fake-values.test.ts` (34 checks) fails if any removed fake source comes back.
+
+### Not done / limits
+
+- **Push, PR and merge were not done from this run**: neither box `gh` account nor the GitHub connector can see `singularity-defense/command-hub` (404 / not accessible). The branch is local in the shared worktree; push needs the singularity-defense login restored.
+- **Module registry signature**: not re-signed (needs the operator's ed25519 private key). Not needed right now — PR #7 fixed it and `tests/registry-index.test.ts` passes; this branch does not touch `lib/modules/registry*`.
+- UI-only fixes have guard tests but no DOM/browser test (no jsdom/e2e run for those pages in this sweep). See TEST_MATRIX.
