@@ -60,6 +60,7 @@ describe("companion knowledge parsers", () => {
 
   it("takes the first paragraph, skipping headings and code fences", () => {
     expect(firstParagraph("# T\n\n```\ncode\n```\n\nLine one\nline two.\n\nNext")).toBe("Line one line two.")
+    expect(firstParagraph("# T\n\n**Designed by:** someone\n\nReal description here.")).toBe("Real description here.")
   })
 
   it("ranks exact key matches first in a temp index", () => {

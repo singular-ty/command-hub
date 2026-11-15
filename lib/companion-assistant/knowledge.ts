@@ -57,6 +57,13 @@ function str(v: unknown): string {
 
 /** First non-heading, non-empty paragraph of a markdown file (verbatim). */
 export function firstParagraph(md: string): string {
+  // skip attribution-only paragraphs ("Designed by …", "Author: …") — they don't describe the module
+  const paras = splitParagraphs(md)
+  return paras.find((p) => !/^(\*\*)?(designed by|author|christian wilford)\b/i.test(p)) ?? ""
+}
+
+function splitParagraphs(md: string): string[] {
+  const paras: string[] = []
   const lines = md.split(/\r?\n/)
   const out: string[] = []
   let inFence = false
@@ -64,21 +71,19 @@ export function firstParagraph(md: string): string {
     const line = raw.trimEnd()
     if (line.startsWith("```")) {
       inFence = !inFence
-      if (out.length) break
+      if (out.length) paras.push(out.splice(0).join(" "))
       continue
     }
     if (inFence) continue
-    if (!line.trim()) {
-      if (out.length) break
-      continue
-    }
-    if (/^#{1,6}\s/.test(line) || /^>\s*$/.test(line) || /^[-*_]{3,}$/.test(line.trim())) {
-      if (out.length) break
+    if (!line.trim() || /^#{1,6}\s/.test(line) || /^>\s*$/.test(line) || /^[-*_]{3,}$/.test(line.trim())) {
+      if (out.length) paras.push(out.splice(0).join(" "))
+      if (paras.length >= 4) break
       continue
     }
     out.push(line.trim())
   }
-  return out.join(" ")
+  if (out.length) paras.push(out.join(" "))
+  return paras
 }
 
 function firstHeading(md: string): string | null {
