@@ -1,0 +1,308 @@
+{
+  "builtAt": "2026-11-15T08:00:00.000Z",
+  "parserVersion": "kepler-engine-0.1.0",
+  "input": {
+    "file": "tumbleweed-sources.json (box-local, not committed: contains raw text)",
+    "sha256": "ec3cb5287ccd1c378812cf68c981916d6ac9efbf5b8b4ff406cb0c9578372a0c",
+    "records": 5560
+  },
+  "sources": {
+    "total": 121,
+    "byKind": {
+      "vault-conversation": 59,
+      "document": 28,
+      "website-page": 34
+    }
+  },
+  "entities": {
+    "total": 685,
+    "byType": {
+      "technology": 43,
+      "organization": 163,
+      "program": 136,
+      "location": 142,
+      "patent": 90,
+      "person": 111
+    },
+    "geocoded": 89
+  },
+  "relationships": {
+    "stated": 133,
+    "coMentionCandidatesExported": 500,
+    "coMentionTotal": 16796
+  },
+  "heimdall": {
+    "aliasGroups": 38,
+    "repeatedLocations": [
+      {
+        "entityId": "location:cayman-islands",
+        "name": "Cayman Islands",
+        "records": 448,
+        "datasets": 1
+      },
+      {
+        "entityId": "location:delaware",
+        "name": "Delaware",
+        "records": 284,
+        "datasets": 1
+      },
+      {
+        "entityId": "location:switzerland",
+        "name": "Switzerland",
+        "records": 251,
+        "datasets": 1
+      },
+      {
+        "entityId": "location:nevada",
+        "name": "Nevada",
+        "records": 202,
+        "datasets": 1
+      },
+      {
+        "entityId": "location:panama",
+        "name": "Panama",
+        "records": 174,
+        "datasets": 1
+      },
+      {
+        "entityId": "location:singapore",
+        "name": "Singapore",
+        "records": 135,
+        "datasets": 1
+      },
+      {
+        "entityId": "location:british-virgin-islands",
+        "name": "British Virgin Islands",
+        "records": 122,
+        "datasets": 1
+      },
+      {
+        "entityId": "location:luxembourg",
+        "name": "Luxembourg",
+        "records": 119,
+        "datasets": 1
+      },
+      {
+        "entityId": "location:new-mexico",
+        "name": "New Mexico",
+        "records": 103,
+        "datasets": 1
+      },
+      {
+        "entityId": "location:germany",
+        "name": "Germany",
+        "records": 89,
+        "datasets": 1
+      },
+      {
+        "entityId": "location:geneva-switzerland",
+        "name": "Geneva, Switzerland",
+        "records": 71,
+        "datasets": 1
+      },
+      {
+        "entityId": "location:san-jose-california",
+        "name": "San Jose, California",
+        "records": 71,
+        "datasets": 1
+      },
+      {
+        "entityId": "location:virginia",
+        "name": "Virginia",
+        "records": 69,
+        "datasets": 1
+      },
+      {
+        "entityId": "location:austin-texas",
+        "name": "Austin, Texas",
+        "records": 66,
+        "datasets": 1
+      },
+      {
+        "entityId": "location:oxford-uk",
+        "name": "Oxford, UK",
+        "records": 64,
+        "datasets": 1
+      }
+    ],
+    "topCandidates": [
+      {
+        "relationshipId": "co-mentioned:organization:lockheed-martin->organization:northrop-grumman",
+        "from": "organization:lockheed-martin",
+        "to": "organization:northrop-grumman",
+        "weight": 500,
+        "evidenceClass": "CORRELATED"
+      },
+      {
+        "relationshipId": "co-mentioned:technology:niobium->technology:quantum",
+        "from": "technology:niobium",
+        "to": "technology:quantum",
+        "weight": 462,
+        "evidenceClass": "CORRELATED"
+      },
+      {
+        "relationshipId": "co-mentioned:technology:alloy->technology:niobium",
+        "from": "technology:alloy",
+        "to": "technology:niobium",
+        "weight": 460,
+        "evidenceClass": "CORRELATED"
+      },
+      {
+        "relationshipId": "co-mentioned:organization:lockheed-martin->organization:lockheed-martin-skunk-works",
+        "from": "organization:lockheed-martin",
+        "to": "organization:lockheed-martin-skunk-works",
+        "weight": 451,
+        "evidenceClass": "CORRELATED"
+      },
+      {
+        "relationshipId": "co-mentioned:organization:boeing->organization:lockheed-martin",
+        "from": "organization:boeing",
+        "to": "organization:lockheed-martin",
+        "weight": 451,
+        "evidenceClass": "CORRELATED"
+      },
+      {
+        "relationshipId": "co-mentioned:organization:lockheed-martin->technology:hypersonic",
+        "from": "organization:lockheed-martin",
+        "to": "technology:hypersonic",
+        "weight": 438,
+        "evidenceClass": "CORRELATED"
+      },
+      {
+        "relationshipId": "co-mentioned:technology:neural-interface->technology:quantum",
+        "from": "technology:neural-interface",
+        "to": "technology:quantum",
+        "weight": 435,
+        "evidenceClass": "CORRELATED"
+      },
+      {
+        "relationshipId": "co-mentioned:organization:lockheed-martin->organization:raytheon",
+        "from": "organization:lockheed-martin",
+        "to": "organization:raytheon",
+        "weight": 432,
+        "evidenceClass": "CORRELATED"
+      },
+      {
+        "relationshipId": "co-mentioned:technology:hypersonic->technology:stealth",
+        "from": "technology:hypersonic",
+        "to": "technology:stealth",
+        "weight": 411,
+        "evidenceClass": "CORRELATED"
+      },
+      {
+        "relationshipId": "co-mentioned:organization:northrop-grumman->organization:raytheon",
+        "from": "organization:northrop-grumman",
+        "to": "organization:raytheon",
+        "weight": 408,
+        "evidenceClass": "CORRELATED"
+      },
+      {
+        "relationshipId": "co-mentioned:organization:lockheed-martin-skunk-works->organization:northrop-grumman",
+        "from": "organization:lockheed-martin-skunk-works",
+        "to": "organization:northrop-grumman",
+        "weight": 408,
+        "evidenceClass": "CORRELATED"
+      },
+      {
+        "relationshipId": "co-mentioned:organization:lockheed-martin-skunk-works->technology:hypersonic",
+        "from": "organization:lockheed-martin-skunk-works",
+        "to": "technology:hypersonic",
+        "weight": 407,
+        "evidenceClass": "CORRELATED"
+      },
+      {
+        "relationshipId": "co-mentioned:technology:alloy->technology:quantum",
+        "from": "technology:alloy",
+        "to": "technology:quantum",
+        "weight": 407,
+        "evidenceClass": "CORRELATED"
+      },
+      {
+        "relationshipId": "co-mentioned:technology:hypersonic->technology:quantum",
+        "from": "technology:hypersonic",
+        "to": "technology:quantum",
+        "weight": 405,
+        "evidenceClass": "CORRELATED"
+      },
+      {
+        "relationshipId": "co-mentioned:technology:directed-energy->technology:hypersonic",
+        "from": "technology:directed-energy",
+        "to": "technology:hypersonic",
+        "weight": 401,
+        "evidenceClass": "CORRELATED"
+      },
+      {
+        "relationshipId": "co-mentioned:organization:lockheed-martin->technology:directed-energy",
+        "from": "organization:lockheed-martin",
+        "to": "technology:directed-energy",
+        "weight": 399,
+        "evidenceClass": "CORRELATED"
+      },
+      {
+        "relationshipId": "co-mentioned:technology:directed-energy->technology:quantum",
+        "from": "technology:directed-energy",
+        "to": "technology:quantum",
+        "weight": 399,
+        "evidenceClass": "CORRELATED"
+      },
+      {
+        "relationshipId": "co-mentioned:organization:raytheon->technology:directed-energy",
+        "from": "organization:raytheon",
+        "to": "technology:directed-energy",
+        "weight": 392,
+        "evidenceClass": "CORRELATED"
+      },
+      {
+        "relationshipId": "co-mentioned:organization:lockheed-martin->technology:stealth",
+        "from": "organization:lockheed-martin",
+        "to": "technology:stealth",
+        "weight": 385,
+        "evidenceClass": "CORRELATED"
+      },
+      {
+        "relationshipId": "co-mentioned:organization:battelle->organization:lockheed-martin",
+        "from": "organization:battelle",
+        "to": "organization:lockheed-martin",
+        "weight": 383,
+        "evidenceClass": "CORRELATED"
+      },
+      {
+        "relationshipId": "co-mentioned:technology:neural-interface->technology:niobium",
+        "from": "technology:neural-interface",
+        "to": "technology:niobium",
+        "weight": 373,
+        "evidenceClass": "CORRELATED"
+      },
+      {
+        "relationshipId": "co-mentioned:organization:boeing->organization:northrop-grumman",
+        "from": "organization:boeing",
+        "to": "organization:northrop-grumman",
+        "weight": 371,
+        "evidenceClass": "CORRELATED"
+      },
+      {
+        "relationshipId": "co-mentioned:organization:northrop-grumman->technology:stealth",
+        "from": "organization:northrop-grumman",
+        "to": "technology:stealth",
+        "weight": 368,
+        "evidenceClass": "CORRELATED"
+      },
+      {
+        "relationshipId": "co-mentioned:technology:advanced-materials->technology:directed-energy",
+        "from": "technology:advanced-materials",
+        "to": "technology:directed-energy",
+        "weight": 366,
+        "evidenceClass": "CORRELATED"
+      },
+      {
+        "relationshipId": "co-mentioned:organization:northrop-grumman->technology:hypersonic",
+        "from": "organization:northrop-grumman",
+        "to": "technology:hypersonic",
+        "weight": 363,
+        "evidenceClass": "CORRELATED"
+      }
+    ]
+  },
+  "evidencePolicy": "Every entity here is DOCUMENTED (named in Christian Wilford's site, notes or vault conversations). claim_status=unverified: statements about these entities have not been independently verified. Nothing is OBSERVED.",
+  "warnings": []
+}
