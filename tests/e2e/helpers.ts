@@ -1,0 +1,71 @@
+/**
+ * Shared helpers for private-hub browser e2e tests.
+ * Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+ */
+import fs from "node:fs"
+import path from "node:path"
+import { expect, type Page, type APIResponse } from "@playwright/test"
+
+export const baseURL = (): string => {
+  const u = process.env.E2E_BASE_URL?.trim()
+  if (!u) throw new Error("E2E_BASE_URL is not set")
+  return u.replace(/\/$/, "")
+}
+
+export const hubToken = (): string => {
+  const t = process.env.HUB_API_TOKEN?.trim()
+  if (!t) throw new Error("HUB_API_TOKEN is not set")
+  return t
+}
+
+export function authHeaders(extra: Record<string, string> = {}): Record<string, string> {
+  return { Authorization: `Bearer ${hubToken()}`, "content-type": "application/json", ...extra }
+}
+
+export async function api(
+  path: string,
+  init: { method?: string; headers?: Record<string, string>; body?: string; token?: boolean } = {},
+): Promise<{ res: Response; status: number; json: Record<string, unknown> }> {
+  const headers = init.token === false ? { ...(init.headers ?? {}) } : { ...authHeaders(), ...(init.headers ?? {}) }
+  const res = await fetch(`${baseURL()}${path}`, { method: init.method ?? "GET", headers, body: init.body })
+  const text = await res.text()
+  let json: Record<string, unknown> = {}
+  try {
+    json = text ? (JSON.parse(text) as Record<string, unknown>) : {}
+  } catch {
+    json = { raw: text }
+  }
+  return { res, status: res.status, json }
+}
+
+/** Type the in-memory Hub API token field used by /brain and /shdl, then refresh. */
+export async function fillHubToken(page: Page): Promise<void> {
+  const input = page.getByPlaceholder("Hub API token")
+  await expect(input).toBeVisible()
+  await input.fill(hubToken())
+  await expect(input).toHaveValue(hubToken())
+  // Click refresh only after the controlled input has the token, so the request is authorized.
+  const refresh = page.getByRole("button", { name: /refresh/i }).first()
+  if (await refresh.count()) await refresh.click()
+  await expect(page.locator("main")).not.toContainText(/unauthorized/i, { timeout: 45_000 })
+}
+
+export async function saveScreenshot(page: Page, name: string): Promise<string> {
+  const dir = path.join(process.cwd(), "test-results", "screenshots")
+  fs.mkdirSync(dir, { recursive: true })
+  const file = path.join(dir, `${name}.png`)
+  await page.screenshot({ path: file, fullPage: true })
+  return file
+}
+
+export async function expectUnauthorized(res: APIResponse | { status: number; json: Record<string, unknown> }): Promise<void> {
+  const status = "status" in res && typeof res.status === "function" ? res.status() : (res as { status: number }).status
+  expect(status, "unauthenticated privileged call must be 401 when HUB_API_TOKEN is configured").toBe(401)
+  const json = "json" in res && typeof (res as APIResponse).json === "function" ? await (res as APIResponse).json() : (res as { json: Record<string, unknown> }).json
+  expect(String(json.error ?? "")).toMatch(/unauthorized/i)
+}
+
+/** Visible body text of the page (not a stub label). */
+export async function pageText(page: Page): Promise<string> {
+  return page.locator("main").innerText()
+}

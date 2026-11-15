@@ -15,7 +15,8 @@
     "caller:smoke": "node server/caller-bridge/smoke.mjs",
     "typecheck": "tsc --noEmit -p .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:e2e": "bash scripts/test-e2e.sh"
   },
   "dependencies": {
     "@ai-sdk/groq": "^0.0.3",
@@ -78,6 +79,7 @@
     "ws": "^8.22.2"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@types/node": "^22.10.1",
     "@types/react": "^19.0.1",
     "@types/react-dom": "^19.0.2",

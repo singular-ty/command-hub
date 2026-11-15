@@ -56,3 +56,9 @@ yarn-error.log*
 modules/ghostlight-vault/.venv/
 modules/ghostlight-vault/data/
 modules/ghostlight-vault/index/
+
+# Playwright e2e artifacts (screenshots, traces, html report) — not committed
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
