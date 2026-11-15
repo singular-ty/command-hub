@@ -58,3 +58,15 @@ export {
   listNodes,
   getNode,
 } from "./nodes"
+
+export {
+  DECLARED_MODEL_ROSTER,
+  normalizeModelKey,
+  inferCapabilities,
+  matchesDeclared,
+  modelsFromNodes,
+  listModels,
+  presentModels,
+  notInstalledModels,
+} from "./models"
+export type { DeclaredModelProfile } from "./models"
