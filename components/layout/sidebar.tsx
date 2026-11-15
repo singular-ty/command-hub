@@ -6,6 +6,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import {
+  PenTool,
   Terminal,
   Activity,
   Database,
@@ -382,6 +383,7 @@ const navigationItems: NavItem[] = [
       { title: "Compute / Job Frame", href: "/signalframe/compute", icon: Cpu, status: "new" },
       { title: "Brain Hemisphere", href: "/brain", icon: Brain, status: "new" },
       { title: "SHDL Runtime", href: "/shdl", icon: ShieldCheck, status: "new" },
+      { title: "GlyphSnap", href: "/glyphsnap", icon: PenTool, status: "new" },
       { title: "Triadic Local AI", href: "/triadic", icon: Cpu, status: "new" },
       { title: "SoundCheck / Business Tech", href: "/soundcheck", icon: AudioLines, status: "new" },
       { title: "Music Hub / Harmonic", href: "/music", icon: Music2, status: "new" },
