@@ -105,7 +105,7 @@ POST /api/sigpod {"action":"route"|"submit_job","privacy":"local-only"|"remote-o
 POST /api/sigpod {"action":"record_artifact","content":"…","sourceNodeId":"hub-local","model":"…","mime":"text/plain"}
 ```
 
-Mutating actions honor `requireHubAuth` when `SECURE_MODE=1` or a hub token is configured. The API never returns API key values.
+Mutating actions and `POST` `refresh`/`status` (which trigger live node/runtime probes) honor `requireHubAuth` when `SECURE_MODE=1` or a hub token is configured. `GET /api/sigpod` remains an unauthenticated status read. The API never returns API key values.
 
 ## Related
 
