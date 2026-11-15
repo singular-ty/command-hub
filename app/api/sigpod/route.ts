@@ -54,7 +54,9 @@ export async function POST(req: Request) {
   const action = typeof body.action === "string" ? body.action : "status"
 
   const MUTATING = new Set(["add_node", "route", "submit_job", "record_artifact"])
-  if (MUTATING.has(action)) {
+  // POST refresh/status triggers live node/runtime probes (same fabricSnapshot as a write). GET reads stay open.
+  const PROBE = new Set(["refresh", "status"])
+  if (MUTATING.has(action) || PROBE.has(action)) {
     const denied = requireHubAuth(req, { surface: `sigpod:${action}`, requireInSecureMode: true })
     if (denied) return denied
   }
