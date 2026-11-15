@@ -67,8 +67,8 @@ async function main() {
 
   const srcAgg = new Map<string, any>()
   for (const r of recs) {
-    const k = `${r.source_kind}|${r.source_id.split("#")[0]}`
-    const x = srcAgg.get(k) ?? { kind: r.source_kind, id: r.source_id.split("#")[0], title: r.source_title, first: r.source_date, last: r.source_date, sha: r.source_sha256, records: 0, chars: 0 }
+    const k = `${r.source_kind}|${r.source_id.replace(/#\d+$/, "")}`
+    const x = srcAgg.get(k) ?? { kind: r.source_kind, id: r.source_id.replace(/#\d+$/, ""), title: r.source_title, first: r.source_date, last: r.source_date, sha: r.source_sha256, records: 0, chars: 0 }
     x.records++
     x.chars += (r.text || "").length
     if (r.source_date && (!x.first || r.source_date < x.first)) x.first = r.source_date
