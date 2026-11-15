@@ -45,3 +45,26 @@ See also `docs/progress/TEST_MATRIX.md`.
 4. **Local GPU-heavy path** — no NVIDIA GPU / `nvidia-smi` on this KVM host. To VALIDATED: run the same probes on a machine where `nvidia-smi` lists a device and confirm `capability.gpu.present`.
 5. **Heimdall approved restart execution** — deliberately not executed. To VALIDATED: a Commander-approved control plane that actually restarts a named service, with an audit of the process start, on a host where that is safe.
 6. **NEX** — not built in this slice. To start: a local agent loop that calls Heimdall/GhostRelay with explicit privacy and route class, without claiming models are present that were not probed.
+
+---
+
+## 2026-11-15 02:50 America/New_York — tonight's merged work (summary) + progress-tracking docs
+
+Branch: `docs/progress-tracking` (private `singularity-defense/command-hub`), rebased on main `6a65ebf`. Docs only — no code changed. Times below are merge times converted from GitHub UTC to ET.
+
+| When (ET) | Repo | PR / commit | What landed | Tests at merge |
+| --- | --- | --- | --- | --- |
+| 2026-11-15 00:10 | command-hub | PR #1 `fdf6ab8` — Brain Hemisphere runtime | `/brain`, `/api/brain/runtime`, TypeScript port of the Kotlin Left/Right hemisphere runtime with learning loop (+2459/−2, 20 files) | `tests/brain-hemisphere.test.ts` 13/13, `tests/brain-hemisphere-parity.test.ts` 7/7; Kotlin `ty.brain.LearningTest` 8/8 in singular-ty-engines |
+| 2026-11-15 02:06 | ghostlight-vault | new private repo, head `74eb91c` | Ghostlight Vault MCP + REST server imported from the Command Hub module, Gemini Takeout importer, tunnel client, e2e test, docs, Apache-2.0 + NOTICE | `tests/run_all.sh` (smoke + e2e) passed |
+| 2026-11-15 02:11 | singular-ty-engines | PR #3 `f6912f0` — SHDL spec | `docs/SHDL_SPEC.md` technical architecture reconstruction (+1484, 1 file) | Docs only |
+| 2026-11-15 02:32 | command-hub | PR #2 `d611b1a` — compute fabric | Local-first node / model / artifact registries, job policy, SigPod console (+3436, 26 files) | `tests/compute-fabric-*.test.ts` 38/38 |
+| 2026-11-15 02:48 | command-hub | PR #3 `6a65ebf` — spine Heimdall / GhostRelay / WhisperMesh | See the 02:46 entry above | See TEST_MATRIX |
+| 2026-11-15 ~02:40 | (workspace) | Provenance + maturity audit and project registry | 65 systems; registry JSON + schema + validator (`VALID`). Copied here under `docs/progress/registry/` | `validate_registry.py` → VALID |
+
+### Added in this branch
+
+- `docs/progress/README.md` — how progress is tracked, maturity ladder, the operator's no-fake rule.
+- `docs/progress/MOCK_INVENTORY.md` — 146 fake/mock/demo/random/hardcoded-metric code paths across the four private repos; 41 user-reachable and unlabeled.
+- `docs/progress/AI_ROLE_MAP.md` — GPT role map (2026-11-15), design intent, tagged with registry maturity.
+- `docs/progress/registry/` — `project_registry.json`, `project_registry.schema.json`, `validate_registry.py`.
+- Appended the cross-repo test run below to `TEST_MATRIX.md`.
