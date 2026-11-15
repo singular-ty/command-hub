@@ -52,7 +52,7 @@ describe("GhostRelay adapters", () => {
     const ollama = adapters.find((a) => a.id === "ollama")
     expect(ollama?.status).toBe("probed")
     expect(ollama?.models).toEqual(["qwen2.5:0.5b"])
-    for (const id of ["runpod", "openai", "xai", "groq", "venice", "openai-compatible"]) {
+    for (const id of ["runpod", "openai", "xai", "groq", "anthropic", "openrouter", "venice", "openai-compatible"]) {
       const a = adapters.find((x) => x.id === id)
       expect(a?.status).toBe("not_configured")
       expect(a?.configured).toBe(false)

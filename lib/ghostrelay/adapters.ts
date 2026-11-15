@@ -3,13 +3,17 @@
  * Remote providers are "not_configured" until their env is set; keys are
  * never returned. Routing still goes through the local-first policy.
  */
-import { modelsFromNodes, presentModels } from "@/lib/compute-fabric/models"
+import { randomUUID } from "node:crypto"
+import { inferCapabilities, modelsFromNodes, presentModels } from "@/lib/compute-fabric/models"
 import { listNodes } from "@/lib/compute-fabric/nodes"
 import { probeRuntime, type ProbeHooks } from "@/lib/compute-fabric/probe"
-import { decideRoute, routeAndLog, type RouteRequest } from "@/lib/compute-fabric/policy"
+import { routeAndLog } from "@/lib/compute-fabric/policy"
 import { runPodStatus } from "@/lib/compute-fabric/runpod"
 import { DEFAULT_OLLAMA } from "@/lib/compute-fabric/probe"
-import type { ModelCapability, ModelRecord, RouteDecision } from "@/lib/compute-fabric/types"
+import { recordRoute } from "@/lib/compute-fabric/route-log"
+import type { ModelCapability, ModelRecord, RouteDecision, RouteTarget } from "@/lib/compute-fabric/types"
+import { findAdapter, isDeepModel, isPrivateLocked, planRouteClass, resolvedPrivacy } from "./classes"
+import type { GhostRelayRouteRequest } from "./types"
 import type { AdapterKind, AdapterStatus, GhostRelaySnapshot, ProviderAdapter } from "./types"
 import { publishRouteEvent } from "@/lib/signalframe/compute-events"
 import { HOLD } from "./types"
@@ -146,6 +150,26 @@ export async function listAdapters(hooks?: ProbeHooks): Promise<ProviderAdapter[
       noteConfigured: "configured — key present; not probed",
     }),
     remoteAdapter({
+      id: "anthropic",
+      label: "Anthropic",
+      kind: "anthropic",
+      capabilities: TEXT,
+      env,
+      keyEnv: "ANTHROPIC_API_KEY",
+      urlEnv: "ANTHROPIC_BASE_URL",
+      noteConfigured: "configured — key present; not probed (paid API, no live probe)",
+    }),
+    remoteAdapter({
+      id: "openrouter",
+      label: "OpenRouter",
+      kind: "openrouter",
+      capabilities: TEXT,
+      env,
+      keyEnv: "OPENROUTER_API_KEY",
+      urlEnv: "OPENROUTER_BASE_URL",
+      noteConfigured: "configured — key present; not probed (paid API, no live probe)",
+    }),
+    remoteAdapter({
       id: "venice",
       label: "Venice",
       kind: "venice",
@@ -159,22 +183,14 @@ export async function listAdapters(hooks?: ProbeHooks): Promise<ProviderAdapter[
   return [ollamaAdapter, runpodAdapter, ...remotes]
 }
 
-export async function ghostRelayRoute(
-  req: RouteRequest,
-  hooks?: ProbeHooks,
-): Promise<{ decision: RouteDecision; adapters: ProviderAdapter[] }> {
-  const adapters = await listAdapters(hooks)
-  const nodes = await listNodes(hooks)
-  const models: ModelRecord[] = modelsFromNodes(nodes)
-  // If local ollama is up, present models already come from the node probe.
-  // If hooks only probed via listAdapters, merge ollama adapter tags into a synthetic present list when nodes missed them.
+function mergeOllamaModels(models: ModelRecord[], adapters: ProviderAdapter[]): ModelRecord[] {
   const ollama = adapters.find((a) => a.id === "ollama")
   if (ollama?.status === "probed" && presentModels(models).length === 0 && ollama.models.length && ollama.baseUrl) {
     for (const name of ollama.models) {
       models.push({
         id: `present:hub-local:ollama:${name}`,
         name,
-        capabilities: /embed/i.test(name) ? ["embedding"] : ["text"],
+        capabilities: inferCapabilities(name),
         presence: "present",
         available: true,
         runtime: "ollama",
@@ -184,7 +200,181 @@ export async function ghostRelayRoute(
       })
     }
   }
-  const decision = routeAndLog(req, models, runPodStatus(hooks), hooks?.now ? hooks.now() : Date.now(), hooks?.env)
+  return models
+}
+
+function remoteTarget(kind: "groq" | "runpod", adapters: ProviderAdapter[], model: string | null): RouteTarget | null {
+  if (kind === "runpod") {
+    const a = findAdapter(adapters, "runpod")
+    if (!a?.configured || !a.baseUrl) return null
+    return { nodeId: "runpod-primary", runtime: "runpod", baseUrl: a.baseUrl, model, adapterId: "runpod" }
+  }
+  const a = findAdapter(adapters, "groq")
+  if (!a?.configured) return null
+  const baseUrl = a.baseUrl || "https://api.groq.com/openai/v1"
+  return { nodeId: "adapter:groq", runtime: "groq", baseUrl, model, adapterId: "groq" }
+}
+
+export async function ghostRelayRoute(
+  req: GhostRelayRouteRequest,
+  hooks?: ProbeHooks,
+): Promise<{ decision: RouteDecision; adapters: ProviderAdapter[] }> {
+  const adapters = await listAdapters(hooks)
+  const nodes = await listNodes(hooks)
+  const models: ModelRecord[] = mergeOllamaModels(modelsFromNodes(nodes), adapters)
+  const now = hooks?.now ? hooks.now() : Date.now()
+  const runpod = runPodStatus(hooks)
+  const locked = isPrivateLocked(req)
+  const privacy = resolvedPrivacy(req)
+
+  let decision: RouteDecision
+
+  if (!req.routeClass) {
+    decision = routeAndLog({ ...req, privacy }, models, runpod, now, hooks?.env)
+    if (locked && decision.outcome === "routed_remote") {
+      decision = recordRoute(
+        {
+          ...decision,
+          privacy: "local-only",
+          allowedRemote: false,
+          chosenTarget: null,
+          outcome: "policy_denied",
+          reason: "policy_denied: PRIVATE-tagged context never leaves local",
+        },
+        hooks?.env,
+      )
+    }
+  } else {
+    const plan = planRouteClass({ ...req, privacy }, models, nodes)
+    const hasLocalPreference = Boolean(plan.modelPreference && models.some((m) => m.presence === "present" && m.name === plan.modelPreference))
+    if (plan.routeClass === "private") {
+      decision = routeAndLog(
+        { privacy: "local-only", capability: plan.capability, modelPreference: req.modelPreference, requestId: req.requestId },
+        models,
+        runpod,
+        now,
+        hooks?.env,
+      )
+      if (decision.outcome === "policy_denied") {
+        decision = recordRoute(
+          {
+            ...decision,
+            privacy: "local-only",
+            allowedRemote: false,
+            reason: "policy_denied: PRIVATE-tagged context never leaves local, and no local present model can serve this request",
+          },
+          hooks?.env,
+        )
+      }
+      if (decision.outcome === "routed_remote") {
+        decision = recordRoute(
+          {
+            ...decision,
+            privacy: "local-only",
+            allowedRemote: false,
+            chosenTarget: null,
+            outcome: "policy_denied",
+            reason: "policy_denied: PRIVATE-tagged context never leaves local",
+          },
+          hooks?.env,
+        )
+      }
+    } else if (hasLocalPreference && plan.routeClass !== "gpu-heavy") {
+      decision = routeAndLog(
+        { privacy: plan.privacy, capability: plan.capability, modelPreference: plan.modelPreference, requestId: req.requestId },
+        models,
+        runpod,
+        now,
+        hooks?.env,
+      )
+      if (plan.routeClass === "deep" && decision.outcome === "routed_local" && decision.chosenTarget?.model) {
+        const picked = models.find((m) => m.name === decision.chosenTarget?.model)
+        if (picked && !isDeepModel(picked)) {
+          decision = recordRoute(
+            { ...decision, chosenTarget: null, outcome: "policy_denied", reason: plan.reasonIfNoLocal },
+            hooks?.env,
+          )
+        }
+      }
+    } else if (plan.routeClass === "gpu-heavy" && nodes.some((n) => n.capability?.gpu.present) && plan.modelPreference) {
+      decision = routeAndLog(
+        { privacy: "local-only", capability: plan.capability, modelPreference: plan.modelPreference, requestId: req.requestId },
+        models,
+        runpod,
+        now,
+        hooks?.env,
+      )
+    } else {
+      const fallback = plan.remoteFallback
+      const target = fallback === "none" ? null : remoteTarget(fallback, adapters, req.modelPreference ?? null)
+      if (target) {
+        decision = recordRoute(
+          {
+            at: now,
+            requestId: req.requestId?.trim() || randomUUID(),
+            capability: plan.capability,
+            privacy: plan.privacy,
+            modelPreference: req.modelPreference,
+            allowedRemote: true,
+            chosenTarget: target,
+            reason:
+              fallback === "groq"
+                ? "fast: no small local model present; attaching configured Groq adapter (privacy=remote-ok)"
+                : `${plan.routeClass}: no suitable local target; attaching configured RunPod endpoint (privacy=remote-ok)`,
+            outcome: "routed_remote",
+          },
+          hooks?.env,
+        )
+      } else if (plan.privacy === "remote-ok" && !locked) {
+        decision = recordRoute(
+          {
+            at: now,
+            requestId: req.requestId?.trim() || randomUUID(),
+            capability: plan.capability,
+            privacy: plan.privacy,
+            modelPreference: req.modelPreference,
+            allowedRemote: true,
+            chosenTarget: null,
+            reason:
+              fallback === "groq"
+                ? "not_configured: FAST remote fallback is Groq, but GROQ_API_KEY is unset"
+                : `not_configured: ${plan.routeClass} remote fallback is RunPod, but no endpoint is configured`,
+            outcome: "not_configured",
+          },
+          hooks?.env,
+        )
+      } else {
+        decision = recordRoute(
+          {
+            at: now,
+            requestId: req.requestId?.trim() || randomUUID(),
+            capability: plan.capability,
+            privacy: plan.privacy,
+            modelPreference: req.modelPreference,
+            allowedRemote: false,
+            chosenTarget: null,
+            reason: plan.reasonIfNoLocal,
+            outcome: "policy_denied",
+          },
+          hooks?.env,
+        )
+      }
+    }
+    if (locked && decision.outcome === "routed_remote") {
+      decision = recordRoute(
+        {
+          ...decision,
+          privacy: "local-only",
+          allowedRemote: false,
+          chosenTarget: null,
+          outcome: "policy_denied",
+          reason: "policy_denied: PRIVATE-tagged context never leaves local",
+        },
+        hooks?.env,
+      )
+    }
+  }
+
   publishRouteEvent(decision, hooks?.env)
   return { decision, adapters }
 }
@@ -197,7 +387,7 @@ export async function ghostRelaySnapshot(hooks?: ProbeHooks, lastRoute: RouteDec
     generatedAt: hooks?.now ? hooks.now() : Date.now(),
     adapters,
     lastRoute,
-    note: "Local Ollama is probed live. Remote providers stay not_configured until their env is set. Every call still goes through the local-first route policy; privacy defaults to local-only.",
+    note: "Local Ollama is probed live. Remote providers (Groq, Anthropic, OpenRouter, OpenAI-compatible, and others) stay not_configured until their env is set. Route classes: PRIVATE stays local; FAST/DEEP/VISION/GPU HEAVY may use a configured remote only with privacy=remote-ok. PRIVATE-tagged context never leaves local.",
     hold: HOLD,
     lattice_sync: false,
   }

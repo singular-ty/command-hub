@@ -126,3 +126,20 @@ Added on `feature/spine-heimdall-relay`. Designed by Christian Wilford (s3v3n), 
 - **Legacy SigPodModule** — now reads `/api/sigpod`. `lib/runpod/synthetic-mesh-node.ts` is kept as a quarantined stub and is not used for connection or inference status.
 
 Mutating routes use `requireHubAuth` as-is (`requireInSecureMode: true`). That file was not edited.
+
+
+## GhostRelay route classes (role map)
+
+Aligned with the EchoNexus AI role map. Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+
+| Class | Behavior |
+| --- | --- |
+| `private` (or a `contextTags` value of `private`) | Local only. Overrides `privacy=remote-ok`. PRIVATE-tagged context never leaves local. |
+| `fast` | A present small local model (≤8B, not Mixtral). Groq only if `privacy=remote-ok` and `GROQ_API_KEY` is set; otherwise `not_configured` / `policy_denied`. |
+| `deep` | A present larger local model (Mixtral / 14B+). Else RunPod if `remote-ok` and a configured endpoint. A 0.5B local model is not treated as deep. |
+| `vision` | A present local vision model (LLaVA / MiniCPM-V only when installed). Else RunPod if allowed and configured. |
+| `gpu-heavy` | RunPod if `remote-ok` and configured. A local path is used only when a GPU was actually probed. This host has no invented GPU. |
+
+Remote HTTP adapters (`POST /api/ghostrelay` action `complete`): Groq, Anthropic, OpenRouter, OpenAI, OpenAI-compatible. They make a real HTTP POST only when the env key is set, privacy is `remote-ok`, and the context is not PRIVATE. Missing keys return `not_configured`. No simulated completions.
+
+When `routeClass` is omitted, the existing local-first privacy policy applies unchanged.

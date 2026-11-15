@@ -2,7 +2,8 @@
  * GhostRelay — provider adapters behind the local-first route policy.
  * Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
  */
-import type { ModelCapability, RouteDecision } from "@/lib/compute-fabric/types"
+import type { ModelCapability, PrivacyPolicy, RouteDecision } from "@/lib/compute-fabric/types"
+import type { RouteRequest } from "@/lib/compute-fabric/policy"
 
 export const HOLD = "HOLD_VYRNA_UNSYNC" as const
 
@@ -15,6 +16,8 @@ export type AdapterKind =
   | "openai"
   | "xai"
   | "groq"
+  | "anthropic"
+  | "openrouter"
   | "venice"
 
 export interface ProviderAdapter {
@@ -42,3 +45,14 @@ export interface GhostRelaySnapshot {
   hold: typeof HOLD
   lattice_sync: false
 }
+
+export type RouteClass = "private" | "fast" | "deep" | "vision" | "gpu-heavy"
+
+export interface GhostRelayRouteRequest extends RouteRequest {
+  /** Role-map route class. When omitted, the existing local-first privacy policy applies. */
+  routeClass?: RouteClass
+  /** If any tag is "private", the payload never leaves local, even with privacy=remote-ok. */
+  contextTags?: string[]
+}
+
+export const ROUTE_CLASSES: RouteClass[] = ["private", "fast", "deep", "vision", "gpu-heavy"]
