@@ -103,7 +103,7 @@ function ensureSignalFrameSurface(): void {
         core: "ghostlight.core",
         injections: ["signalframe-console-hub"],
         heimdall: w.Heimdall ? "linked" : "unlinked",
-        coherence: 0.95,
+        coherence: null, // not measured — no coherence instrument is wired to the console hub
         memoryCount: 0,
         mode: "console-hub",
         lattice_sync: false,

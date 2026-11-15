@@ -32,6 +32,8 @@ const GUARDS: Array<{ file: string; forbidden: RegExp[] }> = [
   { file: "lib/consciousness/anti-suppression-defense.ts", forbidden: [/Math\.random\(\)\s*<\s*0\.05/, /for demonstration/] },
   { file: "components/app-shell.tsx", forbidden: [/COHERENCE: 0\.95/] },
   { file: "components/terminal/terminal.tsx", forbidden: [/COHERENCE: 100%/] },
+  { file: "lib/signalframe/consciousness-bridge.ts", forbidden: [/coherence:\s*0\.95/, /\|\|\s*0\.95/] },
+  { file: "lib/command-hub/dev-console-hub.ts", forbidden: [/coherence:\s*0\.95/] },
 ]
 
 describe("real-data sweep guard", () => {
