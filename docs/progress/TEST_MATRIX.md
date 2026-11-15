@@ -37,3 +37,19 @@ Heads: command-hub `6a65ebf`, singular-ty-engines `f6912f0`, soundcheck `67fa32b
 | Harmonic Encryption Core | manual roundtrip only | passed (manual) | earlier on 2026-11-15 | Automated test | No test file yet | Add pytest for `scripts/quantum-harmonic-shadow-encoder.py` encode→decode roundtrip |
 | SHDL runtime | — | — | — | Everything | `feature/shdl-runtime` in progress | Merge branch, then add tests |
 | Project registry | `python3 docs/progress/registry/validate_registry.py` | VALID | 2026-11-15 02:49 | — | — | `pip install jsonschema` |
+
+## SHDL runtime + blue-team fixes — 2026-11-15 02:50 America/New_York (`feature/shdl-runtime`, supersedes the "SHDL runtime — in progress" row above)
+
+| Date (America/New_York) | Surface | Case | Result | Real vs designed | Further validation needs |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-15 02:50 | Blue-team F1-F7, F9, F10 (hub) | Each fix has a test that failed first: governor randomness/deny-by-default, approved:true ignored, replay-before-heal gate, sigma-lane auth, setLane drift, handshake auth/pin/env, auth fails closed, install gate | 33/33 across `tests/{commander-token,autonomy-governor,selfhealing-governor,selfhealing-heal-gate,sigma-lane-auth,sigma-lane-drift-hold,heimdall-handshake-route,api-auth-fail-closed,registry-install-gate}.test.ts` passed | TESTED | Operator sets `COMMANDER_TOKEN_SECRET`, `HEIMDALL_HANDSHAKE_SHA256`; re-sign registry |
+| 2026-11-15 02:50 | F8 safe_link (engines repo) | Stale, future, replayed, unknown-field, missing-nonce envelopes rejected; tamper still rejected | 7/7 `tests/test_safe_link_freshness.py` (failed 7/7 before); `smoke_safe_link.py` OK | TESTED in-process | Persistent nonce store for cross-process replay |
+| 2026-11-15 02:50 | SHDL C³-L | Lanes, assignment, two-phase calibration, drift detection, recenter, scopes | 10/10 `tests/shdl-c3l.test.ts` passed | TESTED | — |
+| 2026-11-15 02:50 | SHDL ΣC²-L | R1-R8, precedence, approval hash binding, single use, TTL, coveredBy | 13/13 `tests/shdl-sigma-c2.test.ts` passed | TESTED | Per-person approver identity (DESIGNED) |
+| 2026-11-15 02:50 | SHDL HAM-6 | A/D math, thresholds, not-measured axes, calibrate/reset | 7/7 `tests/shdl-ham6.test.ts` passed | TESTED | — |
+| 2026-11-15 02:50 | SHDL FDCE | detect→isolate→reload→recheck→release, hold, Commander release | 5/5 `tests/shdl-fdce.test.ts` passed | TESTED | Corrective context into model prompt (not built) |
+| 2026-11-15 02:50 | SHDL engine integration | 8 offline (scripted ModelClient test double) + 2 live against this box's Ollama (`qwen2.5:0.5b`, `nomic-embed-text`) | 10/10 `tests/shdl-integration.test.ts` passed (live tests skip when Ollama is down) | TESTED | Cloud model mode with a vault key |
+| 2026-11-15 02:50 | SHDL optical ingest | Schema, hash (compact + Python form), delta consistency, fixture refusal, lambda_tier drift | 7/7 `tests/shdl-optical.test.ts` passed — FIXTURE data only | BUILT; hardware DESIGNED | Phase 9 breadboard sending real messages |
+| 2026-11-15 02:50 | `/api/shdl/*` | auth required, ask 200/202, approvals, optical 422 | 5/5 `tests/shdl-api.test.ts` passed; live dev server: 401 without token, 3 asks answered by Ollama, HAM-6 5/6 axes measured, `/shdl` 200 | TESTED routes; page BUILT | Browser E2E of `/shdl` |
+| 2026-11-15 02:50 | Full suite (branch) | `vitest run` | 340 passed, 1 failed (pre-existing `registry-index` signature), 2 skipped — 56 files, after merging main with PR #2 + #3 | Known pre-existing failure | Registry re-sign with operator key |
+| 2026-11-15 02:50 | Typecheck (branch) | `tsc --noEmit` | Same 5 pre-existing errors; 0 new | Known pre-existing | Dedicated fix branch |

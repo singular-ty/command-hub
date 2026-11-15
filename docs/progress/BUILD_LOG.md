@@ -68,3 +68,46 @@ Branch: `docs/progress-tracking` (private `singularity-defense/command-hub`), re
 - `docs/progress/AI_ROLE_MAP.md` — GPT role map (2026-11-15), design intent, tagged with registry maturity.
 - `docs/progress/registry/` — `project_registry.json`, `project_registry.schema.json`, `validate_registry.py`.
 - Appended the cross-repo test run below to `TEST_MATRIX.md`.
+
+---
+
+## 2026-11-15 02:50 America/New_York — SHDL runtime phases 1-4 + blue-team fixes F1-F10
+
+Branch: `feature/shdl-runtime` (private `singularity-defense/command-hub`). Merged current private main (`6a65ebf`, after PR #2 and PR #3) in. Engines fix F8 is a separate PR: `singularity-defense/singular-ty-engines#4` (`d719a96`).
+
+### Shipped on this branch
+
+- **Blue-team fixes first, each with a test that failed before the fix** (`/workspace/reviews/shdl_blue_team_review.md`):
+  F1 `e81b9cc` AutonomyGovernor deterministic, deny-by-default, Commander token · F2 `5c13faf` self-healing Governor ignores client `approved:true` · F3 `472a8f4` replay before heal, server-side heal gate bound to the patch hash · F4 `dbe00f3` `/api/sigma-lane` auth + memory provenance · F5 `c02ae07` setLane keeps drift · F6 `8f140e5` (+`b0b56b7`) handshake auth, script SHA-256 pin, env allowlist, single flight · F7 `2852e8d` `requireHubAuth` fails closed (`HUB_OPEN_LAB=1` opt-in, never for secure-mode surfaces) · F9 `3703f4b` marketplace install/enable gated on a verified registry · F10 `fc31d3b` deterministic drift analysis. Base: `d8221c0` HMAC Commander token (`COMMANDER_TOKEN_SECRET`).
+- **SHDL** (`lib/shdl/**`, `/api/shdl/*`, `/shdl`): C³-L lanes + measured embedding drift + re-centering; ΣC²-L allow/deny/require-approval with a hash-bound single-use approval queue; HAM-6 from six real hub signals; FDCE detect → isolate → reload anchors → recheck → release/hold; C³-L λ-tier optical ingest (schema + payload hash). All brain asks go through the existing brain-hemisphere runtime singleton. Spec → code map: `docs/SHDL_RUNTIME.md`.
+
+### Behavior changes operators will notice
+
+- A hub with no `HUB_API_TOKEN` now **denies** API calls (was: allow). Set the token, or `HUB_OPEN_LAB=1` for a local lab (ignored when `SECURE_MODE` is on and for secure-mode surfaces).
+- `/api/engines/heimdall/handshake` needs the hub token and refuses to spawn until `HEIMDALL_HANDSHAKE_SHA256` pins `run_heimdall.py`.
+- Self-healing heal needs a passed replay of the same patch and a Commander token (`POST /api/commander/token`, needs `COMMANDER_TOKEN_SECRET`).
+- Marketplace install/enable refuses while the bundled registry signature is invalid (it currently is — see below).
+
+### Real vs designed
+
+| Surface | Status | Notes |
+| --- | --- | --- |
+| C³-L lanes / drift / recenter | TESTED | Live on this box with `nomic-embed-text`: spread 0.23, in-lane 0.27, off-lane 0.53/0.54 → detected. |
+| ΣC²-L + approval queue | TESTED | Deterministic rules R1-R8; no randomness. |
+| HAM-6 | TESTED | Live dev-server run: 5 of 6 axes measured after 3 asks (G needs a calibrated lane). |
+| FDCE | TESTED | State machine + incidents; corrective context returned, not injected into the model prompt. |
+| `/api/shdl/*` | TESTED | Route tests + live dev-server smoke (401 without token; 3 live asks answered by `qwen2.5:0.5b` TOKEN_FALLBACK). |
+| `/shdl` page | BUILT | Type-checked; served 200 on the dev server; no browser E2E. |
+| λ-tier optical ingest | BUILT, TESTED with FIXTURES only | Source `not_measured`; fixtures labeled `FIXTURE`; live engine rejects `fixture:true`. |
+| λ-tier hardware, Photon-Qudit, RFTL, harmonic encryption, WhisperMesh transport | DESIGNED | |
+| Bundled registry signature | BROKEN (pre-existing) | Gate is TESTED; re-sign pending the operator key. |
+
+### What was untestable here, why, and what testing requires
+
+1. **Optical drift from a real sensor** — no Phase 9 breadboard. Needs lasers/LEDs, interferometer, PD1/PD2 via ADS1115, AS7341 or C12880MA spectrometer, Teensy, and `controller_outline.py` (never run) posting a non-fixture message to `POST /api/shdl/optical`. The controller must not emit integral floats (`532.0`) under the Python-style hash, or should switch to the compact canonical form.
+2. **Cloud model mode (`BRAIN_MODEL_MODE=cloud`)** — no provider keys on this box. Needs a key in the operator vault and a live `/api/shdl/ask` to confirm ΣC²-L `model.cloud` gating and HAM-6 R.
+3. **Registry re-sign (F9 completion)** — needs the operator private key at `local-data/registry-signing-key.pem` and `node scripts/sign-registry.mjs`; then `tests/registry-index.test.ts` turns green and installs unblock.
+4. **F6 production pin** — needs the operator to set `HEIMDALL_HANDSHAKE_SHA256` to the reviewed `run_heimdall.py` hash on the deploy host and run a real handshake.
+5. **/shdl in a browser** — needs a Playwright/browser pass against a running hub with a token.
+6. **Cross-process safe-link replay (F8)** — the nonce cache is per process; needs a persistent nonce store to test CLI-to-CLI replay.
+7. **Answer quality** — SHDL measures integrity signals, not correctness. In the live run the 0.5B model described `nmap -sV` wrongly (it is service/version detection), and that answer was learned into the pool. A correctness check is not built.
