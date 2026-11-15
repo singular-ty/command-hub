@@ -30,7 +30,7 @@ Generated 2026-11-15 ~03:30 EST by Grok Bot for Christian Wilford (s3v3n), Found
 | 7 | Inspect local Ollama / LM Studio models | TESTED | `lib/llm`, `lib/compute-fabric/models.ts` | live-backends, compute-fabric-models, kepler-engine-live-ollama (ran against Ollama on this box) | — | — |
 | 8 | Ghostlight Vault / VaultSync / MirrorNet | TESTED | `app/vault`, `app/api/vault`, `lib/vault`, `app/obsidian-vault`, `lib/vaultWriter.ts` | vault-client | 200 `/vault`, `/obsidian-vault` | — |
 | 9 | Launch SoundCheck | BUILT | `app/soundcheck`, `app/api/soundcheck` (engine lives in the private `soundcheck` repo) | none in the hub | 200 `/soundcheck` | `app/api/soundcheck/status/route.ts` |
-| 10 | SIGIL2VEC / GlyphSnap | BUILT | `app/api/sigil2vec`, `lib/sigil2vec/store.ts` | none | — | — |
+| 10 | SIGIL2VEC / GlyphSnap | TESTED | `app/api/sigil2vec`, `lib/sigil2vec/store.ts`, `app/glyphsnap`, `app/api/glyphsnap`, `lib/glyphsnap` (merged in PR #10) | glyphsnap-raster, -store, -train; e2e glyphsnap.spec | — | — |
 | 11 | GrapheneBridge / mobile nodes | BUILT | `app/graphene-bridge`, `lib/graphene/adbTools.ts`, `lib/mobile` | none (android-lab covers adb separately) | 200 `/graphene-bridge` | — |
 | 12 | System health | TESTED | `lib/live`, `app/api/live`, `lib/status`, `app/database-health` | live-backends, heimdall-health, vision-live | — | `lib/status/simulated-routes.ts` |
 | 13 | Inspect logs / audit | TESTED | `app/audit`, `app/api/audit`, `lib/audit` | audit-timeline | 200 `/audit` | — |
@@ -45,8 +45,8 @@ Generated 2026-11-15 ~03:30 EST by Grok Bot for Christian Wilford (s3v3n), Found
 | Shodan Intel Node | BUILT | `app/intelligence/shodan`, `app/api/shodan`, `lib/shodan` (13 files) | none | 200 | `lib/shodan/drift-detection.ts`, `enrichment.ts`, `predictive.ts` |
 | Threat Intel Hub | TESTED | `app/intelligence/threat-intel`, `app/api/threat-intel`, `lib/threat-intel` | threat-engine | 200 | `lib/threat-intel/censys.ts`, `greynoise.ts`, `otx.ts` |
 | Kepler.gl mapping (legacy page) | BUILT | `app/intelligence/kepler/page.tsx`, `components/maps/kepler-module.tsx`, `lib/storage/kepler-store.ts` | none | 200 `/intelligence/kepler` | `app/intelligence/kepler/page.tsx`. Left as-is; the engine renders through the same `KeplerModule` |
-| **Kepler Intelligence Engine** (this PR) | TESTED | `lib/kepler-engine` (16 files), `app/api/kepler-engine`, `app/intelligence/kepler/engine` | kepler-engine-ingest, -extract, -graph, -live-ollama, echopulse-kepler-routes | 404 (private only) | page is BUILT (not run in a browser) |
-| **EchoPulse** (this PR) | TESTED | `lib/echopulse` (13 files), `app/api/echopulse`, `app/echopulse` | echopulse-dsp, -ingest, -pipeline, -parity, echopulse-kepler-routes | 404 (private only) | live SDR capture is MISSING (needs hardware) |
+| **Kepler Intelligence Engine** (this PR) | TESTED | `lib/kepler-engine` (16 files), `app/api/kepler-engine`, `app/intelligence/kepler/engine` | kepler-engine-ingest, -extract, -graph, -live-ollama, echopulse-kepler-routes, e2e echopulse-kepler.spec | 404 (private only) | page TESTED in headless Chromium |
+| **EchoPulse** (this PR) | TESTED | `lib/echopulse` (13 files), `app/api/echopulse`, `app/echopulse` | echopulse-dsp, -ingest, -pipeline, -parity, echopulse-kepler-routes, e2e echopulse-kepler.spec | 404 (private only) | live SDR capture is MISSING (needs hardware) |
 | CCI | STUB | `components/terminal/conscious-command-executor.tsx` (`cci` command toggles a mode flag) | none | via terminal pages | no CCI module beyond the toggle |
 | Supabase-backed data modules | BUILT | `lib/supabase` (client, server, database, health-check), `lib/database`, `app/database-setup` | none | — | `lib/database/local-config.ts` |
 | GhostReferral / GhostSignal | MISSING | — | — | — | no code found for either name in app/lib/components |
@@ -66,8 +66,8 @@ There are 28 unique rows: 16 responsibilities plus 12 historical modules not alr
 
 | Status | Count | Modules |
 |---|---|---|
-| TESTED | 16 | NEX, WhisperMesh, Heimdall (incl. Console), GhostRelay, RunPod/SigPod, Ollama models, Vault/memory, System health, Logs/audit, Tools/models/nodes, OSINT/mapping, Provenance/audit, Threat Intel Hub, Kepler Intelligence Engine, EchoPulse, Symbolic/drift |
-| BUILT | 8 | SignalFrame, SoundCheck (hub side), SIGIL2VEC, GrapheneBridge, Shodan Intel Node, Kepler legacy page, Supabase modules, terminals |
+| TESTED | 17 | SIGIL2VEC/GlyphSnap, NEX, WhisperMesh, Heimdall (incl. Console), GhostRelay, RunPod/SigPod, Ollama models, Vault/memory, System health, Logs/audit, Tools/models/nodes, OSINT/mapping, Provenance/audit, Threat Intel Hub, Kepler Intelligence Engine, EchoPulse, Symbolic/drift |
+| BUILT | 7 | SignalFrame, SoundCheck (hub side), GrapheneBridge, Shodan Intel Node, Kepler legacy page, Supabase modules, terminals |
 | STUB | 1 | CCI |
 | MISSING | 2 | GhostReferral/GhostSignal, IKY OSINT |
 | SUPERSEDED | 1 | AI Multiplexer |
