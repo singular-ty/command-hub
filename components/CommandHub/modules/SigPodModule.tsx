@@ -1,5 +1,14 @@
 "use client"
 
+/**
+ * Legacy CommandHub SigPod module.
+ * Live status comes from GET /api/sigpod (compute fabric).
+ * lib/runpod/synthetic-mesh-node.ts is a quarantined stub — kept on disk,
+ * not used here for connection, workers, or inference.
+ * Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+ */
+
+
 import { useState, useEffect, useRef } from "react"
 import { TechPanel } from "@/components/ui/tech-panel"
 import { TechButton } from "@/components/ui/tech-button"
@@ -8,7 +17,9 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { useResonance } from "@/hooks/useResonance"
-import { syntheticMeshNode, type RunPodWorker, type ModelInferenceRequest } from "@/lib/runpod/synthetic-mesh-node"
+import type { FabricSnapshot } from "@/lib/compute-fabric/types"
+import { connectionFromSnapshot, fabricNodeToView, type SigPodNodeView } from "@/lib/sigpod/module-view"
+
 import {
   Brain,
   Mic,
@@ -60,9 +71,11 @@ export default function SigPodModule() {
   const { pulse, isResonating, setFrequency } = useResonance("sigpod", "SigPod Control Module", 528)
 
   // State management
-  const [workers, setWorkers] = useState<RunPodWorker[]>([])
-  const [selectedWorker, setSelectedWorker] = useState<RunPodWorker | null>(null)
+  const [workers, setWorkers] = useState<SigPodNodeView[]>([])
+  const [selectedWorker, setSelectedWorker] = useState<SigPodNodeView | null>(null)
   const [isConnected, setIsConnected] = useState(false)
+  const [connectionLabel, setConnectionLabel] = useState<"PROBED" | "NO LIVE NODE" | "API ERROR" | "NO SNAPSHOT">("NO SNAPSHOT")
+  const [fabricError, setFabricError] = useState<string | null>(null)
   const [inputs, setInputs] = useState<Record<string, SigPodInput>>({
     mic: { type: "mic", enabled: false, data: null, lastUpdate: 0 },
     text: { type: "text", enabled: true, data: "", lastUpdate: 0 },
@@ -109,32 +122,44 @@ export default function SigPodModule() {
         audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)()
       }
 
-      // Register mock RunPod worker
-      await syntheticMeshNode.registerWorker({
-        name: "SIGPOD-001",
-        endpoint: "https://api.runpod.ai/v2/sigpod-001",
-        models: ["phi-3-mini", "mistral-7b", "llava-1.5", "whisper-large"],
-        capabilities: ["text-generation", "vision", "audio-transcription", "code-generation"],
-        gpuType: "RTX 4090",
-        memoryGB: 24,
-        storageGB: 100,
-      })
-
-      setIsConnected(true)
+      await loadWorkers()
       pulse({ amplitude: 1.0, hz: 528 })
-
-      console.log("⟐ SIGPOD MODULE INITIALIZED ⟐")
     } catch (error) {
       console.error("Failed to initialize SigPod:", error)
+      setConnectionLabel("API ERROR")
+      setIsConnected(false)
     }
   }
 
-  const loadWorkers = () => {
-    const currentWorkers = syntheticMeshNode.getWorkers()
-    setWorkers(currentWorkers)
-
-    if (!selectedWorker && currentWorkers.length > 0) {
-      setSelectedWorker(currentWorkers[0])
+  const loadWorkers = async () => {
+    try {
+      const r = await fetch("/api/sigpod", { cache: "no-store" })
+      const data = (await r.json()) as FabricSnapshot & { error?: string }
+      if (!r.ok || data.ok === false) {
+        const msg = data.error || `http ${r.status}`
+        setFabricError(msg)
+        setConnectionLabel("API ERROR")
+        setIsConnected(false)
+        return
+      }
+      setFabricError(null)
+      const views = (data.nodes ?? []).map((n) => fabricNodeToView(n, data.models ?? []))
+      setWorkers(views)
+      const conn = connectionFromSnapshot(data)
+      setConnectionLabel(conn.label)
+      setIsConnected(conn.isProbed)
+      setSelectedWorker((prev) => {
+        if (prev) {
+          const next = views.find((v) => v.id === prev.id)
+          return next ?? prev
+        }
+        return views[0] ?? null
+      })
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : String(error)
+      setFabricError(msg)
+      setConnectionLabel("API ERROR")
+      setIsConnected(false)
     }
   }
 
@@ -279,27 +304,46 @@ export default function SigPodModule() {
   }
 
   const processTextInput = async () => {
-    if (!textInput.trim() || !selectedWorker) return
+    if (!textInput.trim()) return
 
     setIsProcessing(true)
     pulse({ amplitude: 0.8, hz: 528 })
 
     try {
-      const request: ModelInferenceRequest = {
-        model: "phi-3-mini",
-        prompt: textInput,
-        parameters: { temperature: 0.7 },
-        stream: false,
-        maxTokens: 150,
-      }
+      // Ask the fabric to record a route/job. The prompt is not sent as an
+      // artifact (local-only default; no silent remote, no prompt on the bus).
+      const r = await fetch("/api/sigpod", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          action: "submit_job",
+          type: "chat",
+          privacy: "local-only",
+          capability: "text",
+          modelPreference: undefined,
+        }),
+      })
+      const data = await r.json()
+      generateOutput(
+        "command",
+        {
+          route: data.route ?? null,
+          job: data.job ?? null,
+          ok: data.ok === true,
+          note: "Route decision from /api/sigpod. Prompt body was not uploaded.",
+        },
+        "🧠",
+      )
+      generateOutput(
+        "log",
+        {
+          message: data.route
+            ? `route ${data.route.outcome}: ${data.route.reason}`
+            : data.error || `http ${r.status}`,
+        },
+        data.ok ? "📝" : "❌",
+      )
 
-      const response = await syntheticMeshNode.sendModelRequest(selectedWorker.id, request)
-
-      // Generate outputs
-      generateOutput("command", { request, response }, "🧠")
-      generateOutput("log", { message: `Processed: ${textInput}`, tokens: response.tokens }, "📝")
-
-      // Update text input data
       setInputs((prev) => ({
         ...prev,
         text: {
@@ -310,6 +354,7 @@ export default function SigPodModule() {
       }))
 
       setTextInput("")
+      await loadWorkers()
     } catch (error) {
       console.error("Text processing failed:", error)
       generateOutput("log", { message: `Error: ${error}`, type: "error" }, "❌")
@@ -380,12 +425,13 @@ export default function SigPodModule() {
 
   const getWorkerStatusIcon = (status: string) => {
     switch (status) {
-      case "running":
+      case "probed":
         return <CheckCircle className="w-4 h-4 text-green-400" />
-      case "starting":
-        return <RefreshCw className="w-4 h-4 text-blue-400 animate-spin" />
-      case "error":
-        return <XCircle className="w-4 h-4 text-red-400" />
+      case "configured_not_reachable":
+      case "offline":
+        return <AlertTriangle className="w-4 h-4 text-yellow-400" />
+      case "retired":
+        return <XCircle className="w-4 h-4 text-zinc-400" />
       default:
         return <AlertTriangle className="w-4 h-4 text-yellow-400" />
     }
@@ -404,7 +450,7 @@ export default function SigPodModule() {
       {/* Header */}
       <TechPanel
         title="SIGPOD CONTROL MODULE"
-        subtitle="SYNTHETIC INTELLIGENCE & FIELD PROJECTION"
+        subtitle="measured status from /api/sigpod · stub mesh unused"
         cornerAccent
         borderAccent
         glowEffect={isResonating}
@@ -420,13 +466,14 @@ export default function SigPodModule() {
             />
             <div>
               <div className="font-mono text-sm">
-                {selectedWorker ? `${selectedWorker.name} [${selectedWorker.symbolKey}]` : "No Worker Selected"}
+                {selectedWorker ? `${selectedWorker.name} [${selectedWorker.reachability}]` : "No node selected"}
               </div>
               {selectedWorker && (
                 <div className="text-xs text-dark-600">
-                  {selectedWorker.gpuType} • {selectedWorker.memoryGB}GB • {selectedWorker.models.length} models
+                  {selectedWorker.gpuType} • {selectedWorker.memoryLabel} • {selectedWorker.models.length} present models
                 </div>
               )}
+              {fabricError && <div className="text-xs text-red-400">{fabricError}</div>}
             </div>
           </div>
 
@@ -437,9 +484,9 @@ export default function SigPodModule() {
             </Badge>
             <Badge
               variant="outline"
-              className={`${isConnected ? "text-green-400 border-green-400/50" : "text-red-400 border-red-400/50"}`}
+              className={`${isConnected ? "text-green-400 border-green-400/50" : "text-amber-400 border-amber-400/50"}`}
             >
-              {isConnected ? "MESH ACTIVE" : "DISCONNECTED"}
+              {connectionLabel}
             </Badge>
             <TechButton onClick={loadWorkers} size="sm" cornerAccent icon={<RefreshCw size={14} />}>
               REFRESH
@@ -524,11 +571,11 @@ export default function SigPodModule() {
                   placeholder="Enter text for AI processing..."
                   className="bg-dark-200 border-dark-300 text-dark-800 font-mono text-sm resize-none"
                   rows={4}
-                  disabled={!selectedWorker || isProcessing}
+                  disabled={isProcessing}
                 />
                 <TechButton
                   onClick={processTextInput}
-                  disabled={!textInput.trim() || !selectedWorker || isProcessing}
+                  disabled={!textInput.trim() || isProcessing}
                   className="w-full bg-purple-600 hover:bg-purple-500 text-white font-mono"
                   icon={isProcessing ? <RefreshCw size={14} className="animate-spin" /> : <Play size={14} />}
                 >
@@ -620,8 +667,11 @@ export default function SigPodModule() {
 
       {/* Workers Tab */}
       {activeTab === "workers" && (
-        <TechPanel title="RUNPOD WORKERS" cornerAccent borderAccent>
+        <TechPanel title="FABRIC NODES (from /api/sigpod)" cornerAccent borderAccent>
           <div className="space-y-4">
+            <p className="text-xs text-dark-500">
+              Measured inventory only. The synthetic mesh stub is not used for this list.
+            </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {workers.map((worker) => (
                 <div
@@ -636,11 +686,11 @@ export default function SigPodModule() {
                 >
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center space-x-2">
-                      {getWorkerStatusIcon(worker.status)}
+                      {getWorkerStatusIcon(worker.reachability)}
                       <div className="font-mono text-sm font-bold">{worker.name}</div>
                     </div>
                     <Badge variant="outline" className="text-xs">
-                      {worker.symbolKey}
+                      {worker.reachability}
                     </Badge>
                   </div>
 
@@ -651,16 +701,21 @@ export default function SigPodModule() {
                     </div>
                     <div className="flex items-center justify-between">
                       <span>Memory:</span>
-                      <span className="font-mono">{worker.memoryGB}GB</span>
+                      <span className="font-mono">{worker.memoryLabel}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span>Models:</span>
+                      <span>Present models:</span>
                       <span className="font-mono">{worker.models.length}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span>Heartbeat:</span>
-                      <span className="font-mono">{Math.floor((Date.now() - worker.lastHeartbeat) / 1000)}s ago</span>
+                      <span className="font-mono">
+                        {worker.lastHeartbeat == null
+                          ? "—"
+                          : `${Math.floor((Date.now() - worker.lastHeartbeat) / 1000)}s ago`}
+                      </span>
                     </div>
+                    <div className="text-[10px] text-dark-500">{worker.reachabilityNote}</div>
                   </div>
 
                   <div className="space-y-1">
@@ -685,8 +740,8 @@ export default function SigPodModule() {
             {workers.length === 0 && (
               <div className="text-center py-8 text-dark-500">
                 <Cpu className="w-16 h-16 mx-auto mb-4" />
-                <div className="font-mono text-sm">No workers available</div>
-                <div className="text-xs">Workers will appear when connected</div>
+                <div className="font-mono text-sm">No nodes in the measured snapshot</div>
+                <div className="text-xs">Nodes appear when /api/sigpod reports them. Nothing is invented as online.</div>
               </div>
             )}
           </div>

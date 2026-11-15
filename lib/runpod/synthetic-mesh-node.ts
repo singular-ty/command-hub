@@ -1,7 +1,14 @@
 /**
- * RunPod Synthetic Mesh Node — QUARANTINED STUB
- * Does NOT connect to real RunPod GPU without RUNPOD_API_KEY.
- * Never reports isConnected=true or worker status "running" without keys.
+ * RunPod Synthetic Mesh Node — QUARANTINED STUB (kept for add-only history).
+ *
+ * This file is not a live RunPod mesh and must not be treated as working.
+ * It does NOT connect to a real RunPod GPU without RUNPOD_API_KEY, and it
+ * must never report isConnected=true or worker status "running" without keys.
+ *
+ * Live SigPod / compute-fabric status comes from GET /api/sigpod.
+ * components/CommandHub/modules/SigPodModule.tsx no longer calls this module
+ * for connection, workers, or inference.
+ *
  * HOLD_VYRNA_UNSYNC · lattice_sync: false
  */
 

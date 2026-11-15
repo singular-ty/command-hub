@@ -31,6 +31,9 @@ export type NodeRole =
 
 export type RuntimeKind = "ollama" | "lmstudio" | "llamacpp" | "vllm"
 
+/** Add-only widening of RouteTarget.runtime for GhostRelay remote adapters. */
+export type RouteRuntime = RuntimeKind | "runpod" | "groq" | "anthropic" | "openrouter" | "openai" | "openai-compatible" | "xai" | "venice"
+
 export type ModelPresence = "present" | "not_installed"
 
 export type ModelCapability =
@@ -144,9 +147,11 @@ export interface ModelRecord {
 
 export interface RouteTarget {
   nodeId: string
-  runtime: RuntimeKind | "runpod"
+  runtime: RouteRuntime
   baseUrl: string
   model: string | null
+  /** GhostRelay adapter id when the target is a remote provider. */
+  adapterId?: string
 }
 
 export interface RouteDecision {

@@ -378,6 +378,7 @@ const navigationItems: NavItem[] = [
       { title: "AI Ops Hub", href: "/ai-hub", icon: Brain, status: "new" },
       { title: "Compute / AI Pool", href: "/compute", icon: Cpu, status: "new" },
       { title: "SigPod / Compute Fabric", href: "/sigpod", icon: Server, status: "new" },
+      { title: "Compute / Job Frame", href: "/signalframe/compute", icon: Cpu, status: "new" },
       { title: "Brain Hemisphere", href: "/brain", icon: Brain, status: "new" },
       { title: "Triadic Local AI", href: "/triadic", icon: Cpu, status: "new" },
       { title: "SoundCheck / Business Tech", href: "/soundcheck", icon: AudioLines, status: "new" },
