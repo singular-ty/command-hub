@@ -18,6 +18,7 @@ import {
 } from "@/lib/compute-fabric"
 import { modelsFromNodes } from "@/lib/compute-fabric/models"
 import { listNodes } from "@/lib/compute-fabric/nodes"
+import { listTrainedPacks } from "@/lib/compute-fabric/trained-packs"
 
 /**
  * SigPod / compute-fabric API.
@@ -35,6 +36,10 @@ export async function GET(req: Request) {
   }
   if (action === "jobs") {
     return NextResponse.json({ ok: true, jobs: listFabricJobs(100), hold: HOLD, lattice_sync: false })
+  }
+  if (action === "trained_packs") {
+    // Σ3D-SYMTRAIN packs registered by the engines trainer; verified = SHA-256 + dryRun:false
+    return NextResponse.json({ ok: true, trainedPacks: listTrainedPacks(), hold: HOLD, lattice_sync: false })
   }
   if (action === "artifacts") {
     return NextResponse.json({ ok: true, artifacts: listArtifacts(100), hold: HOLD, lattice_sync: false })
