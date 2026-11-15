@@ -10,7 +10,7 @@
  * Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic"
 import { Activity, AlertTriangle, FileAudio, Network, Radio, ScrollText, Table, Upload } from "lucide-react"
 import { Sidebar } from "@/components/layout/sidebar"
@@ -50,17 +50,22 @@ export default function EchoPulsePage() {
 
   const headers = useCallback((): Record<string, string> => (token ? { Authorization: `Bearer ${token}` } : {}), [token])
 
+  // Only the newest load may update state (a slow unauthenticated first load must not overwrite a later one).
+  const loadSeq = useRef(0)
   const load = useCallback(async () => {
+    const seq = ++loadSeq.current
     setError(null)
     try {
       const r = await fetch("/api/echopulse?action=events", { headers: headers(), cache: "no-store" })
       const d = await r.json()
+      if (seq !== loadSeq.current) return
       if (!r.ok || !d.ok) throw new Error(d.error || `http ${r.status}`)
       setEvents(d.events)
       const k = await fetch("/api/echopulse?action=kepler", { headers: headers(), cache: "no-store" }).then((x) => x.json())
+      if (seq !== loadSeq.current) return
       if (k.ok) setKepler(k.dataset)
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      if (seq === loadSeq.current) setError(e instanceof Error ? e.message : String(e))
     }
   }, [headers])
 
@@ -105,7 +110,7 @@ export default function EchoPulsePage() {
             <span className="uppercase tracking-[0.2em] text-zinc-500">Operation EchoPulse · digital signal analysis · node tracking</span>
             <label className="flex items-center gap-2">
               <span className="text-zinc-500">hub token</span>
-              <input type="password" value={token} onChange={(e) => setToken(e.target.value)} className="w-48 rounded border border-zinc-700 bg-black px-2 py-1" placeholder="Bearer token" />
+              <input type="password" value={token} onChange={(e) => setToken(e.target.value)} className="w-48 rounded border border-zinc-700 bg-black px-2 py-1" placeholder="Hub API token" />
             </label>
           </div>
           {error && (
@@ -135,7 +140,9 @@ export default function EchoPulsePage() {
             </section>
             <section className="min-h-[420px] rounded border border-zinc-800">
               {kepler && kepler.data.rows.length ? (
-                <KeplerModule datasets={[kepler]} height="420px" />
+                <div style={{ height: 420 }}>
+                  <KeplerModule datasets={[kepler]} height="100%" />
+                </div>
               ) : (
                 <div className="flex h-[420px] items-center justify-center p-6 text-center text-sm text-zinc-500">
                   No located observations yet. Only artifacts that carry their own coordinates (data columns, SigMF geolocation) are placed on the map.
