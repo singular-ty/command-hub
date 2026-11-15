@@ -19,6 +19,13 @@ export interface HttpProbeResult {
   error?: string
 }
 
+export interface PostJsonResult {
+  ok: boolean
+  status: number | null
+  body: unknown
+  error?: string
+}
+
 export interface ProbeHooks {
   readCpuInfo?: () => string
   readMemInfo?: () => string
@@ -28,6 +35,7 @@ export interface ProbeHooks {
   logicalCpus?: () => number
   nvidiaSmi?: () => Promise<string | null>
   fetchJson?: (url: string, timeoutMs: number) => Promise<HttpProbeResult>
+  postJson?: (url: string, headers: Record<string, string>, body: unknown, timeoutMs: number) => Promise<PostJsonResult>
   now?: () => number
   env?: Record<string, string | undefined>
 }

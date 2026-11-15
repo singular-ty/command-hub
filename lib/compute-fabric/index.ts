@@ -77,3 +77,28 @@ export {
   notInstalledModels,
 } from "./models"
 export type { DeclaredModelProfile } from "./models"
+
+export { setFabricDataDirForTests, fabricDataDir, routeLogPath, jobLogPath, artifactIndexPath, artifactDir } from "./store"
+
+export {
+  RUNPOD_ENDPOINT_ENVS,
+  RUNPOD_API_KEY_ENV,
+  resolveRunPodEndpoint,
+  runPodStatus,
+  runPodChatUrl,
+  runPodChat,
+  parseChatBody,
+} from "./runpod"
+export type { RunPodChatRequest, RunPodChatResult } from "./runpod"
+
+export {
+  isLocalNode,
+  modelMatchesPreference,
+  modelServesCapability,
+  pickLocalModel,
+  decideRoute,
+  routeAndLog,
+} from "./policy"
+export type { RouteRequest } from "./policy"
+
+export { recordRoute, listRoutes, routesForRequest } from "./route-log"
