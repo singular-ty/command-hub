@@ -79,6 +79,8 @@
     "lib/supabase/database.ts",
     "runtime/ghostlight_bridge.ts",
     "systems/v0/consciousness/bridge-arc.ts",
-    "lib/live"
+    "lib/live",
+    "playwright.config.ts",
+    "tests/e2e"
   ]
 }

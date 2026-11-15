@@ -137,3 +137,13 @@ Branch: `feature/spine-nex-vision`, rebased onto private main after PRs #4–#7.
 - A populated brain-hemisphere pool on this host: unit tests inject a pool. To VALIDATED: a turn against the operator's real `pool.json`.
 - Live DEEP/GPU-heavy/RunPod and paid remotes: still no endpoint/keys here (same as the prior slice).
 - Vision accuracy: moondream2 named white and red, wording varies between runs (one probe missed the blue bar). Further fixtures would better bound accuracy; that is model quality, not install fraud.
+
+## 2026-11-15 03:10 America/New_York — Browser e2e for spine pages
+
+Branch: `test/e2e-pages` off private main (`de650c8`, after PR #8).
+
+- Added headless Playwright Chromium tests and `npm run test:e2e` (`scripts/test-e2e.sh`, `docs/E2E.md`). The script starts **this checkout** on port 3100 with a run-scoped `HUB_API_TOKEN` (value not printed), isolates fabric / NEX / brain / bus data under `test-results/e2e-data/`, pre-warms local Ollama, and does not reuse an unrelated hub that may already be on port 3000.
+- Tests assert rendered values against live `/api` responses: `/brain`, `/shdl`, `/sigpod`, `/signalframe/compute`, `/nex`. Unauthenticated privileged calls return 401. Screenshots are saved under `test-results/screenshots/` and are gitignored (not committed).
+- `/glyphsnap` is not on main; the spec skips on 404 and does not touch in-flight glyphsnap files. `fix/real-data-sweep` and `feature/echopulse-kepler` files were not edited.
+- Latest run on this box: **9 passed, 1 skipped, 0 failed**. A live NEX turn produced a non-empty local-model reply and a `routed_local` trace that the `/nex` page rendered. `/sigpod` showed probed `hub-local` values matching the API (including present models).
+- `tsc --noEmit`: same 5 pre-existing errors, 0 new. E2E is not added to the required GitHub Actions job (no Ollama there).
