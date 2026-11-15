@@ -239,7 +239,9 @@ async function ghostlightRetrieve(prompt: string): Promise<SeatOutcome> {
   if (!r.ok) {
     const needs = /token/i.test(r.reason)
       ? "GHOSTLIGHT_VAULT_TOKEN (or GHOSTLIGHT_MCP_TOKEN) accepted by the vault"
-      : "a running Ghostlight Vault at GHOSTLIGHT_VAULT_URL (default 127.0.0.1:8765)"
+      : /timed out/i.test(r.reason)
+        ? "a Ghostlight Vault that answers within 12 s (it is reachable but timed out)"
+        : "a running Ghostlight Vault at GHOSTLIGHT_VAULT_URL (default 127.0.0.1:8765)"
     return { ...base("ghostlight-vault", "retrieval", "local"), status: "unavailable", needs, detail: r.reason, latencyMs: Date.now() - t0 }
   }
   const text = r.hits.length

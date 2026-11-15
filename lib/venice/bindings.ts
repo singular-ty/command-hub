@@ -50,7 +50,9 @@ export interface PackQueryResult {
 function tokenNeeds(reason: string): string {
   return /token/i.test(reason)
     ? "GHOSTLIGHT_VAULT_TOKEN (or GHOSTLIGHT_MCP_TOKEN) accepted by the vault"
-    : `a running Ghostlight Vault at GHOSTLIGHT_VAULT_URL (now ${vaultBaseUrl()})`
+    : /timed out/i.test(reason)
+      ? `a Ghostlight Vault at ${vaultBaseUrl()} that answers within 12 s (it timed out)`
+      : `a running Ghostlight Vault at GHOSTLIGHT_VAULT_URL (now ${vaultBaseUrl()})`
 }
 
 export async function bindingStatus(binding: PackBinding): Promise<BindingStatus> {
