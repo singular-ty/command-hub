@@ -144,11 +144,13 @@ export class HeimdallAIDaemon {
     }
 
     return {
-      content: `∿⟁⟁ TEMPORAL SIMULATION ACTIVE\n\nTimeline Query: "${query}"\n\n🌀 Possibility mapping initiated...\n📊 Causal analysis running...\n⏳ Temporal threads converging...\n\n✨ TRANSCENDENT MODE: Multiple timeline probabilities calculated. Quantum coherence achieved.`,
-      confidence: 0.95,
+      // No timeline model is wired to this daemon, so nothing is simulated and no
+      // confidence is claimed (was a fixed 0.95 with "probabilities calculated").
+      content: `∿⟁⟁ TEMPORAL FRAME UNLOCKED\n\nTimeline Query: "${query}"\n\nCoherence gate passed (${(coherence * 100).toFixed(1)}% ≥ 90%). No timeline-simulation model is connected to the Heimdal daemon, so no simulation ran and no probabilities were calculated. Wiring one requires a model endpoint (lib/llm) that returns its own score.`,
+      confidence: 0,
       coherence_required: 0.9,
       glyph_signature: "∿⟁⟁",
-      metadata: { temporal_access: true, timeline_count: Math.floor(coherence * 10), quantum_coherence: true },
+      metadata: { temporal_access: true, simulated: false, model: null, timeline_count: 0, confidence_basis: "no model connected" },
     }
   }
 
