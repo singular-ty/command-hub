@@ -15,7 +15,9 @@ import { buildEntityGraph, graphToKeplerDatasets, handOffForAnalysis, heimdallCo
  * Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
  */
 
-const TUMBLEWEED = path.join(process.cwd(), "data", "tumbleweed", "tumbleweed-entities.csv")
+const TUMBLEWEED_DIR = path.join(process.cwd(), "data", "tumbleweed")
+const TUMBLEWEED = path.join(TUMBLEWEED_DIR, "tumbleweed-entities.csv")
+const TUMBLEWEED_RELATIONS = path.join(TUMBLEWEED_DIR, "tumbleweed-relations.csv")
 
 function respond(graph: Awaited<ReturnType<typeof buildEntityGraph>>["graph"], label: string) {
   return NextResponse.json({ ok: true, graph, kepler: graphToKeplerDatasets(graph, label), heimdall: heimdallCorrelate(graph.entities, graph.relationships, { topCandidates: 25, maxOverlapPairs: 50 }) })
@@ -32,7 +34,10 @@ export async function GET(req: Request) {
   }
   if (action === "tumbleweed") {
     if (!existsSync(TUMBLEWEED)) return NextResponse.json({ ok: false, error: "data/tumbleweed/tumbleweed-entities.csv not present" }, { status: 404 })
-    const { graph } = await buildEntityGraph([{ bytes: new Uint8Array(readFileSync(TUMBLEWEED)), filename: "tumbleweed-entities.csv", operation: "TUMBLEWEED", source: "data/tumbleweed (built from vault; see docs/TUMBLEWEED_DOSSIER.md)" }])
+    const src = "data/tumbleweed (built from vault + site + docs; see docs/TUMBLEWEED_DOSSIER.md)"
+    const inputs = [{ bytes: new Uint8Array(readFileSync(TUMBLEWEED)), filename: "tumbleweed-entities.csv", operation: "TUMBLEWEED", source: src }]
+    if (existsSync(TUMBLEWEED_RELATIONS)) inputs.push({ bytes: new Uint8Array(readFileSync(TUMBLEWEED_RELATIONS)), filename: "tumbleweed-relations.csv", operation: "TUMBLEWEED", source: src })
+    const { graph } = await buildEntityGraph(inputs)
     return respond(graph, "Operation Tumbleweed Entity Map")
   }
   return NextResponse.json({ ok: true, graphs: listGraphs() })

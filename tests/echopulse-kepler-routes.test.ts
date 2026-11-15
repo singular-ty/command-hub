@@ -92,5 +92,12 @@ describe("kepler-engine route", () => {
     expect(j.graph.entities.some((e: { evidenceClass: string }) => e.evidenceClass === "OBSERVED")).toBe(false)
     const placed = j.graph.entities.filter((e: { geo: unknown }) => e.geo)
     expect(placed.length).toBeGreaterThan(0)
+    const rels = j.graph.relationships as Array<{ type: string; evidenceClass: string; candidate: boolean }>
+    const stated = rels.filter((r) => r.type === "mentions")
+    const coMention = rels.filter((r) => r.type === "co-mentioned")
+    expect(stated.length).toBeGreaterThan(0)
+    expect(stated.every((r) => r.evidenceClass === "DOCUMENTED" && !r.candidate)).toBe(true)
+    expect(coMention.length).toBeGreaterThan(0)
+    expect(coMention.every((r) => r.evidenceClass === "CORRELATED" && r.candidate)).toBe(true)
   }, 60_000)
 })
