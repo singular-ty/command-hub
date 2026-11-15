@@ -1,0 +1,60 @@
+/**
+ * Compute fabric — public barrel.
+ * Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+ */
+export { HOLD } from "./types"
+export type {
+  Maturity,
+  NodeReachability,
+  NodeRole,
+  RuntimeKind,
+  ModelPresence,
+  ModelCapability,
+  PrivacyPolicy,
+  RouteOutcome,
+  DeclaredHardware,
+  CpuProbe,
+  RamProbe,
+  GpuDevice,
+  GpuProbe,
+  RuntimeEndpoint,
+  NodeCapability,
+  FabricNode,
+  ModelRecord,
+  RouteTarget,
+  RouteDecision,
+  ArtifactRecord,
+  FabricJobStatus,
+  FabricJob,
+  RunPodAdapterStatus,
+  FabricSnapshot,
+} from "./types"
+
+export {
+  probeCpu,
+  probeRam,
+  probeGpu,
+  probeOsPrettyName,
+  probeHostname,
+  probeRuntimes,
+  probeRuntime,
+  runtimeTargets,
+  extractModelNames,
+  healthUrl,
+  stripSlash,
+  DEFAULT_OLLAMA,
+  DEFAULT_LM_STUDIO,
+  HEALTH_TIMEOUT_MS,
+} from "./probe"
+export type { ProbeHooks, HttpProbeResult } from "./probe"
+
+export {
+  LOCAL_NODE_ID,
+  DECLARED_NOT_REACHABLE,
+  DECLARED_NODES,
+  declaredNodes,
+  probeLocalCapability,
+  buildLocalNode,
+  listNodes,
+  getNode,
+} from "./nodes"
