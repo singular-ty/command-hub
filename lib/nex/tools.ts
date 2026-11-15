@@ -1,10 +1,11 @@
 /**
  * Registered NEX tools.
  *
- * Every call is gated: the HTTP surface uses requireHubAuth; destructive
- * tools also require an explicit commanderApproved === true on the request.
- * AutonomyGovernor.authorize is consulted but its demo random "approval"
- * is never treated as Commander approval (that file is not edited here).
+ * Every call is gated: the HTTP surface uses requireHubAuth. Read-only tools
+ * consult AutonomyGovernor.authorize("read"). Destructive tools require a
+ * verified Commander token bound to that action and target "autonomy" —
+ * a client-side approved:true flag is not accepted. This file does not edit
+ * the governor or the token verifier; it uses them as-is.
  *
  * Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
  */
@@ -30,14 +31,16 @@ export function isDestructiveTool(name: string): boolean {
 }
 
 export interface ToolGate {
-  commanderApproved?: boolean
+  commanderToken?: string | null
 }
 
 export function gateTool(name: string, gate: ToolGate): { allowed: boolean; result?: NexToolResult } {
   const destructive = isDestructiveTool(name)
-  const gov = authorize(name)
-  // Consult the governor, but never accept a random/demo grant as Commander approval.
-  if (destructive && gate.commanderApproved !== true) {
+  const gov = destructive
+    ? authorize(name, { commanderToken: gate.commanderToken })
+    : authorize("read", { commanderToken: gate.commanderToken })
+  const approved = gov.authorized
+  if (!approved) {
     return {
       allowed: false,
       result: {
@@ -47,7 +50,9 @@ export function gateTool(name: string, gate: ToolGate): { allowed: boolean; resu
         destructive,
         commanderApproved: false,
         governorConsulted: true,
-        detail: `denied: destructive tool ${name} requires explicit Commander approval (commanderApproved: true). Governor said: ${gov.reason}`,
+        detail: destructive
+          ? `denied: destructive tool ${name} requires a verified Commander token bound to this action (target "autonomy"). Governor said: ${gov.reason}`
+          : `denied: ${gov.reason}`,
       },
     }
   }
@@ -59,7 +64,7 @@ export function gateTool(name: string, gate: ToolGate): { allowed: boolean; resu
         ok: false,
         status: "denied",
         destructive,
-        commanderApproved: gate.commanderApproved === true,
+        commanderApproved: true,
         governorConsulted: true,
         detail: `denied: ${name} is not a registered NEX tool`,
       },
@@ -161,7 +166,7 @@ export async function runNexTool(name: string, args: Record<string, unknown>, ga
       ok: false,
       status: "denied",
       destructive: isDestructiveTool(name),
-      commanderApproved: gate.commanderApproved === true,
+      commanderApproved: Boolean(gate.commanderToken),
       governorConsulted: true,
       detail: `no handler for ${name}`,
     }
@@ -171,7 +176,7 @@ export async function runNexTool(name: string, args: Record<string, unknown>, ga
       ok: false,
       status: "error",
       destructive: isDestructiveTool(name),
-      commanderApproved: gate.commanderApproved === true,
+      commanderApproved: Boolean(gate.commanderToken),
       governorConsulted: true,
       detail: err instanceof Error ? err.message : String(err),
     }

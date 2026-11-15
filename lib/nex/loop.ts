@@ -50,7 +50,7 @@ export async function runNexTurn(req: NexRequest, hooks: NexLoopHooks = {}): Pro
 
   const toolResults: NexToolResult[] = []
   for (const name of req.tools ?? []) {
-    toolResults.push(await runNexTool(name, { query: req.text }, { commanderApproved: req.commanderApproved }))
+    toolResults.push(await runNexTool(name, { query: req.text }, { commanderToken: req.commanderToken }))
   }
 
   const { decision } = await ghostRelayRoute(
@@ -112,9 +112,9 @@ export async function runNexTurn(req: NexRequest, hooks: NexLoopHooks = {}): Pro
       contextTags: req.contextTags,
       modelPreference: req.modelPreference,
       tools: req.tools,
-      commanderApproved: req.commanderApproved,
       requestId: id,
       imageCount: req.images?.length ?? 0,
+      commanderTokenPresent: Boolean(req.commanderToken),
     },
     context,
     routeClass,

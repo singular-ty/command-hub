@@ -25,8 +25,8 @@ export interface NexRequest {
   contextTags?: string[]
   modelPreference?: string
   tools?: string[]
-  /** Required for destructive registered tools. Never inferred, never random. */
-  commanderApproved?: boolean
+  /** Verified Commander token for destructive tools. A client boolean is not approval. */
+  commanderToken?: string
   requestId?: string
 }
 
@@ -76,7 +76,7 @@ export interface NexModelClient {
 export interface NexTurn {
   id: string
   at: number
-  request: Omit<NexRequest, "images"> & { imageCount: number }
+  request: Omit<NexRequest, "images" | "commanderToken"> & { imageCount: number; commanderTokenPresent: boolean }
   context: NexContext
   routeClass: RouteClass
   route: RouteDecision | null

@@ -130,7 +130,7 @@ describe("NEX agent loop (injected model client)", () => {
 
   it("denies a destructive tool mid-turn without Commander approval and still completes a local reply", async () => {
     const turn = await runNexTurn(
-      { text: "hello", tools: ["purge_context"], commanderApproved: false, privacy: "local-only" },
+      { text: "hello", tools: ["purge_context"], privacy: "local-only" },
       {
         probe: hooks(dir, ["qwen2.5:0.5b"]),
         modelClient: testDoubleModelClient("ok"),
@@ -139,7 +139,7 @@ describe("NEX agent loop (injected model client)", () => {
       },
     )
     expect(turn.tools[0]?.status).toBe("denied")
-    expect(turn.tools[0]?.detail).toMatch(/Commander approval/)
+    expect(turn.tools[0]?.detail).toMatch(/Commander token/)
     expect(turn.reply).toMatch(/^ok/)
   })
 })

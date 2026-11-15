@@ -10,7 +10,7 @@ import type { PrivacyPolicy } from "@/lib/compute-fabric/types"
 /**
  * NEX agent API.
  * GET  — recent transcript (no image bytes)
- * POST — turn (requireHubAuth as-is). Destructive tools need commanderApproved: true.
+ * POST — turn (requireHubAuth as-is). Destructive tools need a verified Commander token.
  *
  * Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
  */
@@ -46,7 +46,7 @@ export async function POST(req: Request) {
     contextTags: Array.isArray(body.contextTags) ? body.contextTags.filter((t): t is string => typeof t === "string") : undefined,
     modelPreference: typeof body.modelPreference === "string" ? body.modelPreference : undefined,
     tools: Array.isArray(body.tools) ? body.tools.filter((t): t is string => typeof t === "string") : undefined,
-    commanderApproved: body.commanderApproved === true,
+    commanderToken: typeof body.commanderToken === "string" ? body.commanderToken : undefined,
     requestId: typeof body.requestId === "string" ? body.requestId : undefined,
   })
   return NextResponse.json({ ok: !turn.error, turn, hold: HOLD, lattice_sync: false })
