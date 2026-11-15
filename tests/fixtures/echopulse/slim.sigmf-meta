@@ -1,0 +1,50 @@
+{
+    "global": {
+        "core:version": "1.0.0",
+        "core:recorder": "vrt_to_sigmf",
+        "core:sample_rate": 1000000,
+        "core:datatype": "ci16_le",
+        "core:description": "SLIM",
+        "dt:datetime": "2024-01-19T15:15:26.000000",
+        "dt:pointing:active_tracker": "j2000tracker",
+        "dt:pointing:tracking_enabled": "true",
+        "dt:pointing:refraction": "true",
+        "dt:pointing:dt_model": "true",
+        "dt:pointing:refraction_j2000": "true",
+        "dt:pointing:dt_model_j2000": "true",
+        "dt:pointing:current:az_deg": -70.029,
+        "dt:pointing:current:el_deg": 37.826,
+        "dt:pointing:error:az_deg": 1.023,
+        "dt:pointing:error:el_deg": -0.0,
+        "dt:pointing:offset:az_deg": 0.0,
+        "dt:pointing:offset:el_deg": 0.0,
+        "dt:pointing:az_speed_deg_s": -0.097343,
+        "dt:pointing:el_speed_deg_s": 0.002303,
+        "dt:pointing:setpoint:ra_h": 2.959,
+        "dt:pointing:setpoint:dec_deg": 18.545,
+        "dt:pointing:current:ra_h": 3.004,
+        "dt:pointing:current:dec_deg": 19.028,
+        "dt:pointing:model:a0": 0.0,
+        "dt:pointing:model:c1": 0.0,
+        "dt:pointing:model:c2": 0.0,
+        "dt:pointing:model:e0": -0.18,
+        "dt:pointing:model:b": 0.0,
+        "dt:pointing:model:za": 0.0,
+        "dt:pointing:model:aa": 0.0,
+        "dt:focusbox_position_mm": 456,
+        "vrt:rx_gain": 40,
+        "vrt:bandwidth": 56000000,
+        "vrt:reference": "external",
+        "vrt:time_source": "internal",
+        "vrt:stream_id": 1,
+        "vrt:channel": 0
+    },
+    "annotations": [],
+    "captures": [
+        {
+            "core:sample_start": 0,
+            "core:frequency": 437200000,
+            "core:datetime": "2024-01-19T15:15:34.000"
+        }
+    ]
+}
