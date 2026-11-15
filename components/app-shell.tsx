@@ -237,8 +237,8 @@ export function AppShell({ children }: AppShellProps) {
           <div className="flex-1" />
           <ThemeToggle />
           <div className="flex items-center gap-2 text-xs text-gray-500">
-            <Activity className="h-3 w-3 text-green-500" />
-            <span>COHERENCE: 0.95</span>
+            <Activity className="h-3 w-3 text-gray-500" />
+            <span title="No coherence instrument is wired; this value is not computed.">COHERENCE: NOT MEASURED</span>
           </div>
         </header>
         
