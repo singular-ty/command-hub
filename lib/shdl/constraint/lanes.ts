@@ -140,7 +140,7 @@ export const DEFAULT_LANES: CognitiveLane[] = [
     purpose: "Restricted lane: every action needs Commander approval",
     seed: "restricted sensitive classified credential secret key override destructive",
     allowedTools: ["brain.ask", "model.local"],
-    allowedMemoryScopes: [],
+    allowedMemoryScopes: ["brain.pool:restricted"],
     systemConstraints: [...BASE_CONSTRAINTS, "Commander approval required for every action."],
     driftMargin: null,
     restricted: true,
