@@ -49,6 +49,6 @@ test.describe("unauthenticated API (HUB_API_TOKEN configured)", () => {
     await expectUnauthorized(r)
     expect(String(r.json.surface ?? "")).toMatch(/sigpod:refresh/)
     const read = await api("/api/sigpod", { token: false })
-    expect(read.status, "GET /api/sigpod must remain an unauthenticated status read").toBe(200)
+    expect(read.status, `GET /api/sigpod must remain an unauthenticated status read: ${JSON.stringify(read.json)}`).toBe(200)
   })
 })

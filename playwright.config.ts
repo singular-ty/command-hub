@@ -25,7 +25,7 @@ export default defineConfig({
   expect: { timeout: 45_000 },
   retries: 0,
   reporter: [["list"], ["html", { open: "never", outputFolder: "playwright-report" }]],
-  outputDir: "test-results",
+  outputDir: "test-results/playwright-output",
   use: {
     baseURL,
     headless: true,
