@@ -183,6 +183,37 @@ Branch: `feature/echopulse-kepler`, rebased onto private main `f314198` (after P
 5. **Data-Dumps_OperationTumbleweed** (about 6 MB) is not yet ingested.
 6. **Patent number vs claimed subject**: matching each against its claim needs per-citation review.
 
+
+## 2026-11-15 03:54 America/New_York — E2E follow-ups after GlyphSnap (PR #10)
+
+Branch: `fix/e2e-followups`, rebased onto private main `0f7b530` (after PR #11). Credit: Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+
+### Built
+
+1. **GlyphSnap e2e** enabled on an isolated `GLYPHSNAP_DATA_DIR` (never the operator dataset): empty start; Save writes strokes/PNGs whose SHA-256 matches `meta.json`; Identify returns a fallback-model label and the page states it is not trained on his drawings; Train refuses below the minimum with per-label counts.
+2. **`/nex` form** attaches the hub token in memory the same way `/brain` does. The e2e drives a turn through the form (no API seed).
+3. **`POST /api/sigpod` `refresh` and `status`** require the hub token because they trigger `fabricSnapshot` probes. `GET /api/sigpod` stays open. A 401 test was added; GET still returns 200.
+4. **Harness:** Playwright fills React controlled inputs through the native value setter (plus the React value tracker). Hub logs, datasets, and Playwright output live under `/tmp/hub-e2e-scratch` so `next dev` does not rebuild on every log line (that compile loop was remounting pages mid-test).
+5. **`pickLocalModel`:** a text route prefers a text-primary model over a vision model when both are present. Vision remains eligible when it is the only local option or when the caller names it.
+
+### Measured
+
+- `npm run test:e2e` after the rebase: **13 passed, 0 failed, 0 skipped**, 31.2s Playwright (auth 5/5 including `POST /api/sigpod` refresh 401; `/brain`; `/echopulse` and Kepler engine from PR #11, both still passing; `/glyphsnap`; `/nex` form; `/shdl`; `/signalframe/compute`; `/sigpod`).
+- `tests/compute-fabric-policy.test.ts`: 11/11, including the new text-vs-vision case.
+- `tsc --noEmit`: same 5 pre-existing errors (`lib/caller/demo.ts`, `lib/live/osint.ts`, `tests/live-backends.test.ts` ×3); 0 new.
+
+### Public s3v3nlabs/command-hub — report only, not pushed
+
+Public `origin/main` is `3541ba4` (PR #3 `fix/tsc-typecheck`, 2026-11-15 01:53:22 -0700 ≈ 3:53 AM America/New_York). There is no `/api/sigpod`. Unauthenticated routes that trigger live probes, or more, are still present:
+
+- `GET /api/ai/ops/status` — `probeOllama`
+- `GET /api/s3v3n-panel` — `probeOllama`
+- `GET /api/compute` (default and `action=health`) — `refreshPoolHealth`
+- `POST /api/compute` `action=health` — `refreshPoolHealth` (mutating compute POSTs are authed)
+- `GET /api/handsfree/status` — `probeOllama` via `getHandsFreeStatus`
+- `POST /api/s3v3n-panel` and `POST /api/triadic/ollama-chat` — more than probes (panel run / Ollama chat)
+
+No public push was made.
 ---
 
 ## 2026-11-15 04:05 America/New_York — Companion Assistant Phase 1
