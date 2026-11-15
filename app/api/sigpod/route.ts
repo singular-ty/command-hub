@@ -17,6 +17,7 @@ import {
   submitFabricJob,
 } from "@/lib/compute-fabric"
 import { modelsFromNodes } from "@/lib/compute-fabric/models"
+import { publishArtifactEvent, publishJobEvent, publishRouteEvent } from "@/lib/signalframe/compute-events"
 import { listNodes } from "@/lib/compute-fabric/nodes"
 
 /**
@@ -114,6 +115,8 @@ export async function POST(req: Request) {
           : "failed"
       job = attachRouteToJob(job.id, decision, status) ?? job
     }
+    publishRouteEvent(decision)
+    if (job) publishJobEvent(job)
     return NextResponse.json({
       ok: decision.outcome === "routed_local" || decision.outcome === "routed_remote",
       route: decision,
@@ -134,6 +137,7 @@ export async function POST(req: Request) {
       model: typeof body.model === "string" ? body.model : null,
       label: typeof body.label === "string" ? body.label : undefined,
     })
+    publishArtifactEvent(rec)
     return NextResponse.json({ ok: true, artifact: rec, hold: HOLD, lattice_sync: false })
   }
 

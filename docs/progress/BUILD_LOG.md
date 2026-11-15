@@ -50,7 +50,7 @@ See also `docs/progress/TEST_MATRIX.md`.
 
 ## 2026-11-15 02:50 America/New_York — SHDL runtime phases 1-4 + blue-team fixes F1-F10
 
-Branch: `feature/shdl-runtime` (private `singularity-defense/command-hub`). Merged current private main (`d611b1a`) in. Engines fix F8 is a separate PR: `singularity-defense/singular-ty-engines#4` (`d719a96`).
+Branch: `feature/shdl-runtime` (private `singularity-defense/command-hub`). Merged current private main (`6a65ebf`, after PR #2 and PR #3) in. Engines fix F8 is a separate PR: `singularity-defense/singular-ty-engines#4` (`d719a96`).
 
 ### Shipped on this branch
 

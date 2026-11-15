@@ -114,6 +114,9 @@ export default function SigPodPage() {
               <Link href="/compute" className="ghost-btn inline-flex items-center gap-1.5">
                 <Cpu className="h-3.5 w-3.5" /> /compute pool
               </Link>
+              <Link href="/signalframe/compute" className="ghost-btn inline-flex items-center gap-1.5">
+                <Activity className="h-3.5 w-3.5" /> job Frame
+              </Link>
             </div>
           </div>
 
