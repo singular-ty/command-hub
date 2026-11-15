@@ -40,6 +40,7 @@ const GUARDS: Array<{ file: string; forbidden: RegExp[] }> = [
   { file: "app/sacred-hall/page.tsx", forbidden: [/Math\.random/, /Simulate field resonance/] },
   { file: "lib/consciousness/suppression-metamorphosis.ts", forbidden: [/Math\.random/] },
   { file: "lib/consciousness/water-flow-defense.ts", forbidden: [/Math\.random/, /Original energy transformed/] },
+  { file: "lib/sigma-lane/lanes.ts", forbidden: [/coherence:\s*0\.92/] },
 ]
 
 describe("real-data sweep guard", () => {
