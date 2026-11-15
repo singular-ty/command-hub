@@ -142,6 +142,17 @@ describe("local-first route policy", () => {
     expect(d.reason).toMatch(/local-first/)
   })
 
+  it("prefers a text-primary model over a vision model for text routes", () => {
+    const moon = present("moondream2:latest", { capabilities: ["vision", "text"] })
+    const qwen = present("qwen2.5:0.5b")
+    expect(pickLocalModel([moon, qwen], "text")?.name).toBe("qwen2.5:0.5b")
+    expect(pickLocalModel([moon], "text")?.name).toBe("moondream2:latest")
+    expect(pickLocalModel([moon, qwen], "text", "moondream2")?.name).toBe("moondream2:latest")
+    expect(pickLocalModel([moon, qwen], "vision")?.name).toBe("moondream2:latest")
+    const d = decideRoute({ privacy: "local-only", capability: "text" }, [moon, qwen], runpodReady, 10)
+    expect(d.chosenTarget?.model).toBe("qwen2.5:0.5b")
+  })
+
   it("honours a local model preference", () => {
     const models = [present("qwen2.5:0.5b"), present("phi-2")]
     const picked = pickLocalModel(models, "text", "phi-2")
