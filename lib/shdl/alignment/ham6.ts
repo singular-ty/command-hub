@@ -66,6 +66,7 @@ export function ham6Score(values: Array<number | null>, baseline: number[], t1: 
       maxIdx = i
     }
   })
+  if (D === 0) maxIdx = null // nothing deviates → no "worst" axis to name
   const A = n ? Number((sum / n).toFixed(4)) : null
   const Dr = D == null ? null : Number((D as number).toFixed(4))
   const status: Ham6Status = Dr == null ? "NOT_MEASURED" : Dr < t1 ? "STABLE" : Dr < t2 ? "DEGRADED" : "CONTAIN"

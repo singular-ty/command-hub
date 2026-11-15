@@ -96,7 +96,7 @@ describe("Ham6Monitor", () => {
     expect(b[0]).toBe(0.8)
     expect(b[5]).toBe(0.5)
     expect(b[1]).toBe(1) // unmeasured keeps default
-    expect(mon.read()).toMatchObject({ D: 0, status: "STABLE" })
+    expect(mon.read()).toMatchObject({ D: 0, status: "STABLE", maxAxis: null })
     mon.resetBaseline()
     expect(mon.baseline).toEqual(B)
   })
