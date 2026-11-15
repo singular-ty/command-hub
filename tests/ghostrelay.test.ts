@@ -24,12 +24,17 @@ function hooks(dir: string, over: Partial<ProbeHooks> = {}): ProbeHooks {
 
 describe("GhostRelay adapters", () => {
   let dir: string
+  let prevBus: string | undefined
   beforeEach(() => {
     dir = mkdtempSync(path.join(tmpdir(), "ghostrelay-"))
     setFabricDataDirForTests(dir)
+    prevBus = process.env.S3V3N_TEAM_BUS_DIR
+    process.env.S3V3N_TEAM_BUS_DIR = path.join(dir, "team-bus")
   })
   afterEach(() => {
     setFabricDataDirForTests(null)
+    if (prevBus === undefined) delete process.env.S3V3N_TEAM_BUS_DIR
+    else process.env.S3V3N_TEAM_BUS_DIR = prevBus
     rmSync(dir, { recursive: true, force: true })
   })
 
@@ -69,12 +74,17 @@ describe("GhostRelay adapters", () => {
 
 describe("GhostRelay routing", () => {
   let dir: string
+  let prevBus: string | undefined
   beforeEach(() => {
     dir = mkdtempSync(path.join(tmpdir(), "ghostrelay-r-"))
     setFabricDataDirForTests(dir)
+    prevBus = process.env.S3V3N_TEAM_BUS_DIR
+    process.env.S3V3N_TEAM_BUS_DIR = path.join(dir, "team-bus")
   })
   afterEach(() => {
     setFabricDataDirForTests(null)
+    if (prevBus === undefined) delete process.env.S3V3N_TEAM_BUS_DIR
+    else process.env.S3V3N_TEAM_BUS_DIR = prevBus
     rmSync(dir, { recursive: true, force: true })
   })
 

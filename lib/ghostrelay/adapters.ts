@@ -11,6 +11,7 @@ import { runPodStatus } from "@/lib/compute-fabric/runpod"
 import { DEFAULT_OLLAMA } from "@/lib/compute-fabric/probe"
 import type { ModelCapability, ModelRecord, RouteDecision } from "@/lib/compute-fabric/types"
 import type { AdapterKind, AdapterStatus, GhostRelaySnapshot, ProviderAdapter } from "./types"
+import { publishRouteEvent } from "@/lib/signalframe/compute-events"
 import { HOLD } from "./types"
 
 const TEXT: ModelCapability[] = ["text"]
@@ -184,6 +185,7 @@ export async function ghostRelayRoute(
     }
   }
   const decision = routeAndLog(req, models, runPodStatus(hooks), hooks?.now ? hooks.now() : Date.now(), hooks?.env)
+  publishRouteEvent(decision, hooks?.env)
   return { decision, adapters }
 }
 
