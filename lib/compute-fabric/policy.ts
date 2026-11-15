@@ -59,13 +59,14 @@ export function pickLocalModel(
     const presentPreferred = localPresent.find((m) => modelMatchesPreference(m.name, preference))
     if (presentPreferred && modelServesCapability(presentPreferred, capability)) return presentPreferred
   }
-  // A text turn should not pick a vision (or embedding/image/STT) model when a
-  // text-primary model is present. Vision models still serve text if they are
-  // the only local option, or when the caller names them.
-  if (capability === "text") {
+  // A text or code turn should not pick a vision/multimodal (or embedding/image/STT)
+  // model when a text-primary model is present. Vision models still serve text if
+  // they are the only local option, or when the caller names them.
+  if (capability === "text" || capability === "code") {
     const textPrimary = capable.filter(
       (m) =>
         !m.capabilities.includes("vision") &&
+        !m.capabilities.includes("multimodal") &&
         !m.capabilities.includes("embedding") &&
         !m.capabilities.includes("image-generation") &&
         !m.capabilities.includes("speech-to-text"),
