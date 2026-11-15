@@ -38,16 +38,27 @@ export async function api(
   return { res, status: res.status, json }
 }
 
+
+/** Set a React controlled input/textarea so onChange fires (Playwright fill() often only sets the DOM value). */
+export async function fillReactInput(locator: import("@playwright/test").Locator, value: string): Promise<void> {
+  await locator.evaluate((el, v) => {
+    const node = el as HTMLInputElement | HTMLTextAreaElement
+    const proto = node instanceof HTMLTextAreaElement ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype
+    const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set
+    setter?.call(node, v)
+    node.dispatchEvent(new Event("input", { bubbles: true }))
+    node.dispatchEvent(new Event("change", { bubbles: true }))
+  }, value)
+  await expect(locator).toHaveValue(value)
+}
+
 /** Type the Hub API token field, then refresh. /brain and /shdl use "Hub API token"; /glyphsnap uses a different placeholder. */
 export async function fillHubToken(page: Page, opts: { placeholder?: string; waitUntilAuthorized?: boolean } = {}): Promise<void> {
   const placeholder = opts.placeholder ?? "Hub API token"
   const input = page.locator(`input[placeholder="${placeholder}"]`)
   await expect(input).toBeVisible({ timeout: 45_000 })
   await input.click()
-  await input.fill(hubToken())
-  await input.dispatchEvent("input")
-  await input.dispatchEvent("change")
-  await expect(input).toHaveValue(hubToken())
+  await fillReactInput(input, hubToken())
   const refresh = page.getByRole("button", { name: /refresh/i }).first()
   if (await refresh.count()) {
     const pending = page.waitForResponse((r) => r.url().includes("/api/") && r.request().method() === "GET", { timeout: 45_000 }).catch(() => null)

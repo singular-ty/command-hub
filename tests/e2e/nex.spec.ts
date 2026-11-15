@@ -3,7 +3,7 @@
  * Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
  */
 import { test, expect } from "@playwright/test"
-import { api, fillHubToken, pageText, saveScreenshot } from "./helpers"
+import { api, fillHubToken, fillReactInput, pageText, saveScreenshot } from "./helpers"
 
 test("/nex form sends a turn and shows a real model reply and route trace", async ({ page }) => {
   const marker = `E2E-NEX-${Date.now()}`
@@ -14,9 +14,7 @@ test("/nex form sends a turn and shows a real model reply and route trace", asyn
   await fillHubToken(page)
   const box = page.getByPlaceholder("Ask NEX. Default privacy is local-only.")
   await box.click()
-  await box.fill(text)
-  await box.dispatchEvent("input")
-  await expect(box).toHaveValue(text)
+  await fillReactInput(box, text)
   const send = page.getByRole("button", { name: /send/i })
   await expect(send).toBeEnabled()
   const posted = page.waitForResponse((r) => r.url().includes("/api/nex") && r.request().method() === "POST", { timeout: 120_000 })
