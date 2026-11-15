@@ -23,6 +23,7 @@ const GUARDS: Array<{ file: string; forbidden: RegExp[] }> = [
   { file: "components/hub/singularity-hub.tsx", forbidden: [/Math\.random/, /useState\(0\.95\)/] },
   { file: "components/hub/ironmirror-logs.tsx", forbidden: [/SAMPLE_LOGS/, /resonance_integrity: 0\.95/] },
   { file: "components/terminal/command-executor.tsx", forbidden: [/Math\.random/, /2023-05-07 15:42:11/] },
+  { file: "components/terminal/conscious-command-terminal.tsx", forbidden: [/Math\.random/, /resonance: 73/] },
 ]
 
 describe("real-data sweep guard", () => {
