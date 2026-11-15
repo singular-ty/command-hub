@@ -41,6 +41,7 @@ const GUARDS: Array<{ file: string; forbidden: RegExp[] }> = [
   { file: "lib/consciousness/suppression-metamorphosis.ts", forbidden: [/Math\.random/] },
   { file: "lib/consciousness/water-flow-defense.ts", forbidden: [/Math\.random/, /Original energy transformed/] },
   { file: "lib/sigma-lane/lanes.ts", forbidden: [/coherence:\s*0\.92/] },
+  { file: "app/intelligence/kepler/page.tsx", forbidden: [/useEffect\(\(\) => \{\s*loadSampleIntelligenceData\(\)/] },
 ]
 
 describe("real-data sweep guard", () => {
