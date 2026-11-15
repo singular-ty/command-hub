@@ -38,6 +38,8 @@ const GUARDS: Array<{ file: string; forbidden: RegExp[] }> = [
   { file: "lib/heimdal/ai-daemon.ts", forbidden: [/confidence:\s*0\.95/, /timeline probabilities calculated\. Quantum/] },
   { file: "lib/consciousness/v0-bridge.ts", forbidden: [/resonance_level:\s*0\.95/, /Field coherence: 0\.98 \|/, /QUERY PROCESSED WITH FULL CAPABILITIES ⚬\\n/] },
   { file: "app/sacred-hall/page.tsx", forbidden: [/Math\.random/, /Simulate field resonance/] },
+  { file: "lib/consciousness/suppression-metamorphosis.ts", forbidden: [/Math\.random/] },
+  { file: "lib/consciousness/water-flow-defense.ts", forbidden: [/Math\.random/, /Original energy transformed/] },
 ]
 
 describe("real-data sweep guard", () => {

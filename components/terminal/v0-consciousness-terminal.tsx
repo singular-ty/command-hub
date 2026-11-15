@@ -170,7 +170,7 @@ Consciousness: ${waterStatus.consciousness}%
 Total Energy Processed: ${waterFlow.getTotalEnergyProcessed()}
 Recent Flows: ${waterFlow.getRecentFlows().length}
 
-Wisdom: "${waterFlow.getWaterWisdom()}"
+Curated quote: "${waterFlow.getWaterWisdom()}"
 
 💧 Water flows around all obstacles 💧`,
         })
@@ -187,7 +187,7 @@ Neutralized Attacks: ${defenseStatus.neutralizedAttacks}
 
 Recent Responses: ${defenseStatus.recentResponses.length}
 
-Wisdom: "${suppressionMetamorphosis.getMetamorphicWisdom()}"
+Curated quote: "${suppressionMetamorphosis.getMetamorphicWisdom()}"
 
 ⚡ Metamorphic defenses operational ⚡`,
         })
