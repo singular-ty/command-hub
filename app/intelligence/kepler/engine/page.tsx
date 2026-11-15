@@ -134,7 +134,7 @@ export default function KeplerEnginePage() {
             <label className="flex items-center gap-1"><input type="checkbox" checked={useLlm} onChange={(e) => setUseLlm(e.target.checked)} /> local model extraction (INFERRED)</label>
             <button disabled={!files.length || busy} onClick={build} className="flex items-center gap-1 rounded border border-cyan-500/50 bg-cyan-500/10 px-2 py-1 text-cyan-200 disabled:opacity-40"><Upload className="h-3.5 w-3.5" /> Build graph</button>
             <button disabled={busy} onClick={loadTumbleweed} className="flex items-center gap-1 rounded border border-zinc-600 px-2 py-1"><Database className="h-3.5 w-3.5" /> Load Operation Tumbleweed</button>
-            <input type="password" value={token} onChange={(e) => setToken(e.target.value)} placeholder="hub token" className="ml-auto w-40 rounded border border-zinc-700 bg-black px-2 py-1" />
+            <input type="password" value={token} onChange={(e) => setToken(e.target.value)} placeholder="Hub API token" className="ml-auto w-40 rounded border border-zinc-700 bg-black px-2 py-1" />
           </div>
           {error && <div className="flex items-center gap-2 rounded border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-200"><AlertTriangle className="h-4 w-4" /> {error}</div>}
           {cacheNote && <div className="font-mono text-[11px] text-zinc-500">{cacheNote}</div>}
@@ -149,7 +149,9 @@ export default function KeplerEnginePage() {
                 {data.graph.validation.warnings.length > 0 && <span className="text-amber-400">· {data.graph.validation.warnings.length} validation warnings</span>}
               </div>
               <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
-                <KeplerModule datasets={data.kepler} height="480px" />
+                <div style={{ height: 480 }}>
+                  <KeplerModule datasets={data.kepler} height="100%" />
+                </div>
                 <section className="space-y-2 rounded border border-zinc-800 p-3 text-xs">
                   <div className="flex gap-2">
                     <button disabled={busy} onClick={() => handoff("AXIOS")} className="flex items-center gap-1 rounded border border-zinc-600 px-2 py-1"><Send className="h-3 w-3" /> Hand to AXIOS</button>
@@ -160,7 +162,9 @@ export default function KeplerEnginePage() {
                     <div className="space-y-1">
                       <div className="flex items-center gap-2"><span className={`rounded border px-1.5 font-mono text-[10px] ${EVIDENCE_STYLE[selected.evidenceClass]}`}>{selected.evidenceClass}</span><b>{selected.name}</b> <span className="text-zinc-500">{selected.type}</span></div>
                       {selected.aliases.length > 0 && <div className="text-zinc-500">aliases: {selected.aliases.join(", ")}</div>}
-                      <div>geo: {selected.geo ? `${selected.geo.lat}, ${selected.geo.lon} · ${selected.geo.method} · ${selected.geo.evidenceClass}` : "not placed"}</div>
+                      {selected.attributes.claim_status && <div>claim status: {selected.attributes.claim_status}</div>}
+                      {selected.attributes.mention_count && <div className="text-zinc-500">corpus: {selected.attributes.mention_count} mentions · {selected.attributes.source_count} sources ({selected.attributes.source_kinds}) · {selected.attributes.first_cited} → {selected.attributes.last_cited}</div>}
+                      <div>geo: {selected.geo ? `${selected.geo.lat}, ${selected.geo.lon} · ${selected.geo.method}${selected.attributes.geo_method ? ` (${selected.attributes.geo_method})` : ""} · ${selected.geo.evidenceClass}` : "not placed"}</div>
                       <div className="text-zinc-500">mentions ({selected.mentions.length}):</div>
                       <ul className="max-h-60 space-y-1 overflow-auto">
                         {selected.mentions.slice(0, 40).map((m, i) => (
@@ -179,7 +183,7 @@ export default function KeplerEnginePage() {
                     <span className={`rounded border px-1 text-[9px] ${EVIDENCE_STYLE[e.evidenceClass]}`}>{e.evidenceClass}</span>
                     <span className="w-20 text-zinc-500">{e.type}</span>
                     <span>{e.name}</span>
-                    <span className="ml-auto text-zinc-600">{e.mentions.length} mentions{e.geo ? " · placed" : ""}</span>
+                    <span className="ml-auto text-zinc-600">{e.attributes.mention_count ? `${e.attributes.mention_count} mentions in ${e.attributes.source_count ?? "?"} sources (corpus)` : `${e.mentions.length} mentions`}{e.geo ? " · placed" : ""}</span>
                   </button>
                 ))}
               </section>
