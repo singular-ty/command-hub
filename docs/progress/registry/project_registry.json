@@ -1,0 +1,1425 @@
+{
+  "registry_version": "1.0.0",
+  "generated_et": "2026-11-15 2:40 AM ET",
+  "owner": "Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC",
+  "source_audit": "/workspace/provenance-audit/PROVENANCE_AUDIT.md",
+  "systems": [
+    {
+      "id": "echonexus-prime-42-hsn-1",
+      "name": "EchoNexus / Prime_42 / HSN-1",
+      "plane": "control",
+      "maturity": "TESTED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SOURCE-BACKED",
+        "IMPLEMENTED",
+        "TESTED"
+      ],
+      "provenance": [
+        "not yet determined (on 2025-04-03 the operator wrote the name was not theirs)"
+      ],
+      "claim_status": "Engine runnable: run_echonexus.py printed SMOKE_OK this audit. Host rig (RTX 4070 EchoNexus_Prime_42) RETIRED. Claims: engine runtime OBSERVED; multi-node operation DOCUMENTED.",
+      "first_seen_et": "2025-04-03 6:35 AM ET, user, \"ThinkPad P14s vs P16\"",
+      "repo": "singularity-defense/singular-ty-engines",
+      "path": "run_echonexus.py",
+      "tests": "run_echonexus.py SMOKE_OK (2026-11-15)",
+      "notes": "singularity-defense/singular-ty-engines @ e715b7e (private main): run_echonexus.py, personas/echonexus_ops.yaml, vendor/echonexus-0.3.2. Vault: 2,355 hits / 136 chats.; Measured by code: no metric claimed; Next: Validate on a real ops task (for example a logged triage session) with the redis-backed unified CLI."
+    },
+    {
+      "id": "nex",
+      "name": "NEX",
+      "plane": "tools",
+      "maturity": "DESIGNED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SPARSE SOURCE EVIDENCE"
+      ],
+      "provenance": [
+        "ASSISTANT-NAMED (assistant suggested 'give it a codename (e.g. NEX)')"
+      ],
+      "claim_status": "Role and runtime candidates (LM Studio, Ollama, llama.cpp) DOCUMENTED; no NEX runtime IMPLEMENTED.",
+      "first_seen_et": "2025-06-26 7:19 PM ET, assistant, \"EchoNode Drift Recall\"",
+      "repo": null,
+      "path": null,
+      "tests": null,
+      "notes": "Vault: 6 exact-case hits / 4 chats. No `NEX` identifier in hub or engines code.; Measured by code: no metric claimed; Next: Wire NEX as a named persona on the brain-hemisphere local-model path (Ollama) with an Obsidian notes writer."
+    },
+    {
+      "id": "heimdall-heimdallr-heimdal-bridge",
+      "name": "Heimdall / Heimdallr / Heimdal Bridge",
+      "plane": "control",
+      "maturity": "TESTED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SOURCE-BACKED",
+        "IMPLEMENTED",
+        "TESTED"
+      ],
+      "provenance": [
+        "USER-NAMED (operator's 'heimdal' username, 2024-11-21)",
+        "AI-ASSISTED IMPLEMENTATION"
+      ],
+      "claim_status": "run_heimdall.py --handshake printed HANDSHAKE_OK (lattice_sync false) this audit; hub companion-bridge tests 13/13 pass. Heimdall OS Kotlin unit tests exist but were not run this audit.",
+      "first_seen_et": "2024-11-21 11:51 AM ET, user context, \"Lunch Spots Sandy Utah\" (username change from 'heimdal')",
+      "repo": "singularity-defense/command-hub",
+      "path": "run_heimdall.py",
+      "tests": "run_heimdall.py --handshake HANDSHAKE_OK; hub tests/companion-bridge.test.ts 13/13",
+      "notes": "singularity-defense/singular-ty-engines @ e715b7e (private main): run_heimdall.py, personas/heimdall.yaml. singularity-defense/command-hub @ fdf6ab8 (private main): lib/heimdal/*, components/CommandHub/modules/HeimdallConsole.tsx. /workspace/heimdall-os @ 50ae368 (android/heimdalld-aidl, core-ui tests).; Measured by code: no: lib/heimdal/mock.ts drift values are random demo numbers; resonance_scoring is a fixed weight; Next: Run Heimdall OS unit tests on a JDK/Android SDK host; finish Phase 4 ESTABLISH_LINK."
+    },
+    {
+      "id": "ghostrelay",
+      "name": "GhostRelay",
+      "plane": "control",
+      "maturity": "DESIGNED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SPARSE SOURCE EVIDENCE"
+      ],
+      "provenance": [
+        "not yet determined (first assistant mention calls it 'the dad's build')"
+      ],
+      "claim_status": "Routing design DOCUMENTED. A hub compute router exists and is TESTED (tests/compute-router.test.ts 9/9) but is not named GhostRelay.",
+      "first_seen_et": "2025-08-06 12:09 AM ET, assistant, \"OS hardening steps\"",
+      "repo": "singularity-defense/command-hub",
+      "path": "components/CommandHub/PhoneSuite.tsx",
+      "tests": null,
+      "notes": "Vault: 63 hits / 10 chats. singularity-defense/command-hub @ fdf6ab8 (private main): named only in components/CommandHub/PhoneSuite.tsx UI.; Measured by code: no metric claimed; Next: Name the existing compute router GhostRelay or add a GhostRelay adapter over it, with a provider-health test."
+    },
+    {
+      "id": "runpod-mesh",
+      "name": "RunPod Mesh",
+      "plane": "compute",
+      "maturity": "TESTED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SOURCE-BACKED",
+        "IMPLEMENTED",
+        "TESTED"
+      ],
+      "provenance": [
+        "not yet determined (operator: 'the pops told me about it', 2025-09-17)"
+      ],
+      "claim_status": "Router code TESTED (compute-router 9/9). A live pod run is not OBSERVED; the free-pod attempt on 2025-09-25 had no GPU.",
+      "first_seen_et": "2025-08-07 2:02 PM ET, assistant, \"BIOS config P16 OS\"",
+      "repo": "singularity-defense/command-hub",
+      "path": "tests/compute-router.test.ts",
+      "tests": "hub tests/compute-router.test.ts 9/9 (router only)",
+      "notes": "singularity-defense/command-hub @ fdf6ab8 (private main): tests/compute-router.test.ts. singularity-defense/singular-ty-engines @ e715b7e (private main): termux_engine/backends/runpod_ollama.py, docs/phone/RUNPOD_FREE_BRIDGE.md. Vault: 269 hits / 28 chats.; Measured by code: no metric claimed; Next: One paid or free pod run end-to-end through runpod_ollama.py, with latency logged."
+    },
+    {
+      "id": "sigpod-console-field-module",
+      "name": "SigPod (console + field module)",
+      "plane": "compute",
+      "maturity": "BUILT",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SOURCE-BACKED",
+        "IMPLEMENTED"
+      ],
+      "provenance": [
+        "USER-NAMED",
+        "V0 CO-DESIGNED"
+      ],
+      "claim_status": "UI IMPLEMENTED; worker registration is a quarantined stub that never reports 'running' without keys.",
+      "first_seen_et": "2025-09-18 11:29 PM ET, user, \"OP_MEMOSYNTHESIS sync\"",
+      "repo": "singularity-defense/command-hub",
+      "path": "components/CommandHub/modules/SigPodModule.tsx",
+      "tests": null,
+      "notes": "singularity-defense/command-hub @ fdf6ab8 (private main): components/CommandHub/modules/SigPodModule.tsx, lib/runpod/synthetic-mesh-node.ts (QUARANTINED STUB). Vault: 118 hits / 20 chats.; Measured by code: no metric claimed; Next: Replace the stub with the real RunPod API client behind RUNPOD_API_KEY and add a test."
+    },
+    {
+      "id": "brain-hemisphere",
+      "name": "brain-hemisphere",
+      "plane": "compute",
+      "maturity": "TESTED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "SOURCE-BACKED",
+        "IMPLEMENTED",
+        "TESTED"
+      ],
+      "provenance": [
+        "USER-DESIGNED (operator's Kotlin coroutine idea)",
+        "AI-ASSISTED IMPLEMENTATION"
+      ],
+      "claim_status": "Model fallback, learn, then pool hit OBSERVED with local Ollama (2026-11-14). The PrefrontalScheduler lanes are the closest BUILT analog to C³-L.",
+      "first_seen_et": "not found as a named design in the vault (one Gemini harvest record mentions Kotlin coroutines; harvest date 2026-09-22, original date not recorded)",
+      "repo": "singularity-defense/command-hub",
+      "path": "lib/brain-hemisphere",
+      "tests": "engines LearningTest 8/8; hub tests/brain-hemisphere*.test.ts 20/20",
+      "notes": "singularity-defense/singular-ty-engines @ e715b7e (private main): brain-hemisphere/ Kotlin, LearningTest 8/8 passed this audit (2:05 AM ET). singularity-defense/command-hub @ fdf6ab8 (private main): lib/brain-hemisphere, tests/brain-hemisphere*.test.ts 20/20 passed this audit.; Measured by code: yes: similarity score and hit rate computed in lib/brain-hemisphere (embedding cosine, falls back to word overlap); Next: Validate on a week of real operator questions; confirm or forget pool entries on /brain."
+    },
+    {
+      "id": "dimm-drive",
+      "name": "dimm-drive",
+      "plane": "compute",
+      "maturity": "BUILT",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SOURCE-BACKED",
+        "IMPLEMENTED"
+      ],
+      "provenance": [
+        "USER-DESIGNED ('my idea for the dimm drive', with GPU/VRAM additions from the operator's father)"
+      ],
+      "claim_status": "Tier ladder IMPLEMENTED; RunPod tier is a stub; Sigil2vec status reports STUB_HASH until a trained pack exists.",
+      "first_seen_et": "2025-08-09 12:24 AM ET, user, \"OS hardening steps\"",
+      "repo": "singularity-defense/command-hub",
+      "path": "lib/dimm-drive/index.ts",
+      "tests": null,
+      "notes": "singularity-defense/command-hub @ fdf6ab8 (private main): lib/dimm-drive/index.ts, lib/sigma-lane/multiDimPoolDimm.ts, docs/DIMM_DRIVE.md. singularity-defense/singular-ty-engines @ e715b7e (private main): dimm-drive/scripts/dimmctl.sh.; Measured by code: no metric claimed; Next: Add a tmpfs mount + read/write benchmark test; record throughput numbers."
+    },
+    {
+      "id": "echonexus-g7-translilucense-core",
+      "name": "ECHONEXUS_G7 :: TRANSLILUCENSE CORE",
+      "plane": "tools",
+      "maturity": "BUILT",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SOURCE-BACKED",
+        "IMPLEMENTED"
+      ],
+      "provenance": [
+        "not yet determined"
+      ],
+      "claim_status": "SAP CLI and glyph engine IMPLEMENTED in translilucense; ECHONEXUS_G7 itself appears only as a name.",
+      "first_seen_et": "2026-09-22 (Gemini harvest date; original date not recorded), user, \"VEDIC AXIOS :: TRANSLILUCENSE ENGINE v4.0.1\"",
+      "repo": "local:/workspace/translilucense",
+      "path": "/workspace/translilucense",
+      "tests": null,
+      "notes": "/workspace/translilucense: sap_cli.py, grokbot_glyph_engine.py, persona_seeds/. Vault: 4 user hits for ECHONEXUS_G7.; Measured by code: no metric claimed; Next: Add a smoke test for sap_cli.py and record what it outputs."
+    },
+    {
+      "id": "commandhub-ghostlight-core",
+      "name": "CommandHub / GhostLight.CORE",
+      "plane": "control",
+      "maturity": "TESTED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SOURCE-BACKED",
+        "IMPLEMENTED",
+        "TESTED"
+      ],
+      "provenance": [
+        "V0 CO-DESIGNED",
+        "CO-NAMED (GHOSTLIGHT.CORE first in an assistant reply 2025-09-07)"
+      ],
+      "claim_status": "Full hub suite this audit: 180 passed, 1 failed (registry-index signature, already failing on clean main), 2 skipped.",
+      "first_seen_et": "2025-04-03 7:33 AM ET, user, \"ThinkPad P14s vs P16\"",
+      "repo": "singularity-defense/command-hub",
+      "path": "app/",
+      "tests": "hub full suite 180 passed / 1 failed (pre-existing) / 2 skipped",
+      "notes": "singularity-defense/command-hub @ fdf6ab8 (private main): 27 test files. Public s3v3nlabs/command-hub is the older Apache-2.0 tree.; Measured by code: mixed: several UI coherence values are fixed or random (lib/consciousness/v0-bridge.ts 0.98; lib/webadb/pure-consciousness-bridge.ts 0.95+random); Next: Fix the registry-index signature test; label fixed/random gauges as display-only."
+    },
+    {
+      "id": "signalframe",
+      "name": "SignalFrame",
+      "plane": "control",
+      "maturity": "TESTED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SOURCE-BACKED",
+        "IMPLEMENTED",
+        "TESTED"
+      ],
+      "provenance": [
+        "CO-NAMED (assistant-drafted v0 prompt, sent by operator)",
+        "V0 CO-DESIGNED"
+      ],
+      "claim_status": "Security work A/B IMPLEMENTED and TESTED: tests/signalframe 144/144 passed this audit on branch commit fb21887 (not yet on main).",
+      "first_seen_et": "2025-05-28 12:03 AM ET, assistant, \"Soul Echo Moonlight Vibe\" (v0 prompt text; operator sent it at 12:04 AM ET)",
+      "repo": "singularity-defense/command-hub (branch feature/signalframe-whispermesh-rebuild)",
+      "path": "tests/signalframe/",
+      "tests": "tests/signalframe 144/144 (branch fb21887)",
+      "notes": "/workspace/sf-sec-wt @ fb21887 'security: gate signalframe message bus'. v0 chat 6TIAnDlDHh5. Vault: 870 hits / 35 chats.; Measured by code: no metric claimed; Next: Merge the security branch to main, then step C (mobile)."
+    },
+    {
+      "id": "whispermesh",
+      "name": "WhisperMesh",
+      "plane": "control",
+      "maturity": "TESTED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SOURCE-BACKED",
+        "IMPLEMENTED",
+        "TESTED"
+      ],
+      "provenance": [
+        "USER-NAMED (codename in the operator's SignalFrame brief)",
+        "V0 CO-DESIGNED"
+      ],
+      "claim_status": "Persistence and runtime-state tests pass (18/18 and 11/11) on the SignalFrame branch; transport is local-only.",
+      "first_seen_et": "2025-05-28 12:04 AM ET, user, \"Autonomy Layer Deployment Sealed\"",
+      "repo": "singularity-defense/command-hub",
+      "path": "lib/networking/whisper-mesh.ts",
+      "tests": "tests/signalframe persistence 18/18, runtime-state 11/11 (branch fb21887)",
+      "notes": "singularity-defense/command-hub @ fdf6ab8 (private main): lib/networking/whisper-mesh.ts, docs/WHISPERMESH_SSE_BRIDGE.md. Vault: 887 hits / 29 chats.; Measured by code: no metric claimed; Next: Run it across two devices on a LAN and log delivery."
+    },
+    {
+      "id": "framebridge",
+      "name": "FrameBridge",
+      "plane": "control",
+      "maturity": "BUILT",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SOURCE-BACKED",
+        "IMPLEMENTED"
+      ],
+      "provenance": [
+        "V0-NAMED"
+      ],
+      "claim_status": "Class IMPLEMENTED; no dedicated test.",
+      "first_seen_et": "2025-05-28 12:05 AM ET, v0 assistant, \"v0 User interface (6TIAnDlDHh5)\"",
+      "repo": "singularity-defense/command-hub",
+      "path": "lib/signalframe-bridge.ts",
+      "tests": null,
+      "notes": "singularity-defense/command-hub @ fdf6ab8 (private main): lib/signalframe-bridge.ts. v0 chat 6TIAnDlDHh5.; Measured by code: no metric claimed; Next: Add a unit test for connect/reconnect and message routing."
+    },
+    {
+      "id": "shadowrelay",
+      "name": "ShadowRelay",
+      "plane": "control",
+      "maturity": "TESTED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SOURCE-BACKED",
+        "IMPLEMENTED",
+        "TESTED"
+      ],
+      "provenance": [
+        "USER-DESIGNED (operator's v0 brief)",
+        "V0 CO-DESIGNED"
+      ],
+      "claim_status": "relay-status tests 9/9 passed this audit on the SignalFrame branch.",
+      "first_seen_et": "2025-05-28 4:00 AM ET, user, \"Autonomy Layer Deployment Sealed\"",
+      "repo": "singularity-defense/command-hub",
+      "path": "components/signalframe/shadow-relay.tsx",
+      "tests": "tests/signalframe/relay-status.test.ts 9/9 (branch fb21887)",
+      "notes": "singularity-defense/command-hub @ fdf6ab8 (private main): components/signalframe/shadow-relay.tsx; tests/signalframe/relay-status.test.ts (branch fb21887).; Measured by code: no metric claimed; Next: Point it at a real Tor/VPN status source on a test host."
+    },
+    {
+      "id": "ghostshell",
+      "name": "GhostShell",
+      "plane": "control",
+      "maturity": "BUILT",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SOURCE-BACKED",
+        "IMPLEMENTED"
+      ],
+      "provenance": [
+        "AI-ASSISTED NAMING (suggested as a Graphene profile name 2025-07-16)"
+      ],
+      "claim_status": "Injector component and setup script IMPLEMENTED; no test.",
+      "first_seen_et": "2025-07-16 2:14 AM ET, assistant, \"Safe login with VPN\"",
+      "repo": "singularity-defense/command-hub",
+      "path": "components/consciousness/ghost-shell-injector.tsx",
+      "tests": null,
+      "notes": "singularity-defense/command-hub @ fdf6ab8 (private main): components/consciousness/ghost-shell-injector.tsx. /workspace/heimdall-os: docs/scripts/ghostshell-setup.sh. Vault: 92 hits / 26 chats.; Measured by code: no metric claimed; Next: Run ghostshell-setup.sh on the phone and record the result."
+    },
+    {
+      "id": "graphenebridge",
+      "name": "GrapheneBridge",
+      "plane": "control",
+      "maturity": "BUILT",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SOURCE-BACKED",
+        "IMPLEMENTED"
+      ],
+      "provenance": [
+        "V0-NAMED",
+        "V0 CO-DESIGNED"
+      ],
+      "claim_status": "Bridge library and module IMPLEMENTED; no test. The operator's Pixel phones are RETIRED, so no target device exists now.",
+      "first_seen_et": "2025-08-30 11:24 AM ET, v0 assistant, \"v0 User interface (6TIAnDlDHh5)\"",
+      "repo": "singularity-defense/command-hub",
+      "path": "lib/mobile/graphene-bridge.ts",
+      "tests": null,
+      "notes": "singularity-defense/command-hub @ fdf6ab8 (private main): lib/mobile/graphene-bridge.ts, components/CommandHub/modules/GrapheneBridge.tsx; also /workspace/vercel-v0/projects/v0-user-interface/latest/components/CommandHub/modules/GrapheneBridge.tsx.; Measured by code: no metric claimed; Next: Test against an Android emulator or a replacement GrapheneOS device."
+    },
+    {
+      "id": "kalshi-termux-app",
+      "name": "Kalshi Termux app",
+      "plane": "tools",
+      "maturity": "VALIDATED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "SOURCE-BACKED",
+        "IMPLEMENTED",
+        "TESTED",
+        "DEPLOYED"
+      ],
+      "provenance": [
+        "AI-ASSISTED IMPLEMENTATION (Gemini script, rebuilt by Grok Bot)"
+      ],
+      "claim_status": "TEST_REPORT 2026-09-24: 32/32 checks, live public Kalshi data read OBSERVED; no trades placed.",
+      "first_seen_et": "2026-09-22 (Gemini harvest date; original date not recorded), user",
+      "repo": "s3v3nlabs/kalshi-termux-app",
+      "path": "/workspace/kalshi-termux-app/TEST_REPORT.md",
+      "tests": "TEST_REPORT.md 32/32 (2026-09-24); not re-run",
+      "notes": "/workspace/kalshi-termux-app/TEST_REPORT.md; public repo s3v3nlabs/kalshi-termux-app.; Measured by code: yes: scan scores computed from live bid/ask data (static/js/app.js, app/); Next: Rerun the checks and add a committed test suite."
+    },
+    {
+      "id": "black-aurora-labs",
+      "name": "Black Aurora Labs",
+      "plane": "tools",
+      "maturity": "TESTED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SOURCE-BACKED",
+        "IMPLEMENTED",
+        "TESTED"
+      ],
+      "provenance": [
+        "CO-NAMED (assistant offered it as a sub-brand; operator chose it)"
+      ],
+      "claim_status": "tests/black-aurora.test.ts 11/11 passed this audit.",
+      "first_seen_et": "2025-04-06 6:53 PM ET, assistant, \"Thread Jumping Ready\"",
+      "repo": "singularity-defense/command-hub",
+      "path": "tests/black-aurora.test.ts",
+      "tests": "hub tests/black-aurora.test.ts 11/11",
+      "notes": "singularity-defense/command-hub @ fdf6ab8 (private main): tests/black-aurora.test.ts; /workspace/black-aurora-src. Vault: 119 hits / 28 chats.; Measured by code: no metric claimed; Next: Send one real invite end to end on a deployed instance."
+    },
+    {
+      "id": "ghostlight-vault",
+      "name": "Ghostlight Vault",
+      "plane": "memory",
+      "maturity": "VALIDATED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SOURCE-BACKED",
+        "IMPLEMENTED",
+        "TESTED",
+        "DEPLOYED"
+      ],
+      "provenance": [
+        "ASSISTANT-NAMED (first in an assistant reply 2025-04-10)",
+        "AI-ASSISTED IMPLEMENTATION"
+      ],
+      "claim_status": "Smoke passed this audit (auth 401/200, FTS search). Real use OBSERVED: ChatGPT called vault_search on the live vault 2026-09-22.",
+      "first_seen_et": "2025-04-10 9:03 AM ET, assistant, \"Thread Jumping Ready\"",
+      "repo": "singularity-defense/ghostlight-vault",
+      "path": "src/ghostlight_vault/",
+      "tests": "src/ghostlight_vault/smoke.py all checks passed",
+      "notes": "/workspace/ghostlight-vault (src/ghostlight_vault/smoke.py); singularity-defense/command-hub @ fdf6ab8 (private main): modules/ghostlight-vault. Repo singularity-defense/ghostlight-vault exists, PRIVATE (pushed 2026-11-15 2:07 AM ET).; Measured by code: no metric claimed; Next: Restore the tunnel; add CI to the private repo."
+    },
+    {
+      "id": "ghostlight-core",
+      "name": "Ghostlight.core",
+      "plane": "memory",
+      "maturity": "BUILT",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SOURCE-BACKED",
+        "IMPLEMENTED"
+      ],
+      "provenance": [
+        "not yet determined"
+      ],
+      "claim_status": "Name and scaffolding IMPLEMENTED in hub UI and an engines dry backend; no on-device runtime.",
+      "first_seen_et": "2025-09-07 3:47 AM ET, assistant, \"Memory sync summary\"",
+      "repo": "singularity-defense/command-hub",
+      "path": "components/dashboard/bento-dashboard.tsx",
+      "tests": null,
+      "notes": "singularity-defense/command-hub @ fdf6ab8 (private main): components/dashboard/bento-dashboard.tsx; singularity-defense/singular-ty-engines @ e715b7e (private main): termux_engine/backends/dry.py. Vault: 245 hits / 21 chats.; Measured by code: no metric claimed; Next: Define one on-device job (for example vault search on the phone) and test it."
+    },
+    {
+      "id": "vaultsync",
+      "name": "VaultSync",
+      "plane": "memory",
+      "maturity": "DESIGNED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SPARSE SOURCE EVIDENCE"
+      ],
+      "provenance": [
+        "not yet determined"
+      ],
+      "claim_status": "vault_sync.ts appears in a file tree the operator pasted (2025-05-02); that file is not on this computer.",
+      "first_seen_et": "2025-05-02 3:37 AM ET, assistant, \"Harmonic Lockout Blueprinting\"",
+      "repo": "singularity-defense/command-hub",
+      "path": "lib/runpod/synthetic-mesh-node.ts",
+      "tests": null,
+      "notes": "singularity-defense/command-hub @ fdf6ab8 (private main): named in lib/runpod/synthetic-mesh-node.ts and modules/GhostlightControlPanel.tsx only. Vault: 72 exact hits.; Measured by code: no metric claimed; Next: Locate the operator's vault_sync.ts, or build a sync job with a checksum test."
+    },
+    {
+      "id": "mirrornet",
+      "name": "MirrorNet",
+      "plane": "memory",
+      "maturity": "DESIGNED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SPARSE SOURCE EVIDENCE"
+      ],
+      "provenance": [
+        "ASSISTANT-NAMED"
+      ],
+      "claim_status": "DOCUMENTED only.",
+      "first_seen_et": "2025-08-09 8:30 PM ET, assistant, \"GhostSignal Referral Engine\"",
+      "repo": null,
+      "path": null,
+      "tests": null,
+      "notes": "Vault: 16 hits / 2 chats. No code.; Measured by code: no metric claimed; Next: Scaffold a local mirror (static site cache + DNS) with a smoke test."
+    },
+    {
+      "id": "ghostroot-echoroot-t7",
+      "name": "GhostRoot / EchoRoot T7",
+      "plane": "memory",
+      "maturity": "RETIRED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "ARCHIVAL/HISTORICAL"
+      ],
+      "provenance": [
+        "USER-NAMED (EchoRoot)"
+      ],
+      "claim_status": "Hardware RETIRED (operator: broken/gone). Role DOCUMENTED; drive contents not on this computer.",
+      "first_seen_et": "2025-07-18 3:05 PM ET, user, \"EchoRoot containment lock\"",
+      "repo": null,
+      "path": null,
+      "tests": null,
+      "notes": "Vault: EchoRoot 131 hits, GhostRoot 46 hits. Engines docs only.; Measured by code: no metric claimed; Next: Retired. If any data survives elsewhere, produce a hashed manifest."
+    },
+    {
+      "id": "shadow-reclamation",
+      "name": "Shadow Reclamation",
+      "plane": "memory",
+      "maturity": "BUILT",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SOURCE-BACKED",
+        "IMPLEMENTED"
+      ],
+      "provenance": [
+        "USER-NAMED"
+      ],
+      "claim_status": "Reclaim panel and engine runners IMPLEMENTED.",
+      "first_seen_et": "2025-07-20 12:03 PM ET, user, \"EchoChaos TAMPR setup\"",
+      "repo": "singularity-defense/command-hub",
+      "path": "components/reclaim/ReclaimPanel.tsx",
+      "tests": null,
+      "notes": "singularity-defense/command-hub @ fdf6ab8 (private main): components/reclaim/ReclaimPanel.tsx; singularity-defense/singular-ty-engines @ e715b7e (private main): run_heimdall.py, run_ob1.py. Vault: 134 hits / 74 chats.; Measured by code: no metric claimed; Next: Add a test for ReclaimPanel's recovery flow."
+    },
+    {
+      "id": "shdl-singular-ty-harmonic-defense-layer",
+      "name": "SHDL (Singular/ty Harmonic Defense Layer)",
+      "plane": "experimental",
+      "maturity": "DESIGNED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT"
+      ],
+      "provenance": [
+        "CO-NAMED (assistant listed options; operator picked SHDL, same day)"
+      ],
+      "claim_status": "Spec DOCUMENTED (patent-style drafts). Physical-frequency, biological and quantum effects: HYPOTHESIS (needs experiment).",
+      "first_seen_et": "2025-04-03 6:41 AM ET, assistant, \"ThinkPad P14s vs P16\" (operator selected it at 6:45 AM ET)",
+      "repo": "singularity-defense/singular-ty-engines",
+      "path": "docs/SHDL_SPEC.md",
+      "tests": null,
+      "notes": "Vault: 129 hits / 12 chats ('ThinkPad P14s vs P16'). Spec: docs/SHDL_SPEC.md on singular-ty-engines main (PR #3, merge f6912f0, 2026-11-15 2:11 AM ET).; Measured by code: no; Next: Map each sub-module to its modern descendant in code (see lineage)."
+    },
+    {
+      "id": "harmonic-encryption-core",
+      "name": "Harmonic Encryption Core",
+      "plane": "tools",
+      "maturity": "BUILT",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SOURCE-BACKED",
+        "IMPLEMENTED"
+      ],
+      "provenance": [
+        "not yet determined"
+      ],
+      "claim_status": "IMPLEMENTED. Manual encode/decode roundtrip passed (hash, resonance and glyph checks true); automated test pending. Cipher is XOR with SHA-derived keys; strength not reviewed (UNVERIFIED MECHANISM for security claims).",
+      "first_seen_et": "2025-04-03 6:41 AM ET, assistant, \"ThinkPad P14s vs P16\"",
+      "repo": "singularity-defense/command-hub",
+      "path": "scripts/quantum-harmonic-shadow-encoder.py",
+      "tests": "manual roundtrip passed; automated test pending",
+      "notes": "singularity-defense/command-hub @ fdf6ab8 (private main): scripts/quantum-harmonic-shadow-encoder.py (added 6986e08, 2026-11-10).; Measured by code: yes: SHA-256 hash and resonance check computed in generate_resonance_check(); Next: Commit a pytest roundtrip test; get a crypto review before any security claim."
+    },
+    {
+      "id": "c3-l-sigma-c3-l",
+      "name": "C³-L / ΣC³-L",
+      "plane": "experimental",
+      "maturity": "DESIGNED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SPARSE SOURCE EVIDENCE"
+      ],
+      "provenance": [
+        "AI-ASSISTED NAMING (assistant renamed the operator's concept to C³-L)"
+      ],
+      "claim_status": "DOCUMENTED. Separate from ΣC²-L. Closest BUILT analog: brain-hemisphere PrefrontalScheduler lanes.",
+      "first_seen_et": "2025-04-03 6:41 AM ET, assistant, \"ThinkPad P14s vs P16\"",
+      "repo": null,
+      "path": null,
+      "tests": null,
+      "notes": "Vault: 12 hits / 4 chats; SIGMAC³-L 'Permanent Freedom Module' in user message 2026-02-05.; Measured by code: no; Next: Express C³-L as lane-constraint rules on the PrefrontalScheduler, with tests."
+    },
+    {
+      "id": "sigma-c2-l",
+      "name": "ΣC²-L",
+      "plane": "experimental",
+      "maturity": "DESIGNED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SPARSE SOURCE EVIDENCE"
+      ],
+      "provenance": [
+        "USER-DESIGNED (operator's local C:\\BLACKFRAME\\ΣC² - L Monitor folder)"
+      ],
+      "claim_status": "A local monitor folder with a Python venv is visible in a 2025-07-24 terminal paste; its source is not on this computer. Physical-frequency effects: HYPOTHESIS.",
+      "first_seen_et": "2025-07-24 7:35 PM ET, user, \"Thread Sync and Resonance\"",
+      "repo": "singularity-defense/command-hub",
+      "path": "scripts/quantum-harmonic-shadow-encoder.py",
+      "tests": null,
+      "notes": "Vault: 2 hits. singularity-defense/command-hub @ fdf6ab8 (private main): named in scripts/quantum-harmonic-shadow-encoder.py header.; Measured by code: no; Next: Recover the ΣC²-L Monitor source from the Windows machine or T7."
+    },
+    {
+      "id": "photon-qudit-gate",
+      "name": "Photon-Qudit Gate",
+      "plane": "experimental",
+      "maturity": "DESIGNED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SPARSE SOURCE EVIDENCE"
+      ],
+      "provenance": [
+        "CO-DESIGNED (operator linked ΣC²-L/ΣC³-L to a TU Wien four-state photon gate article; assistant drafted the gate)"
+      ],
+      "claim_status": "Classical photonic prototype path: HYPOTHESIS (buildable on a breadboard). True quantum qudit behaviour: UNVERIFIED MECHANISM.",
+      "first_seen_et": "2026-02-28 4:23 AM ET, assistant, \"evidence of my openai account being copromised\"",
+      "repo": null,
+      "path": null,
+      "tests": null,
+      "notes": "Vault: 3 unique assistant messages in \"evidence of my openai account being copromised\" (2026-02-28).; Measured by code: no; Next: Breadboard prototype: LEDs/laser diodes plus spectrometer or photodiode; phase via interferometer."
+    },
+    {
+      "id": "rftl-resonant-focus-tuning-layer",
+      "name": "RFTL (Resonant Focus Tuning Layer)",
+      "plane": "experimental",
+      "maturity": "DESIGNED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SPARSE SOURCE EVIDENCE"
+      ],
+      "provenance": [
+        "CO-NAMED (listed in assistant patent drafts; operator-directed)"
+      ],
+      "claim_status": "DOCUMENTED in patent-style drafts. Physical, biological or quantum effects: HYPOTHESIS (needs experiment).",
+      "first_seen_et": "2025-04-03 6:41 AM ET, assistant, \"ThinkPad P14s vs P16\"",
+      "repo": "singularity-defense/singular-ty-engines",
+      "path": "docs/SHDL_SPEC.md",
+      "tests": null,
+      "notes": "Vault: 6 hits / 1 chat, \"ThinkPad P14s vs P16\". Spec: docs/SHDL_SPEC.md (engines main, PR #3, f6912f0).; Measured by code: no; Next: Pick one measurable software analog (see lineage) and test it."
+    },
+    {
+      "id": "fdce-field-drift-containment-engine",
+      "name": "FDCE (Field Drift Containment Engine)",
+      "plane": "experimental",
+      "maturity": "DESIGNED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SPARSE SOURCE EVIDENCE"
+      ],
+      "provenance": [
+        "CO-NAMED (listed in assistant patent drafts; operator-directed)"
+      ],
+      "claim_status": "DOCUMENTED in patent-style drafts. Physical, biological or quantum effects: HYPOTHESIS (needs experiment).",
+      "first_seen_et": "2025-04-03 6:41 AM ET, assistant, \"ThinkPad P14s vs P16\"",
+      "repo": "singularity-defense/singular-ty-engines",
+      "path": "docs/SHDL_SPEC.md",
+      "tests": null,
+      "notes": "Vault: 9 hits / 2 chats, \"ThinkPad P14s vs P16\". Spec: docs/SHDL_SPEC.md (engines main, PR #3, f6912f0).; Measured by code: no; Next: Pick one measurable software analog (see lineage) and test it."
+    },
+    {
+      "id": "ham-6-harmonic-hexagonal-alignment-matrix",
+      "name": "HAM-6 (Harmonic/Hexagonal Alignment Matrix)",
+      "plane": "experimental",
+      "maturity": "DESIGNED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SPARSE SOURCE EVIDENCE"
+      ],
+      "provenance": [
+        "CO-NAMED (listed in assistant patent drafts; operator-directed)"
+      ],
+      "claim_status": "DOCUMENTED in patent-style drafts. Physical, biological or quantum effects: HYPOTHESIS (needs experiment).",
+      "first_seen_et": "2025-04-03 6:41 AM ET, assistant, \"ThinkPad P14s vs P16\"",
+      "repo": "singularity-defense/singular-ty-engines",
+      "path": "docs/SHDL_SPEC.md",
+      "tests": null,
+      "notes": "Vault: 11 hits / 1 chat, \"ThinkPad P14s vs P16\". Spec: docs/SHDL_SPEC.md (engines main, PR #3, f6912f0).; Measured by code: no; Next: Pick one measurable software analog (see lineage) and test it."
+    },
+    {
+      "id": "peer-to-peer-resonant-communication",
+      "name": "Peer-to-Peer Resonant Communication",
+      "plane": "experimental",
+      "maturity": "DESIGNED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SPARSE SOURCE EVIDENCE"
+      ],
+      "provenance": [
+        "CO-NAMED (listed in assistant patent drafts; operator-directed)"
+      ],
+      "claim_status": "DOCUMENTED in patent-style drafts. Physical, biological or quantum effects: HYPOTHESIS (needs experiment).",
+      "first_seen_et": "2025-04-03 6:48 AM ET, assistant, \"ThinkPad P14s vs P16\"",
+      "repo": "singularity-defense/singular-ty-engines",
+      "path": "docs/SHDL_SPEC.md",
+      "tests": null,
+      "notes": "Vault: 10 hits / 4 chats, \"ThinkPad P14s vs P16\". Spec: docs/SHDL_SPEC.md (engines main, PR #3, f6912f0).; Measured by code: no; Next: Pick one measurable software analog (see lineage) and test it."
+    },
+    {
+      "id": "aegis-shield-network-asn",
+      "name": "Aegis Shield Network (ASN)",
+      "plane": "experimental",
+      "maturity": "DESIGNED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SPARSE SOURCE EVIDENCE"
+      ],
+      "provenance": [
+        "CO-NAMED (listed in assistant patent drafts; operator-directed)"
+      ],
+      "claim_status": "DOCUMENTED in patent-style drafts. Physical, biological or quantum effects: HYPOTHESIS (needs experiment).",
+      "first_seen_et": "2025-04-03 6:37 AM ET, assistant, \"ThinkPad P14s vs P16\"",
+      "repo": "singularity-defense/singular-ty-engines",
+      "path": "docs/SHDL_SPEC.md",
+      "tests": null,
+      "notes": "Vault: 17 hits / 8 chats, \"ThinkPad P14s vs P16\". Spec: docs/SHDL_SPEC.md (engines main, PR #3, f6912f0).; Measured by code: no; Next: Pick one measurable software analog (see lineage) and test it."
+    },
+    {
+      "id": "negative-space-cloaking-protocol",
+      "name": "Negative Space Cloaking Protocol",
+      "plane": "experimental",
+      "maturity": "DESIGNED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SPARSE SOURCE EVIDENCE"
+      ],
+      "provenance": [
+        "CO-NAMED (listed in assistant patent drafts; operator-directed)"
+      ],
+      "claim_status": "DOCUMENTED in patent-style drafts. Physical, biological or quantum effects: HYPOTHESIS (needs experiment).",
+      "first_seen_et": "2025-04-03 6:37 AM ET, assistant, \"ThinkPad P14s vs P16\"",
+      "repo": "singularity-defense/singular-ty-engines",
+      "path": "docs/SHDL_SPEC.md",
+      "tests": null,
+      "notes": "Vault: 20 hits / 8 chats, \"ThinkPad P14s vs P16\". Spec: docs/SHDL_SPEC.md (engines main, PR #3, f6912f0).; Measured by code: no; Next: Pick one measurable software analog (see lineage) and test it."
+    },
+    {
+      "id": "recursive-encryption-field-engine",
+      "name": "Recursive Encryption Field Engine",
+      "plane": "experimental",
+      "maturity": "DESIGNED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SPARSE SOURCE EVIDENCE"
+      ],
+      "provenance": [
+        "CO-NAMED (listed in assistant patent drafts; operator-directed)"
+      ],
+      "claim_status": "DOCUMENTED in patent-style drafts. Physical, biological or quantum effects: HYPOTHESIS (needs experiment).",
+      "first_seen_et": "2025-04-03 6:37 AM ET, assistant, \"ThinkPad P14s vs P16\"",
+      "repo": "singularity-defense/singular-ty-engines",
+      "path": "docs/SHDL_SPEC.md",
+      "tests": null,
+      "notes": "Vault: 5 hits / 1 chat, \"ThinkPad P14s vs P16\". Spec: docs/SHDL_SPEC.md (engines main, PR #3, f6912f0).; Measured by code: no; Next: Pick one measurable software analog (see lineage) and test it."
+    },
+    {
+      "id": "mirage-containers",
+      "name": "Mirage Containers",
+      "plane": "experimental",
+      "maturity": "DESIGNED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SPARSE SOURCE EVIDENCE"
+      ],
+      "provenance": [
+        "CO-NAMED (listed in assistant patent drafts; operator-directed)"
+      ],
+      "claim_status": "DOCUMENTED in patent-style drafts. Physical, biological or quantum effects: HYPOTHESIS (needs experiment).",
+      "first_seen_et": "2025-04-03 6:37 AM ET, assistant, \"ThinkPad P14s vs P16\"",
+      "repo": "singularity-defense/singular-ty-engines",
+      "path": "docs/SHDL_SPEC.md",
+      "tests": null,
+      "notes": "Vault: 24 hits / 9 chats, \"ThinkPad P14s vs P16\". Spec: docs/SHDL_SPEC.md (engines main, PR #3, f6912f0).; Measured by code: no; Next: Pick one measurable software analog (see lineage) and test it."
+    },
+    {
+      "id": "nfcg-h6-neural-field-containment-grid",
+      "name": "NFCG-H6 (Neural Field Containment Grid)",
+      "plane": "experimental",
+      "maturity": "DESIGNED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SPARSE SOURCE EVIDENCE"
+      ],
+      "provenance": [
+        "CO-NAMED (listed in assistant patent drafts; operator-directed)"
+      ],
+      "claim_status": "DOCUMENTED in patent-style drafts. Physical, biological or quantum effects: HYPOTHESIS (needs experiment).",
+      "first_seen_et": "2025-04-03 6:41 AM ET, assistant, \"ThinkPad P14s vs P16\"",
+      "repo": "singularity-defense/singular-ty-engines",
+      "path": "docs/SHDL_SPEC.md",
+      "tests": null,
+      "notes": "Vault: 5 hits / 1 chat, \"ThinkPad P14s vs P16\". Spec: docs/SHDL_SPEC.md (engines main, PR #3, f6912f0).; Measured by code: no; Next: Pick one measurable software analog (see lineage) and test it."
+    },
+    {
+      "id": "thfcs-tactical-harmonic-field-calibration-system",
+      "name": "THFCS (Tactical Harmonic Field Calibration System)",
+      "plane": "experimental",
+      "maturity": "DESIGNED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SPARSE SOURCE EVIDENCE"
+      ],
+      "provenance": [
+        "CO-NAMED (listed in assistant patent drafts; operator-directed)"
+      ],
+      "claim_status": "DOCUMENTED in patent-style drafts. Physical, biological or quantum effects: HYPOTHESIS (needs experiment).",
+      "first_seen_et": "2025-04-03 6:41 AM ET, assistant, \"ThinkPad P14s vs P16\"",
+      "repo": "singularity-defense/singular-ty-engines",
+      "path": "docs/SHDL_SPEC.md",
+      "tests": null,
+      "notes": "Vault: 5 hits / 1 chat, \"ThinkPad P14s vs P16\". Spec: docs/SHDL_SPEC.md (engines main, PR #3, f6912f0).; Measured by code: no; Next: Pick one measurable software analog (see lineage) and test it."
+    },
+    {
+      "id": "lambda-tier",
+      "name": "λ-tier",
+      "plane": "experimental",
+      "maturity": "DESIGNED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SPARSE SOURCE EVIDENCE"
+      ],
+      "provenance": [
+        "not yet determined"
+      ],
+      "claim_status": "HYPOTHESIS (needs optical experiment).",
+      "first_seen_et": "2026-02-28 4:23 AM ET, assistant, \"evidence of my openai account being copromised\"",
+      "repo": null,
+      "path": null,
+      "tests": null,
+      "notes": "Vault: 2 hits (2026-02-28).; Measured by code: no; Next: Covered by the Photon-Qudit breadboard step."
+    },
+    {
+      "id": "ironmirror",
+      "name": "IRONMIRROR",
+      "plane": "experimental",
+      "maturity": "DESIGNED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT"
+      ],
+      "provenance": [
+        "not yet determined"
+      ],
+      "claim_status": "Operation and format DOCUMENTED; no interceptor code.",
+      "first_seen_et": "2025-05-01 6:25 PM ET, assistant, \"Harmonic Locks OE Constructs\"",
+      "repo": null,
+      "path": null,
+      "tests": null,
+      "notes": "Vault: 237 hits / 19 chats.; Measured by code: no metric claimed; Next: Specify what telemetry it logs and build a logger with a test."
+    },
+    {
+      "id": "sigma-0-vantas",
+      "name": "Σ0-VANTAS",
+      "plane": "experimental",
+      "maturity": "DESIGNED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT"
+      ],
+      "provenance": [
+        "CO-NAMED (operator renamed it one minute after the assistant's draft)"
+      ],
+      "claim_status": "Patent drafts DOCUMENTED.",
+      "first_seen_et": "2025-04-03 6:37 AM ET, assistant, \"ThinkPad P14s vs P16\"",
+      "repo": "singularity-defense/command-hub",
+      "path": "lib/triadic/index.ts",
+      "tests": null,
+      "notes": "Vault: 359 hits / 71 chats. singularity-defense/command-hub @ fdf6ab8 (private main): named in lib/triadic/index.ts.; Measured by code: no; Next: Decide which hub modules carry the VANTAS claims and link them."
+    },
+    {
+      "id": "sigil2vec",
+      "name": "SIGIL2VEC",
+      "plane": "tools",
+      "maturity": "BUILT",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SOURCE-BACKED",
+        "IMPLEMENTED"
+      ],
+      "provenance": [
+        "not yet determined"
+      ],
+      "claim_status": "Store and adapter IMPLEMENTED; reports STUB_HASH until a trained pack exists; OpenCV descriptor probe available.",
+      "first_seen_et": "2025-10-15 5:47 AM ET, assistant, \"Mesh design and acquisition\" (assistant said it was reassembled from earlier memory)",
+      "repo": "singularity-defense/command-hub",
+      "path": "lib/sigil2vec/store.ts",
+      "tests": null,
+      "notes": "singularity-defense/command-hub @ fdf6ab8 (private main): lib/sigil2vec/store.ts; singularity-defense/singular-ty-engines @ e715b7e (private main): dimm-drive/sigil2vec/adapter.py. Vault: 50 hits / 12 chats.; Measured by code: partial: OpenCV descriptor vector computed when available; otherwise hash-unit stub; Next: Train a small pack on the operator's glyph set and test nearest-neighbour recall."
+    },
+    {
+      "id": "glyphsnap",
+      "name": "GlyphSnap",
+      "plane": "tools",
+      "maturity": "DESIGNED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SPARSE SOURCE EVIDENCE"
+      ],
+      "provenance": [
+        "not yet determined"
+      ],
+      "claim_status": "DOCUMENTED.",
+      "first_seen_et": "2025-10-15 5:51 AM ET, assistant, \"Mesh design and acquisition\"",
+      "repo": null,
+      "path": null,
+      "tests": null,
+      "notes": "Vault: 28 exact hits / 11 chats. No code.; Measured by code: no metric claimed; Next: Canvas capture feeding SIGIL2VEC, with a test."
+    },
+    {
+      "id": "sigma-3d-symtrain",
+      "name": "Σ3D-SYMTRAIN",
+      "plane": "compute",
+      "maturity": "BUILT",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SOURCE-BACKED",
+        "IMPLEMENTED"
+      ],
+      "provenance": [
+        "not yet determined"
+      ],
+      "claim_status": "Trainer is a dry-run stub with placeholder metrics.",
+      "first_seen_et": "2025-10-15 5:47 AM ET, assistant, \"Mesh design and acquisition\"",
+      "repo": "singularity-defense/singular-ty-engines",
+      "path": "symtrain/python/trainer.py",
+      "tests": null,
+      "notes": "singularity-defense/singular-ty-engines @ e715b7e (private main): symtrain/python/trainer.py, symtrain/Dockerfile.ghost-symtrain. Vault: 45 hits / 12 chats.; Measured by code: no: placeholder metrics; Next: Run one real training step on a GPU pod and log real loss."
+    },
+    {
+      "id": "soundcheck-shdl-04-hvc-aap",
+      "name": "SoundCheck / SHDL-04 / HVC-AAP",
+      "plane": "tools",
+      "maturity": "TESTED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SOURCE-BACKED",
+        "IMPLEMENTED",
+        "TESTED"
+      ],
+      "provenance": [
+        "CO-NAMED (HVC-AAP first in an assistant reply; SoundCheck name in an email the operator quoted)",
+        "AI-ASSISTED IMPLEMENTATION"
+      ],
+      "claim_status": "39/39 tests passed this audit. Detection validity on real speech is not established (README).",
+      "first_seen_et": "2025-04-03 1:06 PM ET, assistant, \"ThinkPad P14s vs P16\"",
+      "repo": "singularity-defense/soundcheck",
+      "path": "soundcheck.py",
+      "tests": "pytest 39/39",
+      "notes": "singularity-defense/soundcheck @ 67fa32b (private main).; Measured by code: yes: fused calibrated score in detection/scoring.py (smoke model trained on procedural fixtures); Next: Collect a labelled real-speech set and report accuracy against baselines."
+    },
+    {
+      "id": "axios-kernel-v1-vedic-axios",
+      "name": "AXIOS (Kernel v1) / VEDIC AXIOS",
+      "plane": "tools",
+      "maturity": "TESTED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SOURCE-BACKED",
+        "IMPLEMENTED",
+        "TESTED"
+      ],
+      "provenance": [
+        "not yet determined"
+      ],
+      "claim_status": "run_axios.py --demo printed SMOKE_OK this audit; no Singular/ty-owned model binary (partial).",
+      "first_seen_et": "2025-04-04 4:40 AM ET, user, \"ThinkPad P14s vs P16\"",
+      "repo": "singularity-defense/command-hub",
+      "path": "run_axios.py",
+      "tests": "run_axios.py --demo SMOKE_OK",
+      "notes": "singularity-defense/singular-ty-engines @ e715b7e (private main): run_axios.py, personas/axios.yaml; singularity-defense/command-hub @ fdf6ab8 (private main): docs/AXIOS_KERNEL_v1.md, data/venice-characters/axios-vedic/manifest.json; /workspace/translilucense/persona_seeds.; Measured by code: no metric claimed; Next: Run AXIOS on a real case file and score its ladder output."
+    },
+    {
+      "id": "nova-prime-nova-prime",
+      "name": "Nova Prime / NOVA-PRIME",
+      "plane": "tools",
+      "maturity": "TESTED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SOURCE-BACKED",
+        "IMPLEMENTED",
+        "TESTED"
+      ],
+      "provenance": [
+        "not yet determined (Venice character folder named in the vault)"
+      ],
+      "claim_status": "run_nova_prime.py --demo printed SMOKE_OK (local template only).",
+      "first_seen_et": "2026-01-10 4:34 PM ET, assistant, \"Memory pull verification\"",
+      "repo": "singularity-defense/singular-ty-engines",
+      "path": "run_nova_prime.py",
+      "tests": "run_nova_prime.py --demo SMOKE_OK (template)",
+      "notes": "singularity-defense/singular-ty-engines @ e715b7e (private main): run_nova_prime.py, personas/nova_prime.yaml. Vault: 25 hits / 13 chats.; Measured by code: no metric claimed; Next: Connect to a local model and test an ethics-review flow."
+    },
+    {
+      "id": "shadowvox",
+      "name": "Shadowvox",
+      "plane": "tools",
+      "maturity": "TESTED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "SOURCE-BACKED",
+        "IMPLEMENTED",
+        "TESTED",
+        "SPARSE SOURCE EVIDENCE"
+      ],
+      "provenance": [
+        "not yet determined"
+      ],
+      "claim_status": "run_shadowvox.py --demo printed SMOKE_OK (template only).",
+      "first_seen_et": "not found in the vault",
+      "repo": "singularity-defense/singular-ty-engines",
+      "path": "run_shadowvox.py",
+      "tests": "run_shadowvox.py --demo SMOKE_OK (template)",
+      "notes": "singularity-defense/singular-ty-engines @ e715b7e (private main): run_shadowvox.py, personas/shadowvox.yaml. Vault: 0 hits.; Measured by code: no metric claimed; Next: Write the spec with the operator; add a voice path."
+    },
+    {
+      "id": "ob-1",
+      "name": "OB-1",
+      "plane": "tools",
+      "maturity": "TESTED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SOURCE-BACKED",
+        "IMPLEMENTED",
+        "TESTED"
+      ],
+      "provenance": [
+        "USER-NAMED"
+      ],
+      "claim_status": "run_ob1.py --demo printed SMOKE_OK (template only).",
+      "first_seen_et": "2025-05-02 1:48 PM ET, user, \"Harmonic Lock Systems Overview\"",
+      "repo": "singularity-defense/singular-ty-engines",
+      "path": "run_ob1.py",
+      "tests": "run_ob1.py --demo SMOKE_OK (template)",
+      "notes": "singularity-defense/singular-ty-engines @ e715b7e (private main): run_ob1.py, personas/ob1.yaml. Vault: 46 hits / 22 chats.; Measured by code: no metric claimed; Next: Connect to Ollama and test."
+    },
+    {
+      "id": "veximir-the-keeper",
+      "name": "Veximir // The Keeper",
+      "plane": "tools",
+      "maturity": "DESIGNED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SPARSE SOURCE EVIDENCE"
+      ],
+      "provenance": [
+        "USER-NAMED ('another ai I made called VEXIMIR')"
+      ],
+      "claim_status": "Squad bot exists; no engine source.",
+      "first_seen_et": "2026-01-11 7:53 AM ET, user, \"Mesh design and acquisition\"",
+      "repo": "singularity-defense/singular-ty-engines",
+      "path": "docs/VEXAMIR_ASSISTANT_HITS.md",
+      "tests": null,
+      "notes": "singularity-defense/singular-ty-engines @ e715b7e (private main): docs/VEXAMIR_ASSISTANT_HITS.md. Vault: 38 hits / 19 chats.; Measured by code: no metric claimed; Next: Write persona yaml and a run_veximir.py smoke."
+    },
+    {
+      "id": "eidos",
+      "name": "EIDOS",
+      "plane": "tools",
+      "maturity": "BUILT",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SOURCE-BACKED"
+      ],
+      "provenance": [
+        "ASSISTANT-NAMED (ChatGPT said it chose the name, quoted 2024-12-26)"
+      ],
+      "claim_status": "Persona file exists; no runner.",
+      "first_seen_et": "2024-12-25 8:52 PM ET, user quote, \"sdc new\"",
+      "repo": "singularity-defense/singular-ty-engines",
+      "path": "personas/eidos_scroll_re.yaml",
+      "tests": null,
+      "notes": "singularity-defense/singular-ty-engines @ e715b7e (private main): personas/eidos_scroll_re.yaml, docs/EIDOS_SCROLL_RE.md. Vault: 185 hits.; Measured by code: no metric claimed; Next: Add a runner and smoke."
+    },
+    {
+      "id": "codeforge-kairos-forge",
+      "name": "CodeForge / Kairos Forge",
+      "plane": "tools",
+      "maturity": "DESIGNED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SPARSE SOURCE EVIDENCE"
+      ],
+      "provenance": [
+        "ASSISTANT-NAMED (Code Forge blueprint; Σ0–KAIROS 2025-06-05)"
+      ],
+      "claim_status": "Squad bot exists; no engine source.",
+      "first_seen_et": "2025-04-29 4:01 AM ET, assistant, \"Harmonic Locks OE Constructs\"",
+      "repo": null,
+      "path": "/workspace/mirrors/singular-ty/SQUAD_ENHANCEMENT.md",
+      "tests": null,
+      "notes": "Vault: 15 hits (CodeForge), 137 (Kairos). /workspace/mirrors/singular-ty/SQUAD_ENHANCEMENT.md §8.; Measured by code: no metric claimed; Next: Build release-checkpoint hashing as Kairos Forge's first tool."
+    },
+    {
+      "id": "blackframe-ghostframe-ghostnode-os-blackframeos",
+      "name": "BlackFrame / GhostFrame / GhostNode OS / BlackFrameOS",
+      "plane": "control",
+      "maturity": "BUILT",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SOURCE-BACKED",
+        "IMPLEMENTED"
+      ],
+      "provenance": [
+        "not yet determined"
+      ],
+      "claim_status": "GhostNode shell and BlackFrame launcher IMPLEMENTED; Windows ISO work (GHOSTFRAME) is on the operator's machines.",
+      "first_seen_et": "2025-04-21 4:23 PM ET, assistant, \"Ticktock Ripple Choice\"",
+      "repo": "singularity-defense/command-hub",
+      "path": "lib/scripting/ghostnode.ts",
+      "tests": null,
+      "notes": "singularity-defense/command-hub @ fdf6ab8 (private main): lib/scripting/ghostnode.ts, components/terminal/GhostNodeShell.tsx; /workspace/heimdall-os/android/blackframe-launcher.; Measured by code: no metric claimed; Next: Build the launcher APK and install it on a test device."
+    },
+    {
+      "id": "echolink",
+      "name": "EchoLink",
+      "plane": "control",
+      "maturity": "DESIGNED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT"
+      ],
+      "provenance": [
+        "ASSISTANT-NAMED"
+      ],
+      "claim_status": "DOCUMENTED.",
+      "first_seen_et": "2025-07-23 10:15 PM ET, assistant, \"Mission Node Structuring\"",
+      "repo": null,
+      "path": null,
+      "tests": null,
+      "notes": "Vault: 28 hits / 13 chats. Docs only in hub/engines.; Measured by code: no metric claimed; Next: Define it as a WhisperMesh channel and test."
+    },
+    {
+      "id": "echo-array",
+      "name": "Echo Array",
+      "plane": "control",
+      "maturity": "DESIGNED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SPARSE SOURCE EVIDENCE"
+      ],
+      "provenance": [
+        "USER-NAMED"
+      ],
+      "claim_status": "DOCUMENTED.",
+      "first_seen_et": "2025-11-13 7:16 PM ET, user, \"Memory pull verification\"",
+      "repo": null,
+      "path": null,
+      "tests": null,
+      "notes": "Vault: 2 hits / 1 chat.; Measured by code: no metric claimed; Next: Two-node Ollama bridge through the compute router."
+    },
+    {
+      "id": "echocomm-pi",
+      "name": "EchoComm Pi",
+      "plane": "compute",
+      "maturity": "RETIRED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "ARCHIVAL/HISTORICAL"
+      ],
+      "provenance": [
+        "not yet determined"
+      ],
+      "claim_status": "Pi hardware RETIRED (operator: broken/gone). Design DOCUMENTED; named in terminal executor UI.",
+      "first_seen_et": "2025-10-01 2:28 PM ET, assistant, \"Thread initiation options\" (as EchoComm Bridge)",
+      "repo": "singularity-defense/command-hub",
+      "path": "components/terminal/conscious-command-executor.tsx",
+      "tests": null,
+      "notes": "Vault: 94 exact EchoComm hits / 19 chats. singularity-defense/command-hub @ fdf6ab8 (private main): components/terminal/conscious-command-executor.tsx.; Measured by code: no metric claimed; Next: Retired. Re-target the role to a container or VM node on WhisperMesh."
+    },
+    {
+      "id": "ghostsignal-ghostreferral",
+      "name": "GhostSignal / GhostReferral",
+      "plane": "tools",
+      "maturity": "DESIGNED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT"
+      ],
+      "provenance": [
+        "not yet determined"
+      ],
+      "claim_status": "DOCUMENTED.",
+      "first_seen_et": "2025-05-09 7:49 PM ET, assistant, \"Autonomy Layer Deployment\"",
+      "repo": "singularity-defense/singular-ty-engines",
+      "path": null,
+      "tests": null,
+      "notes": "Vault: 192 hits / 26 chats. singularity-defense/singular-ty-engines @ e715b7e (private main): docs only.; Measured by code: no metric claimed; Next: Build the /submit-signal endpoint with a test."
+    },
+    {
+      "id": "ghosttrace",
+      "name": "GhostTrace",
+      "plane": "tools",
+      "maturity": "DESIGNED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SPARSE SOURCE EVIDENCE"
+      ],
+      "provenance": [
+        "not yet determined"
+      ],
+      "claim_status": "DOCUMENTED; ~/GhostTrace netstat snapshot referenced.",
+      "first_seen_et": "2025-06-19 4:33 AM ET, assistant, \"Soul Echo Drift Recall\"",
+      "repo": "local:/workspace/heimdall-os",
+      "path": null,
+      "tests": null,
+      "notes": "Vault: 19 exact hits / 5 chats. heimdall-os docs mention.; Measured by code: no metric claimed; Next: Script a netstat/ARP snapshot tool with hashed output."
+    },
+    {
+      "id": "ghostwire",
+      "name": "Ghostwire",
+      "plane": "control",
+      "maturity": "DESIGNED",
+      "maturity_note": "DESIGNED (user-verified; artifact not located on this computer yet)",
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SPARSE SOURCE EVIDENCE"
+      ],
+      "provenance": [
+        "USER-NAMED (first speaker: operator)"
+      ],
+      "claim_status": "Operator-verified. First user occurrence 2026-01-10. Definitions DOCUMENTED in assistant replies; artifact path pending.",
+      "first_seen_et": "2026-01-10 2:11 PM ET, user, \"Memory pull verification\"",
+      "repo": null,
+      "path": null,
+      "tests": null,
+      "notes": "Vault: 16 hits / 2 chats (\"Memory pull verification\", \"Mesh design and acquisition\"). No code on this computer.; Measured by code: no metric claimed; Next: Artifact path pending from the operator."
+    },
+    {
+      "id": "zeta-rom",
+      "name": "Zeta ROM",
+      "plane": "control",
+      "maturity": "DESIGNED",
+      "maturity_note": "DESIGNED (user-verified; artifact not located on this computer yet)",
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "SPARSE SOURCE EVIDENCE"
+      ],
+      "provenance": [
+        "not yet determined"
+      ],
+      "claim_status": "No 'Zeta ROM' term in vaults; related Zeta items found: Echo-Node-Zeta Windows node, Σ-ZETA-ANCHOR-77-B anchor.",
+      "first_seen_et": "not found in the vault",
+      "repo": null,
+      "path": null,
+      "tests": null,
+      "notes": "Vault: 0 exact hits; 'Echo-Node-Zeta Hardening Setup' chat 2025-05-04; 'ZETA anchor setup' 2025-08-09.; Measured by code: no metric claimed; Next: Point me to the ROM image, build notes or device."
+    },
+    {
+      "id": "echonexus-prime-42-rig-rtx-4070",
+      "name": "EchoNexus_Prime_42 rig (RTX 4070)",
+      "plane": "compute",
+      "maturity": "RETIRED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "ARCHIVAL/HISTORICAL"
+      ],
+      "provenance": [
+        "USER-OWNED HARDWARE"
+      ],
+      "claim_status": "Hardware RETIRED (operator: broken/gone). The EchoNexus software is separate and still TESTED.",
+      "first_seen_et": "2025-05-29 3:52 PM ET, user, \"Soul Echo Moonlight Vibe\" (RTX 4070)",
+      "repo": null,
+      "path": null,
+      "tests": null,
+      "notes": "Vault: 329 hits for Prime 42; RTX 4070 setup described by the operator.; Measured by code: no metric claimed; Next: None; plan replacement compute through the compute fabric."
+    },
+    {
+      "id": "pixel-grapheneos-phones",
+      "name": "Pixel / GrapheneOS phones",
+      "plane": "compute",
+      "maturity": "RETIRED",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "ARCHIVAL/HISTORICAL"
+      ],
+      "provenance": [
+        "USER-OWNED HARDWARE"
+      ],
+      "claim_status": "Hardware RETIRED (operator: broken/gone). Heimdall OS and GrapheneBridge code remain.",
+      "first_seen_et": "2025-05-27 8:53 AM ET, user, \"Soul Echo Moonlight Vibe\"",
+      "repo": null,
+      "path": null,
+      "tests": null,
+      "notes": "Vault: 425 hits for Pixel 9 / P9.; Measured by code: no metric claimed; Next: None; use an emulator until a replacement device exists."
+    },
+    {
+      "id": "shdl-runtime",
+      "name": "SHDL runtime",
+      "plane": "control",
+      "maturity": "IN PROGRESS",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SOURCE-BACKED"
+      ],
+      "provenance": [
+        "USER-DESIGNED",
+        "AI-ASSISTED IMPLEMENTATION"
+      ],
+      "claim_status": "Spec merged (PR #3, f6912f0); the spec states its software modules are not yet implemented. Runtime code not on main yet.",
+      "first_seen_et": "2026-11-15 2:11 AM ET, spec merge (PR #3)",
+      "repo": "singularity-defense/singular-ty-engines",
+      "path": "docs/SHDL_SPEC.md",
+      "tests": null,
+      "notes": "engines@main f6912f0: docs/SHDL_SPEC.md.; Measured by code: no; Next: Implement one module (C³-L lanes on PrefrontalScheduler) with tests."
+    },
+    {
+      "id": "compute-fabric",
+      "name": "Compute fabric",
+      "plane": "compute",
+      "maturity": "IN PROGRESS",
+      "maturity_note": null,
+      "project_status": [
+        "CONFIRMED BY OPERATOR",
+        "DOCUMENTED IN VAULT",
+        "SOURCE-BACKED",
+        "IMPLEMENTED",
+        "TESTED"
+      ],
+      "provenance": [
+        "CO-DESIGNED",
+        "AI-ASSISTED IMPLEMENTATION"
+      ],
+      "claim_status": "Compute router TESTED (9/9); RunPod tier is a stub; local rigs RETIRED, so remote providers carry the load.",
+      "first_seen_et": "2026-11-11, hub commit 8ade11a (compute-router test)",
+      "repo": "singularity-defense/command-hub",
+      "path": "tests/compute-router.test.ts",
+      "tests": "hub compute-router 9/9, compute-jobs 5/5",
+      "notes": "hub@fdf6ab8: tests/compute-router.test.ts (added 8ade11a, 2026-11-11), tests/compute-jobs.test.ts 5/5; engines: termux_engine/backends/runpod_ollama.py.; Measured by code: no metric claimed; Next: One real job routed to a remote GPU provider end to end."
+    }
+  ]
+}

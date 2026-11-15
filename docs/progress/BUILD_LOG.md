@@ -1,0 +1,113 @@
+# Build log
+
+Append-only progress for the private Command Hub. Do not overwrite earlier entries or work from other branches — add a dated section.
+
+Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+
+---
+
+## 2026-11-15 02:46 America/New_York — spine Heimdall / GhostRelay / WhisperMesh / SignalFrame
+
+Branch: `feature/spine-heimdall-relay` (private `singularity-defense/command-hub`, PR #3). Off current private main after compute-fabric merge (PR #2, `d611b1a`).
+
+### Shipped on this branch
+
+- **Heimdall health** (`lib/heimdall-health`, `GET/POST /api/heimdall/health`): real probes of hub-process, Ollama, SignalFrame bus, compute fabric, Ghostlight Vault. Heartbeat TTL; stale services are `offline`, not invented online. Restart is recorded only after `commanderApproved: true` and is **not executed** (`approved_not_executed`, `executed: false`). No auto-kill.
+- **GhostRelay** (`lib/ghostrelay`, `GET/POST /api/ghostrelay`): local Ollama probed live. Remote adapters report `not_configured` until env is set. Route classes from the AI role map: PRIVATE, FAST, DEEP, VISION, GPU HEAVY. PRIVATE-tagged context never leaves local, even if `privacy=remote-ok`. Real HTTP complete-path for Groq, Anthropic, OpenRouter, OpenAI, and OpenAI-compatible — only when a key is set; no simulated completions.
+- **WhisperMesh compute events**: normalized route/job/node/artifact events on the existing system bus; artifacts by hash only.
+- **SignalFrame compute/job Frame**: template `compute-job` and live panel `/signalframe/compute` showing route, model, node, transport, provenance from `/api/sigpod`.
+- **SigPodModule**: now reads `/api/sigpod`. `lib/runpod/synthetic-mesh-node.ts` kept and labeled as a quarantined stub; no mock "MESH ACTIVE".
+
+Mutating routes use `requireHubAuth` as-is (`requireInSecureMode: true`). `lib/security/api-auth.ts` was not edited. This branch does not touch AutonomyGovernor, selfHealing, Replay, sigma-lane, lanes.ts, handshake, safe_link, or registry.
+
+### Real vs designed
+
+See also `docs/progress/TEST_MATRIX.md`.
+
+| Surface | Status | Notes |
+| --- | --- | --- |
+| Heimdall probes + heartbeat | TESTED | Live on this box for Ollama / hub process; Vault probe is real HTTP to the configured URL (may be unreachable here). |
+| Heimdall process restart / full watchdog | DESIGNED | Approved restarts are recorded, not executed. No supervisor, no SIGKILL. |
+| GhostRelay local route + class policy | TESTED | Unit tests with injected probes; live Ollama exists on this box (`qwen2.5:0.5b`, `nomic-embed-text`). |
+| GhostRelay paid HTTP (Groq, Anthropic, OpenRouter, OpenAI) | BUILT, gate TESTED | Real request shape; live paid calls not run here (no keys). |
+| RunPod GPU inference | DESIGNED / client BUILT | `not_configured` on this box (no `RUNPOD_ENDPOINT`). Single-account only. |
+| VISION with LLaVA / MiniCPM-V | DESIGNED, policy TESTED | Those models are not installed on this box's Ollama. Tests inject tags. |
+| GPU HEAVY on a real GPU node | DESIGNED, policy TESTED | This host has no `nvidia-smi`. Tests assert we do not invent a GPU. |
+| NEX persona / control layer | DESIGNED | Role map: "NEX thinks and interacts." Not implemented in this slice. |
+| Canonical WhisperMesh.ts recovery | DESIGNED | Quarantined BROKEN file left in place. This slice uses the existing team-bus. |
+| SignalFrame revealing tools beyond the compute/job Frame | DESIGNED | |
+
+### What was untestable here, why, and what testing requires
+
+1. **Live Groq / Anthropic / OpenRouter / OpenAI completions** — provider API keys are not set on this box (and must not be pasted into chat). The `complete` path was tested with an injected `postJson` hook (URL, policy gate, no key leakage) and the `not_configured` path with env unset. To VALIDATED: set the named env key in the operator vault, call `POST /api/ghostrelay` action `complete` with `privacy=remote-ok` and an explicit model, and confirm a measured HTTP response. PRIVATE-tagged payloads must still be refused.
+2. **Live RunPod (DEEP / GPU HEAVY)** — no `RUNPOD_ENDPOINT` on this box. To VALIDATED: configure a single operator-owned endpoint, then route a non-PRIVATE `remote-ok` job and inspect the real response. Multi-account chaining is intentionally not implemented.
+3. **VISION models** — this box's Ollama does not have LLaVA or MiniCPM-V installed. To VALIDATED: install one on a reachable local runtime (or a configured RunPod) and probe `/api/tags` so the model is `present` / `available`.
+4. **Local GPU-heavy path** — no NVIDIA GPU / `nvidia-smi` on this KVM host. To VALIDATED: run the same probes on a machine where `nvidia-smi` lists a device and confirm `capability.gpu.present`.
+5. **Heimdall approved restart execution** — deliberately not executed. To VALIDATED: a Commander-approved control plane that actually restarts a named service, with an audit of the process start, on a host where that is safe.
+6. **NEX** — not built in this slice. To start: a local agent loop that calls Heimdall/GhostRelay with explicit privacy and route class, without claiming models are present that were not probed.
+
+---
+
+## 2026-11-15 02:50 America/New_York — tonight's merged work (summary) + progress-tracking docs
+
+Branch: `docs/progress-tracking` (private `singularity-defense/command-hub`), rebased on main `6a65ebf`. Docs only — no code changed. Times below are merge times converted from GitHub UTC to ET.
+
+| When (ET) | Repo | PR / commit | What landed | Tests at merge |
+| --- | --- | --- | --- | --- |
+| 2026-11-15 00:10 | command-hub | PR #1 `fdf6ab8` — Brain Hemisphere runtime | `/brain`, `/api/brain/runtime`, TypeScript port of the Kotlin Left/Right hemisphere runtime with learning loop (+2459/−2, 20 files) | `tests/brain-hemisphere.test.ts` 13/13, `tests/brain-hemisphere-parity.test.ts` 7/7; Kotlin `ty.brain.LearningTest` 8/8 in singular-ty-engines |
+| 2026-11-15 02:06 | ghostlight-vault | new private repo, head `74eb91c` | Ghostlight Vault MCP + REST server imported from the Command Hub module, Gemini Takeout importer, tunnel client, e2e test, docs, Apache-2.0 + NOTICE | `tests/run_all.sh` (smoke + e2e) passed |
+| 2026-11-15 02:11 | singular-ty-engines | PR #3 `f6912f0` — SHDL spec | `docs/SHDL_SPEC.md` technical architecture reconstruction (+1484, 1 file) | Docs only |
+| 2026-11-15 02:32 | command-hub | PR #2 `d611b1a` — compute fabric | Local-first node / model / artifact registries, job policy, SigPod console (+3436, 26 files) | `tests/compute-fabric-*.test.ts` 38/38 |
+| 2026-11-15 02:48 | command-hub | PR #3 `6a65ebf` — spine Heimdall / GhostRelay / WhisperMesh | See the 02:46 entry above | See TEST_MATRIX |
+| 2026-11-15 ~02:40 | (workspace) | Provenance + maturity audit and project registry | 65 systems; registry JSON + schema + validator (`VALID`). Copied here under `docs/progress/registry/` | `validate_registry.py` → VALID |
+
+### Added in this branch
+
+- `docs/progress/README.md` — how progress is tracked, maturity ladder, the operator's no-fake rule.
+- `docs/progress/MOCK_INVENTORY.md` — 146 fake/mock/demo/random/hardcoded-metric code paths across the four private repos; 41 user-reachable and unlabeled.
+- `docs/progress/AI_ROLE_MAP.md` — GPT role map (2026-11-15), design intent, tagged with registry maturity.
+- `docs/progress/registry/` — `project_registry.json`, `project_registry.schema.json`, `validate_registry.py`.
+- Appended the cross-repo test run below to `TEST_MATRIX.md`.
+
+---
+
+## 2026-11-15 02:50 America/New_York — SHDL runtime phases 1-4 + blue-team fixes F1-F10
+
+Branch: `feature/shdl-runtime` (private `singularity-defense/command-hub`). Merged current private main (`6a65ebf`, after PR #2 and PR #3) in. Engines fix F8 is a separate PR: `singularity-defense/singular-ty-engines#4` (`d719a96`).
+
+### Shipped on this branch
+
+- **Blue-team fixes first, each with a test that failed before the fix** (`/workspace/reviews/shdl_blue_team_review.md`):
+  F1 `e81b9cc` AutonomyGovernor deterministic, deny-by-default, Commander token · F2 `5c13faf` self-healing Governor ignores client `approved:true` · F3 `472a8f4` replay before heal, server-side heal gate bound to the patch hash · F4 `dbe00f3` `/api/sigma-lane` auth + memory provenance · F5 `c02ae07` setLane keeps drift · F6 `8f140e5` (+`b0b56b7`) handshake auth, script SHA-256 pin, env allowlist, single flight · F7 `2852e8d` `requireHubAuth` fails closed (`HUB_OPEN_LAB=1` opt-in, never for secure-mode surfaces) · F9 `3703f4b` marketplace install/enable gated on a verified registry · F10 `fc31d3b` deterministic drift analysis. Base: `d8221c0` HMAC Commander token (`COMMANDER_TOKEN_SECRET`).
+- **SHDL** (`lib/shdl/**`, `/api/shdl/*`, `/shdl`): C³-L lanes + measured embedding drift + re-centering; ΣC²-L allow/deny/require-approval with a hash-bound single-use approval queue; HAM-6 from six real hub signals; FDCE detect → isolate → reload anchors → recheck → release/hold; C³-L λ-tier optical ingest (schema + payload hash). All brain asks go through the existing brain-hemisphere runtime singleton. Spec → code map: `docs/SHDL_RUNTIME.md`.
+
+### Behavior changes operators will notice
+
+- A hub with no `HUB_API_TOKEN` now **denies** API calls (was: allow). Set the token, or `HUB_OPEN_LAB=1` for a local lab (ignored when `SECURE_MODE` is on and for secure-mode surfaces).
+- `/api/engines/heimdall/handshake` needs the hub token and refuses to spawn until `HEIMDALL_HANDSHAKE_SHA256` pins `run_heimdall.py`.
+- Self-healing heal needs a passed replay of the same patch and a Commander token (`POST /api/commander/token`, needs `COMMANDER_TOKEN_SECRET`).
+- Marketplace install/enable refuses while the bundled registry signature is invalid (it currently is — see below).
+
+### Real vs designed
+
+| Surface | Status | Notes |
+| --- | --- | --- |
+| C³-L lanes / drift / recenter | TESTED | Live on this box with `nomic-embed-text`: spread 0.23, in-lane 0.27, off-lane 0.53/0.54 → detected. |
+| ΣC²-L + approval queue | TESTED | Deterministic rules R1-R8; no randomness. |
+| HAM-6 | TESTED | Live dev-server run: 5 of 6 axes measured after 3 asks (G needs a calibrated lane). |
+| FDCE | TESTED | State machine + incidents; corrective context returned, not injected into the model prompt. |
+| `/api/shdl/*` | TESTED | Route tests + live dev-server smoke (401 without token; 3 live asks answered by `qwen2.5:0.5b` TOKEN_FALLBACK). |
+| `/shdl` page | BUILT | Type-checked; served 200 on the dev server; no browser E2E. |
+| λ-tier optical ingest | BUILT, TESTED with FIXTURES only | Source `not_measured`; fixtures labeled `FIXTURE`; live engine rejects `fixture:true`. |
+| λ-tier hardware, Photon-Qudit, RFTL, harmonic encryption, WhisperMesh transport | DESIGNED | |
+| Bundled registry signature | BROKEN (pre-existing) | Gate is TESTED; re-sign pending the operator key. |
+
+### What was untestable here, why, and what testing requires
+
+1. **Optical drift from a real sensor** — no Phase 9 breadboard. Needs lasers/LEDs, interferometer, PD1/PD2 via ADS1115, AS7341 or C12880MA spectrometer, Teensy, and `controller_outline.py` (never run) posting a non-fixture message to `POST /api/shdl/optical`. The controller must not emit integral floats (`532.0`) under the Python-style hash, or should switch to the compact canonical form.
+2. **Cloud model mode (`BRAIN_MODEL_MODE=cloud`)** — no provider keys on this box. Needs a key in the operator vault and a live `/api/shdl/ask` to confirm ΣC²-L `model.cloud` gating and HAM-6 R.
+3. **Registry re-sign (F9 completion)** — needs the operator private key at `local-data/registry-signing-key.pem` and `node scripts/sign-registry.mjs`; then `tests/registry-index.test.ts` turns green and installs unblock.
+4. **F6 production pin** — needs the operator to set `HEIMDALL_HANDSHAKE_SHA256` to the reviewed `run_heimdall.py` hash on the deploy host and run a real handshake.
+5. **/shdl in a browser** — needs a Playwright/browser pass against a running hub with a token.
+6. **Cross-process safe-link replay (F8)** — the nonce cache is per process; needs a persistent nonce store to test CLI-to-CLI replay.
+7. **Answer quality** — SHDL measures integrity signals, not correctness. In the live run the 0.5B model described `nmap -sV` wrongly (it is service/version detection), and that answer was learned into the pool. A correctness check is not built.

@@ -126,3 +126,8 @@ Compute fabric / SigPod (lib/compute-fabric, app/sigpod, app/api/sigpod):
   single-account HTTP adapter for a user-supplied RunPod or OpenAI-compatible
   endpoint. Optional local runtimes: Ollama (https://ollama.com, MIT),
   LM Studio, llama.cpp, vLLM — only when the operator runs them.
+
+Heimdall health, GhostRelay, WhisperMesh compute events, and the SignalFrame
+compute/job Frame (lib/heimdall-health, lib/ghostrelay, lib/signalframe/compute-events.ts,
+lib/signalframe/compute-job-frame.ts, app/signalframe/compute) were designed by
+Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.

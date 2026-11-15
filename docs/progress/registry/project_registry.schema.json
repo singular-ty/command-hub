@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Singular/ty project registry",
+  "type": "object",
+  "required": ["registry_version", "generated_et", "owner", "systems"],
+  "properties": {
+    "registry_version": {"type": "string"},
+    "generated_et": {"type": "string"},
+    "owner": {"type": "string"},
+    "source_audit": {"type": "string"},
+    "systems": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "plane", "maturity", "project_status", "provenance", "claim_status", "first_seen_et", "repo", "path", "tests", "notes"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+          "name": {"type": "string", "minLength": 1},
+          "plane": {"enum": ["control", "compute", "memory", "tools", "experimental"]},
+          "maturity": {"enum": ["DESIGNED", "BUILT", "TESTED", "VALIDATED", "IN PROGRESS", "RETIRED"]},
+          "maturity_note": {"type": ["string", "null"]},
+          "project_status": {"type": "array", "minItems": 1, "items": {"enum": ["CONFIRMED BY OPERATOR", "DOCUMENTED IN VAULT", "SOURCE-BACKED", "IMPLEMENTED", "TESTED", "DEPLOYED", "ARCHIVAL/HISTORICAL", "SPARSE SOURCE EVIDENCE"]}, "contains": {"const": "CONFIRMED BY OPERATOR"}},
+          "provenance": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "claim_status": {"type": "string"},
+          "first_seen_et": {"type": "string"},
+          "repo": {"type": ["string", "null"]},
+          "path": {"type": ["string", "null"]},
+          "tests": {"type": ["string", "null"]},
+          "notes": {"type": "string"}
+        }
+      }
+    }
+  }
+}

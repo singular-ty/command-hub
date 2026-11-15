@@ -12,6 +12,8 @@ import {
   Code,
   Target,
   Network,
+  Cpu,
+  Server,
   AlertTriangle,
   Key,
   Filter,
@@ -32,6 +34,8 @@ const iconMap = {
   Code,
   Target,
   Network,
+  Cpu,
+  Server,
   AlertTriangle,
   Key,
 }

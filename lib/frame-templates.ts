@@ -281,6 +281,51 @@ Preferred seat: local Twin-RAG (falls back to Axios / Ghostlight; Ollama when on
       { command: "security", description: "Defensive security notes", example: "security app/api/s3v3n-panel" },
     ],
   },
+
+  {
+    id: "compute-job",
+    name: "Compute / Job",
+    description: "Measured compute-fabric Frame: route, model, node, transport, and provenance",
+    category: "operations",
+    icon: "Cpu",
+    theme: "info",
+    defaultSeat: "ollama",
+    initialMessages: [
+      {
+        id: "compute-job-init-1",
+        content: `# COMPUTE / JOB FRAME
+
+This Frame displays **measured** compute-fabric state only.
+
+Fields (filled from GET /api/sigpod when a route or job exists):
+- **route** — request id, outcome, privacy, reason
+- **model** — chosen model, or empty if none was selected
+- **node** — chosen node id and reachability
+- **transport** — runtime (ollama, runpod, …) actually chosen
+- **provenance** — source node, route id, artifact id + sha256 (no payload)
+
+Open the live panel at \`/signalframe/compute\`. An empty frame means no route or job has been recorded yet — it is not a live mesh and does not invent a running job.
+
+Privacy default is local-only. Remote providers require an explicit remote-ok job and a configured adapter.
+
+lattice_sync: false · HOLD_VYRNA_UNSYNC`,
+        sender: "ai",
+        timestamp: new Date(),
+        type: "text",
+        metadata: { tokens: 90, processingTime: 0 },
+      },
+    ],
+    defaultSettings: {
+      inputMode: "filtered",
+      size: { width: 640, height: 560 },
+      features: ["route", "provenance", "export"],
+    },
+    commands: [
+      { command: "status", description: "Show the latest measured route and job", example: "status" },
+      { command: "route", description: "Describe the last route decision", example: "route" },
+      { command: "provenance", description: "Show artifact id and sha256 for the last job", example: "provenance" },
+    ],
+  },
 ]
 
 export function getTemplateById(id: string): FrameTemplate | undefined {
