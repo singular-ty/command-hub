@@ -30,8 +30,13 @@ else
   echo "e2e: using HUB_API_TOKEN from the environment (length ${#HUB_API_TOKEN})."
 fi
 
-DATA_ROOT="${E2E_DATA_DIR:-${ROOT}/test-results/e2e-data}"
-mkdir -p "${DATA_ROOT}/fabric" "${DATA_ROOT}/nex" "${DATA_ROOT}/brain" "${DATA_ROOT}/bus" "${DATA_ROOT}/glyphsnap" "${DATA_ROOT}/screenshots"
+# Keep logs, datasets, Playwright output, and screenshots outside the Next
+# tree. next dev watches the project; writing test-results/e2e-hub.log into
+# the tree caused a compile loop (HMR remounts reset form state and snapshots).
+SCRATCH="${E2E_SCRATCH_DIR:-/tmp/hub-e2e-scratch}"
+mkdir -p "${SCRATCH}"
+DATA_ROOT="${E2E_DATA_DIR:-${SCRATCH}/e2e-data}"
+mkdir -p "${DATA_ROOT}/fabric" "${DATA_ROOT}/nex" "${DATA_ROOT}/brain" "${DATA_ROOT}/bus" "${DATA_ROOT}/glyphsnap"
 export COMPUTE_FABRIC_DATA_DIR="${DATA_ROOT}/fabric"
 export NEX_DATA_DIR="${DATA_ROOT}/nex"
 export BRAIN_DATA_DIR="${DATA_ROOT}/brain"
@@ -39,6 +44,10 @@ export S3V3N_TEAM_BUS_DIR="${DATA_ROOT}/bus"
 export GLYPHSNAP_DATA_DIR="${DATA_ROOT}/glyphsnap"
 rm -rf "${GLYPHSNAP_DATA_DIR}"
 mkdir -p "${GLYPHSNAP_DATA_DIR}"
+export E2E_SCREENSHOT_DIR="${E2E_SCREENSHOT_DIR:-${SCRATCH}/screenshots}"
+export E2E_PLAYWRIGHT_OUTPUT="${E2E_PLAYWRIGHT_OUTPUT:-${SCRATCH}/playwright-output}"
+export E2E_PLAYWRIGHT_REPORT="${E2E_PLAYWRIGHT_REPORT:-${SCRATCH}/playwright-report}"
+mkdir -p "${E2E_SCREENSHOT_DIR}" "${E2E_PLAYWRIGHT_OUTPUT}" "${E2E_PLAYWRIGHT_REPORT}"
 # Isolated identify/train engines — never the operator capture dataset.
 export SYMTRAIN_ENGINES_DIR="${SYMTRAIN_ENGINES_DIR:-/workspace/symtrain-real}"
 export SYMTRAIN_PYTHON="${SYMTRAIN_PYTHON:-/workspace/symtrain-venv/bin/python}"
@@ -53,8 +62,7 @@ if curl -sf --max-time 1 "${E2E_BASE_URL}/api/sigpod" >/dev/null 2>&1; then
   exit 1
 fi
 
-LOG="${ROOT}/test-results/e2e-hub.log"
-mkdir -p "${ROOT}/test-results"
+LOG="${E2E_HUB_LOG:-${SCRATCH}/e2e-hub.log}"
 HUB_PID=""
 cleanup() {
   if [[ -n "${HUB_PID}" ]]; then
@@ -96,4 +104,4 @@ for path in /sigpod /signalframe/compute /nex /brain /shdl /glyphsnap /api/sigpo
 done
 
 npx playwright test "$@"
-echo "e2e: finished. Screenshots under test-results/screenshots/ (gitignored)."
+echo "e2e: finished. Screenshots under ${E2E_SCREENSHOT_DIR} (not in the repo tree)."

@@ -45,8 +45,11 @@ export async function fillReactInput(locator: import("@playwright/test").Locator
     const node = el as HTMLInputElement | HTMLTextAreaElement
     const proto = node instanceof HTMLTextAreaElement ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype
     const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set
+    const last = node.value
     setter?.call(node, v)
-    node.dispatchEvent(new Event("input", { bubbles: true }))
+    const tracker = (node as unknown as { _valueTracker?: { setValue: (s: string) => void } })._valueTracker
+    tracker?.setValue(last)
+    node.dispatchEvent(new InputEvent("input", { bubbles: true, cancelable: true, inputType: "insertFromPaste", data: v }))
     node.dispatchEvent(new Event("change", { bubbles: true }))
   }, value)
   await expect(locator).toHaveValue(value)
@@ -71,7 +74,7 @@ export async function fillHubToken(page: Page, opts: { placeholder?: string; wai
 }
 
 export async function saveScreenshot(page: Page, name: string): Promise<string> {
-  const dir = path.join(process.cwd(), "test-results", "screenshots")
+  const dir = process.env.E2E_SCREENSHOT_DIR?.trim() || path.join(process.cwd(), "test-results", "screenshots")
   fs.mkdirSync(dir, { recursive: true })
   const file = path.join(dir, `${name}.png`)
   await page.screenshot({ path: file, fullPage: true })
