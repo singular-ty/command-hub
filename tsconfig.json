@@ -40,8 +40,7 @@
       "legacy/quarantine",
       "evidence-root",
       ".local",
-      "agent_logic_loop.ts",
-      "components/CommandHub/TechPanelHover.tsx",
+            "components/CommandHub/TechPanelHover.tsx",
       "components/CommandHub/VoiceAlertTest.tsx",
       "components/CommandHub/modules/NmapVault.tsx",
       "components/resonance/field-visualizer.tsx",
@@ -62,8 +61,7 @@
       "lib/security/cors-manager.ts",
       "lib/shodan/drift-detection.ts",
       "lib/supabase/database.ts",
-      "runtime/ghostlight_bridge.ts",
-      "lib/live",
+            "lib/live",
       "playwright.config.ts",
       "tests/e2e"
   ]
