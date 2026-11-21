@@ -109,6 +109,24 @@
       "homepage": "https://example.com/acme-recon",
       "license": "Apache-2.0",
       "category": "sample"
+    },
+    {
+      "id": "db-search",
+      "name": "DB Search Suite",
+      "version": "1.0.0",
+      "description": "JSONPath/jq-style search over uploaded JSON plus a read-only SQL console (Postgres/Supabase/SQLite). Shared /api/db-search/query for terminals, WhisperMesh, and SignalFrame. Honest 'no DB configured' when nothing is set — never canned results.",
+      "route": "/intelligence/db-search",
+      "nav": { "label": "DB Search", "group": "intel", "order": 14, "badge": "new" },
+      "permissions": ["ui", "read", "ops"],
+      "entry": null,
+      "enabled": true,
+      "kind": "route",
+      "lattice_sync": false,
+      "sdkVersion": "1.0.0",
+      "publisher": "Singular/ty Defense Solutions, LLC",
+      "homepage": "https://github.com/singularity-defense/command-hub",
+      "license": "Apache-2.0",
+      "category": "intel"
     }
   ]
 }

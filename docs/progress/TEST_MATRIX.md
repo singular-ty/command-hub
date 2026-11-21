@@ -237,3 +237,13 @@ Unit tests run with `vitest` on this box. "Guard" = `tests/no-fake-values.test.t
 | 2026-11-21 11:58 | Full suite (stacked on launch-config) | `vitest run` with SYMTRAIN_PYTHON | 771 passed, 2 failed (`panel-seats`, `shdl-integration` live-Ollama timeouts under load), 4 skipped; those two alone 17/17 | — | — |
 | 2026-11-21 11:58 | Typecheck / build | `tsc --noEmit`, `next build` | 0 errors / pass | — | — |
 | 2026-11-21 12:06 | `/api/sigil2vec` POST | no token / open lab → 403; wrong → 401; correct token add+clear | `tests/sigil2vec-route-auth.test.ts` 3/3 | TESTED | — |
+
+## DB Search Suite — 2026-11-21 12:30 America/New_York (`feature/db-search-suite`)
+
+| Date (America/New_York) | Surface | Case | Result | Real vs designed | Further validation needs |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-21 12:30 | `lib/db-search/jsonpath` | path/filter/slice/descent/text/limit | `tests/db-search-jsonpath.test.ts` | TESTED | — |
+| 2026-11-21 12:30 | SQL guard + sqlite runner | allow/block verbs; real SELECT on node:sqlite fixture; no_db_configured | `tests/db-search-sql.test.ts` | TESTED | Live Postgres with operator URL |
+| 2026-11-21 12:30 | `/api/db-search/*` | auth fail-closed; upload+query+delete; sql no_db_configured + real sqlite; mutating blocked | `tests/db-search-route.test.ts` | TESTED | — |
+| 2026-11-21 12:30 | `/intelligence/db-search` e2e | token gate, JSON upload+JSONPath, honest SQL state | `tests/e2e/db-search.spec.ts` | TESTED (when e2e hub up) | Operator Postgres URL |
+| 2026-11-21 12:30 | Marketplace registry | `db-search` entry, re-signed | `node scripts/verify-registry.mjs` VERIFIED | TESTED | — |

@@ -79,6 +79,12 @@ export const HANDSFREE_COMMANDS: HandsFreeCommand[] = [
     label: "Command Hub",
   },
   {
+    id: "db-search",
+    phrases: ["open db search", "go to db search", "open database search", "open json search", "open sql console"],
+    href: "/intelligence/db-search",
+    label: "DB Search Suite",
+  },
+  {
     id: "handsfree",
     phrases: ["open handsfree", "open hands free", "go to handsfree"],
     href: "/handsfree",
