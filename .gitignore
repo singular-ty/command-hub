@@ -65,3 +65,7 @@ modules/ghostlight-vault/index/
 
 # Operation Tumbleweed structured entity dataset (text-free, built from vault; see docs/TUMBLEWEED_DOSSIER.md)
 !/data/tumbleweed/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
