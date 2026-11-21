@@ -21,6 +21,8 @@ interface GlyphData {
   securityRisk: "none" | "low" | "medium" | "high"
 }
 
+// Catalog data. powerLevel and resonanceHz are DESIGN CONSTANTS (claim status: HYPOTHESIS),
+// chosen for the glyph system — they are not measurements.
 const glyphDatabase: GlyphData[] = [
   // Sacred Geometry
   {
@@ -397,17 +399,12 @@ export default function SacredHallPage() {
     return matchesSearch && matchesCategory
   })
 
-  // Simulate field resonance changes
+  // resonanceHz / powerLevel in glyphDatabase are DESIGN CONSTANTS (claim status:
+  // HYPOTHESIS) — nothing measures them. The "field resonance" shown is the selected
+  // glyph's design frequency (432 Hz default), not a random walk or a measurement.
   useEffect(() => {
-    const interval = setInterval(() => {
-      setFieldResonance((prev) => {
-        const variation = (Math.random() - 0.5) * 10
-        return Math.max(400, Math.min(500, prev + variation))
-      })
-    }, 2000)
-
-    return () => clearInterval(interval)
-  }, [])
+    setFieldResonance(selectedGlyph ? selectedGlyph.resonanceHz : 432)
+  }, [selectedGlyph])
 
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text)
@@ -474,7 +471,7 @@ export default function SacredHallPage() {
                   {glyphDatabase.length} GLYPHS
                 </Badge>
                 <Badge variant="outline" className="border-blue-500/50 text-blue-400">
-                  RESONANCE: {fieldResonance.toFixed(0)}Hz
+                  RESONANCE: {fieldResonance.toFixed(0)}Hz · DESIGN
                 </Badge>
               </div>
             }
@@ -501,7 +498,7 @@ export default function SacredHallPage() {
                 <div className="text-2xl font-bold text-yellow-400 font-mono">
                   {Math.round(glyphDatabase.reduce((sum, g) => sum + g.powerLevel, 0) / glyphDatabase.length)}
                 </div>
-                <div className="text-xs text-gray-400 uppercase tracking-wider">Avg Power</div>
+                <div className="text-xs text-gray-400 uppercase tracking-wider">Avg Power (design)</div>
               </div>
             </div>
           </TechPanel>
@@ -603,7 +600,7 @@ export default function SacredHallPage() {
                       </div>
 
                       <div>
-                        <div className="text-sm text-gray-400 font-mono mb-1">POWER LEVEL</div>
+                        <div className="text-sm text-gray-400 font-mono mb-1">POWER LEVEL · DESIGN CONSTANT</div>
                         <div
                           className={cn("text-lg font-bold font-mono", getPowerLevelColor(selectedGlyph.powerLevel))}
                         >
@@ -628,7 +625,7 @@ export default function SacredHallPage() {
                       </div>
 
                       <div>
-                        <div className="text-sm text-gray-400 font-mono mb-1">RESONANCE FREQUENCY</div>
+                        <div className="text-sm text-gray-400 font-mono mb-1">RESONANCE FREQUENCY · DESIGN CONSTANT (HYPOTHESIS)</div>
                         <div className="text-lg font-bold text-blue-400 font-mono">{selectedGlyph.resonanceHz} Hz</div>
                       </div>
 
@@ -695,26 +692,28 @@ export default function SacredHallPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="text-center">
                 <div className="text-3xl font-bold text-purple-400 font-mono mb-2">{fieldResonance.toFixed(1)} Hz</div>
-                <div className="text-sm text-gray-400 uppercase tracking-wider">Current Resonance</div>
+                <div className="text-sm text-gray-400 uppercase tracking-wider">Design Frequency (selected glyph · not measured)</div>
                 <div className="mt-3 h-2 bg-gray-800 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-purple-500 to-blue-500 animate-pulse"
-                    style={{ width: `${(fieldResonance / 500) * 100}%` }}
+                    className="h-full bg-gradient-to-r from-purple-500 to-blue-500"
+                    style={{ width: `${Math.min(100, (fieldResonance / 1000) * 100)}%` }}
                   />
                 </div>
               </div>
 
               <div className="text-center">
-                <div className="text-3xl font-bold text-blue-400 font-mono mb-2">STABLE</div>
-                <div className="text-sm text-gray-400 uppercase tracking-wider">Field Status</div>
+                <div className="text-3xl font-bold text-gray-400 font-mono mb-2">NOT MEASURED</div>
+                <div className="text-sm text-gray-400 uppercase tracking-wider">Field Status (no field instrument wired)</div>
                 <div className="mt-3 flex justify-center">
                   <div className="w-4 h-4 bg-blue-400 rounded-full animate-pulse" />
                 </div>
               </div>
 
               <div className="text-center">
-                <div className="text-3xl font-bold text-green-400 font-mono mb-2">SECURE</div>
-                <div className="text-sm text-gray-400 uppercase tracking-wider">Glyph Safety</div>
+                <div className="text-3xl font-bold text-green-400 font-mono mb-2">
+                  {selectedGlyph ? selectedGlyph.securityRisk.toUpperCase() : "—"}
+                </div>
+                <div className="text-sm text-gray-400 uppercase tracking-wider">Glyph Security Risk (selected · catalog rating)</div>
                 <div className="mt-3 flex justify-center">
                   <Shield size={20} className="text-green-400" />
                 </div>

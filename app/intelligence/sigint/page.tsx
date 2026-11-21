@@ -21,60 +21,68 @@ interface SignalLog {
 export default function SigintPage() {
   const [protocolFilter, setProtocolFilter] = useState("ALL")
   const [signalDriftMode, setSignalDriftMode] = useState(false)
-  const [signalLogs, setSignalLogs] = useState<SignalLog[]>([
-    {
-      id: "1",
-      timestamp: "14:32:15",
-      frequency: "146.52 MHz",
-      protocol: "FM",
-      strength: 85,
-      content: "Emergency services coordination",
-      repeating: false,
-    },
-    {
-      id: "2",
-      timestamp: "14:32:18",
-      frequency: "462.675 MHz",
-      protocol: "Digital",
-      strength: 45,
-      content: "Encrypted data transmission",
-      repeating: true,
-    },
-  ])
-  const [spectrumData, setSpectrumData] = useState<number[]>(new Array(50).fill(0))
+  // Real RTL-SDR peaks only (GET /api/sigint/spectrum → rtl_power). Empty until a receiver reports.
+  const [signalLogs, setSignalLogs] = useState<SignalLog[]>([])
+  const [spectrumData, setSpectrumData] = useState<Array<number | null>>(new Array(50).fill(null))
+  const [feed, setFeed] = useState<{
+    receiver: "rtl-sdr" | "none" | "loading" | "error"
+    detail: string
+    needed: string | null
+    range: { startHz: number; endHz: number } | null
+    floorDb: number | null
+    generatedAt: string | null
+  }>({ receiver: "loading", detail: "querying /api/sigint/spectrum", needed: null, range: null, floorDb: null, generatedAt: null })
 
-  // Simulate live signal logs polling every 10s
+  // Poll the real feed every 10 s (one rtl_power sweep per poll when a receiver is attached)
   useEffect(() => {
-    const interval = setInterval(() => {
-      const newLog: SignalLog = {
-        id: Date.now().toString(),
-        timestamp: new Date().toLocaleTimeString(),
-        frequency: `${(Math.random() * 500 + 100).toFixed(2)} MHz`,
-        protocol: ["AM", "FM", "Digital"][Math.floor(Math.random() * 3)],
-        strength: Math.floor(Math.random() * 100),
-        content: [
-          "Voice communication detected",
-          "Data burst transmission",
-          "Repeater identification",
-          "Emergency broadcast",
-          "Encrypted payload",
-        ][Math.floor(Math.random() * 5)],
-        repeating: Math.random() > 0.7,
+    let cancelled = false
+    let prevPeaks: number[] = []
+    const poll = async () => {
+      try {
+        const r = await fetch("/api/sigint/spectrum?start=88M&end=108M&bin=50k&buckets=50", { cache: "no-store" })
+        const body = await r.json().catch(() => ({}))
+        if (cancelled) return
+        if (r.status >= 400) {
+          setFeed((f) => ({ ...f, receiver: "error", detail: body?.error ? `${body.error} (HTTP ${r.status})` : `HTTP ${r.status}` }))
+          return
+        }
+        setFeed({
+          receiver: body.receiver === "rtl-sdr" ? "rtl-sdr" : "none",
+          detail: String(body.detail || ""),
+          needed: body.needed || null,
+          range: body.range ? { startHz: body.range.startHz, endHz: body.range.endHz } : null,
+          floorDb: typeof body.floorDb === "number" ? body.floorDb : null,
+          generatedAt: body.generatedAt || null,
+        })
+        const display: Array<{ hz: number; db: number } | null> = Array.isArray(body.display) ? body.display : []
+        const dbs = display.filter(Boolean).map((b) => (b as { db: number }).db)
+        const lo = dbs.length ? Math.min(...dbs) : 0
+        const hi = dbs.length ? Math.max(...dbs) : 0
+        setSpectrumData(display.map((b) => (b && hi > lo ? ((b.db - lo) / (hi - lo)) * 100 : null)))
+        const peaks: Array<{ hz: number; db: number; overFloorDb: number }> = Array.isArray(body.peaks) ? body.peaks : []
+        const ts = new Date(body.generatedAt || Date.now()).toLocaleTimeString()
+        const binHz = Number(body.range?.binHz) || 50e3
+        const logs = peaks.map((p) => ({
+          id: `${body.generatedAt}-${p.hz}`,
+          timestamp: ts,
+          frequency: `${(p.hz / 1e6).toFixed(3)} MHz`,
+          protocol: "UNCLASSIFIED",
+          strength: p.overFloorDb,
+          content: `Power peak ${p.db.toFixed(1)} dB (${p.overFloorDb} dB over floor) — rtl_power, not demodulated`,
+          repeating: prevPeaks.some((h) => Math.abs(h - p.hz) <= binHz),
+        }))
+        prevPeaks = peaks.map((p) => p.hz)
+        if (logs.length) setSignalLogs((prev) => [...logs, ...prev].slice(0, 50))
+      } catch (e) {
+        if (!cancelled) setFeed((f) => ({ ...f, receiver: "error", detail: e instanceof Error ? e.message : "network error" }))
       }
-
-      setSignalLogs((prev) => [newLog, ...prev.slice(0, 9)])
-    }, 10000)
-
-    return () => clearInterval(interval)
-  }, [])
-
-  // Animate spectrum analyzer
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setSpectrumData((prev) => prev.map(() => Math.random() * 100))
-    }, 200)
-
-    return () => clearInterval(interval)
+    }
+    void poll()
+    const interval = setInterval(poll, 10000)
+    return () => {
+      cancelled = true
+      clearInterval(interval)
+    }
   }, [])
 
   const filteredLogs = signalLogs.filter((log) => protocolFilter === "ALL" || log.protocol === protocolFilter)
@@ -82,7 +90,7 @@ export default function SigintPage() {
   const getSignalStyle = (log: SignalLog) => {
     if (!signalDriftMode) return {}
 
-    if (log.strength < 50) {
+    if (log.strength < 15) {
       return { filter: "blur(1px)", opacity: 0.6 }
     }
 
@@ -118,6 +126,7 @@ export default function SigintPage() {
                     <option value="AM">AM</option>
                     <option value="FM">FM</option>
                     <option value="Digital">Digital</option>
+                    <option value="UNCLASSIFIED">Unclassified (power peaks)</option>
                   </select>
                 </div>
 
@@ -132,32 +141,52 @@ export default function SigintPage() {
               </div>
 
               <Badge variant="outline" className="text-green-400">
-                {filteredLogs.length} Active Signals
+                {filteredLogs.length} Peaks Logged
+              </Badge>
+              <Badge variant="outline" className={feed.receiver === "rtl-sdr" ? "text-green-400" : "text-yellow-400"}>
+                RECEIVER: {feed.receiver.toUpperCase()}
               </Badge>
             </div>
           </TechPanel>
 
           {/* Spectrum Analyzer */}
           <TechPanel title="SPECTRUM ANALYZER" cornerAccent borderAccent>
+            {feed.receiver !== "rtl-sdr" && (
+              <div className="p-3 mb-2 rounded border border-yellow-400/30 text-xs text-yellow-300 space-y-1">
+                <p className="font-mono">
+                  {feed.receiver === "loading" ? "Querying receiver…" : feed.receiver === "error" ? "Spectrum feed error" : "No receiver attached"}
+                </p>
+                <p className="text-gray-400">{feed.detail}</p>
+                {feed.needed && <p className="text-gray-400">Needed: {feed.needed}</p>}
+              </div>
+            )}
             <div className="h-32 flex items-end justify-between gap-1 p-4 bg-black/30 rounded">
               {spectrumData.map((value, index) => (
                 <div
                   key={index}
                   className="bg-gradient-to-t from-green-400 via-yellow-400 to-red-400 w-2 transition-all duration-200"
-                  style={{ height: `${value}%` }}
+                  style={{ height: `${value ?? 0}%` }}
                 />
               ))}
             </div>
             <div className="flex justify-between text-xs text-gray-400 mt-2">
-              <span>100 MHz</span>
-              <span>300 MHz</span>
-              <span>500 MHz</span>
+              <span>{feed.range ? `${(feed.range.startHz / 1e6).toFixed(1)} MHz` : "—"}</span>
+              <span>
+                {feed.floorDb !== null ? `floor ${feed.floorDb} dB` : "relative power (min–max of sweep)"}
+                {feed.generatedAt ? ` · ${new Date(feed.generatedAt).toLocaleTimeString()}` : ""}
+              </span>
+              <span>{feed.range ? `${(feed.range.endHz / 1e6).toFixed(1)} MHz` : "—"}</span>
             </div>
           </TechPanel>
 
           {/* Live Signal Logs */}
           <TechPanel title="LIVE SIGNAL LOGS" cornerAccent borderAccent>
             <div className="space-y-2 max-h-96 overflow-y-auto">
+              {filteredLogs.length === 0 && (
+                <p className="text-sm text-gray-400 font-mono">
+                  No signals logged. Entries appear only when a real rtl_power sweep finds a peak ≥10 dB over the noise floor.
+                </p>
+              )}
               {filteredLogs.map((log) => (
                 <div
                   key={log.id}
@@ -183,14 +212,14 @@ export default function SigintPage() {
                         <Activity size={12} />
                         <span
                           className={`text-xs ${
-                            log.strength > 70
+                            log.strength > 30
                               ? "text-green-400"
-                              : log.strength > 40
+                              : log.strength > 15
                                 ? "text-yellow-400"
                                 : "text-red-400"
                           }`}
                         >
-                          {log.strength}%
+                          +{log.strength} dB
                         </span>
                       </div>
                     </div>

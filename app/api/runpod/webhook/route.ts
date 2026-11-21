@@ -1,42 +1,40 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { syntheticMeshNode } from "@/lib/runpod/synthetic-mesh-node"
+import { recordWebhook, webhookSummary, type WebhookType } from "@/lib/runpod/webhook-log"
+
+/**
+ * RunPod webhook receiver. Records what RunPod actually POSTs (in memory, this process)
+ * and reports exactly that. It does not run inference, sync, or claim a live mesh —
+ * live SigPod / compute status is GET /api/sigpod. The old synthetic-mesh-node stub is
+ * no longer used here.
+ */
+const TYPES = new Set<WebhookType>(["heartbeat", "model_response", "sync_complete"])
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json()
-    const { workerId, type, data } = body
-
-    switch (type) {
-      case "heartbeat":
-        await syntheticMeshNode.processHeartbeat(workerId, data)
-        return NextResponse.json({ success: true, message: "Heartbeat processed" })
-
-      case "model_response":
-        // Handle model inference response
-        console.log(`⟐ MODEL RESPONSE: ${workerId} ⟐`, data)
-        return NextResponse.json({ success: true, message: "Model response processed" })
-
-      case "sync_complete":
-        // Handle sync completion notification
-        console.log(`⟐ SYNC COMPLETE: ${workerId} ⟐`, data)
-        return NextResponse.json({ success: true, message: "Sync completion processed" })
-
-      default:
-        console.warn(`Unknown webhook type: ${type}`)
-        return NextResponse.json({ success: false, error: "Unknown webhook type" }, { status: 400 })
+    const body = (await request.json()) as { workerId?: unknown; type?: unknown; data?: unknown }
+    const type = String(body.type || "") as WebhookType
+    if (!TYPES.has(type)) {
+      return NextResponse.json({ success: false, error: "Unknown webhook type" }, { status: 400 })
     }
-  } catch (error) {
-    console.error("Webhook processing error:", error)
-    return NextResponse.json({ success: false, error: "Webhook processing failed" }, { status: 500 })
+    const receipt = recordWebhook(String(body.workerId || ""), type, body.data)
+    return NextResponse.json({ success: true, recorded: receipt, note: "Recorded only; no processing beyond the receipt log." })
+  } catch {
+    return NextResponse.json({ success: false, error: "Invalid JSON body" }, { status: 400 })
   }
 }
 
 export async function GET() {
-  // Health check endpoint
+  const s = webhookSummary()
   return NextResponse.json({
-    status: "active",
+    status: "receiving",
     timestamp: new Date().toISOString(),
-    workers: syntheticMeshNode.getWorkers().length,
-    message: "⟐ SYNTHETIC MESH WEBHOOK ACTIVE ⟐",
+    receipts: s.receipts,
+    workersSeen: s.workersSeen,
+    recent: s.recent,
+    message:
+      s.receipts === 0
+        ? "No RunPod webhooks received by this hub process yet."
+        : `${s.receipts} webhook(s) received by this hub process (in memory).`,
+    liveStatus: "/api/sigpod",
   })
 }

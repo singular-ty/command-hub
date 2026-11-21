@@ -23,75 +23,31 @@ export function LeakMonitor() {
   const [hasScanned, setHasScanned] = useState(false)
   const [breaches, setBreaches] = useState<BreachData[]>([])
 
-  const mockBreaches: Record<string, BreachData[]> = {
-    "example.com": [
-      {
-        id: "1",
-        service: "ExampleCloud",
-        breachDate: "2022-06-15",
-        leakedData: ["Email addresses", "Passwords (hashed)", "Names"],
-        affectedAccounts: 8500000,
-        verified: true,
-      },
-      {
-        id: "2",
-        service: "ExampleShop",
-        breachDate: "2021-11-03",
-        leakedData: ["Email addresses", "Phone numbers", "Purchase history"],
-        affectedAccounts: 3200000,
-        verified: true,
-      },
-    ],
-    "acme.org": [
-      {
-        id: "3",
-        service: "AcmeForums",
-        breachDate: "2023-02-28",
-        leakedData: ["Email addresses", "Usernames", "IP addresses"],
-        affectedAccounts: 1200000,
-        verified: true,
-      },
-    ],
-    "john.doe@gmail.com": [
-      {
-        id: "4",
-        service: "SocialConnect",
-        breachDate: "2020-08-12",
-        leakedData: ["Email addresses", "Passwords (plaintext)", "Personal information"],
-        affectedAccounts: 12500000,
-        verified: true,
-      },
-      {
-        id: "5",
-        service: "GamePortal",
-        breachDate: "2022-12-05",
-        leakedData: ["Email addresses", "Usernames", "Gaming statistics"],
-        affectedAccounts: 4800000,
-        verified: false,
-      },
-      {
-        id: "6",
-        service: "FitnessTracker",
-        breachDate: "2023-01-17",
-        leakedData: ["Email addresses", "Health data", "Location history"],
-        affectedAccounts: 2300000,
-        verified: true,
-      },
-    ],
-  }
+  const [notes, setNotes] = useState<string[]>([])
+  const [error, setError] = useState<string | null>(null)
 
-  const handleScan = () => {
+  // Real lookup: GET /api/live/leaks (lib/live/leaks.ts — HIBP catalog, plus per-account when a key is configured)
+  const handleScan = async () => {
     if (!query.trim()) return
-
     setIsScanning(true)
-
-    // Simulate API call delay
-    setTimeout(() => {
-      const foundBreaches = mockBreaches[query.toLowerCase()] || []
-      setBreaches(foundBreaches)
+    setError(null)
+    try {
+      const r = await fetch(`/api/live/leaks?q=${encodeURIComponent(query.trim())}`, { cache: "no-store" })
+      const body = await r.json().catch(() => ({}))
+      if (r.status >= 400 || body.ok === false) {
+        setBreaches([])
+        setNotes([])
+        setError(body.error || `HTTP ${r.status}`)
+      } else {
+        setBreaches(Array.isArray(body.breaches) ? body.breaches : [])
+        setNotes(Array.isArray(body.notes) ? body.notes : [])
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "network error")
+    } finally {
       setHasScanned(true)
       setIsScanning(false)
-    }, 1500)
+    }
   }
 
   const formatNumber = (num: number) => {
@@ -104,6 +60,14 @@ export function LeakMonitor() {
         <CardTitle className="text-xl font-bold">Data Breach Monitor</CardTitle>
       </CardHeader>
       <CardContent>
+        {error && <div className="mb-3 text-sm text-red-600">Lookup failed: {error}</div>}
+        {notes.length > 0 && (
+          <ul className="mb-3 text-xs text-gray-500 list-disc pl-4">
+            {notes.map((n, i) => (
+              <li key={i}>{n}</li>
+            ))}
+          </ul>
+        )}
         <div className="flex space-x-2 mb-4">
           <Input
             placeholder="Enter email address or domain"
@@ -172,8 +136,9 @@ export function LeakMonitor() {
                 <Shield className="h-12 w-12 text-green-500 mb-2" />
                 <h3 className="text-lg font-medium text-green-700">No breaches found</h3>
                 <p className="text-sm text-gray-500 max-w-md mt-1">
-                  Good news! We couldn't find any data breaches associated with {query}. Continue monitoring regularly
-                  for best security practices.
+                  {error
+                    ? "The lookup did not complete, so this is not a clean result."
+                    : `The live sources returned no breach records for ${query}. See the notes above for what each source covers.`}
                 </p>
               </div>
             )}
@@ -181,7 +146,7 @@ export function LeakMonitor() {
         )}
       </CardContent>
       <CardFooter className="pt-0 text-xs text-gray-500">
-        Data sources: HaveIBeenPwned, BreachDirectory, DeHashed
+        Data source: GET /api/live/leaks (Have I Been Pwned catalog, XposedOrNot for emails; HIBP per-account only with a hub HIBP key)
       </CardFooter>
     </Card>
   )

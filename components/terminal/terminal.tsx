@@ -255,7 +255,7 @@ export function Terminal({
                 RECORDING
               </Badge>
             )}
-            <Badge variant="outline">COHERENCE: 100%</Badge>
+            <Badge variant="outline" title="No coherence instrument is wired; this value is not computed.">COHERENCE: NOT MEASURED</Badge>
           </div>
         ) : undefined
       }

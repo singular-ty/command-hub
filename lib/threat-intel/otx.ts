@@ -1,3 +1,4 @@
+import { SOURCE_WEIGHTS, SOURCE_WEIGHT_BASIS } from "./source-weights"
 interface OTXResponse {
   pulse_info: {
     count: number
@@ -46,6 +47,8 @@ export interface OTXResult {
     created: string
   }>
   confidence: number
+  /** What `confidence` means — see lib/threat-intel/source-weights.ts */
+  confidence_basis?: string
 }
 
 export async function analyzeWithOTX(target: string): Promise<OTXResult | null> {
@@ -107,7 +110,8 @@ export async function analyzeWithOTX(target: string): Promise<OTXResult | null> 
           tags: pulse.tags,
           created: pulse.created,
         })) || [],
-      confidence: 0.85,
+      confidence: SOURCE_WEIGHTS.otx,
+      confidence_basis: SOURCE_WEIGHT_BASIS,
     }
   } catch (error) {
     console.error("OTX analysis failed:", error)

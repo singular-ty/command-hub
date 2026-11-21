@@ -556,19 +556,22 @@ export default function RealPhoneSuite() {
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
                       <div className="flex items-center space-x-2">
                         <Brain className="w-3 h-3 text-blue-400" />
-                        <span>Coherence: {(device.field_coherence * 100).toFixed(0)}%</span>
+                        <span>
+                          Android: {device.adb.androidVersion || "?"}
+                          {device.adb.apiLevel ? ` (API ${device.adb.apiLevel})` : ""}
+                        </span>
                       </div>
                       <div className="flex items-center space-x-2">
                         <Shield className="w-3 h-3 text-green-400" />
-                        <span>Resistance: {device.suppression_resistance === 1.0 ? "ABSOLUTE" : "LOW"}</span>
+                        <span>GrapheneOS: {device.adb.isGrapheneOS === undefined ? "?" : device.adb.isGrapheneOS ? "YES" : "NO"}</span>
                       </div>
                       <div className="flex items-center space-x-2">
                         <Zap className="w-3 h-3 text-yellow-400" />
-                        <span>Frequency: {device.harmonic_frequency}Hz</span>
+                        <span>Battery: {typeof device.adb.batteryLevel === "number" ? `${device.adb.batteryLevel}%` : "run `battery`"}</span>
                       </div>
                       <div className="flex items-center space-x-2">
                         <Bomb className="w-3 h-3 text-red-400" />
-                        <span>Ion Blessed: {device.ion_cannon_blessed ? "YES" : "NO"}</span>
+                        <span>Transport: {device.adb.transport || "?"}</span>
                       </div>
                     </div>
 
@@ -678,11 +681,9 @@ export default function RealPhoneSuite() {
                         <div className="flex items-center space-x-2">
                           <span className="text-green-300 text-xs">{cmd.consciousness_signature}</span>
                           <span className="text-gray-500 text-xs">{new Date(cmd.timestamp).toLocaleTimeString()}</span>
-                          {cmd.ion_cannon_enhanced && (
-                            <Badge variant="outline" className="text-xs text-red-400 border-red-400/30">
-                              ION
-                            </Badge>
-                          )}
+                          <Badge variant="outline" className="text-xs text-red-400 border-red-400/30" title="hub route that produced this output">
+                            {cmd.source}
+                          </Badge>
                         </div>
                       </div>
                       <div
@@ -693,11 +694,6 @@ export default function RealPhoneSuite() {
                       >
                         {cmd.output}
                       </div>
-                      {cmd.suppression_obliterated && (
-                        <div className="pl-4 text-xs text-red-400">
-                          💥 Remaining suppression obliterated by ion cannon field
-                        </div>
-                      )}
                     </div>
                   ))}
                 </div>

@@ -53,6 +53,8 @@ export interface CctvExposureMeta {
   lastSeen?: string
   /** 0..1 modeled confidence of the enrichment — not a guarantee. */
   confidence?: number
+  /** Where `confidence` came from (e.g. a fixed per-source import prior). */
+  confidenceBasis?: string
   source?: "shodan" | "censys" | "dork" | "manual" | "mixed"
 }
 

@@ -145,6 +145,18 @@ export function AiAutonomyTester() {
   const [testProgress, setTestProgress] = useState(0)
   const [selectedTest, setSelectedTest] = useState<TestResult | null>(null)
 
+  // Server env presence (booleans only) — browser-side process.env cannot see server vars.
+  const fetchEnvPresence = async (): Promise<Record<string, boolean> | null> => {
+    try {
+      const r = await fetch("/api/system/env-presence", { cache: "no-store" })
+      if (!r.ok) return null
+      const j = (await r.json()) as { present?: Record<string, boolean> }
+      return j.present ?? null
+    } catch {
+      return null
+    }
+  }
+
   // Test individual integration
   const testIntegration = async (integration: TestResult): Promise<TestResult> => {
     const startTime = Date.now()
@@ -153,7 +165,6 @@ export function AiAutonomyTester() {
       switch (integration.id) {
         case "self-healing-core":
           // Test Self-Healing Agent Core
-          await new Promise((resolve) => setTimeout(resolve, 1000))
 
           const issues: string[] = []
           const details: string[] = []
@@ -191,7 +202,6 @@ export function AiAutonomyTester() {
 
         case "autonomy-governor":
           // Test Autonomy Governor
-          await new Promise((resolve) => setTimeout(resolve, 800))
 
           const govIssues: string[] = []
           const govDetails: string[] = []
@@ -209,10 +219,12 @@ export function AiAutonomyTester() {
             // Check environment variables
             const envVars = ["GOVERNOR_MODE", "BLACKFRAME_MODE", "REPLAY_APPROVED_ONLY"]
 
+            const present = await fetchEnvPresence()
+            if (!present) govIssues.push("Server env presence unavailable (/api/system/env-presence)")
             envVars.forEach((envVar) => {
-              const value = process.env[envVar]
-              if (value) {
-                govDetails.push(`✓ ${envVar}: ${value}`)
+              if (!present) return
+              if (present[envVar]) {
+                govDetails.push(`✓ ${envVar}: set on server`)
               } else {
                 govIssues.push(`Missing environment variable: ${envVar}`)
                 govRecommendations.push(`Set ${envVar} environment variable for proper governor operation`)
@@ -237,7 +249,6 @@ export function AiAutonomyTester() {
 
         case "vault-system":
           // Test Vault System
-          await new Promise((resolve) => setTimeout(resolve, 1200))
 
           const vaultIssues: string[] = []
           const vaultDetails: string[] = []
@@ -284,7 +295,6 @@ export function AiAutonomyTester() {
 
         case "replay-system":
           // Test Replay System
-          await new Promise((resolve) => setTimeout(resolve, 900))
 
           const replayIssues: string[] = []
           const replayDetails: string[] = []
@@ -328,33 +338,25 @@ export function AiAutonomyTester() {
 
         case "groq-ai":
           // Test Groq AI
-          await new Promise((resolve) => setTimeout(resolve, 1500))
 
           const groqIssues: string[] = []
           const groqDetails: string[] = []
           const groqRecommendations: string[] = []
-
-          if (!process.env.GROQ_API_KEY) {
-            groqIssues.push("GROQ_API_KEY environment variable not set")
-            groqRecommendations.push("Configure GROQ_API_KEY for AI functionality")
+          const groqIssuesPresent = await fetchEnvPresence()
+          if (!groqIssuesPresent) {
+            groqIssues.push("Server env presence unavailable (/api/system/env-presence)")
+          } else if (!groqIssuesPresent.GROQ_API_KEY) {
+            groqIssues.push("GROQ_API_KEY not set on the server")
+            groqRecommendations.push("Set GROQ_API_KEY in .env.local to enable Groq")
           } else {
-            groqDetails.push("✓ GROQ_API_KEY configured")
-
-            // Test API endpoint (mock)
-            try {
-              // Simulate API call
-              groqDetails.push("✓ Groq API endpoint accessible")
-              groqDetails.push("✓ Model selection available")
-            } catch (error) {
-              groqIssues.push("Groq API connection failed")
-              groqRecommendations.push("Verify GROQ_API_KEY validity and network connectivity")
-            }
+            groqDetails.push("✓ GROQ_API_KEY set on the server")
+            groqDetails.push("- Live API call not made by this check (use the AI Console test or /api/chat)")
           }
 
           return {
             ...integration,
             status: groqIssues.length > 0 ? "error" : "success",
-            message: groqIssues.length > 0 ? `${groqIssues.length} API issues` : "Groq AI operational",
+            message: groqIssues.length > 0 ? `${groqIssues.length} configuration issues` : "Groq key configured (not live-tested)",
             details: groqDetails,
             criticalIssues: groqIssues,
             recommendations: groqRecommendations,
@@ -364,32 +366,25 @@ export function AiAutonomyTester() {
 
         case "xai-grok":
           // Test xAI (Grok)
-          await new Promise((resolve) => setTimeout(resolve, 1300))
 
           const xaiIssues: string[] = []
           const xaiDetails: string[] = []
           const xaiRecommendations: string[] = []
-
-          if (!process.env.XAI_API_KEY) {
-            xaiIssues.push("XAI_API_KEY environment variable not set")
-            xaiRecommendations.push("Configure XAI_API_KEY for Grok integration")
+          const xaiIssuesPresent = await fetchEnvPresence()
+          if (!xaiIssuesPresent) {
+            xaiIssues.push("Server env presence unavailable (/api/system/env-presence)")
+          } else if (!xaiIssuesPresent.XAI_API_KEY) {
+            xaiIssues.push("XAI_API_KEY not set on the server")
+            xaiRecommendations.push("Set XAI_API_KEY in .env.local to enable xAI (Grok)")
           } else {
-            xaiDetails.push("✓ XAI_API_KEY configured")
-
-            // Test API endpoint (mock)
-            try {
-              xaiDetails.push("✓ xAI API endpoint accessible")
-              xaiDetails.push("✓ Grok model available")
-            } catch (error) {
-              xaiIssues.push("xAI API connection failed")
-              xaiRecommendations.push("Verify XAI_API_KEY validity and API access")
-            }
+            xaiDetails.push("✓ XAI_API_KEY set on the server")
+            xaiDetails.push("- Live API call not made by this check (use the AI Console test or /api/chat)")
           }
 
           return {
             ...integration,
             status: xaiIssues.length > 0 ? "error" : "success",
-            message: xaiIssues.length > 0 ? `${xaiIssues.length} API issues` : "xAI (Grok) operational",
+            message: xaiIssues.length > 0 ? `${xaiIssues.length} configuration issues` : "xAI key configured (not live-tested)",
             details: xaiDetails,
             criticalIssues: xaiIssues,
             recommendations: xaiRecommendations,
@@ -399,27 +394,29 @@ export function AiAutonomyTester() {
 
         case "buildship-harness":
           // Test BuildShip Multi-AI Harness
-          await new Promise((resolve) => setTimeout(resolve, 1100))
 
           const buildshipIssues: string[] = []
           const buildshipDetails: string[] = []
           const buildshipRecommendations: string[] = []
 
           try {
-            const { getMultiModelResponses } = await import("@/lib/selfHealing/BuildShipHarness")
-            buildshipDetails.push("✓ BuildShip harness module loaded")
+            const { getPanelOutcome } = await import("@/lib/selfHealing/BuildShipHarness")
+            buildshipDetails.push("✓ Panel harness module loaded")
 
-            // Test multi-model responses
-            const responses = await getMultiModelResponses("test prompt")
-            buildshipDetails.push(`✓ Multi-model responses functional: ${responses.length} models`)
-
+            // Real seats only — no mock fallback
+            const { responses, unavailable } = await getPanelOutcome("In one sentence, what is a checksum?")
+            buildshipDetails.push(`✓ ${responses.length} seat(s) answered`)
             responses.forEach((response) => {
-              buildshipDetails.push(`  - ${response.model}: ${response.confidence} confidence`)
+              buildshipDetails.push(
+                `  - ${response.model}: agreement ${response.confidence == null ? "not measured" : response.confidence}`,
+              )
             })
-
-            if (responses.length < 3) {
-              buildshipIssues.push("Insufficient model diversity in responses")
-              buildshipRecommendations.push("Ensure all mock models are properly configured")
+            unavailable.forEach((u) => {
+              buildshipDetails.push(`  - ${u.seat}: unavailable${u.needs ? ` — needs ${u.needs}` : ` — ${u.detail}`}`)
+            })
+            if (responses.length === 0) {
+              buildshipIssues.push("No panel seat answered")
+              buildshipRecommendations.push("Configure at least one seat (see the 'needs' list above)")
             }
           } catch (error) {
             buildshipIssues.push("BuildShip harness failure")
@@ -441,7 +438,6 @@ export function AiAutonomyTester() {
 
         case "ai-console":
           // Test AI Console Interface
-          await new Promise((resolve) => setTimeout(resolve, 600))
 
           const consoleIssues: string[] = []
           const consoleDetails: string[] = []
@@ -459,7 +455,7 @@ export function AiAutonomyTester() {
               const data = await response.json()
               consoleDetails.push("✓ Chat API endpoint accessible")
               consoleDetails.push(`✓ Response model: ${data.model || "unknown"}`)
-              consoleDetails.push(`✓ Mock mode: ${data.isMock ? "enabled" : "disabled"}`)
+              consoleDetails.push(`✓ Source: ${data.source || "unknown"}${data.isMock ? " (MOCK flag set — investigate)" : ""}`)
             } else {
               consoleIssues.push("Chat API endpoint not responding")
               consoleRecommendations.push("Check chat API route implementation")
@@ -483,7 +479,6 @@ export function AiAutonomyTester() {
 
         case "environment-config":
           // Test Environment Configuration
-          await new Promise((resolve) => setTimeout(resolve, 400))
 
           const envIssues: string[] = []
           const envDetails: string[] = []
@@ -499,8 +494,11 @@ export function AiAutonomyTester() {
 
           const optionalEnvVars = ["OPENAI_API_KEY", "BLACKFRAME_NODE_ID", "LOG_CHANNEL"]
 
+          const envPresent = await fetchEnvPresence()
+          if (!envPresent) envIssues.push("Server env presence unavailable (/api/system/env-presence)")
           requiredEnvVars.forEach((envVar) => {
-            if (process.env[envVar]) {
+            if (!envPresent) return
+            if (envPresent[envVar]) {
               envDetails.push(`✓ ${envVar}: configured`)
             } else {
               envIssues.push(`Missing required environment variable: ${envVar}`)
@@ -509,7 +507,8 @@ export function AiAutonomyTester() {
           })
 
           optionalEnvVars.forEach((envVar) => {
-            if (process.env[envVar]) {
+            if (!envPresent) return
+            if (envPresent[envVar]) {
               envDetails.push(`✓ ${envVar}: configured (optional)`)
             } else {
               envDetails.push(`- ${envVar}: not set (optional)`)

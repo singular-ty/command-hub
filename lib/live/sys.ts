@@ -94,6 +94,25 @@ function cpuPercents(): { overall: number; cores: number[] } {
   return { overall, cores }
 }
 
+// Previous aggregate CPU times, kept in-process so successive snapshots can
+// report a real interval utilisation (cpuPercents() is cumulative since boot).
+let lastCpuTimes: { busy: number; total: number } | null = null
+
+function cpuInstantPct(): number | null {
+  let busy = 0
+  let total = 0
+  for (const c of os.cpus()) {
+    const t = c.times
+    const tt = t.user + t.nice + t.sys + t.idle + t.irq
+    total += tt
+    busy += tt - t.idle
+  }
+  const prev = lastCpuTimes
+  lastCpuTimes = { busy, total }
+  if (!prev || total <= prev.total) return null
+  return Number((((busy - prev.busy) / (total - prev.total)) * 100).toFixed(1))
+}
+
 function thermal(): Array<{ zone: string; type: string; celsius: number }> {
   const dir = "/sys/class/thermal"
   const out: Array<{ zone: string; type: string; celsius: number }> = []
@@ -164,6 +183,8 @@ export async function getSystemSnapshot() {
     loadavg: { "1": load[0], "5": load[1], "15": load[2] },
     cpu: {
       overallPct: cpu.overall,
+      /** utilisation since the previous snapshot in this process; null on the first call */
+      instantPct: cpuInstantPct(),
       cores: cpu.cores,
       model: os.cpus()[0]?.model || "unknown",
       count: os.cpus().length,

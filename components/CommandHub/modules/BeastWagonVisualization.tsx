@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useRef, Suspense } from "react"
+import { readingsFromBeastWagon, NO_READINGS } from "@/lib/live/beastwagon-view"
 import { Canvas, useFrame } from "@react-three/fiber"
 import { OrbitControls, Environment, Html, Line, Sphere, Box } from "@react-three/drei"
 import { TechPanel } from "@/components/ui/tech-panel"
@@ -28,13 +29,14 @@ import {
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
+// null = not measured (no vehicle bus / GPSD) — rendered as "—"
 interface TelemetryData {
-  battery: number
-  solar: number
-  power: number
-  temperature: number
-  signalStrength: number
-  location: { lat: number; lng: number; alt: number }
+  battery: number | null
+  solar: number | null
+  power: number | null
+  temperature: number | null
+  signalStrength: number | null
+  location: { lat: number; lng: number; alt: number | null } | null
   sensors: {
     radar: boolean
     camera: boolean
@@ -44,6 +46,8 @@ interface TelemetryData {
   containerStatus: "attached" | "detached" | "deploying"
   powerSource: "solar" | "generator" | "battery" | "hybrid"
 }
+
+const fx = (v: number | null, d: number) => (v === null ? "—" : v.toFixed(d))
 
 interface BeastWagonProps {
   telemetry: TelemetryData
@@ -141,7 +145,7 @@ function BeastWagonModel({ telemetry, containerDeployed }: { telemetry: Telemetr
             [-1.5, 5, 1.4],
             [-1.5, 5, -1.4],
           ]}
-          color={telemetry.power > 50 ? "#00aaff" : "#ff4444"}
+          color={(telemetry.power ?? 0) > 50 ? "#00aaff" : "#ff4444"}
           lineWidth={3}
         />
 
@@ -196,39 +200,39 @@ function TelemetryOverlay({ telemetry }: { telemetry: TelemetryData }) {
         <div className="space-y-1">
           <div className="flex justify-between">
             <span>Battery:</span>
-            <span className={telemetry.battery > 20 ? "text-green-400" : "text-red-400"}>
-              {telemetry.battery.toFixed(1)}%
+            <span className={(telemetry.battery ?? 0) > 20 ? "text-green-400" : "text-red-400"}>
+              {fx(telemetry.battery, 1)}%
             </span>
           </div>
 
           <div className="flex justify-between">
             <span>Solar:</span>
-            <span className="text-yellow-400">{telemetry.solar.toFixed(1)}W</span>
+            <span className="text-yellow-400">{fx(telemetry.solar, 1)}W</span>
           </div>
 
           <div className="flex justify-between">
             <span>Power:</span>
-            <span className="text-blue-400">{telemetry.power.toFixed(1)}W</span>
+            <span className="text-blue-400">{fx(telemetry.power, 1)}W</span>
           </div>
 
           <div className="flex justify-between">
             <span>Temp:</span>
-            <span className={telemetry.temperature > 80 ? "text-red-400" : "text-green-400"}>
-              {telemetry.temperature.toFixed(1)}°C
+            <span className={(telemetry.temperature ?? 0) > 80 ? "text-red-400" : "text-green-400"}>
+              {fx(telemetry.temperature, 1)}°C
             </span>
           </div>
 
           <div className="flex justify-between">
             <span>Signal:</span>
-            <span className={telemetry.signalStrength > 70 ? "text-green-400" : "text-yellow-400"}>
-              {telemetry.signalStrength.toFixed(0)}%
+            <span className={(telemetry.signalStrength ?? 0) > 70 ? "text-green-400" : "text-yellow-400"}>
+              {fx(telemetry.signalStrength, 0)}%
             </span>
           </div>
 
           <div className="border-t border-green-400/30 pt-1 mt-2">
-            <div className="text-xs text-green-300">LAT: {telemetry.location.lat.toFixed(6)}</div>
-            <div className="text-xs text-green-300">LNG: {telemetry.location.lng.toFixed(6)}</div>
-            <div className="text-xs text-green-300">ALT: {telemetry.location.alt.toFixed(1)}m</div>
+            <div className="text-xs text-green-300">LAT: {telemetry.location ? telemetry.location.lat.toFixed(6) : "— (no GPSD fix)"}</div>
+            <div className="text-xs text-green-300">LNG: {telemetry.location ? telemetry.location.lng.toFixed(6) : "—"}</div>
+            <div className="text-xs text-green-300">ALT: {telemetry.location?.alt != null ? telemetry.location.alt.toFixed(1) : "—"}m</div>
           </div>
 
           <div className="border-t border-green-400/30 pt-1 mt-2">
@@ -259,9 +263,11 @@ function SceneEnvironment() {
 
       {/* Pine Trees (simplified) */}
       {Array.from({ length: 20 }, (_, i) => {
-        const x = (Math.random() - 0.5) * 80
-        const z = (Math.random() - 0.5) * 80
-        const height = 8 + Math.random() * 4
+        // deterministic scenery layout (golden-angle spiral) — decoration, not data
+        const r = 12 + (i % 10) * 3.5
+        const x = Math.cos(i * 2.39996) * r
+        const z = Math.sin(i * 2.39996) * r
+        const height = 8 + (i % 5)
 
         return (
           <group key={i} position={[x, height / 2, z]}>
@@ -287,17 +293,18 @@ export default function BeastWagonVisualization() {
   const { pulse, isResonating } = useResonance("beastwagon", "BeastWagon-77 Visualization", 108)
 
   const [telemetry, setTelemetry] = useState<TelemetryData>({
-    battery: 87.5,
-    solar: 245.8,
-    power: 156.2,
-    temperature: 42.3,
-    signalStrength: 89,
-    location: { lat: 45.5231, lng: -122.6765, alt: 152.4 },
+    battery: null,
+    solar: null,
+    power: null,
+    temperature: null,
+    signalStrength: null,
+    location: null,
+    // Model display toggles only (no vehicle link): all start off rather than implying live sensors.
     sensors: {
-      radar: true,
-      camera: true,
+      radar: false,
+      camera: false,
       drone: false,
-      scanner: true,
+      scanner: false,
     },
     containerStatus: "attached",
     powerSource: "hybrid",
@@ -308,47 +315,48 @@ export default function BeastWagonVisualization() {
   const [cameraPosition, setCameraPosition] = useState<[number, number, number]>([15, 8, 15])
   const [showTelemetry, setShowTelemetry] = useState(true)
 
-  // Simulate telemetry updates
+  const [telemetrySource, setTelemetrySource] = useState<string>(NO_READINGS.source)
+
+  // LIVE: poll the real host/GPSD feed (GET /api/live/beastwagon); nothing is simulated
   useEffect(() => {
     if (!isSimulating) return
-
-    const interval = setInterval(() => {
-      setTelemetry((prev) => ({
-        ...prev,
-        battery: Math.max(0, prev.battery - 0.1 + Math.random() * 0.2),
-        solar: Math.max(0, 200 + Math.sin(Date.now() / 10000) * 100 + Math.random() * 50),
-        power: Math.max(0, 150 + Math.random() * 100),
-        temperature: 35 + Math.sin(Date.now() / 20000) * 15 + Math.random() * 5,
-        signalStrength: Math.max(0, Math.min(100, prev.signalStrength + (Math.random() - 0.5) * 10)),
-        location: {
-          lat: prev.location.lat + (Math.random() - 0.5) * 0.0001,
-          lng: prev.location.lng + (Math.random() - 0.5) * 0.0001,
-          alt: prev.location.alt + (Math.random() - 0.5) * 2,
-        },
-      }))
-
+    let cancelled = false
+    const load = async () => {
+      try {
+        const r = await fetch("/api/live/beastwagon", { cache: "no-store" })
+        const body = await r.json().catch(() => ({}))
+        if (cancelled) return
+        const live = readingsFromBeastWagon(body, r.status)
+        setTelemetry((prev) => ({
+          ...prev,
+          battery: live.battery,
+          solar: live.solar,
+          power: live.power,
+          temperature: live.temperature,
+          signalStrength: live.signalStrength,
+          location: live.location,
+        }))
+        setTelemetrySource(live.source)
+      } catch (e) {
+        if (!cancelled) setTelemetrySource(e instanceof Error ? e.message : "network error")
+      }
       pulse({ amplitude: 0.3, hz: 108 })
-    }, 2000)
-
-    return () => clearInterval(interval)
+    }
+    void load()
+    const interval = setInterval(load, 2000)
+    return () => {
+      cancelled = true
+      clearInterval(interval)
+    }
   }, [isSimulating, pulse])
 
+  // 3D model control only: there is no vehicle link, so this changes the scene immediately
+  // instead of pretending a deployment is in progress.
   const toggleContainerDeployment = () => {
-    setContainerDeployed(!containerDeployed)
-    setTelemetry((prev) => ({
-      ...prev,
-      containerStatus: !containerDeployed ? "deploying" : "attached",
-    }))
-
+    const next = !containerDeployed
+    setContainerDeployed(next)
+    setTelemetry((prev) => ({ ...prev, containerStatus: next ? "detached" : "attached" }))
     pulse({ amplitude: 1.0, hz: 432 })
-
-    // Simulate deployment process
-    setTimeout(() => {
-      setTelemetry((prev) => ({
-        ...prev,
-        containerStatus: containerDeployed ? "attached" : "detached",
-      }))
-    }, 3000)
   }
 
   const toggleSensor = (sensor: keyof TelemetryData["sensors"]) => {
@@ -390,13 +398,13 @@ export default function BeastWagonVisualization() {
             <div
               className={cn(
                 "w-3 h-3 rounded-full transition-all duration-200",
-                telemetry.battery > 20 ? "bg-green-400 animate-pulse shadow-glow-sm" : "bg-red-400 animate-pulse",
+                (telemetry.battery ?? 0) > 20 ? "bg-green-400 animate-pulse shadow-glow-sm" : "bg-red-400 animate-pulse",
               )}
             />
             <div>
               <div className="font-mono text-sm">Status: {telemetry.containerStatus.toUpperCase()}</div>
               <div className="text-xs text-dark-600">
-                Power: {telemetry.powerSource.toUpperCase()} • Signal: {telemetry.signalStrength.toFixed(0)}%
+                Power: {telemetry.powerSource.toUpperCase()} • Signal: {fx(telemetry.signalStrength, 0)}%
               </div>
             </div>
           </div>
@@ -412,6 +420,9 @@ export default function BeastWagonVisualization() {
             >
               {isSimulating ? "LIVE" : "STATIC"}
             </Badge>
+            <span className="text-[10px] text-gray-400 font-mono max-w-xs truncate" title={telemetrySource}>
+              {telemetrySource}
+            </span>
             <TechButton
               onClick={() => setIsSimulating(!isSimulating)}
               size="sm"
@@ -477,8 +488,9 @@ export default function BeastWagonVisualization() {
         {/* Control Panel */}
         <div className="space-y-4">
           {/* Container Controls */}
-          <TechPanel title="CONTAINER CONTROL" cornerAccent borderAccent>
+          <TechPanel title="CONTAINER CONTROL (3D MODEL ONLY)" cornerAccent borderAccent>
             <div className="space-y-3">
+              <div className="text-[10px] text-amber-400 font-mono">No vehicle link: these controls change the 3D model only.</div>
               <TechButton
                 onClick={toggleContainerDeployment}
                 className={`w-full font-mono ${
@@ -515,7 +527,7 @@ export default function BeastWagonVisualization() {
           </TechPanel>
 
           {/* Sensor Modules */}
-          <TechPanel title="SENSOR MODULES" cornerAccent borderAccent>
+          <TechPanel title="SENSOR MODULES (3D MODEL ONLY — NOT CONNECTED)" cornerAccent borderAccent>
             <div className="space-y-2">
               {Object.entries(telemetry.sensors).map(([sensor, enabled]) => (
                 <div key={sensor} className="flex items-center justify-between">
@@ -550,8 +562,8 @@ export default function BeastWagonVisualization() {
                   <Battery size={12} />
                   <span className="text-xs">Battery</span>
                 </div>
-                <span className={`text-xs font-mono ${telemetry.battery > 20 ? "text-green-400" : "text-red-400"}`}>
-                  {telemetry.battery.toFixed(1)}%
+                <span className={`text-xs font-mono ${(telemetry.battery ?? 0) > 20 ? "text-green-400" : "text-red-400"}`}>
+                  {fx(telemetry.battery, 1)}%
                 </span>
               </div>
 
@@ -560,7 +572,7 @@ export default function BeastWagonVisualization() {
                   <Sun size={12} />
                   <span className="text-xs">Solar</span>
                 </div>
-                <span className="text-xs font-mono text-yellow-400">{telemetry.solar.toFixed(1)}W</span>
+                <span className="text-xs font-mono text-yellow-400">{fx(telemetry.solar, 1)}W</span>
               </div>
 
               <div className="flex items-center justify-between">
@@ -568,7 +580,7 @@ export default function BeastWagonVisualization() {
                   <Zap size={12} />
                   <span className="text-xs">Power</span>
                 </div>
-                <span className="text-xs font-mono text-blue-400">{telemetry.power.toFixed(1)}W</span>
+                <span className="text-xs font-mono text-blue-400">{fx(telemetry.power, 1)}W</span>
               </div>
 
               <div className="flex items-center justify-between">
@@ -576,8 +588,8 @@ export default function BeastWagonVisualization() {
                   <Thermometer size={12} />
                   <span className="text-xs">Temp</span>
                 </div>
-                <span className={`text-xs font-mono ${telemetry.temperature > 80 ? "text-red-400" : "text-green-400"}`}>
-                  {telemetry.temperature.toFixed(1)}°C
+                <span className={`text-xs font-mono ${(telemetry.temperature ?? 0) > 80 ? "text-red-400" : "text-green-400"}`}>
+                  {fx(telemetry.temperature, 1)}°C
                 </span>
               </div>
 
@@ -587,9 +599,9 @@ export default function BeastWagonVisualization() {
                   <span className="text-xs">Signal</span>
                 </div>
                 <span
-                  className={`text-xs font-mono ${telemetry.signalStrength > 70 ? "text-green-400" : "text-yellow-400"}`}
+                  className={`text-xs font-mono ${(telemetry.signalStrength ?? 0) > 70 ? "text-green-400" : "text-yellow-400"}`}
                 >
-                  {telemetry.signalStrength.toFixed(0)}%
+                  {fx(telemetry.signalStrength, 0)}%
                 </span>
               </div>
             </div>

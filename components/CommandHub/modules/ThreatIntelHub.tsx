@@ -156,13 +156,15 @@ export default function ThreatIntelHub({ className }: ThreatIntelHubProps) {
                 <div>
                   <TypographyMono className="text-sm mb-2">OVERALL REPUTATION</TypographyMono>
                   <div className="flex items-center space-x-3">
-                    <div className="text-3xl font-bold text-dark-800">{results.overall_reputation}</div>
+                    <div className="text-3xl font-bold text-dark-800">{results.overall_reputation ?? "—"}</div>
                     <div className="flex-1">
                       <ProgressBar
-                        value={results.overall_reputation}
+                        value={results.overall_reputation ?? 0}
                         max={100}
                         variant={
-                          results.overall_reputation >= 70
+                          results.overall_reputation === null
+                            ? "warning"
+                            : results.overall_reputation >= 70
                             ? "success"
                             : results.overall_reputation >= 40
                               ? "warning"
@@ -180,7 +182,7 @@ export default function ThreatIntelHub({ className }: ThreatIntelHubProps) {
                       {results.risk_level}
                     </Badge>
                     <TypographyMono className="text-sm text-dark-600">
-                      {Math.round(results.confidence * 100)}% confidence
+                      <span title={results.confidence_basis}>{Math.round(results.confidence * 100)}% source weight</span>
                     </TypographyMono>
                   </div>
                 </div>
@@ -265,7 +267,7 @@ export default function ThreatIntelHub({ className }: ThreatIntelHubProps) {
                         <div className="flex items-center space-x-2">
                           <Badge variant="outline">{source.reputation}/100</Badge>
                           <TypographyMono className="text-xs text-dark-600">
-                            {Math.round(source.confidence * 100)}% confidence
+                            <span title={source.confidence_basis}>{Math.round(source.confidence * 100)}% weight</span>
                           </TypographyMono>
                         </div>
                       </div>
@@ -338,7 +340,7 @@ export default function ThreatIntelHub({ className }: ThreatIntelHubProps) {
                           <Badge variant="outline" className={getRiskColor(analysis.risk_level)}>
                             {analysis.risk_level}
                           </Badge>
-                          <span className="text-sm">{analysis.overall_reputation}/100</span>
+                          <span className="text-sm">{analysis.overall_reputation === null ? "no data" : `${analysis.overall_reputation}/100`}</span>
                         </div>
                         <TypographyMono className="text-xs text-dark-600">
                           {new Date(analysis.analysis_timestamp).toLocaleTimeString()}

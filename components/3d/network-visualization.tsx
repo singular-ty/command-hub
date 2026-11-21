@@ -110,56 +110,45 @@ const Network = () => {
     }>
   >([])
 
-  // Generate safe network data
+  // Real local topology (GET /api/live/topology): this host, default gateway, neighbor table.
+  // Status maps from measured neighbor state; positions are a deterministic ring (layout only).
   useEffect(() => {
-    try {
-      // Generate nodes
-      const generatedNodes = createSafeArray(8)
-        .fill(null)
-        .map((_, i) => {
-          // Create safe random positions
-          const angle = (i / 8) * Math.PI * 2
-          const radius = 5 + Math.random() * 2
-          const x = Math.cos(angle) * radius
-          const z = Math.sin(angle) * radius
-          const y = (Math.random() - 0.5) * 4
-
-          // Determine status
-          const statuses = ["active", "active", "active", "warning", "error", "inactive"] as const
-          const status = statuses[Math.floor(Math.random() * statuses.length)]
-
-          return {
-            id: `node-${i}`,
-            position: [x, y, z] as [number, number, number],
-            status,
-          }
-        })
-
-      // Generate connections (safely)
-      const generatedConnections = []
-      const maxConnections = Math.min(12, generatedNodes.length * 2) // Limit connections
-
-      for (let i = 0; i < maxConnections; i++) {
-        const sourceIndex = Math.floor(Math.random() * generatedNodes.length)
-        let targetIndex
-
-        do {
-          targetIndex = Math.floor(Math.random() * generatedNodes.length)
-        } while (targetIndex === sourceIndex)
-
-        generatedConnections.push({
-          source: generatedNodes[sourceIndex].id,
-          target: generatedNodes[targetIndex].id,
-        })
+    let cancelled = false
+    const load = async () => {
+      try {
+        const r = await fetch("/api/live/topology?type=topology", { cache: "no-store" })
+        const body = await r.json().catch(() => ({}))
+        if (cancelled) return
+        const topoNodes: Array<{ id: string; status: "normal" | "warning" | "critical" }> =
+          r.status < 400 && body.ok && Array.isArray(body.nodes) ? body.nodes : []
+        const topoLinks: Array<{ source: string; target: string }> =
+          r.status < 400 && body.ok && Array.isArray(body.links) ? body.links : []
+        const n = topoNodes.length
+        setNodes(
+          topoNodes.map((t, i) => {
+            const angle = (i / Math.max(1, n)) * Math.PI * 2
+            const radius = i === 0 ? 0 : 6
+            return {
+              id: t.id,
+              position: [Math.cos(angle) * radius, 0, Math.sin(angle) * radius] as [number, number, number],
+              status: t.status === "critical" ? "error" : t.status === "warning" ? "warning" : "active",
+            }
+          }),
+        )
+        setConnections(topoLinks.map((l) => ({ source: l.source, target: l.target })))
+      } catch (error) {
+        console.error("Error loading topology:", error)
+        if (!cancelled) {
+          setNodes([])
+          setConnections([])
+        }
       }
-
-      setNodes(generatedNodes)
-      setConnections(generatedConnections)
-    } catch (error) {
-      console.error("Error generating network:", error)
-      // Fallback to empty arrays
-      setNodes([])
-      setConnections([])
+    }
+    void load()
+    const t = setInterval(load, 10000)
+    return () => {
+      cancelled = true
+      clearInterval(t)
     }
   }, [])
 

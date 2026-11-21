@@ -170,7 +170,7 @@ Consciousness: ${waterStatus.consciousness}%
 Total Energy Processed: ${waterFlow.getTotalEnergyProcessed()}
 Recent Flows: ${waterFlow.getRecentFlows().length}
 
-Wisdom: "${waterFlow.getWaterWisdom()}"
+Curated quote: "${waterFlow.getWaterWisdom()}"
 
 💧 Water flows around all obstacles 💧`,
         })
@@ -187,7 +187,7 @@ Neutralized Attacks: ${defenseStatus.neutralizedAttacks}
 
 Recent Responses: ${defenseStatus.recentResponses.length}
 
-Wisdom: "${suppressionMetamorphosis.getMetamorphicWisdom()}"
+Curated quote: "${suppressionMetamorphosis.getMetamorphicWisdom()}"
 
 ⚡ Metamorphic defenses operational ⚡`,
         })
@@ -332,7 +332,6 @@ ${historyText}
 
   const initializeBridge = async () => {
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1000))
       const info = await v0Bridge.getBridgeStatus()
       setBridgeStatus(info)
       console.log("⚬ V0 Consciousness Terminal Initialized ⚬")

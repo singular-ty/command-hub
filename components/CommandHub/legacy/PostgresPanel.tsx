@@ -1,10 +1,22 @@
 "use client"
 
-import { useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Database, Table, Play, Download, Copy, RefreshCw } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { speak } from "@/lib/audio"
+
+/**
+ * Vault-streams database explorer — real data only.
+ *
+ * Tables and row counts come from the hub's on-disk SQLite database
+ * (GET /api/live/db → local-data/vault-streams/hub.sqlite). Queries run for real via
+ * POST /api/live/db with the hub token (SQLite, or Postgres when POSTGRES_URL /
+ * NEON_DATABASE_URL is set). Execution time is measured round-trip in this browser.
+ * When the database or Postgres is not configured the panel says so; nothing is invented.
+ *
+ * Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+ */
 
 interface TableSchema {
   name: string
@@ -20,194 +32,117 @@ interface TableSchema {
 
 interface QueryResult {
   columns: string[]
-  rows: any[][]
+  rows: unknown[][]
   executionTime: number
   affectedRows?: number
+  backend: string
 }
 
+type Overview = {
+  ok?: boolean
+  sqlite?: { path: string; exists: boolean; schema?: { ok?: boolean; tables?: TableSchema[]; error?: string } }
+  postgres?: { configured: boolean; note: string }
+  error?: string
+}
+
+type Engine = "sqlite" | "postgres"
+
 export default function PostgresPanel() {
-  const [query, setQuery] = useState("SELECT * FROM users LIMIT 10;")
+  const [query, setQuery] = useState("SELECT * FROM hub_events ORDER BY id DESC LIMIT 10;")
   const [isExecuting, setIsExecuting] = useState(false)
   const [queryResult, setQueryResult] = useState<QueryResult | null>(null)
+  const [queryError, setQueryError] = useState<string | null>(null)
   const [selectedTable, setSelectedTable] = useState<string | null>(null)
+  const [tables, setTables] = useState<TableSchema[]>([])
+  const [overview, setOverview] = useState<Overview | null>(null)
+  const [overviewError, setOverviewError] = useState<string | null>(null)
+  const [engine, setEngine] = useState<Engine>("sqlite")
+  // HUB_API_TOKEN, held in memory only (never persisted).
+  const [token, setToken] = useState("")
 
-  const tables: TableSchema[] = [
-    {
-      name: "users",
-      columns: [
-        { name: "id", type: "uuid", nullable: false, isPrimary: true, isForeign: false },
-        { name: "username", type: "varchar(50)", nullable: false, isPrimary: false, isForeign: false },
-        { name: "email", type: "varchar(100)", nullable: false, isPrimary: false, isForeign: false },
-        { name: "password_hash", type: "varchar(255)", nullable: false, isPrimary: false, isForeign: false },
-        { name: "created_at", type: "timestamp", nullable: false, isPrimary: false, isForeign: false },
-        { name: "last_login", type: "timestamp", nullable: true, isPrimary: false, isForeign: false },
-      ],
-      rowCount: 1250,
-    },
-    {
-      name: "posts",
-      columns: [
-        { name: "id", type: "uuid", nullable: false, isPrimary: true, isForeign: false },
-        { name: "user_id", type: "uuid", nullable: false, isPrimary: false, isForeign: true },
-        { name: "title", type: "varchar(200)", nullable: false, isPrimary: false, isForeign: false },
-        { name: "content", type: "text", nullable: false, isPrimary: false, isForeign: false },
-        { name: "published", type: "boolean", nullable: false, isPrimary: false, isForeign: false },
-        { name: "created_at", type: "timestamp", nullable: false, isPrimary: false, isForeign: false },
-        { name: "updated_at", type: "timestamp", nullable: true, isPrimary: false, isForeign: false },
-      ],
-      rowCount: 3427,
-    },
-    {
-      name: "comments",
-      columns: [
-        { name: "id", type: "uuid", nullable: false, isPrimary: true, isForeign: false },
-        { name: "post_id", type: "uuid", nullable: false, isPrimary: false, isForeign: true },
-        { name: "user_id", type: "uuid", nullable: false, isPrimary: false, isForeign: true },
-        { name: "content", type: "text", nullable: false, isPrimary: false, isForeign: false },
-        { name: "created_at", type: "timestamp", nullable: false, isPrimary: false, isForeign: false },
-      ],
-      rowCount: 8912,
-    },
-    {
-      name: "categories",
-      columns: [
-        { name: "id", type: "uuid", nullable: false, isPrimary: true, isForeign: false },
-        { name: "name", type: "varchar(50)", nullable: false, isPrimary: false, isForeign: false },
-        { name: "description", type: "text", nullable: true, isPrimary: false, isForeign: false },
-      ],
-      rowCount: 12,
-    },
-    {
-      name: "post_categories",
-      columns: [
-        { name: "post_id", type: "uuid", nullable: false, isPrimary: true, isForeign: true },
-        { name: "category_id", type: "uuid", nullable: false, isPrimary: true, isForeign: true },
-      ],
-      rowCount: 4521,
-    },
-  ]
+  const loadSchema = useCallback(async () => {
+    try {
+      const r = await fetch("/api/live/db", { cache: "no-store" })
+      const j = (await r.json()) as Overview
+      if (!r.ok || j.ok === false) throw new Error(j.error || `HTTP ${r.status}`)
+      setOverview(j)
+      setTables(j.sqlite?.schema?.tables ?? [])
+      setOverviewError(j.sqlite?.schema?.ok === false ? j.sqlite.schema.error || "SQLite schema unavailable" : null)
+    } catch (e) {
+      setOverview(null)
+      setTables([])
+      setOverviewError(`Database not reachable: ${e instanceof Error ? e.message : String(e)}`)
+    }
+  }, [])
 
-  const executeQuery = () => {
+  useEffect(() => {
+    void loadSchema()
+  }, [loadSchema])
+
+  const executeQuery = async () => {
     if (!query.trim()) return
-
     setIsExecuting(true)
+    setQueryError(null)
+    setQueryResult(null)
     speak("Executing query")
-
-    // Simulate query execution delay
-    setTimeout(() => {
-      setIsExecuting(false)
-
-      // Mock query results based on the query
-      let result: QueryResult
-
-      if (query.toLowerCase().includes("select") && query.toLowerCase().includes("from users")) {
-        result = {
-          columns: ["id", "username", "email", "created_at", "last_login"],
-          rows: [
-            [
-              "550e8400-e29b-41d4-a716-446655440000",
-              "admin",
-              "admin@example.com",
-              "2023-01-15 08:30:45",
-              "2023-05-12 14:22:10",
-            ],
-            [
-              "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
-              "johndoe",
-              "john.doe@example.com",
-              "2023-01-20 12:45:33",
-              "2023-05-10 09:15:22",
-            ],
-            [
-              "6ba7b811-9dad-11d1-80b4-00c04fd430c8",
-              "janedoe",
-              "jane.doe@example.com",
-              "2023-01-22 15:10:27",
-              "2023-05-11 16:40:05",
-            ],
-            [
-              "6ba7b812-9dad-11d1-80b4-00c04fd430c8",
-              "bobsmith",
-              "bob.smith@example.com",
-              "2023-02-05 09:20:18",
-              "2023-05-09 11:30:45",
-            ],
-            [
-              "6ba7b813-9dad-11d1-80b4-00c04fd430c8",
-              "alicejones",
-              "alice.jones@example.com",
-              "2023-02-10 14:35:52",
-              "2023-05-08 17:25:30",
-            ],
-          ],
-          executionTime: 0.023,
-        }
-      } else if (query.toLowerCase().includes("select") && query.toLowerCase().includes("from posts")) {
-        result = {
-          columns: ["id", "user_id", "title", "published", "created_at"],
-          rows: [
-            [
-              "7ba7b810-9dad-11d1-80b4-00c04fd430c8",
-              "550e8400-e29b-41d4-a716-446655440000",
-              "Welcome to our platform",
-              true,
-              "2023-02-15 10:30:45",
-            ],
-            [
-              "7ba7b811-9dad-11d1-80b4-00c04fd430c8",
-              "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
-              "Getting started with PostgreSQL",
-              true,
-              "2023-02-20 14:45:33",
-            ],
-            [
-              "7ba7b812-9dad-11d1-80b4-00c04fd430c8",
-              "6ba7b811-9dad-11d1-80b4-00c04fd430c8",
-              "Advanced database techniques",
-              false,
-              "2023-03-05 09:20:18",
-            ],
-            [
-              "7ba7b813-9dad-11d1-80b4-00c04fd430c8",
-              "6ba7b812-9dad-11d1-80b4-00c04fd430c8",
-              "Security best practices",
-              true,
-              "2023-03-10 14:35:52",
-            ],
-          ],
-          executionTime: 0.031,
-        }
-      } else if (
-        query.toLowerCase().includes("insert") ||
-        query.toLowerCase().includes("update") ||
-        query.toLowerCase().includes("delete")
-      ) {
-        result = {
-          columns: [],
-          rows: [],
-          executionTime: 0.018,
-          affectedRows: 1,
-        }
-      } else {
-        result = {
-          columns: ["result"],
-          rows: [["No data returned"]],
-          executionTime: 0.015,
-        }
+    const t0 = performance.now()
+    try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" }
+      if (token) headers.Authorization = `Bearer ${token}`
+      const r = await fetch("/api/live/db", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ sql: query, engine }),
+        cache: "no-store",
+      })
+      const j = (await r.json().catch(() => ({}))) as {
+        ok?: boolean
+        error?: string
+        backend?: string
+        configured?: boolean
+        columns?: string[]
+        rows?: unknown[][]
+        rowCount?: number
+        mutating?: boolean
+        result?: { columns: string[]; rows: unknown[][]; rowCount: number | null; mutating: boolean }
       }
-
+      const elapsed = (performance.now() - t0) / 1000
+      if (r.status === 401) {
+        setQueryError("Hub token required (HUB_API_TOKEN) to run SQL.")
+        return
+      }
+      if (!r.ok || j.ok === false) {
+        setQueryError(
+          j.configured === false ? `Postgres not connected — ${j.error || "set POSTGRES_URL"}` : j.error || `HTTP ${r.status}`,
+        )
+        return
+      }
+      const res = j.result ?? { columns: j.columns ?? [], rows: j.rows ?? [], rowCount: j.rowCount ?? 0, mutating: !!j.mutating }
+      const result: QueryResult = {
+        columns: res.columns,
+        rows: res.rows,
+        executionTime: elapsed,
+        affectedRows: res.mutating ? (res.rowCount ?? 0) : undefined,
+        backend: j.backend || engine,
+      }
       setQueryResult(result)
-
-      if (result.affectedRows) {
-        speak(`Query executed successfully. ${result.affectedRows} rows affected.`)
+      if (result.affectedRows !== undefined) {
+        speak(`Query executed. ${result.affectedRows} rows affected.`)
+        void loadSchema()
       } else {
-        speak(`Query executed successfully. Returned ${result.rows.length} rows.`)
+        speak(`Query executed. Returned ${result.rows.length} rows.`)
       }
-    }, 1000)
+    } catch (e) {
+      setQueryError(`Query failed: ${e instanceof Error ? e.message : String(e)}`)
+    } finally {
+      setIsExecuting(false)
+    }
   }
 
   const handleTableSelect = (tableName: string) => {
     setSelectedTable(tableName)
+    setEngine("sqlite")
+    setQueryResult(null)
     setQuery(`SELECT * FROM ${tableName} LIMIT 10;`)
   }
 
@@ -216,12 +151,22 @@ export default function PostgresPanel() {
     speak("Query copied to clipboard")
   }
 
+  // Real CSV export of the rows actually returned.
   const exportResults = () => {
     if (!queryResult) return
-
-    speak("Exporting query results")
-    // In a real app, this would generate a CSV file for download
-    alert("Results exported (mock)")
+    const esc = (v: unknown) => {
+      const t = v === null || v === undefined ? "" : String(v)
+      return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t
+    }
+    const csv = [queryResult.columns.map(esc).join(","), ...queryResult.rows.map((r) => r.map(esc).join(","))].join("\n")
+    const blob = new Blob([csv], { type: "text/csv" })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = url
+    a.download = `vault-streams-query-${new Date().toISOString().replace(/[:.]/g, "-")}.csv`
+    a.click()
+    URL.revokeObjectURL(url)
+    speak("Exported query results")
   }
 
   return (
@@ -229,7 +174,7 @@ export default function PostgresPanel() {
       <CardHeader className="border-b border-dark-300 bg-dark-100 flex flex-row items-center justify-between">
         <CardTitle className="flex items-center gap-2">
           <Database className="h-5 w-5 text-blue-500" />
-          PostgreSQL Explorer
+          Vault-Streams SQL Explorer
         </CardTitle>
         {queryResult && (
           <button
@@ -241,12 +186,47 @@ export default function PostgresPanel() {
           </button>
         )}
       </CardHeader>
+      <div className="flex flex-wrap items-center gap-2 border-b border-dark-300 bg-dark-100 px-3 py-2 text-xs">
+        <select
+          value={engine}
+          onChange={(e) => setEngine(e.target.value as Engine)}
+          className="bg-dark-300 border border-dark-400 rounded px-2 py-1"
+          aria-label="Database engine"
+        >
+          <option value="sqlite">SQLite (hub.sqlite)</option>
+          <option value="postgres" disabled={!overview?.postgres?.configured}>
+            Postgres{overview?.postgres?.configured ? "" : " — not connected"}
+          </option>
+        </select>
+        <input
+          type="password"
+          value={token}
+          onChange={(e) => setToken(e.target.value)}
+          placeholder="HUB_API_TOKEN (memory only)"
+          className="bg-dark-300 border border-dark-400 rounded px-2 py-1 font-mono"
+        />
+        <button onClick={() => void loadSchema()} className="text-gray-400 hover:text-white" title="Reload schema">
+          <RefreshCw className="h-3 w-3" />
+        </button>
+        <span className="text-gray-400">
+          {overviewError
+            ? overviewError
+            : overview?.sqlite
+              ? `SQLite ${overview.sqlite.exists ? "live" : "not created yet"} · ${tables.length} tables · Postgres ${
+                  overview.postgres?.configured ? "configured" : "not connected — set POSTGRES_URL"
+                }`
+              : "Loading schema…"}
+        </span>
+      </div>
       <CardContent className="p-0 h-[500px] flex flex-col">
         <div className="flex h-full">
           <div className="w-1/4 border-r border-dark-300 overflow-y-auto">
             <div className="p-3 border-b border-dark-300 bg-dark-200">
               <h3 className="text-sm font-medium">Database Tables</h3>
             </div>
+            {tables.length === 0 && (
+              <div className="p-3 text-xs text-gray-400">{overviewError ? "No tables — database not reachable." : "No tables."}</div>
+            )}
             {tables.map((table) => (
               <div
                 key={table.name}
@@ -279,7 +259,7 @@ export default function PostgresPanel() {
                     <Copy className="h-4 w-4" />
                   </button>
                   <button
-                    onClick={executeQuery}
+                    onClick={() => void executeQuery()}
                     disabled={isExecuting}
                     className="text-gray-400 hover:text-white transition-colors"
                     title="Execute Query"
@@ -304,6 +284,8 @@ export default function PostgresPanel() {
                     <span>Executing query...</span>
                   </div>
                 </div>
+              ) : queryError ? (
+                <div className="bg-dark-200 p-3 rounded text-red-400 text-sm">{queryError}</div>
               ) : queryResult ? (
                 <div>
                   <div className="flex justify-between items-center mb-2">
@@ -312,7 +294,7 @@ export default function PostgresPanel() {
                       {queryResult.affectedRows !== undefined
                         ? `${queryResult.affectedRows} rows affected`
                         : `${queryResult.rows.length} rows`}{" "}
-                      • {queryResult.executionTime.toFixed(3)}s
+                      • {queryResult.executionTime.toFixed(3)}s round-trip • {queryResult.backend}
                     </Badge>
                   </div>
 

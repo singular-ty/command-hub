@@ -170,45 +170,10 @@ export class SyntheticMeshNode {
 
     this.messageQueue.push(message)
 
-    try {
-      // Simulate API call to RunPod worker
-      const response = await this.simulateInferenceRequest(worker, request)
-      return response
-    } catch (error) {
-      throw new Error(`Inference request failed: ${error}`)
-    }
-  }
-
-  private async simulateInferenceRequest(
-    worker: RunPodWorker,
-    request: ModelInferenceRequest,
-  ): Promise<ModelInferenceResponse> {
-    // Simulate processing time based on model complexity
-    const processingTime = this.calculateProcessingTime(request.model, request.prompt.length)
-
-    await new Promise((resolve) => setTimeout(resolve, processingTime))
-
-    // Generate mock response based on model type
-    let response = ""
-
-    if (request.model.includes("phi") || request.model.includes("mistral")) {
-      response = `AI Response from ${request.model}: Processing "${request.prompt.substring(0, 50)}..." - This is a simulated response from the RunPod worker ${worker.name}.`
-    } else if (request.model.includes("llava")) {
-      response = `Vision Analysis: I can see the image you've provided. This is a simulated vision model response from ${worker.name}.`
-    } else if (request.model.includes("whisper")) {
-      response = `Audio Transcription: [Simulated transcription from ${worker.name}]`
-    } else {
-      response = `Model ${request.model} response: ${request.prompt} - Processed by ${worker.name}`
-    }
-
-    return {
-      id: `resp_${Date.now()}`,
-      model: request.model,
-      response,
-      tokens: Math.floor(response.length / 4), // Rough token estimate
-      processingTime,
-      timestamp: Date.now(),
-    }
+    // Not built: this stub never fabricates a model response, even with RUNPOD_API_KEY set.
+    // Real RunPod work goes through the compute fabric job submit (lib/compute-fabric, /api/sigpod).
+    void worker
+    throw new Error("NOT_BUILT: synthetic-mesh-node does not call RunPod; use the compute fabric RunPod job submit")
   }
 
   private calculateProcessingTime(model: string, promptLength: number): number {
@@ -259,18 +224,12 @@ export class SyntheticMeshNode {
       throw new Error(`Worker ${workerId} not found`)
     }
 
-    // Simulate Notion sync
-    console.log(`⟐ NOTION SYNC: ${worker.name} -> Database ${config.databaseId} ⟐`)
-
-    // In a real implementation, this would:
-    // 1. Connect to Notion API
-    // 2. Sync data between RunPod worker and Notion database
-    // 3. Set up periodic sync based on syncInterval
-
+    // Not built: no Notion API wiring. Report that honestly instead of a random record count.
     return {
-      success: true,
-      syncedAt: new Date().toISOString(),
-      recordsProcessed: Math.floor(Math.random() * 100) + 10,
+      success: false,
+      error: `NOT_BUILT: Notion sync for ${worker.name} -> ${config.databaseId} needs Notion API wiring`,
+      syncedAt: null,
+      recordsProcessed: null,
     }
   }
 
@@ -287,18 +246,12 @@ export class SyntheticMeshNode {
       throw new Error(`Worker ${workerId} not found`)
     }
 
-    // Simulate Obsidian vault sync
-    console.log(`⟐ OBSIDIAN SYNC: ${worker.name} -> Vault ${config.vaultPath} ⟐`)
-
-    // In a real implementation, this would:
-    // 1. Connect to Obsidian vault (via file system or API)
-    // 2. Sync markdown files and attachments
-    // 3. Process file patterns for selective sync
-
+    // Not built here: the hub's real Obsidian vault reader/writer is lib/live (GET/POST /api/live/vault).
     return {
-      success: true,
-      syncedAt: new Date().toISOString(),
-      filesProcessed: Math.floor(Math.random() * 50) + 5,
+      success: false,
+      error: `NOT_BUILT: worker-side Obsidian sync for ${worker.name} -> ${config.vaultPath}; use /api/live/vault`,
+      syncedAt: null,
+      filesProcessed: null,
       patterns: config.filePatterns,
     }
   }

@@ -44,6 +44,9 @@ export type CharacterPackSummary = {
   hasReadme: boolean
   dir: string
   notes?: string
+  /** Live data binding (see lib/venice/bindings.ts); null for digest-only packs. */
+  binding: string | null
+  aliases: string[]
 }
 
 function scrub(text: string): string {
@@ -147,6 +150,8 @@ export function listCharacterPacks(q?: string): CharacterPackSummary[] {
       hasReadme,
       dir: `data/venice-characters/${m.id}`,
       notes: m.notes,
+      binding: typeof m.binding === "string" ? m.binding : null,
+      aliases: Array.isArray(m.aliases) ? m.aliases.filter((a): a is string => typeof a === "string") : [],
     })
   }
   packs.sort((a, b) => a.id.localeCompare(b.id))
@@ -241,4 +246,98 @@ export function createEmptyPack(
   const listed = listCharacterPacks().find((p) => p.id === id)
   if (!listed) return { ok: false, error: "created but failed to re-list", status: 500 }
   return { ok: true, pack: listed }
+}
+
+// ---------------------------------------------------------------------------
+// ADD-ONLY: ranked character search over real pack data (manifest fields,
+// aliases, digest markdown) + on-disk source presence.
+// Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+// ---------------------------------------------------------------------------
+
+export type CharacterSearchResult = {
+  pack: CharacterPackSummary
+  score: number
+  matched: string[]
+  snippet: string | null
+  sourcesPresent: number
+  sourcesTotal: number
+}
+
+function tokens(q: string): string[] {
+  return Array.from(new Set(q.toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length >= 2))).slice(0, 12)
+}
+
+/** Count manifest sources that exist on disk (absolute paths, or relative to the hub root). */
+export function sourcePresence(sources: string[]): { present: number; total: number } {
+  let present = 0
+  for (const s of sources) {
+    const abs = path.isAbsolute(s) ? s : path.join(process.cwd(), s)
+    try {
+      if (fs.existsSync(abs)) present += 1
+    } catch {
+      /* unreadable counts as absent */
+    }
+  }
+  return { present, total: sources.length }
+}
+
+function snippetAround(text: string, toks: string[]): string | null {
+  const lower = text.toLowerCase()
+  let at = -1
+  for (const t of toks) {
+    const i = lower.indexOf(t)
+    if (i >= 0 && (at < 0 || i < at)) at = i
+  }
+  if (at < 0) return null
+  const start = Math.max(0, at - 80)
+  return (start > 0 ? "…" : "") + text.slice(start, at + 160).replace(/\s+/g, " ").trim() + "…"
+}
+
+/**
+ * Rank packs for a query. Weights: id/name/alias 3, role 2, notes 1, sources 0.5,
+ * digest text 1 per matching token. Empty query → every pack, score 0, sorted by id.
+ */
+export function searchCharacterPacks(q?: string): CharacterSearchResult[] {
+  const packs = listCharacterPacks()
+  const toks = tokens(q || "")
+  const out: CharacterSearchResult[] = []
+  for (const pack of packs) {
+    const pres = sourcePresence(pack.sources)
+    if (!toks.length) {
+      out.push({ pack, score: 0, matched: [], snippet: null, sourcesPresent: pres.present, sourcesTotal: pres.total })
+      continue
+    }
+    const digest = readPackDigest(pack.id)
+    const digestText = digest.ok ? digest.content : ""
+    const fields: Array<[string, string, number]> = [
+      ["id", pack.id, 3],
+      ["name", pack.name, 3],
+      ["aliases", pack.aliases.join(" "), 3],
+      ["role", pack.role, 2],
+      ["notes", pack.notes || "", 1],
+      ["sources", pack.sources.join(" "), 0.5],
+      ["digest", digestText, 1],
+    ]
+    let score = 0
+    const matched = new Set<string>()
+    for (const t of toks) {
+      for (const [name, text, w] of fields) {
+        if (text && text.toLowerCase().includes(t)) {
+          score += w
+          matched.add(name)
+        }
+      }
+    }
+    if (score > 0) {
+      out.push({
+        pack,
+        score,
+        matched: Array.from(matched),
+        snippet: snippetAround(digestText, toks) ?? snippetAround(`${pack.role} ${pack.notes || ""}`, toks),
+        sourcesPresent: pres.present,
+        sourcesTotal: pres.total,
+      })
+    }
+  }
+  return out.sort((a, b) => b.score - a.score || a.pack.id.localeCompare(b.pack.id))
 }

@@ -51,9 +51,9 @@ export default function TestHarnessPage() {
       .map((r) => ({
         model: r.model as string,
         seat: (r.metadata?.seat as string) || r.model,
-        confidence: Number(r.confidence) || 0,
+        confidence: r.confidence == null ? null : Number(r.confidence),
       }))
-      .sort((a, b) => b.confidence - a.confidence)
+      .sort((a, b) => (b.confidence ?? -1) - (a.confidence ?? -1))
       .map((r, i) => ({ ...r, rank: i + 1 }))
   }, [responses])
 
@@ -62,7 +62,7 @@ export default function TestHarnessPage() {
     const pick =
       (selectedSeat &&
         responses.find((r) => r.metadata?.seat === selectedSeat || r.model === selectedSeat)) ||
-      responses.reduce((best, r) => (Number(r.confidence) > Number(best.confidence) ? r : best), responses[0])
+      responses.reduce((best, r) => ((r.confidence ?? -1) > (best.confidence ?? -1) ? r : best), responses[0])
     return pick
   }, [responses, selectedSeat])
 
@@ -84,10 +84,10 @@ export default function TestHarnessPage() {
         })
         if (res.ok) {
           const payload = await res.json()
+          setAdapters(payload?.adapters || null)
+          if (payload?.privacyMode) setPrivacyMode(payload.privacyMode)
           if (payload?.ok && Array.isArray(payload.responses) && payload.responses.length > 0) {
             modelResponses = payload.responses
-            setAdapters(payload.adapters || null)
-            if (payload.privacyMode) setPrivacyMode(payload.privacyMode)
           }
         }
       } catch {
@@ -149,14 +149,14 @@ export default function TestHarnessPage() {
         <Header title="BUILDSHIP HARNESS TEST" />
         <main className="hub-shell-scroll p-6">
           <Window
-            title="AI PANEL SIMULATOR"
+            title="AI PANEL — LIVE SEATS"
             icon={<BeakerIcon size={16} />}
             variant="glass"
             size="full"
             className="mb-6"
           >
             <TechPanel cornerAccent borderAccent>
-              <TypographyHeading2 className="mb-4">BuildShip AI Panel Simulator</TypographyHeading2>
+              <TypographyHeading2 className="mb-4">S3v3n Panel of Experts (live seats)</TypographyHeading2>
               <div className="mb-3 text-xs opacity-70">
                 S3v3n private Panel of Experts mirror — fan-out · score · pick seat · aggregate. Local REST:{" "}
                 <span className="font-mono">/api/s3v3n-panel</span>
@@ -218,7 +218,7 @@ export default function TestHarnessPage() {
                             <TypographyMono className="inline font-bold">{row.model}</TypographyMono>
                             <span className="opacity-60 text-xs ml-2">{row.seat}</span>
                           </span>
-                          <span>{row.confidence.toFixed(2)}</span>
+                          <span>{row.confidence == null ? "not measured" : row.confidence.toFixed(2)}</span>
                         </li>
                       ))}
                     </ol>
@@ -231,8 +231,8 @@ export default function TestHarnessPage() {
                       <ul className="text-xs space-y-1 font-mono">
                         {adapters.map((a) => (
                           <li key={a.seat}>
-                            {a.seat}: {a.status}
-                            {a.detail ? ` — ${a.detail}` : ""}
+                            {a.seat}: {a.status === "live" ? "answered" : `seat unavailable`}
+                            {a.needs ? ` — needs ${a.needs}` : a.detail ? ` — ${a.detail}` : ""}
                           </li>
                         ))}
                       </ul>
@@ -248,7 +248,7 @@ export default function TestHarnessPage() {
                         <TypographyMono className="inline font-bold">
                           {aggregate.metadata?.seat || aggregate.model}
                         </TypographyMono>{" "}
-                        · confidence {aggregate.confidence}
+                        · agreement {aggregate.confidence == null ? "not measured" : aggregate.confidence}
                       </div>
                       <div className="text-sm whitespace-pre-wrap">{aggregate.response}</div>
                       <div className="mt-3 flex flex-wrap gap-2">
@@ -300,7 +300,7 @@ export default function TestHarnessPage() {
                         <div className="flex justify-between items-center mb-2 gap-2">
                           <TypographyMono className="font-bold">{response.model}</TypographyMono>
                           <div className="text-sm whitespace-nowrap">
-                            Confidence: {response.confidence}
+                            Agreement: {response.confidence == null ? "not measured" : response.confidence}
                           </div>
                         </div>
                         <div className="text-sm whitespace-pre-wrap max-h-64 overflow-auto">

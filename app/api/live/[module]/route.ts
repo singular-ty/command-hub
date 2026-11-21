@@ -12,6 +12,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { requireHubAuth } from "@/lib/security/api-auth"
 import { getSystemSnapshot } from "@/lib/live/sys"
 import { getNetworkSnapshot, getFirewallLogs } from "@/lib/live/net"
+import { getTopology } from "@/lib/live/topology"
 import { listDir, readFilePreview } from "@/lib/live/fs-browse"
 import { execShell, getSession } from "@/lib/live/shell"
 import { liveOsint, asLegacyProfile } from "@/lib/live/osint"
@@ -41,6 +42,10 @@ async function handleGET(module: string, req: NextRequest) {
     case "net":
     case "network":
       return getNetworkSnapshot()
+    case "topology": {
+      const t = q("type")
+      return getTopology(t === "threats" || t === "traffic" ? t : "topology")
+    }
     case "firewall-logs":
       return getFirewallLogs(Number(q("limit") || 80))
     case "fs":
@@ -74,6 +79,10 @@ async function handleGET(module: string, req: NextRequest) {
     case "vault-streams": {
       const sql = q("sql")
       if (sql) {
+        // Running SQL (any engine, read or write) needs the hub token. Only the schema
+        // overview below stays a read-only, unauthenticated live fact.
+        const denied = deny(req, `live:${module}:sql`, true)
+        if (denied) return { ok: false, error: "unauthorized: SQL needs HUB_API_TOKEN (use POST)", status: 401 }
         const engine = q("engine") || "sqlite"
         return engine === "postgres" ? postgresQuery(sql) : sqliteQuery(sql)
       }
@@ -178,7 +187,8 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ module: str
   void req
   try {
     const data = await handleGET(module, req)
-    const status = (data as { ok?: boolean }).ok === false ? 400 : 200
+    const d = data as { ok?: boolean; status?: number }
+    const status = d.ok === false ? (typeof d.status === "number" ? d.status : 400) : 200
     return NextResponse.json(data, { status })
   } catch (e) {
     return NextResponse.json({ ok: false, error: e instanceof Error ? e.message : String(e) }, { status: 500 })

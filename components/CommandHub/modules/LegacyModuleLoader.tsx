@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { TechPanel } from "@/components/ui/tech-panel"
 import { TechButton } from "@/components/ui/tech-button"
 import { Badge } from "@/components/ui/badge"
@@ -20,153 +20,74 @@ interface LegacyModule {
   type: "component" | "service" | "integration" | "tool"
   author: string
   compatibility: string[]
+  routes?: string[]
 }
 
-const mockLegacyModules: LegacyModule[] = [
-  {
-    id: "osint-dashboard",
-    name: "OSINT Dashboard",
-    version: "2.1.4",
-    description: "Open Source Intelligence gathering and analysis tools",
-    path: "/legacy_commandhub/osint/",
-    status: "available",
-    dependencies: ["shodan-api", "threat-intel"],
-    lastModified: new Date("2024-01-15"),
-    size: "2.3 MB",
-    type: "component",
-    author: "S3V3N",
-    compatibility: ["v2.x", "v3.x"],
-  },
-  {
-    id: "cctv-viewer",
-    name: "CCTV Viewer",
-    version: "1.8.2",
-    description: "Multi-camera surveillance and monitoring system",
-    path: "/legacy_commandhub/cctv/",
-    status: "mounted",
-    dependencies: ["video-stream", "motion-detect"],
-    lastModified: new Date("2024-01-10"),
-    size: "4.1 MB",
-    type: "component",
-    author: "S3V3N",
-    compatibility: ["v2.x", "v3.x"],
-  },
-  {
-    id: "secure-messages",
-    name: "Secure Messages",
-    version: "3.0.1",
-    description: "Encrypted messaging and communication protocols",
-    path: "/legacy_commandhub/comms/",
-    status: "available",
-    dependencies: ["crypto-core", "p2p-network"],
-    lastModified: new Date("2024-01-20"),
-    size: "1.7 MB",
-    type: "service",
-    author: "S3V3N",
-    compatibility: ["v3.x"],
-  },
-  {
-    id: "rtl-sdr-control",
-    name: "RTL-SDR Control",
-    version: "1.5.3",
-    description: "Software Defined Radio control and signal analysis",
-    path: "/legacy_commandhub/sdr/",
-    status: "available",
-    dependencies: ["librtlsdr", "signal-proc"],
-    lastModified: new Date("2023-12-28"),
-    size: "3.2 MB",
-    type: "tool",
-    author: "S3V3N",
-    compatibility: ["v2.x"],
-  },
-  {
-    id: "postgres-panel",
-    name: "PostgreSQL Panel",
-    version: "2.4.0",
-    description: "Database management and query interface",
-    path: "/legacy_commandhub/database/",
-    status: "error",
-    dependencies: ["pg-client", "sql-parser"],
-    lastModified: new Date("2024-01-05"),
-    size: "2.8 MB",
-    type: "integration",
-    author: "S3V3N",
-    compatibility: ["v2.x", "v3.x"],
-  },
-  {
-    id: "markdown-editor",
-    name: "Markdown Editor",
-    version: "1.9.7",
-    description: "Advanced markdown editing with live preview",
-    path: "/legacy_commandhub/editor/",
-    status: "available",
-    dependencies: ["markdown-parser", "syntax-highlight"],
-    lastModified: new Date("2024-01-12"),
-    size: "1.4 MB",
-    type: "tool",
-    author: "S3V3N",
-    compatibility: ["v2.x", "v3.x"],
-  },
-  {
-    id: "ai-face-interface",
-    name: "AI Face Interface",
-    version: "0.8.4",
-    description: "Facial recognition and biometric authentication",
-    path: "/legacy_commandhub/biometric/",
-    status: "available",
-    dependencies: ["opencv", "face-recognition"],
-    lastModified: new Date("2023-11-30"),
-    size: "5.6 MB",
-    type: "component",
-    author: "S3V3N",
-    compatibility: ["v2.x"],
-  },
-  {
-    id: "kepler-map",
-    name: "Kepler Geospatial Map",
-    version: "1.3.2",
-    description: "Advanced geospatial visualization and mapping",
-    path: "/legacy_commandhub/mapping/",
-    status: "mounted",
-    dependencies: ["kepler.gl", "mapbox-gl"],
-    lastModified: new Date("2024-01-08"),
-    size: "6.2 MB",
-    type: "component",
-    author: "S3V3N",
-    compatibility: ["v3.x"],
-  },
-]
-
 export default function LegacyModuleLoader() {
-  const [modules, setModules] = useState<LegacyModule[]>(mockLegacyModules)
+  // Real inventory: GET /api/modules/legacy scans components/CommandHub/legacy (lib/modules/legacy-scan.ts)
+  const [modules, setModules] = useState<LegacyModule[]>([])
   const [selectedModule, setSelectedModule] = useState<LegacyModule | null>(null)
   const [isScanning, setIsScanning] = useState(false)
   const [filterType, setFilterType] = useState<string>("all")
   const [filterStatus, setFilterStatus] = useState<string>("all")
+  const [scanError, setScanError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
 
-  const scanLegacyModules = async () => {
+  const fetchModules = useCallback(async (): Promise<LegacyModule[] | null> => {
+    try {
+      const r = await fetch("/api/modules/legacy", { cache: "no-store" })
+      const body = await r.json().catch(() => ({}))
+      if (r.status >= 400 || !body.ok) {
+        setScanError(body.error || `HTTP ${r.status}`)
+        return null
+      }
+      setScanError(null)
+      return (body.modules as Array<Omit<LegacyModule, "lastModified"> & { lastModified: string }>).map((m) => ({
+        ...m,
+        lastModified: new Date(m.lastModified),
+      }))
+    } catch (e) {
+      setScanError(e instanceof Error ? e.message : "network error")
+      return null
+    }
+  }, [])
+
+  const scanLegacyModules = useCallback(async () => {
     setIsScanning(true)
-    // Simulate scanning legacy modules
-    await new Promise((resolve) => setTimeout(resolve, 2000))
+    const list = await fetchModules()
+    if (list) {
+      setModules(list)
+      setSelectedModule((sel) => (sel ? list.find((m) => m.id === sel.id) || null : null))
+    }
     setIsScanning(false)
-  }
+  }, [fetchModules])
 
+  useEffect(() => {
+    void scanLegacyModules()
+  }, [scanLegacyModules])
+
+  // "Mounted" means an app/ route imports the module. Mount re-checks that on disk; it
+  // cannot wire a route by itself, so it says what is needed instead of faking the state.
   const mountModule = async (moduleId: string) => {
-    setModules((prev) =>
-      prev.map((module) => (module.id === moduleId ? { ...module, status: "loading" as const } : module)),
-    )
-
-    // Simulate mounting process
-    await new Promise((resolve) => setTimeout(resolve, 1500))
-
-    setModules((prev) =>
-      prev.map((module) => (module.id === moduleId ? { ...module, status: "mounted" as const } : module)),
-    )
+    setModules((prev) => prev.map((m) => (m.id === moduleId ? { ...m, status: "loading" as const } : m)))
+    const list = await fetchModules()
+    if (!list) {
+      setModules((prev) => prev.map((m) => (m.id === moduleId ? { ...m, status: "error" as const } : m)))
+      return
+    }
+    setModules(list)
+    const m = list.find((x) => x.id === moduleId)
+    if (m && m.status !== "mounted") {
+      setNotice(`${m.name} is not imported by any app/ route. To mount it, add a page under app/ that imports ${m.path}.`)
+    } else setNotice(null)
   }
 
   const unmountModule = (moduleId: string) => {
-    setModules((prev) =>
-      prev.map((module) => (module.id === moduleId ? { ...module, status: "available" as const } : module)),
+    const m = modules.find((x) => x.id === moduleId)
+    setNotice(
+      m
+        ? `${m.name} is mounted by ${(m.routes || []).join(", ") || "an app route"}. Unmounting means removing that import; nothing was changed.`
+        : null,
     )
   }
 
@@ -265,6 +186,12 @@ export default function LegacyModuleLoader() {
               </div>
             </div>
 
+            {scanError && <div className="text-xs font-mono text-red-400">Scan failed: {scanError}</div>}
+            {notice && <div className="text-xs font-mono text-yellow-500">{notice}</div>}
+            {!scanError && !isScanning && modules.length === 0 && (
+              <div className="text-xs font-mono text-dark-500">No legacy modules found in components/CommandHub/legacy.</div>
+            )}
+
             {/* Module Grid */}
             <ScrollArea className="h-[500px]">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -283,7 +210,7 @@ export default function LegacyModuleLoader() {
                         {getStatusIcon(module.status)}
                         <div>
                           <div className="font-mono text-sm font-bold text-dark-700">{module.name}</div>
-                          <div className="font-mono text-xs text-dark-500">v{module.version}</div>
+                          <div className="font-mono text-xs text-dark-500">{/^\d/.test(module.version) ? `v${module.version}` : `version ${module.version}`}</div>
                         </div>
                       </div>
                       <Badge variant="outline" className={`text-xs ${getStatusColor(module.status)}`}>
@@ -411,6 +338,16 @@ export default function LegacyModuleLoader() {
                       {version}
                     </Badge>
                   ))}
+                  {selectedModule.compatibility.length === 0 && (
+                    <span className="font-mono text-xs text-dark-500">not declared in source</span>
+                  )}
+                </div>
+              </div>
+
+              <div className="pt-2 border-t border-dark-400/30">
+                <span className="font-mono text-xs text-dark-500 block mb-2">MOUNTED BY</span>
+                <div className="font-mono text-xs text-dark-600">
+                  {(selectedModule.routes || []).length ? (selectedModule.routes || []).join(", ") : "no app/ route imports this module"}
                 </div>
               </div>
 

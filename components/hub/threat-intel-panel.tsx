@@ -19,22 +19,37 @@ export function ThreatIntelPanel() {
   const [loading, setLoading] = useState(false)
   const [results, setResults] = useState<ThreatResult[]>([])
 
+  const [error, setError] = useState<string | null>(null)
+  const [note, setNote] = useState<string | null>(null)
+
+  // Real lookup through /api/threat-intel/analyze (server-side keys). No canned "clean" results.
   const runScan = async () => {
     if (!query) return
     setLoading(true)
-
-    // Simulate threat intel lookup
-    await new Promise((r) => setTimeout(r, 1500))
-
-    setResults([
-      { source: "VirusTotal", status: "clean", score: 0, details: "0/94 detections" },
-      { source: "AbuseIPDB", status: "clean", score: 0, details: "Confidence: 0%" },
-      { source: "GreyNoise", status: "unknown", details: "Not observed" },
-      { source: "OTX", status: "clean", details: "No pulses found" },
-      { source: "Censys", status: "clean", details: "Standard services" },
-    ])
-
-    setLoading(false)
+    setError(null)
+    setNote(null)
+    setResults([])
+    try {
+      const res = await fetch("/api/threat-intel/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ target: query.trim() }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.detail || data.error || `HTTP ${res.status}`)
+      const rows: ThreatResult[] = (data.sources || []).map((s: Record<string, any>) => {
+        const rep = typeof s.reputation === "number" ? s.reputation : undefined
+        const status: ThreatResult["status"] =
+          rep === undefined ? "unknown" : rep >= 80 ? "clean" : rep >= 40 ? "suspicious" : "malicious"
+        return { source: String(s.source), status, score: rep, details: rep === undefined ? "no score" : `reputation ${rep}/100` }
+      })
+      setResults(rows)
+      if (rows.length === 0) setNote((data.summary?.recommendations || [])[0] || "No source returned data.")
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setLoading(false)
+    }
   }
 
   const getStatusIcon = (status: ThreatResult["status"]) => {
@@ -73,7 +88,7 @@ export function ThreatIntelPanel() {
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Enter IP, domain, or hash..."
+            placeholder="Enter public IP or domain..."
             className="bg-gray-800 border-gray-700 text-gray-200 font-mono"
             onKeyDown={(e) => e.key === "Enter" && runScan()}
           />
@@ -85,6 +100,9 @@ export function ThreatIntelPanel() {
             )}
           </Button>
         </div>
+
+        {error && <div className="text-xs text-red-400 font-mono">Lookup failed: {error}</div>}
+        {note && <div className="text-xs text-amber-400 font-mono">{note}</div>}
 
         {results.length > 0 && (
           <div className="space-y-2">
@@ -107,7 +125,7 @@ export function ThreatIntelPanel() {
         )}
 
         <div className="text-xs text-gray-600 font-mono">
-          Sources: VirusTotal • AbuseIPDB • GreyNoise • OTX • Censys
+          Backend: /api/threat-intel/analyze · VirusTotal • AbuseIPDB • GreyNoise • OTX • Censys (each needs a server key)
         </div>
       </CardContent>
     </Card>

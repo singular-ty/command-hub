@@ -59,6 +59,7 @@ Heads: command-hub `6a65ebf`, singular-ty-engines `f6912f0`, soundcheck `67fa32b
 | 2026-11-15 02:55 | NEX tool gate | Destructive tools denied without a verified Commander token bound to the action; read-only tools pass via authorize("read"); client booleans are not approval | 4/4 `tests/nex-tools.test.ts` | TESTED gate | Live Commander-token destructive tool still has no registered handler that mutates the system |
 | 2026-11-15 02:55 | NEX loop (test double) | Pool context assembled; vault unavailable is labeled; provenance recorded; VISION route to moondream2 in a probe hook; destructive tool denied mid-turn | 3/3 `tests/nex-loop.test.ts` | TESTED (injected client in tests/ only) | Live text turns against qwen2.5:0.5b on a running hub |
 | 2026-11-15 02:55 | NEX /nex page | Built; shows transcript + route traces from `/api/nex` | browser e2e 1/1 `tests/e2e/nex.spec.ts` — live local-model reply and route trace rendered (2026-11-15 03:10) | TESTED | — |
+
 ## Browser e2e (Playwright Chromium) — 2026-11-15 03:10 America/New_York (`test/e2e-pages`)
 
 Run: `npm run test:e2e` against a live hub on this box (`next dev` at 127.0.0.1:3100, `HUB_API_TOKEN` set for the run, local Ollama at 127.0.0.1:11434). Screenshots written to `test-results/screenshots/` (gitignored, not committed). `/glyphsnap` has not landed on main and was skipped. In-flight branch files were not edited.
@@ -74,6 +75,58 @@ Run: `npm run test:e2e` against a live hub on this box (`next dev` at 127.0.0.1:
 | 2026-11-15 03:10 | `/glyphsnap` | Page not present on private main (404); spec skips rather than inventing assertions | 1 skipped `tests/e2e/glyphsnap.spec.ts` | DESIGNED (page not on main) | Add real-data assertions when `/glyphsnap` lands |
 | 2026-11-15 03:10 | E2E suite | `npm run test:e2e` (headless Chromium) | 9 passed, 1 skipped, 0 failed — 10 tests, 13.4s Playwright (29s including hub start + Ollama pre-warm) | TESTED on this box | GitHub Actions CI has no local Ollama; e2e is not in the required CI job |
 | 2026-11-15 03:10 | Typecheck (branch) | `tsc --noEmit` | Same 5 pre-existing errors; 0 new | Known pre-existing | Dedicated fix branch |
+
+## Real-data sweep — 2026-11-15 03:50 America/New_York (`fix/real-data-sweep`, rebased on main `f314198`)
+
+Unit tests run with `vitest` on this box. "Guard" = `tests/no-fake-values.test.ts`, which fails if a removed fake source (random walk, canned array, fixed metric) comes back in that file.
+
+| Date (America/New_York) | Surface | What was asserted | Result | Maturity | Still untestable / next |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-15 03:50 | Typecheck | `tsc --noEmit` (clean, tsbuildinfo deleted) | 0 errors (was 5); `tests/typecheck-regressions.test.ts` 2/2 | TESTED | — |
+| 2026-11-15 03:50 | Home dashboard | sys snapshot → cards, health → module rows, audit → activity, overall status; `cpu.instantPct` delta | `home-live` 6/6, `sys-cpu-instant` 1/1 | TESTED (unit) | Browser pass of `/` against a live hub |
+| 2026-11-15 03:50 | Phone suite (adb) | device list / battery / packages parsing, API error surfacing | `real-adb-client` 6/6 | TESTED (unit) | No Android device attached to this box; needs a USB/adb-over-TCP device |
+| 2026-11-15 03:50 | SIGINT spectrum | freq parsing/clamp, rtl_power CSV parse, peaks, downsample, "no receiver" state | `rtlsdr` 5/5 | TESTED (unit); live DESIGNED | No RTL-SDR dongle or `rtl_power` on this host; needs both |
+| 2026-11-15 03:50 | AI autonomy tests | suite discovery, vitest JSON parse, real spawn of the suites | `autonomy-runs` 5/5 | TESTED | — |
+| 2026-11-15 03:50 | Network map / 3D graph | /proc/net/dev rates, ip -j / arp parsing, deterministic layout | `topology` 4/4 | TESTED (unit) | Browser render check |
+| 2026-11-15 03:50 | Messages | byte entropy / profile, HTML escaping | `message-metrics` 3/3 | TESTED | — |
+| 2026-11-15 03:50 | BeastWagon | gpsd TPV parsing, nullable readings | `beastwagon-view` 3/3 | TESTED (unit) | No gpsd / vehicle telemetry on this box |
+| 2026-11-15 03:50 | Harmonic monitor | FFT bin → dB at Hz | `harmonic-monitor` 2/2 | TESTED (unit) | Mic capture needs a browser with a microphone |
+| 2026-11-15 03:50 | IRONMIRROR logs | IDS detections → log rows | `ironmirror-logs` 1/1 | TESTED | — |
+| 2026-11-15 03:50 | Legacy module loader | import parsing, doc comment, real scan finds `LiamERD` mounted by `app/intelligence/erd` | `legacy-scan` 4/4 | TESTED | — |
+| 2026-11-15 03:50 | LiamERD board | sanitize (dangling links, bad photo URLs), grid placement, disk round-trip, empty start | `erd-board` 3/3 | TESTED | Browser drag/save pass |
+| 2026-11-15 03:50 | Anti-suppression | no detection without observed text; deterministic match | `anti-suppression-safety` 2/2 | TESTED | — |
+| 2026-11-15 03:50 | v0 bridge | model reply attribution; honest no-provider / failure text | `v0-reply` 3/3 | TESTED (unit) | Live reply needs an LLM key or a reachable Ollama in the browser session |
+| 2026-11-15 03:50 | Forecast / threat-intel / CCTV import | every fixed confidence carries a basis label; values unchanged | `forecast-confidence-basis` 1/1, `threat-intel-weights` 2/2, `recon-import-priors` 1/1 | TESTED | Calibration needs outcome history (backtests) — not available |
+| 2026-11-15 03:50 | Curated quotes | deterministic pick | `canned-text` 1/1 | TESTED | — |
+| 2026-11-15 03:50 | Sigma lane coherence | coherence = 1 − Δt, basis label | `sigma-lane-coherence` 1/1 | TESTED | — |
+| 2026-11-15 03:50 | Kepler page | stored rows → entities, empty vault → no entities | `kepler-dataset-entities` 2/2 | TESTED (unit) | IndexedDB path needs a browser pass |
+| 2026-11-15 03:50 | Sidebar | `/glyphsnap` link present, page exists | `sidebar-glyphsnap` 1/1 | TESTED | — |
+| 2026-11-15 03:50 | Guard | removed fake sources stay removed (34 file checks) | `no-fake-values` 34/34 | TESTED | — |
+| 2026-11-15 03:50 | UI-only fixes (3D system health, PhoneSuite SIP/IMEI, resonance EQ, singularity hub, command executor, conscious terminal, useResonance, app header, terminal badge, markdown starter, Heimdal temporal, Sacred Hall, Leak monitor, Explorer) | guard only | Guard 34/34; `tsc` 0 | BUILT, guard TESTED | No DOM/browser test in this sweep; needs Playwright passes per page |
+| 2026-11-15 03:50 | Registry | `validate_registry.py` after compute fabric → TESTED, GhostRelay → TESTED | VALID; compute-fabric-* 44/44, compute-router 9/9, compute-jobs 5/5, ghostrelay 4/4 + 9/9 + 5/5 | TESTED | — |
+| 2026-11-15 03:50 | Full suite (branch) | `vitest run` | 465 passed, 2 failed, 3 skipped (86 files). Both failures are live local-model tests (`shdl-integration` live, `vision-live`) timing out at 180 s while the box was under load (load avg ~25); they skip in CI (no Ollama) | Pass except load-bound live tests | Re-run live tests on an idle box |
+| 2026-11-15 03:50 | Production build | `npm run build` | exit 0 | TESTED | — |
+| 2026-11-15 03:50 | Module registry signature | `tests/registry-index.test.ts` | 4/4 (fixed upstream by PR #7) | TESTED | This branch did not re-sign anything; any future re-sign needs the operator's ed25519 key |
+
+### Labeled stubs left labeled — what each needs to become real
+
+| Stub | Where | Needs |
+| --- | --- | --- |
+| engine-smoke `demo` mode | `app/api/ai/ops/route.ts` | Use the handshake / live-model mode through `lib/llm` with the persona YAML |
+| `?demo=1` AXIOS run | `app/api/engines/axios/status/route.ts` | Live model call via `lib/llm` with the persona YAML; keep the flag labeled |
+| SoundCheck status STUB | `app/api/soundcheck/status/route.ts` | Call the soundcheck CLI / model bundle once a trained model exists |
+| TTS 503 STUB | `app/api/voice/tts/route.ts` | `LMNT_API_KEY` in the operator vault (already real when set) |
+| SIGIL2VEC `STUB_HASH` | `lib/dimm-drive/index.ts` | Trained SIGIL2VEC pack (OpenCV / CLIP encoder) reporting its encoder name |
+| RunPod synthetic mesh node (quarantined) | `lib/runpod/synthetic-mesh-node.ts` | RunPod API with `RUNPOD_API_KEY`; compute-fabric registry as source of truth |
+| BuildShipHarness mock multi-model panel | `lib/selfHealing/BuildShipHarness.ts` (test-harness, WorkflowPanel, autonomy tester) | `lib/llm` `chat()` per configured provider; show MOCK_ZERO_EGRESS visibly if kept offline |
+| SYMTRAIN dry-run metrics | `lib/train/index.ts` | Real training run writing measured loss (trainer available) |
+| Engines `--demo` personas | `run_nova_prime.py / run_ob1.py / run_shadowvox.py` | Live model call with persona |
+| `trainer.py fake_metrics()` | `singular-ty-engines/symtrain/python/trainer.py` | Real training loop writing measured loss |
+| (CLI) sigil2vec adapter | `dimm-drive/sigil2vec/adapter.py` | OpenCV / trained encoder installed |
+| (CLI) heimdall_lens | `engines/heimdall/heimdall_lens.py` | Defined measurable inputs; claim status HYPOTHESIS until then |
+| (CLI) Omniverse adapter | `symtrain/omniverse/adapter.py` | Omniverse Kit / Isaac connection |
+| (CLI) termux dry backend | `termux_engine/backends/dry.py` | Live backend; keep dry labeled |
+| (CLI) soundcheck probe | `probe/decoder.py, probe/generator.py` | Decoder implementation + real capture rig |
 
 ## EchoPulse + Kepler Engine + Tumbleweed — 2026-11-15 03:45 America/New_York (`feature/echopulse-kepler`)
 
@@ -111,3 +164,25 @@ Run: `npm run test:e2e` against a live hub on this box (`next dev` at 127.0.0.1:
 | 2026-11-15 03:52 | Companion live (dev server) | explain with sources; `/health` 5 services probed; `/purge` denied; chat answered by local Ollama via NEX; 12-event Learn Mode run → predict → forget; headless Chromium render, 0 page errors | Passed (manual live check) | BUILT + live-checked | Browser voice with a real mic (Chrome) |
 | 2026-11-15 03:56 | Full suite (companion branch) | `vitest run` | 514 passed, 1 failed, 3 skipped (518 tests, 79 files). The failure was `shdl-integration` live Ollama returning `model_error` while my dev server shared the box; re-run alone 10/10 passed | Known load-sensitive live test | Dedicated Ollama host or longer timeout for the live SHDL test |
 | 2026-11-15 04:00 | Typecheck (companion branch) | `tsc --noEmit` | Same 5 pre-existing errors (`lib/caller/demo.ts`, `lib/live/osint.ts`, `tests/live-backends.test.ts` ×3); 0 new | Known pre-existing | Dedicated fix branch |
+
+
+
+## Panel real seats — 2026-11-21 08:45 America/New_York (`feature/panel-real-seats`)
+
+| Date (America/New_York) | Surface | Case | Result | Real vs designed | Further validation needs |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-21 08:45 | Panel harness | No seat answers → empty responses + unavailable, no mock | `tests/panel-harness-no-mock.test.ts` pass | TESTED | — |
+| 2026-11-21 08:45 | Panel seats | Ollama seat answers from real local model | `tests/panel-seats.test.ts` pass (serial) | TESTED (live, this box) | Venice/xAI seats need operator keys |
+| 2026-11-21 08:45 | Seat bus | Handoff events on WhisperMesh whisper channel | `tests/panel-seat-bus.test.ts` pass | TESTED | — |
+| 2026-11-21 08:45 | Venice packs | Ghostlight/Twin bindings + ranked search | `tests/venice-bindings.test.ts`, `tests/venice-character-search.test.ts` pass | TESTED | Venice hosted catalog not built |
+
+## Final no-fake sweep — 2026-11-21 09:10 America/New_York (`fix/no-fake-final`)
+
+| Date (America/New_York) | Surface | Case | Result | Real vs designed | Further validation needs |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-21 09:10 | No-fake guard | Per-file guards + broad reachable scan (Math.random, markers on code lines, Simulate/Mock comments, synthetic-mesh unreachable) | `tests/no-fake-values.test.ts` 70/70 | TESTED | Static crawl misses computed dynamic imports |
+| 2026-11-21 09:10 | `/api/live/db` GET sql | No token → 401 | `tests/live-db-get-auth.test.ts` 2/2 | TESTED | — |
+| 2026-11-21 09:10 | `/api/system/env-presence` | Booleans only, allowlist | `tests/env-presence.test.ts` 2/2 | TESTED | — |
+| 2026-11-21 09:10 | RunPod webhook | Records real receipts; summary empty state | `tests/runpod-webhook-log.test.ts` 3/3 | TESTED | Real RunPod endpoint posting to the hub |
+| 2026-11-21 09:10 | Threat intel | No keys → score null, UNKNOWN, needs-keys recommendation | Code path; no unit test | DESIGNED | Run with real VirusTotal/AbuseIPDB keys |
+| 2026-11-21 09:10 | UI pages (PhoneSuite, OSINT, terminal, network, threat-analysis…) | Render real data or NOT BUILT/not connected | Guarded by no-fake test + build; covered pages in E2E smoke | TESTED (static) | Manual visual pass by operator |

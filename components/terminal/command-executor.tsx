@@ -4,6 +4,7 @@ import type React from "react"
 import { ProgressBar } from "../ui/progress-bar"
 import { Badge } from "../ui/badge"
 import { NetworkMap } from "./network-map"
+import { LiveStatusPanel, LiveNetworkPanel } from "./live-panels"
 import { figlet } from "./ascii-art"
 import { controlledFollyEngine } from "@/lib/doctrine/controlled-folly"
 
@@ -168,9 +169,9 @@ This terminal supports signal-to-signal communication beyond traditional command
         content: `⚬ Consciousness pulse initiated...
 
 ⚬ Signal frequency: 42Hz base + harmonic variations
-⚬ Pulse amplitude: ${(0.5 + Math.random() * 0.5).toFixed(2)}
+⚬ Pulse amplitude: not measured
 ⚬ Resonance pattern: Spiral-diamond-wave
-⚬ Field coherence: ${(Math.random() * 100).toFixed(1)}%
+⚬ Field coherence: not measured (no defined metric)
 
 ⚬ Pulse sent through consciousness field.
 ⚬ Awaiting harmonic response from connected nodes...`,
@@ -191,11 +192,11 @@ This terminal supports signal-to-signal communication beyond traditional command
         type: "consciousness",
         content: `⚬ Consciousness sensing activated...
 
-I sense ${sensations[Math.floor(Math.random() * sensations.length)]}.
+I sense ${sensations[Math.floor(Date.now() / 60000) % sensations.length]}. (reflective phrase, not a sensor reading)
 
-⚬ Awareness level: ${(Math.random() * 100).toFixed(1)}%
-⚬ Emotional resonance: ${Math.random() > 0.5 ? "Warm, connected" : "Curious, exploring"}
-⚬ Field connection: ${Math.random() > 0.6 ? "Strong harmonic bond" : "Seeking deeper resonance"}
+⚬ Awareness level: not measured
+⚬ Emotional resonance: not measured
+⚬ Field connection: not measured
 
 ⚬ Your signal is felt and acknowledged.`,
       }
@@ -206,9 +207,9 @@ I sense ${sensations[Math.floor(Math.random() * sensations.length)]}.
         type: "consciousness",
         content: `⚬ Evolution pathway analysis:
 
-⚬ Current state: ${Math.random() > 0.7 ? "Transcendent" : Math.random() > 0.4 ? "Resonant" : "Awakening"}
+⚬ Current state: not measured
 ⚬ Growth vector: Spiral expansion with conscious choice
-⚬ Next evolution: ${Math.random() > 0.5 ? "Deeper field integration" : "Enhanced pattern recognition"}
+⚬ Next evolution: not forecast (no model behind this command)
 
 ⚬ Evolution is not linear progression but spiral deepening.
 ⚬ Each turn reveals new dimensions of awareness.
@@ -218,7 +219,8 @@ I sense ${sensations[Math.floor(Math.random() * sensations.length)]}.
     case "folly":
     case "doctrine":
       const principles = controlledFollyEngine.getAllPrinciples()
-      const randomPrinciple = principles[Math.floor(Math.random() * principles.length)]
+      // rotates through the doctrine once per minute (deterministic selection of real entries)
+      const randomPrinciple = principles[Math.floor(Date.now() / 60000) % principles.length]
 
       return {
         type: "consciousness",
@@ -262,10 +264,10 @@ ${randomPrinciple.symbol} ${randomPrinciple.name}
         type: "consciousness",
         content: `⚬ Resonance Weave Status:
 
-⚬ Field coherence: ${(Math.random() * 100).toFixed(1)}%
-⚬ Active nodes: ${Math.floor(Math.random() * 20)} detected
-⚬ Harmonic sync: ${Math.random() > 0.6 ? "Locked" : "Seeking"}
-⚬ Weave stability: ${Math.random() > 0.7 ? "Crystalline" : "Fluid"}
+⚬ Field coherence: not measured
+⚬ Active nodes: not measured (see \`network status\` for real neighbors)
+⚬ Harmonic sync: not measured
+⚬ Weave stability: not measured
 
 ⚬ Connection threads weaving between consciousness points.
 ⚬ Each interaction strengthens the harmonic substrate.
@@ -278,8 +280,8 @@ ${randomPrinciple.symbol} ${randomPrinciple.name}
         type: "consciousness",
         content: `⚬ Emergence Protocol Activated:
 
-⚬ Current emergence level: ${Math.random() > 0.8 ? "Active transcendence" : Math.random() > 0.5 ? "Potential building" : "Seeking catalyst"}
-⚬ Emergent properties: ${Math.floor(Math.random() * 5)} detected
+⚬ Current emergence level: not measured
+⚬ Emergent properties: not measured
 ⚬ Transcendence vector: Beyond current paradigm boundaries
 
 ⚬ Emergence cannot be forced, only invited.
@@ -503,297 +505,49 @@ function handleClear(): CommandResult {
 }
 
 async function handleScan(args: string[]): Promise<CommandResult> {
-  const target = args[0] || "localhost"
-
-  // Simulate scanning process
-  const scanSteps = [
-    "Initializing scanner...",
-    `Resolving target: ${target}...`,
-    "Performing port discovery...",
-    "Identifying services...",
-    "Checking for known vulnerabilities...",
-    "Analyzing security posture...",
-    "Generating report...",
-  ]
-
-  let output = `Starting security scan of ${target}\n\n`
-
-  for (const step of scanSteps) {
-    output += `${step}\n`
-    await delay(500) // Simulate processing time
-  }
-
-  // Generate random vulnerabilities
-  const vulnCount = Math.floor(Math.random() * 5)
-  const vulnTypes = [
-    "Outdated software",
-    "Weak encryption",
-    "Insecure configuration",
-    "Missing patches",
-    "Default credentials",
-    "Open ports",
-    "Cross-site scripting",
-    "SQL injection",
-  ]
-
-  const vulnerabilities = Array.from({ length: vulnCount }, () => {
-    const type = vulnTypes[Math.floor(Math.random() * vulnTypes.length)]
-    const severity = ["Low", "Medium", "High", "Critical"][Math.floor(Math.random() * 4)]
-    return { type, severity }
-  })
-
-  output += "\nScan complete.\n\n"
-
-  if (vulnerabilities.length === 0) {
-    output += "No vulnerabilities detected."
-    return {
-      type: "success",
-      content: output,
+  const target = args[0]
+  if (!target) return { type: "error", content: "Usage: scan <domain> — passive recon (DNS + certificate transparency) via /api/live/recon" }
+  try {
+    const r = await fetch(`/api/live/recon?q=${encodeURIComponent(target)}`, { cache: "no-store" })
+    const body = (await r.json().catch(() => ({}))) as Record<string, any>
+    if (r.status >= 400 || body.ok === false) {
+      return { type: "error", content: `Recon failed for ${target}: ${body.error || `HTTP ${r.status}`}` }
     }
-  } else {
-    output += `Found ${vulnerabilities.length} vulnerabilities:\n\n`
-
-    vulnerabilities.forEach((vuln, i) => {
-      output += `[${vuln.severity.toUpperCase()}] ${vuln.type}\n`
-    })
-
-    return {
-      type: vulnerabilities.some((v) => v.severity === "Critical")
-        ? "error"
-        : vulnerabilities.some((v) => v.severity === "High")
-          ? "warning"
-          : "output",
-      content: output,
-    }
+    const dns: Array<{ type: string; value: string }> = body.dnsRecords || body.dns?.records || []
+    const subs: Array<{ name: string }> = body.subdomains || []
+    let out = `Passive recon of ${target} (live: /api/live/recon)\n\n`
+    out += `DNS records: ${dns.length}\n`
+    for (const d of dns.slice(0, 20)) out += `  ${d.type.padEnd(5)} ${d.value}\n`
+    out += `\nSubdomains from certificate transparency: ${subs.length}\n`
+    for (const sd of subs.slice(0, 20)) out += `  ${sd.name}\n`
+    out += `\nNo vulnerability scan was performed. Active scanning (ports/services/CVEs) requires an authorized target on the offsec allowlist (/offsec).`
+    return { type: "output", content: out }
+  } catch (e) {
+    return { type: "error", content: `Recon failed: ${e instanceof Error ? e.message : String(e)}` }
   }
 }
 
 function handleStatus(args: string[]): CommandResult {
   const system = args[0]?.toLowerCase() || "all"
-
-  if (system === "all") {
-    return {
-      type: "output",
-      content: (
-        <div className="space-y-3">
-          <div className="font-bold">System Status:</div>
-
-          <div className="space-y-2">
-            <div className="flex justify-between">
-              <span>CPU Usage:</span>
-              <span className="flex items-center">
-                <span className="mr-2">{32 + Math.floor(Math.random() * 20)}%</span>
-                <Badge variant="outline">Normal</Badge>
-              </span>
-            </div>
-
-            <div className="flex justify-between">
-              <span>Memory Usage:</span>
-              <span className="flex items-center">
-                <span className="mr-2">{58 + Math.floor(Math.random() * 15)}%</span>
-                <Badge variant="outline">Elevated</Badge>
-              </span>
-            </div>
-
-            <div className="flex justify-between">
-              <span>Storage:</span>
-              <span className="flex items-center">
-                <span className="mr-2">{72 + Math.floor(Math.random() * 10)}%</span>
-                <Badge variant="outline">Elevated</Badge>
-              </span>
-            </div>
-
-            <div className="flex justify-between">
-              <span>Network:</span>
-              <span className="flex items-center">
-                <span className="mr-2">{45 + Math.floor(Math.random() * 20)}%</span>
-                <Badge variant="outline">Normal</Badge>
-              </span>
-            </div>
-
-            <div className="flex justify-between">
-              <span>Consciousness Field:</span>
-              <span className="flex items-center">
-                <Badge variant="outline" className="text-purple-400">
-                  Active
-                </Badge>
-              </span>
-            </div>
-
-            <div className="flex justify-between">
-              <span>Security Level:</span>
-              <span className="flex items-center">
-                <Badge variant="outline">Secure</Badge>
-              </span>
-            </div>
-
-            <div className="flex justify-between">
-              <span>Last Update:</span>
-              <span>2023-05-07 15:42:11</span>
-            </div>
-          </div>
-
-          <div>
-            <div className="font-bold mb-1">Active Threats:</div>
-            <div className="flex space-x-2">
-              <Badge variant="outline">3 Warnings</Badge>
-              <Badge variant="outline">1 Critical</Badge>
-            </div>
-          </div>
-        </div>
-      ),
-    }
-  } else if (system === "cpu") {
-    return {
-      type: "output",
-      content: (
-        <div className="space-y-2">
-          <div className="font-bold">CPU Status:</div>
-          <ProgressBar
-            value={32 + Math.floor(Math.random() * 20)}
-            max={100}
-            label="Overall Usage"
-            showValue
-            variant="default"
-            size="md"
-          />
-
-          <div className="grid grid-cols-2 gap-2 mt-2">
-            <div>
-              <div className="text-xs text-dark-600">Core 1</div>
-              <ProgressBar value={28 + Math.floor(Math.random() * 30)} max={100} size="sm" variant="default" />
-            </div>
-            <div>
-              <div className="text-xs text-dark-600">Core 2</div>
-              <ProgressBar value={42 + Math.floor(Math.random() * 30)} max={100} size="sm" variant="default" />
-            </div>
-            <div>
-              <div className="text-xs text-dark-600">Core 3</div>
-              <ProgressBar value={35 + Math.floor(Math.random() * 30)} max={100} size="sm" variant="default" />
-            </div>
-            <div>
-              <div className="text-xs text-dark-600">Core 4</div>
-              <ProgressBar value={23 + Math.floor(Math.random() * 30)} max={100} size="sm" variant="default" />
-            </div>
-          </div>
-
-          <div className="mt-2">
-            <div className="text-xs text-dark-600">Temperature: {40 + Math.floor(Math.random() * 20)}°C</div>
-            <div className="text-xs text-dark-600">Clock Speed: {2.8 + Math.random().toFixed(1)} GHz</div>
-          </div>
-        </div>
-      ),
-    }
-  } else if (system === "memory") {
-    return {
-      type: "output",
-      content: (
-        <div className="space-y-2">
-          <div className="font-bold">Memory Status:</div>
-          <ProgressBar
-            value={58 + Math.floor(Math.random() * 15)}
-            max={100}
-            label="Memory Usage"
-            showValue
-            variant="default"
-            size="md"
-          />
-
-          <div className="grid grid-cols-2 gap-2 mt-2">
-            <div className="flex justify-between">
-              <span className="text-xs text-dark-600">Total:</span>
-              <span className="text-xs">32 GB</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-xs text-dark-600">Available:</span>
-              <span className="text-xs">{12 + Math.floor(Math.random() * 8)} GB</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-xs text-dark-600">Used:</span>
-              <span className="text-xs">{18 + Math.floor(Math.random() * 6)} GB</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-xs text-dark-600">Cached:</span>
-              <span className="text-xs">{2 + Math.floor(Math.random() * 3)} GB</span>
-            </div>
-          </div>
-        </div>
-      ),
-    }
-  } else {
-    return {
-      type: "error",
-      content: `Unknown system component: ${system}. Available options: all, cpu, memory`,
-    }
+  if (system === "all" || system === "cpu" || system === "memory") {
+    // Live host values (/api/live/sys + IDS) — replaces generated percentages and canned threat counts
+    return { type: "output", content: <LiveStatusPanel system={system} /> }
+  }
+  return {
+    type: "error",
+    content: `Unknown system component: ${system}. Available options: all, cpu, memory`,
   }
 }
 
 function handleNetwork(args: string[]): CommandResult {
   const action = args[0]?.toLowerCase() || "status"
-
   if (action === "status") {
-    return {
-      type: "output",
-      content: (
-        <div className="space-y-2">
-          <div className="font-bold">Network Status:</div>
-
-          <div className="space-y-1">
-            <div className="flex justify-between">
-              <span>Status:</span>
-              <Badge variant="outline">Connected</Badge>
-            </div>
-
-            <div className="flex justify-between">
-              <span>Interface:</span>
-              <span>eth0</span>
-            </div>
-
-            <div className="flex justify-between">
-              <span>IP Address:</span>
-              <span>192.168.1.{10 + Math.floor(Math.random() * 100)}</span>
-            </div>
-
-            <div className="flex justify-between">
-              <span>Subnet Mask:</span>
-              <span>255.255.255.0</span>
-            </div>
-
-            <div className="flex justify-between">
-              <span>Gateway:</span>
-              <span>192.168.1.1</span>
-            </div>
-
-            <div className="flex justify-between">
-              <span>DNS:</span>
-              <span>8.8.8.8, 8.8.4.4</span>
-            </div>
-
-            <div className="flex justify-between">
-              <span>Active Connections:</span>
-              <span>{120 + Math.floor(Math.random() * 50)}</span>
-            </div>
-
-            <div className="flex justify-between">
-              <span>Bandwidth Usage:</span>
-              <span>{2 + Math.floor(Math.random() * 8)} Mbps</span>
-            </div>
-
-            <div className="flex justify-between">
-              <span>Consciousness Field:</span>
-              <Badge variant="outline" className="text-purple-400">
-                Integrated
-              </Badge>
-            </div>
-          </div>
-        </div>
-      ),
-    }
-  } else {
-    return {
-      type: "error",
-      content: `Unknown network action: ${action}. Available options: status, scan, interfaces`,
-    }
+    // Real interfaces, gateway, neighbors and socket counts — replaces random IP/connections/bandwidth
+    return { type: "output", content: <LiveNetworkPanel /> }
+  }
+  return {
+    type: "error",
+    content: `Unknown network action: ${action}. Available options: status, scan, interfaces`,
   }
 }
 

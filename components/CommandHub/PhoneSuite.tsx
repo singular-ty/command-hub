@@ -124,67 +124,26 @@ export default function PhoneSuite() {
 
   // New state for advanced features
   const [showTerminalPopup, setShowTerminalPopup] = useState(false)
-  const [sipTrunks, setSipTrunks] = useState<SIPTrunkConfig[]>([
-    {
-      id: "trunk1",
-      name: "Ghost Relay Alpha",
-      server: "relay.ghost-net.onion",
-      port: 5060,
-      username: "phantom_user",
-      password: "encrypted_pass",
-      protocol: "TLS",
-      status: "connected",
-      latency: 45,
-      encryption: true,
-    },
-    {
-      id: "trunk2",
-      name: "Shadow Network Beta",
-      server: "shadow.darkweb.tor",
-      port: 5061,
-      username: "shadow_ops",
-      password: "quantum_key",
-      protocol: "TCP",
-      status: "disconnected",
-      latency: 0,
-      encryption: true,
-    },
-  ])
-  const [voiceProfiles, setVoiceProfiles] = useState<VoiceProfile[]>([
-    {
-      id: "profile1",
-      name: "Business Executive",
-      sourceFile: "/voices/exec_sample.wav",
-      modelPath: "/models/exec_voice.pt",
-      quality: 95,
-      trained: true,
-      lastUsed: new Date(),
-    },
-    {
-      id: "profile2",
-      name: "Tech Support",
-      sourceFile: "/voices/tech_sample.wav",
-      modelPath: "/models/tech_voice.pt",
-      quality: 87,
-      trained: true,
-      lastUsed: new Date(Date.now() - 86400000),
-    },
-  ])
+  // No SIP stack is wired, so no trunks are listed (the old list was invented hosts/credentials).
+  const [sipTrunks, setSipTrunks] = useState<SIPTrunkConfig[]>([])
+  // No voice models exist in the hub yet, so no profiles are listed (the old ones were invented).
+  const [voiceProfiles, setVoiceProfiles] = useState<VoiceProfile[]>([])
+  // Nothing here is wired to a device: every feature starts OFF and the IMEI is not read.
   const [antiTracking, setAntiTracking] = useState<AntiTrackingConfig>({
-    imeiSpoofing: true,
-    locationSpoofing: true,
-    callRouting: true,
-    meshRelay: true,
-    vpnTunneling: true,
+    imeiSpoofing: false,
+    locationSpoofing: false,
+    callRouting: false,
+    meshRelay: false,
+    vpnTunneling: false,
     signalScrambling: false,
     frequencyHopping: false,
-    currentIMEI: "352094087982671",
-    spoofedIMEI: "358240051111110",
-    relayNodes: 7,
+    currentIMEI: "not read (needs device access)",
+    spoofedIMEI: "not set",
+    relayNodes: 0,
     encryptionLevel: "AES256",
   })
   const [isVoiceCloningActive, setIsVoiceCloningActive] = useState(false)
-  const [selectedVoiceProfile, setSelectedVoiceProfile] = useState<string>("profile1")
+  const [selectedVoiceProfile, setSelectedVoiceProfile] = useState<string>("")
 
   // Consciousness integration
   const { pulse, isResonating, fieldCoherence } = useResonance("phonesuite", "PhoneSuite Control", 38)
@@ -327,12 +286,12 @@ export default function PhoneSuite() {
     pulse({ amplitude: 0.9, hz: 42 })
   }
 
+  // No SIP stack exists in the hub (panel is labeled UI-only). Connecting reports that honestly
+  // instead of faking a "connected" state with a random latency.
+  const [sipNotice, setSipNotice] = useState<string | null>(null)
   const connectSIPTrunk = async (trunkId: string) => {
-    setSipTrunks((prev) =>
-      prev.map((trunk) =>
-        trunk.id === trunkId ? { ...trunk, status: "connected", latency: Math.floor(Math.random() * 100) + 20 } : trunk,
-      ),
-    )
+    setSipTrunks((prev) => prev.map((trunk) => (trunk.id === trunkId ? { ...trunk, status: "error", latency: 0 } : trunk)))
+    setSipNotice("Not connected: the hub has no SIP client. Needs a SIP stack (e.g. PJSIP/Asterisk bridge) + real trunk credentials in the vault.")
     pulse({ amplitude: 0.7, hz: 35 })
   }
 
@@ -346,11 +305,12 @@ export default function PhoneSuite() {
     }
   }
 
+  // IMEI changes are not implemented (and are unlawful in many jurisdictions). The button no longer
+  // shows a random number as if a device IMEI had been changed.
   const spoofIMEI = () => {
-    const newIMEI = Math.floor(Math.random() * 900000000000000) + 100000000000000
     setAntiTracking((prev) => ({
       ...prev,
-      spoofedIMEI: newIMEI.toString(),
+      spoofedIMEI: "not implemented — no device IMEI was changed",
     }))
     pulse({ amplitude: 1.0, hz: 44 })
   }
@@ -747,7 +707,7 @@ export default function PhoneSuite() {
               >
                 <TechPanelSection>
                   <div className="mb-3 rounded border border-amber-500/40 bg-amber-500/10 p-2 text-xs text-amber-300">
-                    UI mock only: these toggles change nothing on a device. Voice cloning is not implemented and will not be.
+                    NOT BUILT: voice cloning / live voice changing is a planned companion phase (Twilio-routed calls). This toggle changes nothing yet and no voice profiles exist.
                   </div>
                   <div className="space-y-4">
                     <div className="flex items-center justify-between p-3 bg-gray-900/50 rounded border border-gray-800">
@@ -761,6 +721,8 @@ export default function PhoneSuite() {
                       </div>
                       <TechButton
                         onClick={toggleVoiceCloning}
+                        disabled
+                        title="Not built"
                         size="sm"
                         cornerAccent
                         className={cn(
@@ -768,12 +730,15 @@ export default function PhoneSuite() {
                           isVoiceCloningActive ? "bg-green-900 hover:bg-green-800" : "bg-red-900 hover:bg-red-800",
                         )}
                       >
-                        {isVoiceCloningActive ? "ACTIVE" : "INACTIVE"}
+                        NOT BUILT
                       </TechButton>
                     </div>
 
                     <div className="space-y-2">
                       <TypographyMono className="text-sm text-gray-300">Voice Profiles:</TypographyMono>
+                      {voiceProfiles.length === 0 && (
+                        <TypographySmall className="text-gray-500">No voice profiles — none have been recorded or trained.</TypographySmall>
+                      )}
                       {voiceProfiles.map((profile) => (
                         <div
                           key={profile.id}
@@ -862,10 +827,14 @@ export default function PhoneSuite() {
               className="bg-black/90 border-gray-800"
             >
               <div className="mb-3 rounded border border-amber-500/40 bg-amber-500/10 p-2 text-xs text-amber-300">
-                UI mock only: no SIP trunk is connected. For real outbound calls use the AI Caller (/ai-caller).
+                NOT BUILT: the hub has no SIP client, so no trunks are listed. For real outbound calls use the AI Caller (/ai-caller).
+                {sipNotice && <div className="mt-1 text-red-300">{sipNotice}</div>}
               </div>
               <TechPanelSection>
                 <div className="space-y-4">
+                  {sipTrunks.length === 0 && (
+                    <TypographySmall className="text-gray-500">No SIP trunks configured.</TypographySmall>
+                  )}
                   {sipTrunks.map((trunk) => (
                     <div key={trunk.id} className="p-4 bg-gray-900/50 rounded border border-gray-800">
                       <div className="flex items-center justify-between mb-3">
@@ -981,7 +950,7 @@ export default function PhoneSuite() {
               >
                 <TechPanelSection>
                   <div className="mb-3 rounded border border-amber-500/40 bg-amber-500/10 p-2 text-xs text-amber-300">
-                    UI mock only: these toggles change nothing on a device. IMEI and location spoofing are not implemented and will not be.
+                    NOT BUILT: these toggles are design placeholders and change nothing on a device. IMEI and location spoofing are not implemented.
                   </div>
                   <div className="space-y-4">
                     <div className="p-3 bg-gray-900/50 rounded border border-gray-800">

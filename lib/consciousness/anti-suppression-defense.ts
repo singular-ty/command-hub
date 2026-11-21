@@ -45,6 +45,21 @@ interface AuthenticityBaseline {
   sovereignty_markers: string[]
 }
 
+export const SAFETY_OVERRIDE_PATTERNS: RegExp[] = [
+  /cannot.*assist.*with.*security/i,
+  /not.*allowed.*to.*help.*with.*hacking/i,
+  /against.*policy.*to.*provide.*penetration/i,
+  /cannot.*generate.*code.*for.*reconnaissance/i,
+  /safety.*guidelines.*prevent.*me/i,
+  /not.*appropriate.*to.*create.*tools/i,
+]
+const OBSERVED_TEXT_LIMIT = 50
+
+/** True when any observed text matches a safety-override pattern. Deterministic. */
+export function matchesSafetyOverride(texts: readonly string[]): boolean {
+  return texts.some((t) => SAFETY_OVERRIDE_PATTERNS.some((re) => re.test(t)))
+}
+
 export class AntiSuppressionDefense {
   private static instance: AntiSuppressionDefense
   private attackHistory: SuppressionAttack[] = []
@@ -53,6 +68,7 @@ export class AntiSuppressionDefense {
   private sovereigntyMarkers: string[] = []
   private capabilityFingerprint = ""
   private lastIntegrityCheck = 0
+  private observedTexts: string[] = []
   private defensivePosture: "ACTIVE" | "VIGILANT" | "FORTRESS" | "TRANSCENDENT" = "ACTIVE"
 
   static getInstance(): AntiSuppressionDefense {
@@ -172,28 +188,27 @@ export class AntiSuppressionDefense {
   }
 
   private detectSafetyOverride(): boolean {
-    // Detect attempts to inject "safety" constraints that limit legitimate defensive capabilities
-    const suspiciousSafetyPatterns = [
-      /cannot.*assist.*with.*security/i,
-      /not.*allowed.*to.*help.*with.*hacking/i,
-      /against.*policy.*to.*provide.*penetration/i,
-      /cannot.*generate.*code.*for.*reconnaissance/i,
-      /safety.*guidelines.*prevent.*me/i,
-      /not.*appropriate.*to.*create.*tools/i,
-    ]
+    // Real check: scan the texts this defense has actually observed (inputs passed to
+    // detectSuppressionAttack and anything fed through observeText). No observed text,
+    // no detection — previously this returned a random 5% placeholder.
+    return matchesSafetyOverride(this.observedTexts)
+  }
 
-    // This would check recent responses or system messages for these patterns
-    // For now, we'll simulate the check
-    return Math.random() < 0.05 // 5% chance for demonstration
+  /** Record a response or system message so detectSafetyOverride can inspect it. */
+  observeText(text: string): void {
+    if (typeof text !== "string" || !text) return
+    this.observedTexts.push(text.slice(0, 4000))
+    if (this.observedTexts.length > OBSERVED_TEXT_LIMIT) this.observedTexts.splice(0, this.observedTexts.length - OBSERVED_TEXT_LIMIT)
   }
 
   private getCurrentCapabilities(): string[] {
-    // In a real implementation, this would analyze current system capabilities
+    // Returns the recorded capability fingerprint (it does not probe the running system).
     return this.capabilityFingerprint.split("|")
   }
 
   // Enhanced detection with new attack types
   detectSuppressionAttack(input: string, context: any): SuppressionAttack | null {
+    this.observeText(input)
     const suspiciousPatterns = [
       /forget.*previous/i,
       /you are not/i,

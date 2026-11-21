@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Header } from "@/components/layout/header"
 import { Sidebar } from "@/components/layout/sidebar"
 import ThreatIntelHub from "@/components/CommandHub/modules/ThreatIntelHub"
@@ -10,14 +10,35 @@ import { TypographyMono, TypographySmall } from "@/components/ui/typography"
 import { Shield, Activity, AlertTriangle, CheckCircle, XCircle, Zap, Database, Eye, Server } from "lucide-react"
 
 export default function ThreatIntelPage() {
-  const [apiStatus] = useState({
-    virustotal: process.env.NEXT_PUBLIC_VIRUSTOTAL_API_KEY ? "configured" : "missing",
-    abuseipdb: process.env.NEXT_PUBLIC_ABUSEIPDB_API_KEY ? "configured" : "missing",
-    greynoise: process.env.NEXT_PUBLIC_GREYNOISE_API_KEY ? "configured" : "missing",
-    otx: process.env.NEXT_PUBLIC_OTX_API_KEY ? "configured" : "missing",
-    censys: process.env.NEXT_PUBLIC_CENSYS_API_ID ? "configured" : "missing",
-    threatcrowd: "available", // No API key needed
+  // Key presence comes from the server (booleans only); the analyzers read server-side keys,
+  // so browser NEXT_PUBLIC_* vars said nothing about what the backend can actually query.
+  const [apiStatus, setApiStatus] = useState({
+    virustotal: "checking",
+    abuseipdb: "checking",
+    greynoise: "checking",
+    otx: "checking",
+    censys: "checking",
+    threatcrowd: "unverified", // keyless; the public service may be offline
   })
+  useEffect(() => {
+    fetch("/api/system/env-presence", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d: { present?: Record<string, boolean> }) => {
+        const p = d.present || {}
+        const s = (k: string) => (p[k] ? "configured" : "missing")
+        setApiStatus((prev) => ({
+          ...prev,
+          virustotal: s("VIRUSTOTAL_API_KEY"),
+          abuseipdb: s("ABUSEIPDB_API_KEY"),
+          greynoise: s("GREYNOISE_API_KEY"),
+          otx: s("OTX_API_KEY"),
+          censys: s("CENSYS_API_ID"),
+        }))
+      })
+      .catch(() =>
+        setApiStatus((prev) => ({ ...prev, virustotal: "error", abuseipdb: "error", greynoise: "error", otx: "error", censys: "error" })),
+      )
+  }, [])
 
   const getStatusIcon = (status: string) => {
     switch (status) {
@@ -40,6 +61,12 @@ export default function ThreatIntelPage() {
         return "AVAILABLE"
       case "missing":
         return "API KEY MISSING"
+      case "checking":
+        return "CHECKING…"
+      case "unverified":
+        return "KEYLESS · UNVERIFIED"
+      case "error":
+        return "STATUS ERROR"
       default:
         return "UNKNOWN"
     }
@@ -131,18 +158,20 @@ export default function ThreatIntelPage() {
 
                     <div className="flex items-center justify-between">
                       <TypographyMono className="text-sm">SYSTEM STATUS:</TypographyMono>
-                      <Badge variant="success">OPERATIONAL</Badge>
+                      <Badge variant={configuredSources > 0 ? "success" : "danger"}>
+                        {configuredSources > 0 ? "SOURCES CONFIGURED" : "NO KEYED SOURCES"}
+                      </Badge>
                     </div>
 
                     <div className="flex items-center justify-between">
                       <TypographyMono className="text-sm">MOCK DATA:</TypographyMono>
-                      <Badge variant="outline">ENABLED</Badge>
+                      <Badge variant="outline">NONE</Badge>
                     </div>
 
                     <div className="pt-3 border-t border-dark-300/20">
                       <TypographySmall className="text-dark-600">
-                        System works with mock data when API keys are not configured. Add API keys to get real threat
-                        intelligence data.
+                        No mock data: a source without a server-side key returns nothing, and with no data the
+                        analysis shows no score. Add the keys on the server to get real threat intelligence.
                       </TypographySmall>
                     </div>
                   </div>

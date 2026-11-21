@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
+import { byteEntropy, entropyProfile, escapeHtml } from "@/lib/live/message-metrics"
 import { Header } from "@/components/layout/header"
 import { Sidebar } from "@/components/layout/sidebar"
 import { TechPanel } from "@/components/ui/tech-panel"
@@ -15,48 +16,65 @@ interface Message {
   encrypted: boolean
   decryptedPreview: string
   fullContent: string
+  /** measured Shannon entropy of the body (0–1) */
   entropy: number
-  signalStrength: number
+  /** no RF capture backs the message store — null renders as "—" */
+  signalStrength: number | null
+  from: string
 }
 
 export default function MessagesPage() {
   const [selectedMessage, setSelectedMessage] = useState<string | null>(null)
   const [showTracePanel, setShowTracePanel] = useState(false)
-  const [messages] = useState<Message[]>([
-    {
-      id: "1",
-      channel: "ALPHA-7",
-      timestamp: "14:32:15",
-      encrypted: true,
-      decryptedPreview: "Operation status update...",
-      fullContent: "Operation BLACKFRAME status: Phase 2 initiated. All units report green. Proceed with caution.",
-      entropy: 0.85,
-      signalStrength: 78,
-    },
-    {
-      id: "2",
-      channel: "BRAVO-3",
-      timestamp: "14:31:42",
-      encrypted: false,
-      decryptedPreview: "Weather report for sector 7...",
-      fullContent: "Weather conditions favorable. Visibility 10km. Wind speed 15 knots from northwest.",
-      entropy: 0.32,
-      signalStrength: 92,
-    },
-    {
-      id: "3",
-      channel: "CHARLIE-1",
-      timestamp: "14:30:18",
-      encrypted: true,
-      decryptedPreview: "Asset movement detected...",
-      fullContent: "Multiple assets converging on coordinates 34.0522°N 118.2437°W. Recommend immediate surveillance.",
-      entropy: 0.91,
-      signalStrength: 65,
-    },
-  ])
+  // Real messages from the hub's AES-256-GCM message store (GET /api/live/messages).
+  const [messages, setMessages] = useState<Message[]>([])
+  const [feed, setFeed] = useState<string | null>("loading /api/live/messages")
+
+  useEffect(() => {
+    let cancelled = false
+    const load = async () => {
+      try {
+        const r = await fetch("/api/live/messages?limit=200", { cache: "no-store" })
+        const body = await r.json().catch(() => ({}))
+        if (cancelled) return
+        if (r.status >= 400 || !body.ok) {
+          setFeed(`messages unavailable: ${body.error || `HTTP ${r.status}`}`)
+          return
+        }
+        const rows: Array<{ id: string; ts: string; from: string; to: string; body: string; channel: string }> = Array.isArray(body.messages)
+          ? body.messages
+          : []
+        setMessages(
+          rows
+            .slice()
+            .reverse()
+            .map((m) => ({
+              id: m.id,
+              channel: m.channel,
+              timestamp: new Date(m.ts).toLocaleString(),
+              encrypted: true, // stored encrypted at rest (AES-256-GCM); shown decrypted here
+              decryptedPreview: m.body.length > 80 ? `${m.body.slice(0, 80)}…` : m.body,
+              fullContent: m.body,
+              entropy: byteEntropy(m.body),
+              signalStrength: null,
+              from: m.from,
+            })),
+        )
+        setFeed(rows.length ? null : "No messages in the store yet (POST /api/live/messages or the hub messenger adds them).")
+      } catch (e) {
+        if (!cancelled) setFeed(e instanceof Error ? e.message : "network error")
+      }
+    }
+    void load()
+    const t = setInterval(load, 15000)
+    return () => {
+      cancelled = true
+      clearInterval(t)
+    }
+  }, [])
 
   const renderMarkdown = (content: string) => {
-    return content
+    return escapeHtml(content)
       .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
       .replace(/\*(.*?)\*/g, "<em>$1</em>")
       .replace(/`(.*?)`/g, '<code class="bg-gray-800 px-1 rounded">$1</code>')
@@ -68,14 +86,8 @@ export default function MessagesPage() {
     return "text-green-400"
   }
 
-  const generateSignalGraph = (strength: number) => {
-    const points = Array.from({ length: 20 }, (_, i) => {
-      const base = strength + Math.sin(i * 0.5) * 10
-      const noise = (Math.random() - 0.5) * 15
-      return Math.max(0, Math.min(100, base + noise))
-    })
-    return points
-  }
+  // Entropy across 20 chunks of the message body (measured; replaces a noise-added "signal" graph)
+  const generateSignalGraph = (content: string) => entropyProfile(content, 20)
 
   return (
     <div className="hub-shell flex bg-dark-base text-dark-800">
@@ -88,6 +100,7 @@ export default function MessagesPage() {
             <div className="lg:col-span-2 space-y-4">
               <TechPanel title="INTERCEPTED MESSAGES" cornerAccent borderAccent>
                 <div className="space-y-3">
+                  {feed && <p className="text-xs text-yellow-300 font-mono">{feed}</p>}
                   {messages.map((message) => (
                     <div
                       key={message.id}
@@ -144,16 +157,8 @@ export default function MessagesPage() {
                           </div>
                           <div className="flex items-center gap-1">
                             <Activity size={10} />
-                            <span
-                              className={`${
-                                message.signalStrength > 70
-                                  ? "text-green-400"
-                                  : message.signalStrength > 40
-                                    ? "text-yellow-400"
-                                    : "text-red-400"
-                              }`}
-                            >
-                              {message.signalStrength}%
+                            <span className="text-gray-400" title="no RF capture behind the message store">
+                              {message.signalStrength === null ? "signal —" : `${message.signalStrength}%`}
                             </span>
                           </div>
                         </div>
@@ -217,7 +222,7 @@ export default function MessagesPage() {
                     const message = messages.find((m) => m.id === selectedMessage)
                     if (!message) return null
 
-                    const signalData = generateSignalGraph(message.signalStrength)
+                    const signalData = generateSignalGraph(message.fullContent)
 
                     return (
                       <div className="space-y-4">
@@ -240,8 +245,9 @@ export default function MessagesPage() {
                             ))}
                           </div>
                           <div className="flex justify-between text-xs text-gray-400 mt-2">
-                            <span>-10s</span>
-                            <span>Now</span>
+                            <span>start of message</span>
+                            <span>entropy per chunk</span>
+                            <span>end</span>
                           </div>
                         </div>
 
@@ -249,20 +255,20 @@ export default function MessagesPage() {
                         <div className="space-y-2 text-sm">
                           <div className="flex justify-between">
                             <span className="text-gray-400">Signal Strength:</span>
-                            <span className="text-green-400">{message.signalStrength}%</span>
+                            <span className="text-gray-400">{message.signalStrength === null ? "— (not an RF capture)" : `${message.signalStrength}%`}</span>
                           </div>
                           <div className="flex justify-between">
-                            <span className="text-gray-400">Frequency:</span>
-                            <span className="text-green-400">462.675 MHz</span>
+                            <span className="text-gray-400">From:</span>
+                            <span className="text-green-400">{message.from}</span>
                           </div>
                           <div className="flex justify-between">
-                            <span className="text-gray-400">Modulation:</span>
-                            <span className="text-green-400">Digital</span>
+                            <span className="text-gray-400">Entropy:</span>
+                            <span className="text-green-400">{(message.entropy * 8).toFixed(2)} bits/byte</span>
                           </div>
                           <div className="flex justify-between">
                             <span className="text-gray-400">Encryption:</span>
                             <span className={message.encrypted ? "text-red-400" : "text-green-400"}>
-                              {message.encrypted ? "AES-256" : "None"}
+                              {message.encrypted ? "AES-256-GCM at rest" : "None"}
                             </span>
                           </div>
                         </div>

@@ -27,6 +27,7 @@ import {
   Maximize2,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { nextGridPosition } from "@/lib/investigations/erd-board"
 
 interface EntityNode {
   id: string
@@ -100,121 +101,45 @@ export default function LiamERD() {
   const svgRef = useRef<SVGSVGElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  // Initialize with mock investigation data
+  // The board holds the operator's own entities, persisted via GET/PUT /api/erd
+  // (lib/investigations/erd-store.ts → local-data/erd/board.json). It starts empty.
+  const [boardLoaded, setBoardLoaded] = useState(false)
+  const [saveState, setSaveState] = useState<string>("loading…")
   useEffect(() => {
-    const mockData: InvestigationData = {
-      nodes: [
-        {
-          id: "person-1",
-          type: "person",
-          title: "JOHN MITCHELL",
-          subtitle: "SUSPECT ALPHA",
-          description:
-            "Primary target - financial crimes investigation. Known for sophisticated money laundering operations through offshore accounts. Has connections to multiple shell companies and suspicious financial networks.",
-          position: { x: 200, y: 150 },
-          connections: ["person-2", "place-1", "item-1"],
-          status: "target",
-          priority: "critical",
-          metadata: {
-            age: 45,
-            occupation: "Financial Advisor",
-            lastSeen: "2024-01-15",
-            riskLevel: "HIGH",
-            aliases: ["J. Mitchell", "John M.", "JM Financial"],
-            knownAssociates: 12,
-            criminalHistory: "Financial fraud, Money laundering",
-          },
-        },
-        {
-          id: "person-2",
-          type: "person",
-          title: "SARAH CHEN",
-          subtitle: "ASSOCIATE",
-          description:
-            "Known associate - frequent contact with primary target. Accountant with access to multiple financial systems. Suspected of facilitating transactions.",
-          position: { x: 500, y: 200 },
-          connections: ["person-1", "place-2"],
-          status: "investigated",
-          priority: "medium",
-          metadata: {
-            age: 38,
-            occupation: "Accountant",
-            relationship: "Business Partner",
-            clearanceLevel: "Level 2",
-            lastContact: "2024-01-12",
-            suspicionLevel: "MODERATE",
-          },
-        },
-        {
-          id: "place-1",
-          type: "place",
-          title: "OFFSHORE BANK",
-          subtitle: "CAYMAN ISLANDS",
-          description:
-            "Suspicious financial activity detected. Multiple large transactions processed through this location. Known for minimal oversight and privacy protection.",
-          position: { x: 300, y: 350 },
-          connections: ["person-1", "item-2"],
-          status: "active",
-          priority: "high",
-          metadata: {
-            address: "George Town, Cayman Islands",
-            accountNumbers: ["ACC-001", "ACC-002", "ACC-003"],
-            suspiciousTransactions: 15,
-            totalAmount: "$2.4M",
-            establishedDate: "2019-03-15",
-            regulatoryStatus: "MINIMAL OVERSIGHT",
-          },
-        },
-        {
-          id: "item-1",
-          type: "item",
-          title: "ENCRYPTED DEVICE",
-          subtitle: "SAMSUNG PHONE",
-          description:
-            "Seized during raid - contains encrypted communications between suspects. Advanced encryption detected. Forensic analysis ongoing.",
-          position: { x: 100, y: 300 },
-          connections: ["person-1"],
-          status: "investigated",
-          priority: "high",
-          metadata: {
-            serialNumber: "SM-G998B-001",
-            encryptionType: "AES-256",
-            lastAccessed: "2024-01-10",
-            dataRecovered: "Partial",
-            forensicStatus: "IN PROGRESS",
-            evidenceTag: "EVID-2024-001",
-          },
-        },
-      ],
-      connections: [
-        {
-          id: "conn-1",
-          from: "person-1",
-          to: "person-2",
-          type: "knows",
-          strength: 0.9,
-          metadata: { frequency: "Daily", duration: "2 years", method: "Phone, Email, In-person" },
-        },
-        {
-          id: "conn-2",
-          from: "person-1",
-          to: "place-1",
-          type: "owns",
-          strength: 0.8,
-          metadata: { accountType: "Primary", accessLevel: "Full", established: "2019-04-01" },
-        },
-        {
-          id: "conn-3",
-          from: "person-1",
-          to: "item-1",
-          type: "owns",
-          strength: 1.0,
-          metadata: { ownership: "Confirmed", seized: "2024-01-08", location: "Evidence locker" },
-        },
-      ],
+    let cancelled = false
+    fetch("/api/erd", { cache: "no-store" })
+      .then(async (r) => {
+        const body = await r.json().catch(() => ({}))
+        if (cancelled) return
+        if (r.status >= 400 || !body.ok) {
+          setSaveState(`not saved: ${body.error || `HTTP ${r.status}`}`)
+          return
+        }
+        setInvestigationData({ nodes: body.nodes || [], connections: body.connections || [] })
+        setSaveState(body.exists ? `saved ${body.updatedAt ? new Date(body.updatedAt).toLocaleString() : ""}` : "empty board — add entities to begin")
+      })
+      .catch((e) => !cancelled && setSaveState(`not saved: ${e instanceof Error ? e.message : "network error"}`))
+      .finally(() => !cancelled && setBoardLoaded(true))
+    return () => {
+      cancelled = true
     }
-    setInvestigationData(mockData)
   }, [])
+  useEffect(() => {
+    if (!boardLoaded || draggedNode) return
+    const t = setTimeout(() => {
+      fetch("/api/erd", {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(investigationData),
+      })
+        .then(async (r) => {
+          const body = await r.json().catch(() => ({}))
+          setSaveState(r.ok && body.ok ? `saved ${new Date(body.updatedAt).toLocaleTimeString()}` : `not saved: ${body.error || `HTTP ${r.status}`}`)
+        })
+        .catch((e) => setSaveState(`not saved: ${e instanceof Error ? e.message : "network error"}`))
+    }, 800)
+    return () => clearTimeout(t)
+  }, [investigationData, boardLoaded, draggedNode])
 
   const filteredNodes = investigationData.nodes.filter((node) => {
     const matchesSearch =
@@ -287,7 +212,7 @@ export default function LiamERD() {
       title: `NEW ${type.toUpperCase()}`,
       subtitle: "UNCLASSIFIED",
       description: "Click edit to add details and information about this entity.",
-      position: { x: Math.random() * 400 + 100, y: Math.random() * 300 + 100 },
+      position: nextGridPosition(investigationData.nodes.length),
       connections: [],
       status: "inactive",
       priority: "low",
@@ -447,6 +372,9 @@ export default function LiamERD() {
       {/* Add Node Panel */}
       <div className="absolute top-4 left-80 z-20 space-y-2">
         <div className="bg-black/80 border border-green-500/30 rounded p-2 space-y-2">
+          <div className="text-[10px] text-green-700 font-mono" title="GET/PUT /api/erd → local-data/erd/board.json">
+            BOARD: {saveState}
+          </div>
           <div className="text-xs text-green-600 uppercase tracking-wider">ADD ENTITY</div>
           {(["person", "place", "item", "data"] as const).map((type) => {
             const Icon = ENTITY_ICONS[type]

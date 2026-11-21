@@ -136,12 +136,22 @@ export const LANE_CATALOG: Record<LaneId, LaneDefinition> = {
 
 export const DEFAULT_LANE: LaneId = "focus"
 
+export const COHERENCE_BASIS = "derived: 1 − Δt from the lane drift accumulator; not an external measurement"
+
+/** Coherence is defined from the tracked drift Δt (0..1), replacing a fixed 0.92 start value. */
+export function coherenceFromDeltaT(deltaT: number): number {
+  const d = Number.isFinite(deltaT) ? Math.max(0, Math.min(1, deltaT)) : 0
+  return Math.round((1 - d) * 1000) / 1000
+}
+
 export interface LaneRuntimeState {
   laneId: LaneId
   path: LanePath
   /** Drift Δt metaphor — 0 = neutralized */
   deltaT: number
+  /** Derived: 1 − deltaT (the lane drift accumulator). Not an external measurement. */
   coherence: number
+  coherence_basis: string
   setAt: string
   hold: "HOLD_VYRNA_UNSYNC"
   lattice_sync: false
@@ -151,7 +161,8 @@ let runtime: LaneRuntimeState = {
   laneId: DEFAULT_LANE,
   path: "SYMBOLIC_FAST",
   deltaT: 0,
-  coherence: 0.92,
+  coherence: coherenceFromDeltaT(0),
+  coherence_basis: COHERENCE_BASIS,
   setAt: new Date().toISOString(),
   hold: "HOLD_VYRNA_UNSYNC",
   lattice_sync: false,
@@ -200,16 +211,13 @@ export function setPath(path: LanePath): LaneRuntimeState {
 }
 
 export function bumpDeltaT(amount: number): number {
-  runtime = {
-    ...runtime,
-    deltaT: Math.max(0, Math.min(1, runtime.deltaT + amount)),
-    coherence: Math.max(0.2, Math.min(0.99, runtime.coherence - amount * 0.15)),
-  }
+  const deltaT = Math.max(0, Math.min(1, runtime.deltaT + amount))
+  runtime = { ...runtime, deltaT, coherence: coherenceFromDeltaT(deltaT) }
   return runtime.deltaT
 }
 
 export function neutralizeDeltaT(): number {
-  runtime = { ...runtime, deltaT: 0, coherence: Math.min(0.99, runtime.coherence + 0.05) }
+  runtime = { ...runtime, deltaT: 0, coherence: coherenceFromDeltaT(0) }
   return 0
 }
 

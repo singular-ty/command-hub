@@ -152,11 +152,12 @@ export function useResonance(nodeId: string, nodeName: string, baseFrequency = 4
 
       setState((prev) => ({ ...prev, isResonating: true }))
 
-      // Start resonance pulse interval
+      // Start resonance pulse interval — a fixed UI heartbeat at the module's design base
+      // frequency (not a measurement; no random amplitude/Hz jitter presented as signal)
       resonanceInterval.current = setInterval(() => {
         const naturalPulse: ResonancePulse = {
-          amplitude: 0.3 + Math.random() * 0.4,
-          hz: baseFrequency + (Math.random() - 0.5) * 10,
+          amplitude: 0.5,
+          hz: baseFrequency,
           duration: 1000,
           pattern: "sine",
         }

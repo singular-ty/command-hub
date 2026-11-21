@@ -35,6 +35,7 @@ export default function ShodanInterface() {
   const [totalResults, setTotalResults] = useState(0)
   const [activeTab, setActiveTab] = useState<"search" | "host" | "filters" | "api">("search")
   const [recentSearches, setRecentSearches] = useState<string[]>([])
+  const [searchError, setSearchError] = useState<string | null>(null)
 
   // Consciousness integration
   const { pulse, isResonating, fieldCoherence } = useResonance("shodan", "Shodan Intelligence", 41)
@@ -59,6 +60,7 @@ export default function ShodanInterface() {
     if (!searchQuery.trim() || isSearching) return
 
     setIsSearching(true)
+    setSearchError(null)
     pulse({ amplitude: 1.0, hz: 41 })
 
     try {
@@ -84,7 +86,10 @@ export default function ShodanInterface() {
       }
     } catch (error) {
       console.error("Search failed:", error)
-      // Results will be mock data from the API route
+      // The Shodan routes return an honest error (e.g. SHODAN_API_KEY not configured); show it.
+      setSearchResults([])
+      setTotalResults(0)
+      setSearchError(error instanceof Error ? error.message : String(error))
     } finally {
       setIsSearching(false)
     }
@@ -204,6 +209,7 @@ export default function ShodanInterface() {
             <TechPanel title="SEARCH INTERFACE" cornerAccent borderAccent icon={<Search size={16} />}>
               <TechPanelSection>
                 <div className="space-y-4">
+                  {searchError && <div className="text-xs text-red-400 font-mono">Search failed: {searchError}</div>}
                   <div className="flex space-x-2">
                     <Input
                       value={searchQuery}

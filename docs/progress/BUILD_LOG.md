@@ -148,6 +148,56 @@ Branch: `test/e2e-pages` off private main (`de650c8`, after PR #8).
 - Latest run on this box: **9 passed, 1 skipped, 0 failed**. A live NEX turn produced a non-empty local-model reply and a `routed_local` trace that the `/nex` page rendered. `/sigpod` showed probed `hub-local` values matching the API (including present models).
 - `tsc --noEmit`: same 5 pre-existing errors, 0 new. E2E is not added to the required GitHub Actions job (no Ollama there).
 
+---
+
+## 2026-11-15 03:45 America/New_York — real-data sweep (MOCK_INVENTORY user-reachable fakes)
+
+Branch: `fix/real-data-sweep` (private `singularity-defense/command-hub`), rebased on private main `f314198` (after PRs #4, #6, #7, #8, #9, #10). One fix per commit; 42 commits (including the GlyphSnap sidebar link and this docs commit). Standing rule applied: no fake, mock or demo values shown as real. Where there is no real source, the UI shows NOT MEASURED, an empty state, or what is needed to connect one.
+
+Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+
+### Counts (from `docs/progress/MOCK_INVENTORY.md`, generated 02:49 ET)
+
+| Bucket | Before | After |
+| --- | --- | --- |
+| User-reachable, unlabeled / label-needed | 41 | 0 |
+| — fixed on this branch | — | 39 |
+| — already fixed upstream by PR #4 (F3/F10: `lib/selfHealing/AgentCore.ts`, `Replay.ts`) | — | 2 |
+| User-reachable, labeled stub/demo (left labeled) | 10 | 10 (needs listed in TEST_MATRIX) |
+| Not reachable from any page/route | 95 | 95 (not touched) |
+
+### Top 5 (done first)
+
+1. **Home dashboard** (`app/page.tsx`): polls `/api/live/sys` (5 s) plus `/api/heimdall/health` and `/api/audit/timeline` (30 s). New `cpu.instantPct` (interval delta) in `lib/live/sys.ts`. Mapping in `lib/dashboard/home-live.ts`.
+2. **Phone suite battery** (`hooks/useRealPhoneSuite.ts`): calls the real adb routes (`/api/adb/devices`, `/api/adb/[deviceId]/battery`, …) via `lib/phonesuite/real-adb-client.ts`. No adb or device → the route's error is shown.
+3. **SIGINT** (`app/intelligence/sigint/page.tsx`): new `GET /api/sigint/spectrum` runs one `rtl_power` sweep (argv only, clamped freq range) via `lib/live/rtlsdr.ts`; with no receiver it says "No receiver attached" and what is needed (RTL-SDR dongle + `rtl-sdr` tools).
+4. **AI autonomy tests** (`app/ai-autonomy-tests/page.tsx`): `GET/POST /api/ai/autonomy-tests` spawns `vitest --reporter=json` on the autonomy suites and stores runs in `local-data/test-runs` (`lib/testing/autonomy-runs.ts`).
+5. **Network map** (`components/terminal/network-map.tsx`): `/api/live/topology` from `/proc/net/dev` rates, `ip -j addr/route/neigh` (fallback `/proc/net/arp`) and IDS detections (`lib/live/topology.ts`), deterministic layout.
+
+### Everything else fixed (one commit each)
+
+- Typecheck: 5 pre-existing `tsc` errors fixed without behavior change (`lib/caller` speaker union, `lib/live/osint.ts` cast, `lib/live/db.ts` return types). `tsc --noEmit` now 0 errors.
+- Messages page → `/api/live/messages` + measured byte entropy (`lib/live/message-metrics.ts`); also escapes HTML (XSS fix).
+- 3D network visualization → `/api/live/topology`; 3D system health → `/api/live/sys` + topology.
+- PhoneSuite: SIP trunks start disconnected and say no SIP client is wired; IMEI shows "not implemented" (canned IMEI removed).
+- BeastWagon: telemetry from `/api/live/beastwagon` (gpsd TPV parsing in `lib/live/beastwagon-view.ts`); fields null when absent.
+- Resonance EQ: harmonic balance = EQ flatness; other metrics "not measured". Harmonic monitor: real mic FFT on LISTEN.
+- Singularity hub COHERENCE, app header and terminal badge: NOT MEASURED.
+- IRONMIRROR logs from recorded IDS detections. Command executor: status/network/scan via live panels and `/api/live/recon`; consciousness commands print "not measured". Conscious terminal metrics computed from session input. `useResonance` heartbeat at fixed design amplitude/Hz.
+- Leak monitor → `/api/live/leaks` (HIBP catalog, XposedOrNot, HIBP per-account with key). Explorer → `/api/live/fs`. Legacy module loader → new `GET /api/modules/legacy` (`lib/modules/legacy-scan.ts`, real stat/imports/route refs). LiamERD → operator board persisted via `GET/PUT /api/erd` (`local-data/erd/board.json`), empty on fresh install.
+- Anti-suppression: safety-override check scans observed text (was a 5% coin flip). Heimdal daemon temporal query: no 0.95 "simulation" claim. v0 bridge: replies from `POST /api/llm/chat` with provider/model attribution, or "no provider configured".
+- Signalframe status coherence null; markdown starter doc no 0.87; sigma-lane coherence = 1 − Δt.
+- Labeled bases (values unchanged): forecast `confidence_basis`, threat-intel source weights (`lib/threat-intel/source-weights.ts`), CCTV recon-import priors, Sacred Hall design constants (claim status HYPOTHESIS; random field walk removed), curated "wisdom" quotes picked deterministically.
+- Kepler page opens with the operator's stored datasets (browser vault); the bundled sample only loads from the existing demo button, now named DEMO / fictional.
+- Registry: compute fabric → TESTED; GhostRelay → TESTED per PR #3; Heimdall / WhisperMesh / SignalFrame notes per PR #3 (`validate_registry.py`: VALID).
+- Guard: `tests/no-fake-values.test.ts` (34 checks) fails if any removed fake source comes back.
+
+### Not done / limits
+
+- **Push, PR and merge were not done from this run**: neither box `gh` account nor the GitHub connector can see `singularity-defense/command-hub` (404 / not accessible). The branch is local in the shared worktree; push needs the singularity-defense login restored.
+- **Module registry signature**: not re-signed (needs the operator's ed25519 private key). Not needed right now — PR #7 fixed it and `tests/registry-index.test.ts` passes; this branch does not touch `lib/modules/registry*`.
+- UI-only fixes have guard tests but no DOM/browser test (no jsdom/e2e run for those pages in this sweep). See TEST_MATRIX.
+
 ## 2026-11-15 03:45 America/New_York — EchoPulse + Kepler Intelligence Engine + Operation Tumbleweed corpus
 
 Branch: `feature/echopulse-kepler`, rebased onto private main `f314198` (after PRs #8–#10). Credit: Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
@@ -247,3 +297,57 @@ Branch: `feature/companion-assistant` (private `singularity-defense/command-hub`
 4. **Destructive commands that execute**: `purge_context` and `heimdall_approve_restart` have no NEX handler yet, so they're denied without a token and report "no handler" with one. Requires implementing the handlers with audit logging.
 5. **Per-person identity**: profiles are separated by `x-companion-user` behind the single hub token, which isn't authentication per person. Requires per-user hub accounts or tokens.
 6. **Phases 2–4 + HeimdallOS**: DESIGNED only. Requires a Twilio account and number; your own voice samples; a phone agent; and the custom GrapheneOS build plus a SIP provider for SIM-level access and SIP trunking.
+
+
+
+## 2026-11-21 08:45 America/New_York — panel real seats (`feature/panel-real-seats`, rebased on main `0baa71e`)
+
+Credit: Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+
+### Built
+- Panel seats (Operator Twin, Ollama, AXIOS, Ghostlight Vault, Venice, xAI) route through GhostRelay; seat-to-seat handoffs are logged on the WhisperMesh whisper channel (`lib/s3v3n-panel/seat-bus.ts`, `GET /api/s3v3n-panel/messages`).
+- Mock-model fallback removed from `lib/selfHealing/BuildShipHarness.ts` and `lib/selfHealing/S3v3nPanel.ts`. A seat that does not answer reports `unavailable` with what it needs; when no seat answers the panel returns an empty response list and `NO_SEAT_ANSWERED`. Nothing is invented.
+- Venice Ghostlight and Twin packs bound to their real sources; ranked character search over real pack data. Browsing Venice's own hosted character catalog is still not built (no public API used here).
+- `/test-harness` header renamed from "Simulator" to "live seats".
+- Rebase conflict in `lib/compute-fabric/policy.ts` resolved by keeping main's text-primary filter and adding `code` + `multimodal` from this branch.
+
+### Verified (this box)
+- `tsc --noEmit`: 0 errors. `npm run build`: pass. No-fake guard: 34/34.
+- vitest full run: 572 passed, 4 skipped, 2 live-Ollama tests timed out under parallel CPU load; both files re-run serially: 17/17 passed.
+
+## 2026-11-21 09:10 America/New_York — final no-fake sweep (`fix/no-fake-final`, on main `0bde6df`)
+
+Credit: Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+
+Operator instruction: "Fix everything fake… Fix everything 100%". This branch has 47 commits, one concept each, and only replaces fake output (add-only).
+
+### Built / fixed
+- **Inventoried four:**
+  - The PostgresPanel runs real SQL through `/api/live/db` (token required).
+  - The Heimdall "reboot" button became a measured re-probe.
+  - The environment manager reads `/api/llm/status`.
+  - The learning dashboard reads `/api/brain/runtime`.
+- **Security:** `GET /api/live/db?sql=` now requires the hub token (it was unauthenticated SQL).
+- **New:** `GET /api/system/env-presence` returns booleans for allowlisted server env vars and never returns values.
+- **RunPod:** `synthetic-mesh-node` reports NOT_BUILT and invents no counts. The webhook records real receipts only.
+- **symtrain:** the dry run records no loss or score. Assimilate takes a real job id.
+- **Recon and terminal now hit the real backends:**
+  - the recon scanner and `lib/live/recon` (CT-log subdomains are no longer marked active, and an unknown TTL is null);
+  - `/terminal` (live shell, `/api/live/sys`, passive recon);
+  - the markdown editor (real vault save and import).
+- **Broad-scan finds:**
+  - PhoneSuite: invented trunks, profiles and IMEI removed.
+  - terminal-context: the invented viewer, collaborators and mock API reply removed.
+  - Threat intel: the aggregator no longer defaults to 50 (shown as HIGH), and the page and panel are real.
+  - OSINT and recruitment no longer list invented people.
+  - The integration tester runs real probes.
+  - The conscious terminal shows live status and answers through a real model.
+  - kepler-node-console, BeastWagon, Shodan error display.
+  - The file browser no longer shows invented sizes or times.
+  - The intelligence index no longer hardcodes "online".
+  - Network status reads `/api/live/net`; network-security and the sidebar no longer hardcode SECURE or 87%.
+  - terminal-dashboard plugins, threat-analysis (real IDS events) and secure messages.
+- **Guard:** `tests/no-fake-values.test.ts` is extended with a broad reachable-code scan (70 tests).
+
+### Note
+The first round of no-fake guard edits was committed together with the `/terminal` commit (`5ae7157`). Later guard edits have their own `test(no-fake)` commits.

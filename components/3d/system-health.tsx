@@ -6,6 +6,30 @@ import { OrbitControls, Text } from "@react-three/drei"
 import type * as THREE from "three"
 import { useTheme } from "next-themes"
 
+// Poll a hub live endpoint (real host data). Returns null until/unless it answers.
+function useLiveJson<T>(url: string, everyMs = 5000): T | null {
+  const [data, setData] = useState<T | null>(null)
+  useEffect(() => {
+    let cancelled = false
+    const load = async () => {
+      try {
+        const r = await fetch(url, { cache: "no-store" })
+        const body = await r.json().catch(() => null)
+        if (!cancelled) setData(r.status < 400 && body && body.ok ? (body as T) : null)
+      } catch {
+        if (!cancelled) setData(null)
+      }
+    }
+    void load()
+    const t = setInterval(load, everyMs)
+    return () => {
+      cancelled = true
+      clearInterval(t)
+    }
+  }, [url, everyMs])
+  return data
+}
+
 // Safe array creation helper
 const createSafeArray = (length: number) => {
   const safeLength = Math.max(0, Math.floor(length) || 0)
@@ -17,19 +41,11 @@ const CpuUsage = ({ position = [0, 0, 0] }: { position?: [number, number, number
   const [usage, setUsage] = useState<number[]>([])
   const meshRef = useRef<THREE.Mesh>(null)
 
-  // Generate CPU usage data
+  // Per-core utilisation from /api/live/sys (os.cpus() times; cumulative since boot)
+  const sys = useLiveJson<{ cpu: { cores: number[] } }>("/api/live/sys")
   useEffect(() => {
-    try {
-      // Generate 10 data points safely
-      const data = createSafeArray(10)
-        .fill(0)
-        .map(() => Math.random() * 0.8 + 0.2)
-      setUsage(data)
-    } catch (error) {
-      console.error("Error generating CPU data:", error)
-      setUsage([0.5, 0.5, 0.5]) // Fallback
-    }
-  }, [])
+    setUsage(sys ? sys.cpu.cores.slice(0, 16).map((c) => c / 100) : [])
+  }, [sys])
 
   // Animation
   useFrame(({ clock }) => {
@@ -75,17 +91,11 @@ const CpuUsage = ({ position = [0, 0, 0] }: { position?: [number, number, number
 const MemoryUsage = ({ position = [0, 0, 0] }: { position?: [number, number, number] }) => {
   const [memoryData, setMemoryData] = useState<{ used: number; total: number }>({ used: 0, total: 0 })
 
-  // Generate memory data
+  // Used / total memory from /api/live/sys (/proc/meminfo)
+  const sys = useLiveJson<{ memory: { usedMb: number; totalMb: number } }>("/api/live/sys")
   useEffect(() => {
-    try {
-      const total = 32 // GB
-      const used = Math.random() * 24 + 4 // 4-28 GB used
-      setMemoryData({ used, total })
-    } catch (error) {
-      console.error("Error generating memory data:", error)
-      setMemoryData({ used: 16, total: 32 }) // Fallback
-    }
-  }, [])
+    setMemoryData(sys ? { used: sys.memory.usedMb / 1024, total: sys.memory.totalMb / 1024 } : { used: 0, total: 0 })
+  }, [sys])
 
   // Validate position
   const safePosition: [number, number, number] = [
@@ -95,8 +105,8 @@ const MemoryUsage = ({ position = [0, 0, 0] }: { position?: [number, number, num
   ]
 
   // Calculate percentage safely
-  const percentage = memoryData.total > 0 ? memoryData.used / memoryData.total : 0.5
-  const safePercentage = isNaN(percentage) ? 0.5 : Math.max(0, Math.min(1, percentage))
+  const percentage = memoryData.total > 0 ? memoryData.used / memoryData.total : 0
+  const safePercentage = isNaN(percentage) ? 0 : Math.max(0, Math.min(1, percentage))
 
   return (
     <group position={safePosition}>
@@ -117,7 +127,7 @@ const MemoryUsage = ({ position = [0, 0, 0] }: { position?: [number, number, num
       </mesh>
 
       <Text position={[0, 0, 1.2]} fontSize={0.3} color="white" anchorX="center" anchorY="middle">
-        {`${Math.round(memoryData.used)}/${memoryData.total} GB`}
+        {memoryData.total > 0 ? `${memoryData.used.toFixed(1)}/${memoryData.total.toFixed(1)} GB` : "no data"}
       </Text>
     </group>
   )
@@ -133,40 +143,21 @@ const NetworkActivity = ({ position = [0, 0, 0] }: { position?: [number, number,
     status: "normal",
   })
 
-  // Generate network data
+  // One point per interface with measured Mbps (rx+tx) from /api/live/topology (/proc/net/dev deltas)
+  const topo = useLiveJson<{ ifaces: Array<{ name: string; rxMbps: number | null; txMbps: number | null }> }>(
+    "/api/live/topology?type=traffic",
+  )
   useEffect(() => {
-    try {
-      // Generate network points safely (limit to 10 points to prevent overflow)
-      const count = Math.min(10, Math.floor(Math.random() * 5) + 5)
-      const points = createSafeArray(count)
-        .fill(null)
-        .map((_, i) => {
-          const angle = (i / Math.max(1, count)) * Math.PI * 2
-          const radius = 1 + Math.random() * 0.5
-          return {
-            x: Math.cos(angle) * radius,
-            y: (Math.random() - 0.5) * 1.5,
-            z: Math.sin(angle) * radius,
-            value: Math.random() * 100, // Mbps
-          }
-        })
-
-      // Calculate average bandwidth
-      const totalBandwidth = points.reduce((sum, point) => sum + point.value, 0)
-      const avgBandwidth = points.length > 0 ? totalBandwidth / points.length : 0
-
-      // Determine status
-      let status: "normal" | "high" | "critical" = "normal"
-      if (avgBandwidth > 80) status = "critical"
-      else if (avgBandwidth > 50) status = "high"
-
-      setNetworkData({ points, status })
-    } catch (error) {
-      console.error("Error generating network data:", error)
-      // Fallback to empty data
-      setNetworkData({ points: [], status: "normal" })
-    }
-  }, [])
+    const ifaces = (topo?.ifaces || []).filter((i) => i.name !== "lo" && i.rxMbps !== null && i.txMbps !== null).slice(0, 10)
+    const count = ifaces.length
+    const points = ifaces.map((i, idx) => {
+      const angle = (idx / Math.max(1, count)) * Math.PI * 2
+      return { x: Math.cos(angle) * 1.25, y: 0, z: Math.sin(angle) * 1.25, value: (i.rxMbps as number) + (i.txMbps as number) }
+    })
+    const peak = points.reduce((m, p) => Math.max(m, p.value), 0)
+    const status: "normal" | "high" | "critical" = peak > 80 ? "critical" : peak > 50 ? "high" : "normal"
+    setNetworkData({ points, status })
+  }, [topo])
 
   // Animation
   const groupRef = useRef<THREE.Group>(null)

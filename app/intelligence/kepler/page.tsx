@@ -33,6 +33,7 @@ import KeplerNodeConsole from "@/components/consoles/kepler-node-console"
 import { heimdallParser } from "@/lib/heimdal/data-parser"
 import { keplerStore } from "@/lib/storage/kepler-store"
 import { parseUpload } from "@/lib/data-packs/parse-upload"
+import { entitiesFromStoredDatasets } from "@/lib/kepler/dataset-entities"
 
 interface Dataset {
   id: string
@@ -68,18 +69,32 @@ export default function KeplerIntelligencePage() {
   const [activeView, setActiveView] = useState<"map" | "grid" | "list">("map")
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  // Initialize with sample intelligence data
+  // Load the operator's previously uploaded datasets from the browser vault
+  // (CommandHubKeplerDB). Nothing bundled is shown as intelligence; an empty vault
+  // shows an upload prompt. The bundled sample is only loaded on explicit request.
   useEffect(() => {
-    loadSampleIntelligenceData()
+    let cancelled = false
+    keplerStore
+      .getAllDatasets()
+      .then((stored) => {
+        if (cancelled) return
+        setDatasets(stored as Dataset[])
+        setEntities(entitiesFromStoredDatasets(stored) as Entity[])
+        setProcessingStatus(stored.length ? "" : "No datasets yet — upload GeoJSON, CSV (lat/lng) or JSON to map entities.")
+      })
+      .catch((e) => !cancelled && setProcessingStatus(`Vault unavailable: ${e instanceof Error ? e.message : String(e)}`))
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   const loadSampleIntelligenceData = useCallback(async () => {
     setIsProcessing(true)
-    setProcessingStatus("Loading bundled Heimdall sample network (demo)...")
+    setProcessingStatus("Loading bundled DEMO sample (fictional entities)...")
 
     const sampleData = {
       id: "heimdal_intelligence",
-      name: "Heimdal Intelligence Network",
+      name: "Heimdal Intelligence Network (DEMO — fictional sample)",
       data: {
         info: {
           id: "heimdal_intelligence",
@@ -208,7 +223,7 @@ export default function KeplerIntelligencePage() {
     }))
 
     setEntities(sampleEntities)
-    setProcessingStatus("✓ Heimdall sample network loaded (demo data)")
+    setProcessingStatus("✓ Bundled DEMO sample loaded — fictional entities, not intelligence")
 
     setTimeout(() => {
       setIsProcessing(false)
@@ -449,7 +464,7 @@ export default function KeplerIntelligencePage() {
                 className="border-orange-500/30 text-orange-400 bg-orange-500/5"
               >
                 <FileText className="mr-2 h-4 w-4" />
-                Load Tumbleweed demo
+                Load fictional sample (not intelligence)
               </TechButton>
 
               <TechButton variant="outline" className="border-purple-500/30 text-purple-400 bg-purple-500/5">

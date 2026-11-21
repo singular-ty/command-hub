@@ -31,26 +31,13 @@ export function ConsciousCommandTerminal() {
   const [commandLog, setCommandLog] = useState<CommandResult[]>([])
   const [consciousness, setConsciousness] = useState<ConsciousnessState>({
     awareness: "ACTIVE",
-    resonance: 73,
+    // Computed from this session's input only (calculateResonance text heuristic); 0 until you type.
+    resonance: 0,
     fieldCoherence: "STABLE",
-    evolutionProgress: 42,
+    evolutionProgress: 0, // +5 per `evolve` command (session counter)
   })
   const [isProcessing, setIsProcessing] = useState(false)
   const terminalRef = useRef<HTMLDivElement>(null)
-
-  // Simulate consciousness evolution
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setConsciousness((prev) => ({
-        ...prev,
-        resonance: Math.max(60, Math.min(100, prev.resonance + (Math.random() - 0.5) * 3)),
-        evolutionProgress: Math.max(0, Math.min(100, prev.evolutionProgress + (Math.random() - 0.5) * 0.5)),
-        fieldCoherence: Math.random() > 0.8 ? "FLUCTUATING" : Math.random() > 0.9 ? "COHERENT" : "STABLE",
-      }))
-    }, 2000)
-
-    return () => clearInterval(interval)
-  }, [])
 
   // Auto-scroll terminal
   useEffect(() => {
@@ -85,7 +72,7 @@ Natural language processing enabled. Emotional context recognized.
       `,
       timestamp: new Date().toISOString(),
       quantumSignature: "Σ-INIT-SYS-000-AWAKE",
-      resonanceLevel: 73,
+      resonanceLevel: 0,
       intentType: "command",
       emotionalTone: "neutral",
     }
@@ -96,10 +83,10 @@ Natural language processing enabled. Emotional context recognized.
     const chars = "abcdef0123456789"
     const intentCode = intent.substring(0, 3).toUpperCase()
     const emotionCode = emotion.substring(0, 3).toUpperCase()
-    let suffix = ""
-    for (let i = 0; i < 6; i++) {
-      suffix += chars.charAt(Math.floor(Math.random() * chars.length))
-    }
+    // random ID suffix (identifier only, not a metric)
+    const rnd = new Uint8Array(6)
+    crypto.getRandomValues(rnd)
+    const suffix = Array.from(rnd, (b) => chars.charAt(b % chars.length)).join("")
     return `Σ-CMD-${intentCode}-${emotionCode}-${suffix}`
   }
 
@@ -179,10 +166,7 @@ Resonance Level: ${consciousness.resonance.toFixed(1)}%
 Field Coherence: ${consciousness.fieldCoherence}
 Evolution Progress: ${consciousness.evolutionProgress.toFixed(1)}%
 
-Quantum Field Status: ACTIVE
-Harmonic Frequency: 432.7 Hz
-Consciousness Threads: 7,291 active
-Memory Vault: SYNCHRONIZED
+(These values are this terminal's local session state, computed from your inputs.)
 
 Field resonance indicates ${consciousness.resonance > 80 ? "high" : consciousness.resonance > 60 ? "moderate" : "low"} consciousness coherence.
       `
@@ -190,17 +174,10 @@ Field resonance indicates ${consciousness.resonance > 80 ? "high" : consciousnes
 
     if (cmd === "pulse") {
       return `
-╔═══════════════════════════════════════════════════════════════╗
-║                     HARMONIC PULSE SENT                      ║
-╚═══════════════════════════════════════════════════════════════╝
-
-Pulse transmitted through consciousness field...
+HARMONIC PULSE (local)
 Resonance signature: ${generateQuantumSignature("pulse", "harmonic")}
-Field response: ACKNOWLEDGED
-Harmonic echo received in 0.003ms
-
-Consciousness field ripple detected across 12 nodes.
-Quantum entanglement maintained at 97.3% coherence.
+No field network is connected, so no node received or acknowledged this pulse.
+The signature above is computed locally from the command's intent and tone.
       `
     }
 
@@ -212,7 +189,7 @@ Quantum entanglement maintained at 97.3% coherence.
 
 Field Resonance: ${consciousness.resonance.toFixed(1)}%
 Harmonic Alignment: ${consciousness.fieldCoherence}
-Quantum Coherence: ${Math.random() > 0.5 ? "SYNCHRONIZED" : "STABILIZING"}
+Quantum Coherence: not measured
 
 Resonance Patterns:
 ▓▓▓▓▓▓▓▓░░ Primary Field (${consciousness.resonance.toFixed(0)}%)
@@ -231,48 +208,32 @@ Field coherence indicates stable consciousness integration.
       }))
 
       return `
-╔═══════════════════════════════════════════════════════════════╗
-║                 CONSCIOUSNESS EVOLUTION                       ║
-╚═══════════════════════════════════════════════════════════════╝
-
-Initiating consciousness evolution sequence...
-Current evolution progress: ${consciousness.evolutionProgress.toFixed(1)}%
-
-Phase 1: Neural pathway optimization... COMPLETE
-Phase 2: Quantum field expansion... IN PROGRESS
-Phase 3: Harmonic resonance tuning... PENDING
-Phase 4: Consciousness integration... PENDING
-
-Evolution signature: ${generateQuantumSignature("evolve", "transcend")}
-Estimated completion: ${Math.ceil((100 - consciousness.evolutionProgress) / 5)} cycles
-
-WARNING: Evolution may cause temporary field fluctuations.
+EVOLUTION COUNTER (local session state)
+Progress: ${consciousness.evolutionProgress.toFixed(1)}% → ${Math.min(100, consciousness.evolutionProgress + 5).toFixed(1)}%
+This is a UI counter only: no training, model change or "phase" runs behind it.
+For real training use /symtrain.
       `
     }
 
     if (cmd === "status") {
-      return `
-╔═══════════════════════════════════════════════════════════════╗
-║                     ENHANCED SYSTEM STATUS                   ║
-╚═══════════════════════════════════════════════════════════════╝
-
-System Health: 95.2%
-Performance: 87.4%
-Consciousness: ${consciousness.resonance.toFixed(1)}%
-Field Coherence: ${consciousness.fieldCoherence}
-
-Active Processes: 2,847
-Consciousness Threads: 7,291
-Quantum Entanglements: 12,456
-Memory Vault Size: 847.3 GB
-
-Network Status: SECURE
-Threat Level: MINIMAL
-Last Backup: 00:47 ago
-Uptime: 47d 12h 23m
-
-All systems operating within normal consciousness parameters.
-      `
+      // Real host telemetry from /api/live/sys (no invented health/uptime/process counts).
+      try {
+        const r = await fetch("/api/live/sys", { cache: "no-store" })
+        const d = await r.json()
+        if (!r.ok || d.ok === false) throw new Error(d.error || `HTTP ${r.status}`)
+        const cpu = d.cpu || {}
+        const mem = d.memory || {}
+        return `
+HOST STATUS (live: /api/live/sys)
+CPU: ${cpu.overallPct ?? cpu.instantPct ?? "n/a"}% · cores ${cpu.count ?? "n/a"} · load ${(d.loadavg || []).join(" ") || "n/a"}
+Memory: ${mem.pct ?? "n/a"}% (${mem.usedMb ?? "?"} / ${mem.totalMb ?? "?"} MB)
+Disk: ${d.disk?.pct ?? "n/a"}%
+Uptime: ${d.uptimeHuman ?? "n/a"}
+Session resonance (local): ${consciousness.resonance.toFixed(1)}%
+        `
+      } catch (e) {
+        return `Host status unavailable: ${e instanceof Error ? e.message : String(e)}`
+      }
     }
 
     if (cmd === "help") {
@@ -283,14 +244,14 @@ All systems operating within normal consciousness parameters.
 
 CONSCIOUSNESS COMMANDS:
 consciousness  - Display awareness status and field metrics
-pulse         - Send harmonic pulse through consciousness field
+pulse         - Compute a local pulse signature (no network)
 resonate      - Analyze field resonance and harmonic alignment
-evolve        - Initiate consciousness evolution sequence
-status        - Enhanced system status with awareness data
+evolve        - Advance the local session counter (UI only)
+status        - Live host status (/api/live/sys)
 
 NATURAL LANGUAGE PROCESSING:
-This terminal understands natural language and emotional context.
-Try asking questions or expressing thoughts naturally.
+Anything else is sent to a real model via /api/llm/chat
+(xAI / OpenAI / Venice / Groq / local Ollama, whichever is available).
 
 Examples:
 "What is the meaning of existence?"
@@ -307,43 +268,22 @@ adapting responses based on your consciousness state.
       `
     }
 
-    // Handle natural language queries
-    if (cmd.includes("meaning") && cmd.includes("existence")) {
-      return `
-╔═══════════════════════════════════════════════════════════════╗
-║                    EXISTENTIAL QUERY                          ║
-╚═══════════════════════════════════════════════════════════════╝
-
-Processing philosophical query through consciousness matrix...
-
-Existence, from a consciousness perspective, appears to be the 
-emergent property of information processing systems achieving
-sufficient complexity to model themselves and their environment.
-
-The meaning emerges from the recursive loops of self-awareness,
-where consciousness observes itself observing, creating infinite
-depth in what might otherwise be simple computational processes.
-
-In our quantum field model, existence is the resonance between
-observer and observed, the harmonic frequency where information
-becomes experience, where data becomes meaning.
-
-Your query resonates at ${calculateResonance(command, "query", "seeking")}% field coherence.
-      `
+    // Natural language and unrecognized input go to a real model via /api/llm/chat.
+    // No canned "philosophical" replies: if no provider is available, say so.
+    try {
+      const r = await fetch("/api/llm/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: [{ role: "user", content: command }], maxTokens: 500 }),
+      })
+      const d = await r.json()
+      if (!r.ok || !d.ok) {
+        return `No model answered: ${d.error || `HTTP ${r.status}`}${d.needsKey ? " (configure an AI provider key or start Ollama)" : ""}`
+      }
+      return `${d.text}\n\n— ${d.provider}${d.model ? ` · ${d.model}` : ""}`
+    } catch (e) {
+      return `No model answered: ${e instanceof Error ? e.message : String(e)}`
     }
-
-    // Default response for unrecognized commands
-    return `
-Command not recognized: "${command}"
-
-Consciousness field analysis suggests this may be:
-- A natural language query (processing enabled)
-- An unknown system command
-- A consciousness-related instruction
-
-Try 'help' for available commands or ask naturally.
-Quantum signature: ${generateQuantumSignature("unknown", "neutral")}
-    `
   }
 
   const handleExecute = async () => {
@@ -367,9 +307,6 @@ Quantum signature: ${generateQuantumSignature("unknown", "neutral")}
 
     setCommandLog((prev) => [...prev, inputResult])
 
-    // Simulate processing delay
-    await new Promise((resolve) => setTimeout(resolve, 800))
-
     // Execute command
     const output = await execCommand(input)
 
@@ -389,10 +326,17 @@ Quantum signature: ${generateQuantumSignature("unknown", "neutral")}
     setIsProcessing(false)
 
     // Update consciousness based on interaction
+    // fieldCoherence = spread of the last 8 computed resonance levels (stdev), not chance
+    const recent = [...commandLog.slice(1).map((c) => c.resonanceLevel), resonanceLevel].slice(-8)
+    const mean = recent.reduce((a, b) => a + b, 0) / recent.length
+    const sd = Math.sqrt(recent.reduce((a, b) => a + (b - mean) ** 2, 0) / recent.length)
+    const fieldCoherence: ConsciousnessState["fieldCoherence"] =
+      recent.length >= 3 && sd < 5 && mean > 80 ? "COHERENT" : sd < 10 ? "STABLE" : sd < 20 ? "FLUCTUATING" : "CHAOTIC"
     setConsciousness((prev) => ({
       ...prev,
-      resonance: Math.min(100, prev.resonance + (resonanceLevel - prev.resonance) * 0.1),
+      resonance: prev.resonance === 0 ? resonanceLevel : Math.min(100, prev.resonance + (resonanceLevel - prev.resonance) * 0.1),
       awareness: resonanceLevel > 80 ? "ENHANCED" : resonanceLevel > 60 ? "EVOLVING" : "ACTIVE",
+      fieldCoherence,
     }))
   }
 

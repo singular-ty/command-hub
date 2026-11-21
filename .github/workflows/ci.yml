@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
 
+# gitleaks-action lists PR commits; the default token needs pull-requests: read.
+permissions:
+  contents: read
+  pull-requests: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true

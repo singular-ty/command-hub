@@ -6,7 +6,6 @@ import { NetworkIcon } from "@/components/ui/icons"
 import { GridItem, GridLayout } from "@/components/ui/grid-layout"
 import { TechPanel } from "@/components/ui/tech-panel"
 import { TypographyHeading2, TypographyMono } from "@/components/ui/typography"
-import { StatusIndicator } from "@/components/ui/status-indicator"
 import { TechButton } from "@/components/ui/tech-button"
 import { Badge } from "@/components/ui/badge"
 
@@ -30,8 +29,7 @@ export default function NetworkSecurityPage() {
                   <div className="flex items-center justify-between mb-4">
                     <TypographyHeading2>Network Status</TypographyHeading2>
                     <div className="flex items-center space-x-2">
-                      <StatusIndicator status="online" pulse />
-                      <TypographyMono>FIREWALL ACTIVE</TypographyMono>
+                      <TypographyMono>FIREWALL: LIVE RULE CHECK BELOW</TypographyMono>
                     </div>
                   </div>
                   <NetworkStatus />
@@ -43,23 +41,29 @@ export default function NetworkSecurityPage() {
                   <div className="space-y-3">
                     <div className="flex justify-between items-center">
                       <span className="text-sm">Intrusion Prevention</span>
-                      <Badge variant="outline">ACTIVE</Badge>
+                      <Badge variant="outline">NOT CONNECTED</Badge>
                     </div>
                     <div className="flex justify-between items-center">
                       <span className="text-sm">Deep Packet Inspection</span>
-                      <Badge variant="outline">ACTIVE</Badge>
+                      <Badge variant="outline">NOT CONNECTED</Badge>
                     </div>
                     <div className="flex justify-between items-center">
                       <span className="text-sm">Geo-blocking</span>
-                      <Badge variant="outline">ENABLED</Badge>
+                      <Badge variant="outline">NOT CONNECTED</Badge>
                     </div>
                     <div className="mt-4 space-y-2">
-                      <TechButton className="w-full" cornerAccent>
-                        UPDATE RULES
+                      <p className="text-xs text-dark-600">
+                        No firewall controller is wired, so these states are not read. Host firewall log lines are
+                        available live below.
+                      </p>
+                      <TechButton className="w-full" cornerAccent disabled title="Not built: no firewall controller">
+                        UPDATE RULES (NOT BUILT)
                       </TechButton>
-                      <TechButton className="w-full" cornerAccent>
-                        VIEW LOGS
-                      </TechButton>
+                      <a href="/api/live/firewall-logs" target="_blank" rel="noreferrer" className="block">
+                        <TechButton className="w-full" cornerAccent>
+                          VIEW LOGS (LIVE JSON)
+                        </TechButton>
+                      </a>
                     </div>
                   </div>
                 </TechPanel>

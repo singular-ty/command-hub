@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -11,19 +11,9 @@ import { IronMirrorLogs } from "./ironmirror-logs"
 
 export function SingularityHub() {
   const [sovereignty, setSovereignty] = useState<"SOVEREIGN" | "DRIFT" | "LOCKED">("SOVEREIGN")
-  const [coherence, setCoherence] = useState(0.95)
+  // No measured lattice-coherence source exists; show that instead of a random-walking meter.
+  const coherence: number | null = null
   const [activeNodes] = useState(0) // stub roster — not live peers
-
-  useEffect(() => {
-    // Cosmetic UI meter only — not a live lattice probe.
-    const interval = setInterval(() => {
-      setCoherence((prev) => {
-        const delta = (Math.random() - 0.5) * 0.02
-        return Math.min(1, Math.max(0.8, prev + delta))
-      })
-    }, 3000)
-    return () => clearInterval(interval)
-  }, [])
 
   return (
     <div className="min-h-screen bg-[#0a0a0f] text-gray-100 p-4">
@@ -48,8 +38,8 @@ export function SingularityHub() {
           </div>
           <div className="flex items-center gap-2">
             <span className="text-xs text-gray-500">COHERENCE:</span>
-            <span className={`font-mono ${coherence > 0.9 ? "text-emerald-400" : "text-amber-400"}`}>
-              {(coherence * 100).toFixed(1)}%
+            <span className="font-mono text-gray-500" title="no measured coherence source (claim status: HYPOTHESIS)">
+              {coherence === null ? "NOT MEASURED" : `${(coherence * 100).toFixed(1)}%`}
             </span>
           </div>
           <div className="flex items-center gap-2">
