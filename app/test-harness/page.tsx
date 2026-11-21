@@ -149,14 +149,14 @@ export default function TestHarnessPage() {
         <Header title="BUILDSHIP HARNESS TEST" />
         <main className="hub-shell-scroll p-6">
           <Window
-            title="AI PANEL SIMULATOR"
+            title="AI PANEL — LIVE SEATS"
             icon={<BeakerIcon size={16} />}
             variant="glass"
             size="full"
             className="mb-6"
           >
             <TechPanel cornerAccent borderAccent>
-              <TypographyHeading2 className="mb-4">BuildShip AI Panel Simulator</TypographyHeading2>
+              <TypographyHeading2 className="mb-4">S3v3n Panel of Experts (live seats)</TypographyHeading2>
               <div className="mb-3 text-xs opacity-70">
                 S3v3n private Panel of Experts mirror — fan-out · score · pick seat · aggregate. Local REST:{" "}
                 <span className="font-mono">/api/s3v3n-panel</span>
