@@ -16,8 +16,8 @@ interface Message {
 }
 
 export default function SecureMessages() {
-  // No secure-messaging transport exists, so the inbox starts empty (the old messages from
-  // "Agent Corvus"/"Agent Talon" were invented). Drafts stay local and are labeled as such.
+  // No secure-messaging transport exists, so the inbox starts empty (the old agent messages
+  // were invented). Drafts stay local and are labeled as such.
   const [messages, setMessages] = useState<Message[]>([])
 
   const [selectedMessage, setSelectedMessage] = useState<Message | null>(null)
