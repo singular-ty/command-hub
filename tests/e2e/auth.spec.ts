@@ -28,7 +28,6 @@ test.describe("unauthenticated API (HUB_API_TOKEN configured)", () => {
   })
 
   test("POST /api/sigpod add_node without a token is 401", async () => {
-    // refresh/status is an unauthenticated read on main; mutating actions require the token.
     const r = await api("/api/sigpod", {
       token: false,
       method: "POST",
@@ -37,5 +36,19 @@ test.describe("unauthenticated API (HUB_API_TOKEN configured)", () => {
     })
     await expectUnauthorized(r)
     expect(String(r.json.surface ?? "")).toMatch(/sigpod:add_node/)
+  })
+
+  test("POST /api/sigpod refresh without a token is 401", async () => {
+    // refresh (and POST status) trigger live node/runtime probes; GET /api/sigpod stays an unauthenticated read.
+    const r = await api("/api/sigpod", {
+      token: false,
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: "refresh" }),
+    })
+    await expectUnauthorized(r)
+    expect(String(r.json.surface ?? "")).toMatch(/sigpod:refresh/)
+    const read = await api("/api/sigpod", { token: false })
+    expect(read.status, `GET /api/sigpod must remain an unauthenticated status read: ${JSON.stringify(read.json)}`).toBe(200)
   })
 })

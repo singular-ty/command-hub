@@ -38,20 +38,43 @@ export async function api(
   return { res, status: res.status, json }
 }
 
-/** Type the in-memory Hub API token field used by /brain and /shdl, then refresh. */
-export async function fillHubToken(page: Page): Promise<void> {
-  const input = page.getByPlaceholder("Hub API token")
-  await expect(input).toBeVisible()
-  await input.fill(hubToken())
-  await expect(input).toHaveValue(hubToken())
-  // Click refresh only after the controlled input has the token, so the request is authorized.
+
+/** Set a React controlled input/textarea so onChange fires (Playwright fill() often only sets the DOM value). */
+export async function fillReactInput(locator: import("@playwright/test").Locator, value: string): Promise<void> {
+  await locator.evaluate((el, v) => {
+    const node = el as HTMLInputElement | HTMLTextAreaElement
+    const proto = node instanceof HTMLTextAreaElement ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype
+    const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set
+    const last = node.value
+    setter?.call(node, v)
+    const tracker = (node as unknown as { _valueTracker?: { setValue: (s: string) => void } })._valueTracker
+    tracker?.setValue(last)
+    node.dispatchEvent(new InputEvent("input", { bubbles: true, cancelable: true, inputType: "insertFromPaste", data: v }))
+    node.dispatchEvent(new Event("change", { bubbles: true }))
+  }, value)
+  await expect(locator).toHaveValue(value)
+}
+
+/** Type the Hub API token field, then refresh. /brain and /shdl use "Hub API token"; /glyphsnap uses a different placeholder. */
+export async function fillHubToken(page: Page, opts: { placeholder?: string; waitUntilAuthorized?: boolean } = {}): Promise<void> {
+  const placeholder = opts.placeholder ?? "Hub API token"
+  const input = page.locator(`input[placeholder="${placeholder}"]`)
+  await expect(input).toBeVisible({ timeout: 45_000 })
+  await input.click()
+  await fillReactInput(input, hubToken())
   const refresh = page.getByRole("button", { name: /refresh/i }).first()
-  if (await refresh.count()) await refresh.click()
-  await expect(page.locator("main")).not.toContainText(/unauthorized/i, { timeout: 45_000 })
+  if (await refresh.count()) {
+    const pending = page.waitForResponse((r) => r.url().includes("/api/") && r.request().method() === "GET", { timeout: 45_000 }).catch(() => null)
+    await refresh.click()
+    await pending
+  }
+  if (opts.waitUntilAuthorized !== false) {
+    await expect(page.locator("main")).not.toContainText(/unauthorized/i, { timeout: 45_000 })
+  }
 }
 
 export async function saveScreenshot(page: Page, name: string): Promise<string> {
-  const dir = path.join(process.cwd(), "test-results", "screenshots")
+  const dir = process.env.E2E_SCREENSHOT_DIR?.trim() || path.join(process.cwd(), "test-results", "screenshots")
   fs.mkdirSync(dir, { recursive: true })
   const file = path.join(dir, `${name}.png`)
   await page.screenshot({ path: file, fullPage: true })

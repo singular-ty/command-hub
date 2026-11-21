@@ -62,3 +62,6 @@ modules/ghostlight-vault/index/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Operation Tumbleweed structured entity dataset (text-free, built from vault; see docs/TUMBLEWEED_DOSSIER.md)
+!/data/tumbleweed/
