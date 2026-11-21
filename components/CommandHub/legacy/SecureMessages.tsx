@@ -16,40 +16,9 @@ interface Message {
 }
 
 export default function SecureMessages() {
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: "1",
-      sender: "Agent Corvus",
-      content: "Package delivered to extraction point. Awaiting confirmation.",
-      timestamp: "2023-05-12T14:32:00Z",
-      encrypted: true,
-      read: true,
-    },
-    {
-      id: "2",
-      sender: "Command",
-      content: "Confirmation received. Proceed to secondary location.",
-      timestamp: "2023-05-12T14:45:00Z",
-      encrypted: true,
-      read: true,
-    },
-    {
-      id: "3",
-      sender: "Agent Talon",
-      content: "Surveillance detected at checkpoint alpha. Requesting alternate route.",
-      timestamp: "2023-05-12T15:10:00Z",
-      encrypted: true,
-      read: false,
-    },
-    {
-      id: "4",
-      sender: "System",
-      content: "ALERT: Security protocol breach detected. Initiating lockdown procedures.",
-      timestamp: "2023-05-12T15:30:00Z",
-      encrypted: false,
-      read: false,
-    },
-  ])
+  // No secure-messaging transport exists, so the inbox starts empty (the old messages from
+  // "Agent Corvus"/"Agent Talon" were invented). Drafts stay local and are labeled as such.
+  const [messages, setMessages] = useState<Message[]>([])
 
   const [selectedMessage, setSelectedMessage] = useState<Message | null>(null)
   const [newMessage, setNewMessage] = useState("")
@@ -67,16 +36,16 @@ export default function SecureMessages() {
 
     const message: Message = {
       id: Date.now().toString(),
-      sender: "You",
+      sender: "You (local draft — not sent)",
       content: newMessage,
       timestamp: new Date().toISOString(),
-      encrypted: true,
+      encrypted: false,
       read: true,
     }
 
     setMessages([...messages, message])
     setNewMessage("")
-    speak("Secure message sent")
+    speak("Draft saved locally. Secure messaging is not connected, nothing was sent")
   }
 
   return (
@@ -87,11 +56,16 @@ export default function SecureMessages() {
           Secure Communications
         </CardTitle>
         <Badge variant="outline" className="bg-green-900/20 text-green-400 border-green-500">
-          <Shield className="h-3 w-3 mr-1" /> E2E Encrypted
+          <Shield className="h-3 w-3 mr-1" /> NOT CONNECTED — no transport
         </Badge>
       </CardHeader>
       <CardContent className="p-0 flex h-[500px]">
         <div className="w-1/3 border-r border-dark-300 overflow-y-auto">
+          {messages.length === 0 && (
+            <div className="p-3 text-xs text-amber-400">
+              No messages. Secure messaging is not built: it needs a real E2E transport (e.g. Signal/Matrix bridge).
+            </div>
+          )}
           {messages.map((message) => (
             <div
               key={message.id}
