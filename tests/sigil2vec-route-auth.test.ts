@@ -24,7 +24,9 @@ afterAll(() => {
   fs.rmSync(dir, { recursive: true, force: true })
 })
 beforeEach(() => {
-  for (const k of ["HUB_API_TOKEN", "OPERATOR_API_TOKEN", "HEIMDALL_API_KEY", "SECURE_MODE", "HUB_OPEN_LAB"]) delete process.env[k]
+  for (const k of ["HUB_API_TOKEN", "OPERATOR_API_TOKEN", "HEIMDALL_API_KEY", "SECURE_MODE", "HUB_OPEN_LAB", "OPENAI_API_KEY"]) delete process.env[k]
+  // Keep embed offline so the auth test does not hang on a busy Ollama.
+  process.env.OLLAMA_BASE_URL = "http://127.0.0.1:1"
 })
 
 const get = () => new NextRequest("http://hub.local/api/sigil2vec")
@@ -59,5 +61,5 @@ describe("/api/sigil2vec auth", () => {
     const clear = await route.POST(post({ action: "clear" }, TOKEN))
     expect(clear.status).toBe(200)
     expect((await clear.json()).cleared).toBe(true)
-  })
+  }, 30_000)
 })
