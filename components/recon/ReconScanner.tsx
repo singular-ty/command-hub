@@ -10,19 +10,19 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 
-// Mock data types
+// Shapes returned by GET /api/live/recon (lib/live/recon.ts)
 type DnsRecord = {
   type: string
   name: string
   value: string
-  ttl: number
+  ttl: number | null
 }
 
 type Subdomain = {
   name: string
   ip: string
-  status: "active" | "inactive"
-  lastSeen: string
+  status: "seen-in-ct-logs" | "active" | "inactive"
+  lastSeen: string | null
 }
 
 type Certificate = {
@@ -33,6 +33,7 @@ type Certificate = {
 }
 
 type ScanResult = {
+  backend?: string
   domain: string
   timestamp: string
   dnsRecords: DnsRecord[]
@@ -47,16 +48,37 @@ export function ReconScanner() {
   const [isScanning, setIsScanning] = useState(false)
   const [scanResults, setScanResults] = useState<ScanResult | null>(null)
 
-  const runScan = () => {
-    if (!domain) return
+  const [scanError, setScanError] = useState<string | null>(null)
 
+  // Real passive recon: DNS, RDAP, crt.sh certificate transparency, InternetDB, HTTP — GET /api/live/recon.
+  const runScan = async () => {
+    const target = domain.trim()
+    if (!target) return
     setIsScanning(true)
-
-    // Simulate API call with timeout
-    setTimeout(() => {
-      setScanResults(getMockResults(domain))
+    setScanError(null)
+    setScanResults(null)
+    try {
+      const r = await fetch(`/api/live/recon?q=${encodeURIComponent(target)}`, { cache: "no-store" })
+      const j = (await r.json().catch(() => ({}))) as Partial<ScanResult> & { ok?: boolean; error?: string }
+      if (!r.ok || j.ok === false) {
+        setScanError(j.error || `Recon failed: HTTP ${r.status}`)
+        return
+      }
+      setScanResults({
+        backend: j.backend,
+        domain: j.domain || target,
+        timestamp: j.timestamp ? new Date(j.timestamp).toLocaleString() : new Date().toLocaleString(),
+        dnsRecords: j.dnsRecords || [],
+        subdomains: j.subdomains || [],
+        certificates: j.certificates || [],
+        technologies: j.technologies || [],
+        ports: j.ports || [],
+      })
+    } catch (e) {
+      setScanError(`Recon failed: ${e instanceof Error ? e.message : String(e)}`)
+    } finally {
       setIsScanning(false)
-    }, 2000)
+    }
   }
 
   return (
@@ -79,13 +101,15 @@ export function ReconScanner() {
               className="pl-9"
               value={domain}
               onChange={(e) => setDomain(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && runScan()}
+              onKeyDown={(e) => e.key === "Enter" && void runScan()}
             />
           </div>
-          <Button onClick={runScan} disabled={!domain || isScanning} className="whitespace-nowrap">
+          <Button onClick={() => void runScan()} disabled={!domain || isScanning} className="whitespace-nowrap">
             {isScanning ? "Scanning..." : "Run Passive Scan"}
           </Button>
         </div>
+
+        {scanError && <div className="mt-4 text-sm text-red-500">{scanError}</div>}
 
         {scanResults && (
           <div className="mt-4">
@@ -141,7 +165,7 @@ export function ReconScanner() {
                         <AccordionContent>
                           <div className="bg-gray-50 p-2 rounded-md">
                             <div className="font-mono text-sm break-all">{record.value}</div>
-                            <div className="text-xs text-gray-500 mt-1">TTL: {record.ttl}</div>
+                            <div className="text-xs text-gray-500 mt-1">TTL: {record.ttl ?? "not reported"}</div>
                           </div>
                         </AccordionContent>
                       </AccordionItem>
@@ -210,64 +234,9 @@ export function ReconScanner() {
       </CardContent>
 
       <CardFooter className="flex justify-between text-xs text-gray-500 pt-2">
-        <div>Data sources: DNSDumpster, crt.sh, ProjectDiscovery</div>
+        <div>Data sources: {scanResults?.backend || "live OSINT via /api/live/recon (DNS, RDAP, crt.sh, InternetDB, HTTP)"}</div>
         <div>Passive scan only - no direct target interaction</div>
       </CardFooter>
     </Card>
   )
-}
-
-// Mock data generator
-function getMockResults(domain: string): ScanResult {
-  return {
-    domain,
-    timestamp: new Date().toLocaleString(),
-    dnsRecords: [
-      { type: "A", name: domain, value: "93.184.216.34", ttl: 3600 },
-      { type: "MX", name: domain, value: "mail." + domain, ttl: 3600 },
-      { type: "NS", name: domain, value: "ns1." + domain, ttl: 86400 },
-      { type: "TXT", name: domain, value: "v=spf1 include:_spf.google.com ~all", ttl: 3600 },
-      { type: "CNAME", name: "www." + domain, value: domain, ttl: 3600 },
-    ],
-    subdomains: [
-      { name: "www." + domain, ip: "93.184.216.34", status: "active", lastSeen: "2023-05-01" },
-      { name: "api." + domain, ip: "93.184.216.35", status: "active", lastSeen: "2023-05-01" },
-      { name: "mail." + domain, ip: "93.184.216.36", status: "active", lastSeen: "2023-05-01" },
-      { name: "dev." + domain, ip: "93.184.216.37", status: "inactive", lastSeen: "2023-04-15" },
-      { name: "staging." + domain, ip: "93.184.216.38", status: "active", lastSeen: "2023-05-01" },
-      { name: "blog." + domain, ip: "93.184.216.39", status: "active", lastSeen: "2023-05-01" },
-      { name: "shop." + domain, ip: "93.184.216.40", status: "active", lastSeen: "2023-05-01" },
-    ],
-    certificates: [
-      {
-        issuer: "Let's Encrypt Authority X3",
-        validFrom: "2023-01-01",
-        validTo: "2023-12-31",
-        domains: [domain, "www." + domain, "mail." + domain],
-      },
-      {
-        issuer: "DigiCert SHA2 Secure Server CA",
-        validFrom: "2022-06-01",
-        validTo: "2023-06-01",
-        domains: ["api." + domain, "dev." + domain],
-      },
-    ],
-    technologies: [
-      "Nginx 1.18",
-      "PHP 7.4",
-      "WordPress",
-      "jQuery",
-      "Google Analytics",
-      "CloudFlare",
-      "Bootstrap",
-      "AWS",
-    ],
-    ports: [
-      { port: 80, service: "HTTP", state: "open" },
-      { port: 443, service: "HTTPS", state: "open" },
-      { port: 22, service: "SSH", state: "filtered" },
-      { port: 25, service: "SMTP", state: "closed" },
-      { port: 3306, service: "MySQL", state: "filtered" },
-    ],
-  }
 }
