@@ -26,64 +26,21 @@ export function RecruitmentModule() {
   const [selectedCandidate, setSelectedCandidate] = useState<Candidate | null>(null)
   const [activeTab, setActiveTab] = useState<"profile" | "assessment" | "notes">("profile")
 
-  const candidates: Candidate[] = [
-    {
-      id: "c1",
-      name: "Alex Chen",
-      age: 28,
-      location: "Boston, MA",
-      education: "Ph.D. in Computer Science, MIT",
-      skills: ["Cryptography", "Machine Learning", "Algorithm Design", "Python", "C++"],
-      experience: [
-        "Research Assistant, MIT Cryptography Lab (3 years)",
-        "Software Engineer, Tech Innovations Inc. (2 years)",
-        "Cybersecurity Consultant, SecureNet (1 year)",
-      ],
-      oeScore: 92,
-      oeProfile: "analytical",
-      riskFactors: ["Foreign travel to restricted countries", "Online privacy advocate"],
-      notes:
-        "Exceptional problem-solving abilities. Shows high aptitude for complex cryptographic systems. Recommended for advanced technical track.",
-    },
-    {
-      id: "c2",
-      name: "Morgan Taylor",
-      age: 32,
-      location: "Seattle, WA",
-      education: "M.S. in Cognitive Science, Stanford University",
-      skills: ["Natural Language Processing", "Behavioral Analysis", "Social Engineering", "Java", "R"],
-      experience: [
-        "Behavioral Analyst, Human Factors Research (4 years)",
-        "Intelligence Analyst, Government Contractor (3 years)",
-      ],
-      oeScore: 87,
-      oeProfile: "strategic",
-      riskFactors: ["Financial instability", "Previous security clearance issues"],
-      notes:
-        "Strong strategic thinking and pattern recognition. Excellent at identifying human vulnerabilities in systems. Consider for intelligence analysis division.",
-    },
-  ]
+  // No candidate database is connected, so there are no candidates. (The old list was invented
+  // people with fabricated scores, risk factors and notes.)
+  const candidates: Candidate[] = []
+  const [notice, setNotice] = useState<string | null>(null)
 
   const handleSearch = () => {
     if (!searchQuery.trim()) return
-
-    setIsSearching(true)
-    speak(`Searching for candidate ${searchQuery}`)
-
-    // Simulate search delay
-    setTimeout(() => {
-      setIsSearching(false)
-
-      // Find matching candidate
-      const candidate = candidates.find((c) => c.name.toLowerCase().includes(searchQuery.toLowerCase()))
-
-      if (candidate) {
-        setSelectedCandidate(candidate)
-        speak(`Candidate profile found for ${candidate.name}`)
-      } else {
-        speak("No matching candidates found")
-      }
-    }, 1500)
+    const candidate = candidates.find((c) => c.name.toLowerCase().includes(searchQuery.toLowerCase()))
+    if (candidate) {
+      setSelectedCandidate(candidate)
+      setNotice(null)
+      return
+    }
+    setNotice("No candidate database is connected, so there is nothing to search. Needs a real candidate store (none exists in the hub yet).")
+    speak("No candidate database connected")
   }
 
   const getOEProfileColor = (profile: string) => {
@@ -357,7 +314,7 @@ export function RecruitmentModule() {
           <div className="flex flex-col items-center justify-center h-64 text-gray-400">
             <User className="h-12 w-12 mb-2 opacity-30" />
             <p>Search for a candidate by name</p>
-            <p className="text-sm mt-1">Try "Alex" or "Morgan"</p>
+            <p className="text-sm mt-1 text-amber-400">{notice ?? "Not connected: no candidate database."}</p>
           </div>
         )}
       </CardContent>
