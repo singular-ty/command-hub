@@ -322,6 +322,7 @@ const navigationItems: NavItem[] = [
     children: [
       { title: "Arsenal (kill-chain / CTF)", href: "/offsec", icon: Crosshair, status: "new" },
       { title: "OSINT Suite", href: "/offsec/osint", icon: Search, status: "new" },
+      { title: "iKy OSINT", href: "/offsec/iky", icon: Search, status: "new" },
       { title: "Entity Graph", href: "/offsec/graph", icon: Network },
       { title: "Data Toolkit / Hash-ID", href: "/offsec/toolkit", icon: Cpu },
       { title: "Privacy Stack", href: "/offsec/privacy", icon: ShieldCheck },
