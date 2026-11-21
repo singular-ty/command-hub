@@ -55,6 +55,24 @@ const GUARDS: Array<{ file: string; forbidden: RegExp[] }> = [
   { file: "components/CommandHub/modules/HarmonicCalibration.tsx", forbidden: [/useState\(0\.73\)/] },
   { file: "lib/selfHealing/BuildShipHarness.ts", forbidden: [/Math\.random/, /mockModels/] },
   { file: "app/test-harness/page.tsx", forbidden: [/PANEL SIMULATOR/] },
+  // 2026-11-21 broad-scan follow-up
+  { file: "components/CommandHub/PhoneSuite.tsx", forbidden: [/352094087982671/, /ghost-net\.onion/, /darkweb\.tor/, /quality: 9\d/, /relayNodes: 7/, /UI mock only/] },
+  { file: "components/terminal/terminal-context.tsx", forbidden: [/192\.168\.1\.42/, /Agent Smith/, /Trinity/, /\/\/ Mock response/, /return a mock result/] },
+  { file: "lib/threat-intel/aggregator.ts", forbidden: [/totalWeight > 0 \? Math\.round\(totalReputation \/ totalWeight\) : 50/] },
+  { file: "components/hub/threat-intel-panel.tsx", forbidden: [/0\/94 detections/, /Simulate threat intel lookup/] },
+  { file: "app/intelligence/threat-intel/page.tsx", forbidden: [/System works with mock data/, /NEXT_PUBLIC_VIRUSTOTAL_API_KEY/] },
+  { file: "components/CommandHub/legacy/OSINTDashboard.tsx", forbidden: [/John Smith/, /Jane Doe/, /CompanyX Breach/, /Simulate search delay/] },
+  { file: "components/CommandHub/legacy/RecruitmentModule.tsx", forbidden: [/Simulate search delay/, /Try "Alex" or "Morgan"/] },
+  { file: "components/CommandHub/legacy/ShodanInterface.tsx", forbidden: [/Results will be mock data/] },
+  { file: "components/testing/integration-tester.tsx", forbidden: [/Simulate connection test/, /setTimeout\(resolve, \d+\)/, /Secure messaging protocols active/] },
+  { file: "components/terminal/conscious-command-terminal.tsx", forbidden: [/System Health: 95\.2%/, /Uptime: 47d/, /7,291/, /Simulate processing delay/] },
+  { file: "components/terminal/v0-consciousness-terminal.tsx", forbidden: [/setTimeout\(resolve, 1000\)/] },
+  { file: "components/consoles/kepler-node-console.tsx", forbidden: [/setTimeout\(resolve, 500\)/] },
+  { file: "components/dashboard/network-status.tsx", forbidden: [/value=\{42\.7\}/, /value=\{183\}/] },
+  { file: "components/layout/sidebar.tsx", forbidden: [/tracking-wider">87%</, /tracking-wider">SECURE</] },
+  { file: "app/file-browser/page.tsx", forbidden: [/modified: "\d+ (minutes?|hours?|days?|weeks?) ago"/, /size: "[\d.]+ (KB|MB)"/] },
+  { file: "app/intelligence/page.tsx", forbidden: [/status: "online"/, /SYSTEM READY/] },
+  { file: "app/network-security/page.tsx", forbidden: [/FIREWALL ACTIVE/, /<Badge variant="outline">ACTIVE<\/Badge>/] },
 ]
 
 describe("real-data sweep guard", () => {
@@ -84,14 +102,27 @@ const COSMETIC_RANDOM: Record<string, string> = {
   "lib/dashboard/home-live.ts": "comment only",
   "lib/shdl/constraint/sigma-c2.ts": "comment only",
 }
+// Checked line by line on CODE lines only (comment lines are skipped, so a comment that
+// documents a removed fake does not trip the scan).
 const FAKE_MARKERS: RegExp[] = [
-  /\bmock(Data|Patterns|Tests|Logs|Breaches|Items|Models|Devices|LegacyModules)\b/,
+  /\bmock(Data|Patterns|Tests|Logs|Breaches|Items|Models|Devices|LegacyModules|Results|Response|CVEs)\b/,
+  /\bgetMock\w*\(/,
   /reboot simulation/i,
   /Results exported \(mock\)/,
   /Simulate API call/,
   /This is a simulated response/,
   /status:\s*"mock"/,
+  /UI mock only/,
+  /\b(John|Jane) (Doe|Smith)\b/,
+  /System works with mock data/,
 ]
+// Comments that announce a fake ("// Simulate ...", "// Mock response") on reachable code.
+const FAKE_COMMENTS = /^\s*(\/\/|\*)\s*(Simulate\s|Mock (data|response|result)|For now,? (we'll|we will) (just )?return a mock)/
+
+function isCommentLine(l: string): boolean {
+  const t = l.trim()
+  return t.startsWith("//") || t.startsWith("*") || t.startsWith("/*") || t.startsWith("{/*")
+}
 
 function resolveSpec(from: string, spec: string): string | null {
   let p: string
@@ -156,11 +187,25 @@ describe("broad no-fake scan of user-reachable code", () => {
     expect(offenders).toEqual([])
   })
 
-  it("no known fake markers in reachable code", () => {
+  it("no known fake markers in reachable code (code lines)", () => {
     const offenders: string[] = []
     for (const f of files) {
-      const src = fs.readFileSync(path.join(ROOT, f), "utf8")
-      for (const re of FAKE_MARKERS) if (re.test(src)) offenders.push(`${f} ~ ${re}`)
+      const lines = fs.readFileSync(path.join(ROOT, f), "utf8").split("\n")
+      lines.forEach((l, i) => {
+        if (isCommentLine(l)) return
+        for (const re of FAKE_MARKERS) if (re.test(l)) offenders.push(`${f}:${i + 1} ~ ${re}`)
+      })
+    }
+    expect(offenders).toEqual([])
+  })
+
+  it("no 'Simulate…' / 'Mock response' comments marking fake code in reachable files", () => {
+    const offenders: string[] = []
+    for (const f of files) {
+      const lines = fs.readFileSync(path.join(ROOT, f), "utf8").split("\n")
+      lines.forEach((l, i) => {
+        if (FAKE_COMMENTS.test(l)) offenders.push(`${f}:${i + 1}: ${l.trim().slice(0, 100)}`)
+      })
     }
     expect(offenders).toEqual([])
   })
