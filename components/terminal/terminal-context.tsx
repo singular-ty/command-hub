@@ -41,6 +41,8 @@ export interface TerminalSharing {
   encryptionEnabled: boolean
   vpnEnabled: boolean
   dnsProtectionEnabled: boolean
+  /** Set when sharing was requested but there is no sharing transport to start. */
+  notBuilt?: string
 }
 
 // Define terminal macro type
@@ -250,37 +252,21 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
     return found ? found.command : null
   }
 
-  // Search command history
+  // Search command history: real commands from recorded sessions in this browser.
   const searchHistory = (query: string): string[] => {
-    // In a real app, this would search through a larger history
-    // For now, we'll just return a mock result
-    return ["network scan", "netmap topology", "status all", "firewall rules", "trace 192.168.1.1"].filter((cmd) =>
-      cmd.includes(query),
-    )
+    const all = recordingSessions.flatMap((sess) => sess.commands.map((c) => c.command))
+    return [...new Set(all.reverse())].filter((cmd) => cmd.includes(query))
   }
 
-  // Start sharing terminal
+  // Terminal sharing has no transport (no WebRTC/relay server), so it is not started and no
+  // viewers are invented. The state records why.
   const startSharing = () => {
     if (sharing.active) return
-
-    // Generate random session ID
-    const sessionId = `share-${Math.random().toString(36).substring(2, 9)}`
-
-    // In a real app, this would set up a WebRTC connection or similar
     setSharing((prev) => ({
       ...prev,
-      active: true,
-      sessionId,
-      viewers: [
-        {
-          id: `viewer-${Math.random().toString(36).substring(2, 9)}`,
-          ip: "192.168.1.42",
-          hostname: "agent-terminal",
-          port: 443,
-          status: "idle",
-          connectionTime: Date.now(),
-        },
-      ],
+      active: false,
+      viewers: [],
+      notBuilt: "Terminal sharing is not built: it needs a WebRTC or relay transport. No session was opened.",
     }))
   }
 
