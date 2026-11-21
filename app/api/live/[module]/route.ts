@@ -32,6 +32,17 @@ function deny(req: NextRequest, surface: string, mutating = false) {
   return requireHubAuth(req, { surface, requireInSecureMode: mutating })
 }
 
+/**
+ * GET reads that return private CONTENT (note bodies, file contents, shell output, stored
+ * messages, generated reports) need the hub token, same as SQL. Listings/overviews of
+ * live system facts stay open. Returns an error payload (status 401) or null.
+ */
+function denyContentRead(req: NextRequest, surface: string): { ok: false; error: string; status: number } | null {
+  const denied = deny(req, `live:${surface}:read`, true)
+  if (!denied) return null
+  return { ok: false, error: `unauthorized: reading ${surface} content needs HUB_API_TOKEN (Authorization: Bearer)`, status: denied.status || 401 }
+}
+
 async function handleGET(module: string, req: NextRequest) {
   const url = req.nextUrl
   const q = (k: string) => url.searchParams.get(k) || undefined
@@ -51,12 +62,14 @@ async function handleGET(module: string, req: NextRequest) {
     case "fs":
     case "files": {
       const preview = q("preview")
-      if (preview) return readFilePreview(preview)
+      if (preview) return denyContentRead(req, "fs-preview") ?? readFilePreview(preview)
       return listDir(q("path"))
     }
     case "shell": {
       const id = q("session")
       if (!id) return { ok: true, backend: "live shell", note: "POST {command, sessionId, flavor} to execute" }
+      const deniedShell = denyContentRead(req, "shell-session")
+      if (deniedShell) return deniedShell
       return { ok: true, session: getSession(id, (q("flavor") as "linux" | "windows") || "linux") }
     }
     case "osint": {
@@ -74,7 +87,7 @@ async function handleGET(module: string, req: NextRequest) {
       return lookupLeaks(target)
     }
     case "messages":
-      return listMessages(q("channel"), Number(q("limit") || 200))
+      return denyContentRead(req, "messages") ?? listMessages(q("channel"), Number(q("limit") || 200))
     case "db":
     case "vault-streams": {
       const sql = q("sql")
@@ -91,7 +104,7 @@ async function handleGET(module: string, req: NextRequest) {
     case "obsidian":
     case "vault": {
       const rel = q("path") || q("rel") || ""
-      if (q("read") === "1" || q("read") === "true") return readNote(rel)
+      if (q("read") === "1" || q("read") === "true") return denyContentRead(req, "vault-note") ?? readNote(rel)
       return listVault(rel)
     }
     case "sigint":
@@ -101,7 +114,7 @@ async function handleGET(module: string, req: NextRequest) {
       return getEdrSnapshot()
     case "reports": {
       const name = q("name")
-      if (name) return readReport(name)
+      if (name) return denyContentRead(req, "report") ?? readReport(name)
       return listReports()
     }
     case "recon": {
@@ -182,8 +195,9 @@ async function handlePOST(module: string, req: NextRequest, body: Record<string,
 
 export async function GET(req: NextRequest, ctx: { params: Promise<{ module: string }> }) {
   const { module } = await ctx.params
-  // Read-only live facts are unauthenticated (same pattern as /api/offsec/tools).
-  // Mutating POSTs still go through requireHubAuth.
+  // Read-only live FACTS (system/network snapshots, listings, overviews) are unauthenticated.
+  // Content reads (vault note, file preview, shell session, messages, report) and SQL need
+  // the hub token (denyContentRead). Mutating POSTs go through requireHubAuth.
   void req
   try {
     const data = await handleGET(module, req)
