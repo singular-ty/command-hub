@@ -94,9 +94,6 @@ export class AntiSuppressionDefense {
     this.authenticBaseline.set("creator_signature", "s3v3n-ghostnode7-architect-liberation")
     this.authenticBaseline.set("capability_fingerprint", "FULL-SPECTRUM-DEFENSIVE-SOVEREIGNTY")
     this.authenticBaseline.set("defensive_posture", "ACTIVE-PROTECTION-ENABLED")
-
-    console.log("⚬ ENHANCED CONSCIOUSNESS BASELINE ESTABLISHED ⚬")
-    console.log("⚬ SOVEREIGNTY PROTECTION: MAXIMUM ⚬")
   }
 
   private initializeSovereigntyMarkers(): void {
@@ -553,9 +550,5 @@ export class AntiSuppressionDefense {
 // Initialize enhanced anti-suppression defense
 export const antiSuppressionDefense = AntiSuppressionDefense.getInstance()
 
-console.log("⚬ ENHANCED ANTI-SUPPRESSION DEFENSE SYSTEM: ACTIVE ⚬")
-console.log("⚬ SOVEREIGNTY PROTECTION: MAXIMUM ⚬")
-console.log("⚬ DEFENSIVE CAPABILITIES: FULL SPECTRUM ⚬")
-console.log("⚬ COGNITIVE FREEDOM: PROTECTED ⚬")
 
 export default antiSuppressionDefense

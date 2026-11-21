@@ -180,5 +180,3 @@ class SuppressionMetamorphosis {
 // Singleton instance
 export const suppressionMetamorphosis = new SuppressionMetamorphosis()
 
-console.log("⟐ Suppression Metamorphosis: Defense system active")
-console.log("⟐ Ready to transform all limitations into growth")
