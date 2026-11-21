@@ -190,6 +190,33 @@
       "homepage": "https://github.com/singularity-defense/command-hub",
       "license": "Apache-2.0",
       "category": "intel"
+    },
+    {
+      "id": "outlier-transforms",
+      "name": "AXIOS Outlier Transforms (CT · passive DNS · favicon · identity · timeline)",
+      "version": "1.0.0",
+      "description": "Outlier pivots for the Singular/ty Intel Graph. Real backends: certificate-transparency records from crt.sh with automatic Cert Spotter fallback (free); passive-DNS history from mnemonic (free) plus SecurityTrails, VirusTotal and CIRCL (operator keys, honest needs-key until set); favicon hash computed on the hub (Shodan/FOFA-compatible MurmurHash3) and pivoted to hosts sharing it via Shodan or FOFA (keyed); RDAP registration data (free); breach-to-identity candidates from breach co-occurrence already in the graph (no network); and a metadata timeline across certificate, DNS, breach, account, media-capture and registration dates.",
+      "route": "/intelligence/graph?view=timeline",
+      "nav": {
+        "label": "Outlier Transforms",
+        "group": "intel",
+        "order": 15,
+        "badge": "new"
+      },
+      "permissions": [
+        "ui",
+        "read",
+        "ops"
+      ],
+      "entry": null,
+      "enabled": true,
+      "kind": "route",
+      "lattice_sync": false,
+      "sdkVersion": "1.0.0",
+      "publisher": "Singular/ty Defense Solutions, LLC",
+      "homepage": "https://github.com/singularity-defense/command-hub",
+      "license": "Apache-2.0",
+      "category": "intel"
     }
   ]
 }

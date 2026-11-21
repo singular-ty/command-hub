@@ -31,6 +31,8 @@ export const TYPE_COLORS: Record<string, [number, number, number]> = {
   vulnerability: [255, 60, 60],
   exploit: [255, 140, 0],
   breach: [230, 80, 255],
+  certificate: [140, 255, 180],
+  fingerprint: [255, 220, 200],
   note: [150, 150, 150],
 }
 

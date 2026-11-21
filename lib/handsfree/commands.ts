@@ -97,6 +97,18 @@ export const HANDSFREE_COMMANDS: HandsFreeCommand[] = [
     label: "Person & Place Recon",
   },
   {
+    id: "intel-timeline",
+    phrases: ["open timeline", "open intel timeline", "show timeline"],
+    href: "/intelligence/graph?view=timeline",
+    label: "Intel Timeline",
+  },
+  {
+    id: "intel-identities",
+    phrases: ["open identities", "show identity candidates", "breach to identity"],
+    href: "/intelligence/graph?view=identities",
+    label: "Identity candidates",
+  },
+  {
     id: "intel-graph",
     phrases: ["open intel graph", "go to intel graph", "open graph", "open kanban", "open data web"],
     href: "/intelligence/graph",

@@ -17,6 +17,7 @@ import { connectorEnv } from "./connectors/common"
 import { SHODAN_TRANSFORMS } from "./connectors/shodan"
 import { EXPLOITDB_TRANSFORMS } from "./connectors/exploitdb"
 import { LEAK_TRANSFORMS } from "./connectors/leaks"
+import { OUTLIER_TRANSFORMS } from "./connectors/outlier"
 
 export type TransformKind = "local" | "passive-network" | "corpus" | "keyed-api"
 /** free = no account; keyed = needs the operator's own API key (may spend their credits/quota); local = on-box data. */
@@ -29,6 +30,8 @@ export interface TransformEntity {
   props?: Record<string, string>
   /** Edge label from the input entity to this one. */
   link: string
+  /** Props for the input→entity edge (relationship-specific facts, e.g. passive-DNS first/last seen). */
+  linkProps?: Record<string, string>
   /** Further entities linked FROM this entity (e.g. exploit → CVE, subdomain → IP). Lets one result chain-cross-link. */
   related?: Array<{ type: IntelNodeType; value: string; label?: string; link: string; props?: Record<string, string> }>
 }
@@ -289,7 +292,7 @@ export const TRANSFORMS: TransformDef[] = [
   },
 ]
 
-TRANSFORMS.push(...SHODAN_TRANSFORMS, ...EXPLOITDB_TRANSFORMS, ...LEAK_TRANSFORMS)
+TRANSFORMS.push(...SHODAN_TRANSFORMS, ...EXPLOITDB_TRANSFORMS, ...LEAK_TRANSFORMS, ...OUTLIER_TRANSFORMS)
 
 /** Env vars a transform needs that are not set (literal reads live in each connector's keyFor()). */
 export function missingKeys(t: TransformDef): string[] {

@@ -8,7 +8,7 @@
  */
 import dynamic from "next/dynamic"
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { Boxes, Columns3, Download, Network, Plug, RefreshCw, Share2, Table2, Trash2, Upload, Wand2 } from "lucide-react"
+import { Boxes, CalendarClock, Columns3, Download, Fingerprint, Network, Plug, RefreshCw, Share2, Table2, Trash2, Upload, Wand2 } from "lucide-react"
 import { SuiteShell, SuiteNavLink } from "@/components/offsec/suite-shell"
 import { KanbanBoard } from "@/components/intel-graph/kanban"
 import { INTEL_NODE_TYPES, KANBAN_LANES, type IntelGraph, type IntelNode, type KanbanLane } from "@/lib/intel-graph/model"
@@ -18,7 +18,7 @@ const Graph3D = dynamic(() => import("@/components/intel-graph/graph-3d").then((
   loading: () => <div className="h-[560px] rounded border border-[color:var(--ghost-line)] bg-black" />,
 })
 
-type View = "web" | "kanban" | "table" | "import" | "connectors" | "maltego"
+type View = "web" | "kanban" | "table" | "import" | "connectors" | "timeline" | "identities" | "maltego"
 interface TransformMeta {
   id: string
   name: string
@@ -54,6 +54,23 @@ interface FanRow {
   detail?: string
   messages?: string[]
 }
+interface TimelineEvent {
+  ts: string
+  kind: string
+  title: string
+  nodeId: string
+  nodeLabel: string
+  detail?: string
+}
+interface IdentityCluster {
+  id: string
+  label: string
+  confidence: "corroborated" | "single-breach"
+  members: Array<{ id: string; type: string; value: string; label: string }>
+  links: Array<{ a: string; b: string; breaches: string[]; strength: string }>
+  breaches: string[]
+}
+const TL_KINDS = ["certificate", "dns", "breach", "account", "capture", "registration", "document", "signal"] as const
 interface Stats {
   nodes: number
   edges: number
@@ -95,6 +112,12 @@ export default function IntelGraphPage() {
   const [fanKeyed, setFanKeyed] = useState(true)
   const [fanDepth, setFanDepth] = useState("2")
   const [fanRows, setFanRows] = useState<FanRow[]>([])
+  // timeline + identities
+  const [tlKinds, setTlKinds] = useState<string[]>([...TL_KINDS])
+  const [tlFocus, setTlFocus] = useState(false)
+  const [tl, setTl] = useState<{ events: TimelineEvent[]; total: number; counts: Record<string, number> } | null>(null)
+  const [idMin, setIdMin] = useState("1")
+  const [ids, setIds] = useState<{ clusters: IdentityCluster[]; stats: { breachNodes: number; anchoredPairs: number; ambiguousEdges: number } } | null>(null)
 
   const auth = useCallback((): Record<string, string> => (token ? { Authorization: `Bearer ${token}` } : {}), [token])
 
@@ -134,7 +157,7 @@ export default function IntelGraphPage() {
     if (saved) setToken(saved)
     try {
       const v = new URLSearchParams(window.location.search).get("view")
-      if (v && ["web", "kanban", "table", "import", "connectors", "maltego"].includes(v)) setView(v as View)
+      if (v && ["web", "kanban", "table", "import", "connectors", "timeline", "identities", "maltego"].includes(v)) setView(v as View)
     } catch {
       /* ignore */
     }
@@ -195,6 +218,22 @@ export default function IntelGraphPage() {
       if (d.id) setSelectedId(d.id)
     }
   }
+  const runTimeline = async () => {
+    const r = await fetch("/api/intel-graph", { method: "POST", headers: { "content-type": "application/json", ...auth() }, body: JSON.stringify({ action: "timeline", kinds: tlKinds, ...(tlFocus && selectedId ? { focus: selectedId } : {}) }) })
+    const d = await r.json().catch(() => ({}))
+    if (!r.ok || !d.ok) return setMsg(`${d.error || r.status}`)
+    setTl({ events: d.events, total: d.total, counts: d.counts })
+  }
+  const runIdentities = async (commit: boolean) => {
+    const d = (await post({ action: "identities", minBreaches: Number(idMin), commit }, (r) =>
+      commit ? `identity candidates written: +${(r.committed as { addedNodes: number }).addedNodes} notes` : `${(r.clusters as unknown[]).length} identity candidate(s)`,
+    )) as { ok?: boolean; clusters?: IdentityCluster[]; stats?: { breachNodes: number; anchoredPairs: number; ambiguousEdges: number } } | undefined
+    if (d?.ok && d.clusters && d.stats) setIds({ clusters: d.clusters, stats: d.stats })
+  }
+  useEffect(() => {
+    if (view === "timeline" && token) void runTimeline()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view])
   const probe = async (id: string) => {
     setProbes((p) => ({ ...p, [id]: "probing…" }))
     const r = await fetch("/api/intel-graph/connectors", { method: "POST", headers: { "content-type": "application/json", ...auth() }, body: JSON.stringify({ probe: id }) })
@@ -272,6 +311,8 @@ export default function IntelGraphPage() {
                 ["table", "Table", Table2],
                 ["import", "Import", Upload],
                 ["connectors", "Connectors", Plug],
+                ["timeline", "Timeline", CalendarClock],
+                ["identities", "Identities", Fingerprint],
                 ["maltego", "Maltego interop", Network],
               ] as const
             ).map(([v, label, Icon]) => (
@@ -501,6 +542,91 @@ export default function IntelGraphPage() {
                   </section>
                 ))}
                 {connectors.length === 0 && <div className="text-[color:var(--ghost-dim)]">Enter the hub token and Refresh to load connector status.</div>}
+              </div>
+            )}
+            {view === "timeline" && (
+              <div className="ghost-glass space-y-2 p-3 text-xs" data-testid="intel-graph-timeline">
+                <div className="flex flex-wrap items-center gap-1">
+                  {TL_KINDS.map((k) => (
+                    <label key={k} className="flex items-center gap-1 rounded border border-[color:var(--ghost-line)] px-1.5 py-0.5">
+                      <input type="checkbox" checked={tlKinds.includes(k)} onChange={(e) => setTlKinds((s) => (e.target.checked ? [...s, k] : s.filter((x) => x !== k)))} />
+                      {k} {tl?.counts[k] ? <span className="text-[color:var(--ghost-faint)]">({tl.counts[k]})</span> : null}
+                    </label>
+                  ))}
+                  <label className="ml-2 flex items-center gap-1 text-[color:var(--ghost-dim)]">
+                    <input type="checkbox" checked={tlFocus} onChange={(e) => setTlFocus(e.target.checked)} disabled={!selectedId} /> only selected node + neighbors
+                  </label>
+                  <button type="button" className="ghost-btn" data-on="true" onClick={() => void runTimeline()} data-testid="timeline-run">
+                    Build timeline
+                  </button>
+                </div>
+                {tl && (
+                  <div className="text-[color:var(--ghost-dim)]" data-testid="timeline-total">
+                    {tl.total} dated event(s) from certificates, passive DNS, breaches, accounts, media, RDAP and documents already in the graph
+                  </div>
+                )}
+                <div className="max-h-[520px] overflow-auto">
+                  <table className="w-full font-mono text-[11px]">
+                    <tbody>
+                      {tl?.events.map((e, i) => (
+                        <tr key={`${e.nodeId}-${e.ts}-${i}`} className="cursor-pointer border-t border-[color:var(--ghost-line)] hover:bg-white/5" onClick={() => setSelectedId(e.nodeId)} data-testid="timeline-event" data-kind={e.kind}>
+                          <td className="whitespace-nowrap p-1 text-[color:var(--ghost-dim)]">{e.ts.slice(0, 10)}</td>
+                          <td className="p-1">
+                            <span className="rounded border border-[color:var(--ghost-line)] px-1">{e.kind}</span>
+                          </td>
+                          <td className="p-1">{e.title}</td>
+                          <td className="p-1 text-[color:var(--ghost-dim)]">{e.nodeLabel}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  {tl && tl.events.length === 0 && <div className="p-2 text-[color:var(--ghost-dim)]">No dated facts yet. Run certificate, passive-DNS, RDAP, breach or person-recon lookups first.</div>}
+                </div>
+              </div>
+            )}
+            {view === "identities" && (
+              <div className="ghost-glass space-y-2 p-3 text-xs" data-testid="intel-graph-identities">
+                <p className="text-[color:var(--ghost-dim)]">
+                  Breach → identity: groups emails, usernames, names and phones that co-occur with a queried selector inside breach records already in the graph
+                  (DeHashed / Leak-Lookup results). <b>corroborated</b> = the pair appears together in ≥ 2 breaches. Candidates are leads, not identifications. No network calls.
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <select className="ghost-input !w-48" value={idMin} onChange={(e) => setIdMin(e.target.value)}>
+                    <option value="1">≥ 1 shared breach</option>
+                    <option value="2">≥ 2 shared breaches</option>
+                  </select>
+                  <button type="button" className="ghost-btn" data-on="true" disabled={busy} onClick={() => void runIdentities(false)} data-testid="identities-run">
+                    Correlate
+                  </button>
+                  <button type="button" className="ghost-btn" disabled={busy || !ids?.clusters.length} onClick={() => void runIdentities(true)} data-testid="identities-commit">
+                    Write candidates to graph
+                  </button>
+                </div>
+                {ids && (
+                  <div className="font-mono text-[10px] text-[color:var(--ghost-dim)]" data-testid="identities-stats">
+                    {ids.clusters.length} candidate(s) · {ids.stats.breachNodes} breach node(s) with anchors · {ids.stats.anchoredPairs} pair(s) · {ids.stats.ambiguousEdges} unattributable edge(s) skipped
+                  </div>
+                )}
+                <div className="grid gap-2 md:grid-cols-2">
+                  {ids?.clusters.map((c) => (
+                    <section key={c.id} className="rounded border border-[color:var(--ghost-line)] p-2" data-testid="identity-cluster" data-confidence={c.confidence}>
+                      <div className="flex justify-between gap-2">
+                        <b className="break-all">{c.label}</b>
+                        <span className={c.confidence === "corroborated" ? "text-emerald-300" : "text-amber-300"}>{c.confidence}</span>
+                      </div>
+                      <ul className="mt-1 space-y-0.5">
+                        {c.members.map((m) => (
+                          <li key={m.id}>
+                            <button type="button" className="underline" onClick={() => setSelectedId(m.id)}>
+                              {m.type}: {m.value}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="mt-1 text-[10px] text-[color:var(--ghost-dim)]">breaches: {c.breaches.join(", ")}</div>
+                    </section>
+                  ))}
+                </div>
               </div>
             )}
             {view === "maltego" && (

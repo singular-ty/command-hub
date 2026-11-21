@@ -199,6 +199,12 @@ const navigationItems: NavItem[] = [
         status: "new",
       },
       {
+        title: "Intel Timeline",
+        href: "/intelligence/graph?view=timeline",
+        icon: Network,
+        status: "new",
+      },
+      {
         title: "OSINT Dashboard",
         href: "/intelligence/osint",
         icon: Search,

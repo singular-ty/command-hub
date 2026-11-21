@@ -24,6 +24,18 @@ export function connectorEnv(name: string): string | null {
         return process.env.EXPLOITDB_PATH
       case "EXPLOITDB_WEB_FALLBACK":
         return process.env.EXPLOITDB_WEB_FALLBACK
+      case "CERTSPOTTER_API_KEY":
+        return process.env.CERTSPOTTER_API_KEY
+      case "SECURITYTRAILS_API_KEY":
+        return process.env.SECURITYTRAILS_API_KEY
+      case "VIRUSTOTAL_API_KEY":
+        return process.env.VIRUSTOTAL_API_KEY
+      case "CIRCL_PDNS_USER":
+        return process.env.CIRCL_PDNS_USER
+      case "CIRCL_PDNS_PASSWORD":
+        return process.env.CIRCL_PDNS_PASSWORD
+      case "FOFA_API_KEY":
+        return process.env.FOFA_API_KEY
       default:
         return undefined
     }

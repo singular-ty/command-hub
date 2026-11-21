@@ -654,3 +654,45 @@ Module 4 of the intel suite, requested by Christian Wilford (s3v3n), Founder, Si
 - **Flickr / WiGLE:** request shapes are tested, but they were not exercised live without operator keys.
 - **exiftool:** not installed on this box, so the native parser covers JPEG/TIFF/PNG and other formats report not_installed.
 - **Not offered by design:** friends/likes/check-ins reconstruction, activity-time profiling, logged-in scraping and per-person location tracking (see GRAPH_SEARCH_HISTORY.md).
+
+
+## AXIOS Outlier Transforms: CT · passive DNS · favicon · breach→identity · timeline — 2026-11-21 14:15 America/New_York (`feature/outlier-transforms`)
+
+Module 5, the last module of the intel suite, requested by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+
+### Built
+- **`lib/intel-graph/connectors/outlier.ts`**, 10 transforms on the shared registry:
+  - **Certificates:** crt.sh certificate records with automatic Cert Spotter fallback, plus Cert Spotter direct.
+  - **Passive DNS:** mnemonic (free); SecurityTrails, VirusTotal and CIRCL (keyed).
+  - **Favicon:** hash computed locally (MurmurHash3 matching Python mmh3, plus MD5/SHA-256), with SSRF refusal on the target and on every redirect. Pivots to Shodan and FOFA (keyed).
+  - **RDAP:** domains and IPs.
+- **Model:** new node types `certificate` and `fingerprint`.
+  - `TransformEntity.linkProps` carries facts about the relationship itself, such as pDNS first/last seen.
+  - Chained edges record `anchors` (the queried node), and re-merges union them.
+- **`lib/intel-graph/identity.ts`:** breach → identity candidates, attributed per anchor, with corroborated / single-breach labels and a commit step that writes notes.
+- **`lib/intel-graph/timeline.ts`:** a single timeline of certificate, DNS, breach, account, capture, registration, document and Wi-Fi dates.
+- **API:** `identities` and `timeline` actions on `/api/intel-graph`, plus 8 new connector cards (SecurityTrails has a free key probe).
+- **UI:** Timeline and Identities tabs in `/intelligence/graph`, with `?view=` deep links.
+- **Wiring:**
+  - `.env.example`: CERTSPOTTER_API_KEY, SECURITYTRAILS_API_KEY, CIRCL_PDNS_USER/PASSWORD, FOFA_API_KEY. VIRUSTOTAL_API_KEY and SHODAN_API_KEY were already declared.
+  - sidebar and hands-free entries
+  - marketplace `outlier-transforms` (registry re-signed + verified)
+
+### Live verification (test hub 127.0.0.1:3161, no paid keys)
+- **github.com:**
+  - crt.sh **timed out** and Cert Spotter served 66 issuances (graph +93 nodes). This is the fallback path firing for real.
+  - mnemonic pDNS: +35 nodes. RDAP: registered 2007-10-09, registrar and nameservers.
+  - Favicon hash **1848946384**, identical to Python `mmh3` on the same file.
+- **8.8.8.8:** mnemonic pDNS gave 100 domains; RDAP gave GOGL, 8.8.8.0/24.
+- **Keyed transforms:** SecurityTrails, VirusTotal, CIRCL, Shodan-favicon and FOFA all returned `needs_key` with no upstream call.
+- **Timeline:** 375 events (registration 5, dns 270, certificate 100).
+- Playwright `outlier-transforms.spec.ts` passes, and so do `connector-mesh.spec.ts` and `intel-graph.spec.ts` (regression check).
+
+### Bugs found by the tests and fixed
+- V8's lenient `new Date("0")` read as the year 2000. Bare short numbers are now rejected in both date parsers, so no invented timeline events.
+- FOFA's "[-700] Account Invalid" error now maps to key_rejected.
+
+### Limits
+- **Keyed providers:** SecurityTrails, VirusTotal, CIRCL, Shodan search and FOFA follow their documented shapes and are tested, but were not exercised live without keys. Shodan favicon search needs a plan with query credits.
+- **Favicon SSRF check:** it resolves via DoH before each request. The fetch itself still resolves independently, so a DNS-rebinding window remains; this is documented.
+- **Identity candidates** depend on keyed breach data (DeHashed / Leak-Lookup). With only free connectors the graph has no co-occurrence data, so the tab honestly shows 0 candidates.
