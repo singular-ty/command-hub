@@ -1,0 +1,8 @@
+Title: Fixture Report Beta
+Date: [Insert Date]
+
+This unique paragraph from file A talks about Lockheed Martin and niobium research claims.
+It is long enough to be treated as a substantial paragraph for dedupe purposes and should survive.
+
+This unique paragraph from file B only mentions Patent US7128559 and a program called Operation Looking Glass,
+and it is also long enough to count as a substantial paragraph so the ingest keeps it after dedupe.

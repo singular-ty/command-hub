@@ -3,6 +3,7 @@
 #  - .env.example contains EMPTY placeholder variable NAMES (value is always ""), not secrets.
 #  - localStorage / config key names flagged by the generic entropy heuristic.
 #  - Deliberately forged Commander tokens in tests (suffix ".forged"); they must fail verification.
+#  - Deliberately forged tokens in the Tumbleweed dump-ingest fixture and its unit test (also suffixed ".forged").
 # Real secrets never live in the repo (see SECURITY.md, .gitignore).
 title = "command-hub gitleaks config"
 
@@ -14,6 +15,8 @@ description = "Known non-secret false positives"
 paths = [
   '''(^|/)\.env\.example$''',
   '''(^|/)node_modules/''',
+  '''(^|/)tests/fixtures/tumbleweed-dumps/''',
+  '''(^|/)scripts/tumbleweed/test_ingest_dumps\.py$''',
   '''(^|/)\.next/''',
 ]
 regexes = [
