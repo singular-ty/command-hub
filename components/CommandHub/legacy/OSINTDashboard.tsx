@@ -32,64 +32,57 @@ export default function OSINTDashboard() {
   const [selectedProfile, setSelectedProfile] = useState<Profile | null>(null)
   const [activeTab, setActiveTab] = useState<"profile" | "leaks" | "aliases">("profile")
 
-  const profiles: Profile[] = [
-    {
-      id: "1",
-      name: "John Smith",
-      email: "john.smith@example.com",
-      phone: "+1 (555) 123-4567",
-      location: "New York, USA",
-      socialProfiles: [
-        { platform: "Twitter", username: "jsmith", url: "https://twitter.com/jsmith" },
-        { platform: "LinkedIn", username: "johnsmith", url: "https://linkedin.com/in/johnsmith" },
-        { platform: "GitHub", username: "jsmith-dev", url: "https://github.com/jsmith-dev" },
-      ],
-      leaks: [
-        { source: "CompanyX Breach", date: "2022-03-15", dataType: "Email, Password", severity: "high" },
-        { source: "ServiceY Hack", date: "2021-08-22", dataType: "Name, Phone", severity: "medium" },
-      ],
-      aliases: ["Johnny", "JS", "John S."],
-    },
-    {
-      id: "2",
-      name: "Jane Doe",
-      email: "jane.doe@example.com",
-      phone: "+1 (555) 987-6543",
-      location: "London, UK",
-      socialProfiles: [
-        { platform: "Instagram", username: "janedoe", url: "https://instagram.com/janedoe" },
-        { platform: "Facebook", username: "jane.doe", url: "https://facebook.com/jane.doe" },
-      ],
-      leaks: [{ source: "ForumZ Database", date: "2023-01-10", dataType: "Email, IP Address", severity: "medium" }],
-      aliases: ["JD", "Jane D."],
-    },
-  ]
+  // No person-OSINT provider is connected, so there are no profiles. (The old list was invented
+  // people, emails, phone numbers and breaches.) Domain / email-domain / IP queries run the real
+  // live recon backend instead.
+  const profiles: Profile[] = []
+  const [notice, setNotice] = useState<string | null>(null)
+  const [recon, setRecon] = useState<null | {
+    domain: string
+    dns: number
+    subdomains: number
+    technologies: string[]
+    ports: number[]
+  }>(null)
 
-  const handleSearch = () => {
-    if (!searchQuery.trim()) return
-
+  const handleSearch = async () => {
+    const q = searchQuery.trim()
+    if (!q) return
     setIsSearching(true)
-    speak(`Searching for ${searchQuery}`)
-
-    // Simulate search delay
-    setTimeout(() => {
-      setIsSearching(false)
-
-      // Find matching profile
-      const profile = profiles.find(
-        (p) =>
-          p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          p.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          p.aliases.some((a) => a.toLowerCase().includes(searchQuery.toLowerCase())),
-      )
-
+    setNotice(null)
+    setRecon(null)
+    speak(`Searching for ${q}`)
+    try {
+      const profile = profiles.find((p) => p.name.toLowerCase().includes(q.toLowerCase()))
       if (profile) {
         setSelectedProfile(profile)
-        speak(`Profile found for ${profile.name}`)
-      } else {
-        speak("No matching profiles found")
+        return
       }
-    }, 1500)
+      const target = q.includes("@") ? q.split("@")[1] : q
+      const looksLikeHost = /^(\d{1,3}(\.\d{1,3}){3}|[a-z0-9-]+(\.[a-z0-9-]+)+)$/i.test(target)
+      if (!looksLikeHost) {
+        setNotice(
+          "Person lookup is not connected: it needs a people-search or breach provider (e.g. a Have I Been Pwned API key). No profiles are invented. Domains, email domains and IPs use live recon.",
+        )
+        speak("Person lookup is not connected")
+        return
+      }
+      const res = await fetch(`/api/live/recon?q=${encodeURIComponent(target)}`, { cache: "no-store" })
+      const d = await res.json()
+      if (!res.ok || d.ok === false) throw new Error(d.error || d.detail || `HTTP ${res.status}`)
+      setRecon({
+        domain: d.domain || target,
+        dns: (d.dnsRecords || []).length,
+        subdomains: (d.subdomains || []).length,
+        technologies: d.technologies || [],
+        ports: (d.ports || []).map((p: { port?: number } | number) => (typeof p === "number" ? p : Number(p.port))).filter((n: number) => Number.isFinite(n)),
+      })
+      speak(`Recon complete for ${target}`)
+    } catch (e) {
+      setNotice(`Lookup failed: ${e instanceof Error ? e.message : String(e)}`)
+    } finally {
+      setIsSearching(false)
+    }
   }
 
   return (
@@ -256,7 +249,20 @@ export default function OSINTDashboard() {
         ) : (
           <div className="flex flex-col items-center justify-center h-64 text-gray-400">
             <Search className="h-12 w-12 mb-2 opacity-30" />
-            <p>Search for a person by name, email, or alias</p>
+            {recon ? (
+              <div className="text-sm text-gray-200 space-y-1 text-left">
+                <p className="font-semibold">Live recon: {recon.domain}</p>
+                <p>DNS records: {recon.dns}</p>
+                <p>Subdomains seen in CT logs: {recon.subdomains}</p>
+                <p>Technologies: {recon.technologies.length ? recon.technologies.join(", ") : "none detected"}</p>
+                <p>Open ports (InternetDB): {recon.ports.length ? recon.ports.join(", ") : "none reported"}</p>
+                <p className="text-xs text-gray-500">Source: /api/live/recon (DNS/RDAP/crt.sh/InternetDB)</p>
+              </div>
+            ) : notice ? (
+              <p className="text-amber-400 text-sm max-w-md text-center">{notice}</p>
+            ) : (
+              <p>Search a domain, email or IP (live recon). Person lookup is not connected.</p>
+            )}
           </div>
         )}
       </CardContent>
