@@ -36,12 +36,14 @@ fi
 SCRATCH="${E2E_SCRATCH_DIR:-/tmp/hub-e2e-scratch}"
 mkdir -p "${SCRATCH}"
 DATA_ROOT="${E2E_DATA_DIR:-${SCRATCH}/e2e-data}"
-mkdir -p "${DATA_ROOT}/fabric" "${DATA_ROOT}/nex" "${DATA_ROOT}/brain" "${DATA_ROOT}/bus" "${DATA_ROOT}/glyphsnap"
+mkdir -p "${DATA_ROOT}/fabric" "${DATA_ROOT}/nex" "${DATA_ROOT}/brain" "${DATA_ROOT}/bus" "${DATA_ROOT}/glyphsnap" "${DATA_ROOT}/sigil-channel"
 export COMPUTE_FABRIC_DATA_DIR="${DATA_ROOT}/fabric"
 export NEX_DATA_DIR="${DATA_ROOT}/nex"
 export BRAIN_DATA_DIR="${DATA_ROOT}/brain"
 export S3V3N_TEAM_BUS_DIR="${DATA_ROOT}/bus"
 export GLYPHSNAP_DATA_DIR="${DATA_ROOT}/glyphsnap"
+# Isolated sigil-channel identities/replay windows — never the operator's real keys.
+export SIGIL_CHANNEL_DATA_DIR="${DATA_ROOT}/sigil-channel"
 rm -rf "${GLYPHSNAP_DATA_DIR}"
 mkdir -p "${GLYPHSNAP_DATA_DIR}"
 export E2E_SCREENSHOT_DIR="${E2E_SCREENSHOT_DIR:-${SCRATCH}/screenshots}"
@@ -99,7 +101,7 @@ if [[ "${ok}" != "1" ]]; then
   exit 1
 fi
 echo "e2e: hub is up."
-for path in /sigpod /signalframe/compute /nex /brain /shdl /glyphsnap /api/sigpod /api/nex; do
+for path in /sigpod /signalframe/compute /nex /brain /shdl /glyphsnap /sigil-channel /api/sigpod /api/nex; do
   curl -sf --max-time 30 "${E2E_BASE_URL}${path}" >/dev/null || true
 done
 
