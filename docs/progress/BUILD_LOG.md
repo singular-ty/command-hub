@@ -351,3 +351,22 @@ Operator instruction: "Fix everything fake… Fix everything 100%". This branch 
 
 ### Note
 The first round of no-fake guard edits was committed together with the `/terminal` commit (`5ae7157`). Later guard edits have their own `test(no-fake)` commits.
+
+## 2026-11-21 10:40 America/New_York — /api/live content-read auth (`fix/live-read-auth`)
+
+Credit: Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+
+Audit of every `GET /api/live/<module>` read:
+
+| Read | Before | Now |
+| --- | --- | --- |
+| `vault`/`obsidian` `?read=1` (note body) | open | **hub token** |
+| `fs`/`files` `?preview=` (file contents) | open | **hub token** |
+| `shell?session=` (session output) | open | **hub token** |
+| `messages` (decrypted message bodies) | open | **hub token** (the `/intelligence/messages` page now has a memory-only token field) |
+| `reports?name=` (report body) | open | **hub token** |
+| `db`/`vault-streams` `?sql=` | token (PR #16) | token |
+| `sys`, `net`, `topology`, `firewall-logs`, `threats`, `sigint`, `edr`, `beastwagon`, `health`, `db` overview, vault/fs/report **listings** | open | open (live system facts / names only) |
+| `osint`, `recon`, `leaks`, `recruit` (outbound lookups) | open | open — flagged: unauthenticated callers can trigger outbound lookups (quota/abuse), not a content leak; operator decision |
+
+Tests: `tests/live-content-read-auth.test.ts` (15) + `tests/live-db-get-auth.test.ts` (2).
