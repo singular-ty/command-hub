@@ -11,7 +11,7 @@ export default function VaultStreamsPage() {
     <div className="hub-shell flex bg-dark-base text-dark-800 dot-bg">
       <Sidebar />
       <div className="hub-shell-main">
-        <Header title="POSTGRESQL CONNECTION" />
+        <Header title="VAULT-STREAMS DATABASE (SQLITE + OPTIONAL POSTGRES)" />
         <main className="hub-shell-scroll p-6">
           <Window
             title="DATABASE MANAGEMENT"
