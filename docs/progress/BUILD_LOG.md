@@ -264,6 +264,40 @@ Public `origin/main` is `3541ba4` (PR #3 `fix/tsc-typecheck`, 2026-11-15 01:53:2
 - `POST /api/s3v3n-panel` and `POST /api/triadic/ollama-chat` — more than probes (panel run / Ollama chat)
 
 No public push was made.
+---
+
+## 2026-11-15 04:05 America/New_York — Companion Assistant Phase 1
+
+Branch: `feature/companion-assistant` (private `singularity-defense/command-hub`), rebased on main `0f7b530`. Add-only: `/companion` (Device Bridge) is unchanged. The assistant lives at `/companion/assistant`. Full doc: `docs/COMPANION_ASSISTANT.md`.
+
+### Shipped (one concept per commit)
+
+1. **Knowledge index** (`lib/companion-assistant/knowledge.ts`): explains modules only from real repo files. It indexes `modules/*/module.json` (23), `public/registry/modules.json` (5), the `docs/MODULE_STATUS.md` route table (80), `project_registry.json` (65 systems) and `docs/*.md` (44). Answers are verbatim text plus the source path. With no match it refuses to describe.
+2. **Consent + local profile** (`consent.ts`): Learn Mode, voice capture and message-text storage all default OFF. Only a literal `true` opts in. Data is stored per user under `local-data/companion-assistant/users/<sha256 prefix>/`; `/forget` deletes it. A corrupt consent file fails closed.
+3. **Prediction engine** (`predict.ts`): DFT of hourly activity, trimmed to whole days, giving dominant periods, the share of power in the 24 h-periodic component, and weekly share. A 24 h-harmonic daily profile gives the peak hour and next likely hour. A variable-order Markov model (2→1→0) predicts the next request, with online-measured top-1/top-3 accuracy against a frequency baseline. Below its data thresholds it returns `insufficient_data` instead of numbers.
+4. **Intent router** (`router.ts`): explain / command / learn / predict / help / chat. Console verbs map to NEX tools. Unknown verbs go to the NEX gate unchanged.
+5. **Turn handler** (`assistant.ts`): commands go through `runNexTool`. Destructive tools need a verified, single-use Commander token. Chat goes through `runNexTurn` (local-only by default) and never returns a canned reply. Activity is recorded only with consent.
+6. **API** `GET|POST /api/companion/assistant`: hub auth on every method; fails closed with no token.
+7. **UI** `/companion/assistant`: chat, console, browser mic (Voice Bus `useSpeechRecognition` hook, off until pressed), spoken replies (off by default), a Learn Mode consent panel and a measured prediction panel.
+8. **Docs**: Phase 1 plus later phases marked DESIGNED: Twilio text/phone line, voice clone/changer, phone guard, and HeimdallOS/custom GrapheneOS unlocking SIM-level access and SIP trunking.
+
+### Live checks on this box (dev server, 2026-11-15 ~03:52 ET)
+
+- `what is SignalFrame?` was answered from `docs/progress/registry/project_registry.json` + `docs/SIGNALFRAME_CONSOLE.md`, with sources cited.
+- `/health` → NEX `heimdall_health`: 5 services probed (real). `/purge` → denied: Commander token required.
+- Chat → NEX → local Ollama `moondream2:latest` on `hub-local` replied ("Hello, echo nexus!"). NEX's router picked a small vision model because only `moondream2`, `qwen2.5:0.5b`, `nomic-embed-text` are installed.
+- Learn Mode: 12 console requests after opt-in. `/predict` computed the daily peak hour 3 (local) and an order-2 next-request prediction `command:list_adapters` p=1.0 (n=3), with measured top-1 81.8% vs 27.3% baseline over 11 steps. Spectrum correctly reported `insufficient_data` (< 48 h span). `forget` deleted the profile.
+- Headless Chromium render of `/companion/assistant`: 0 page errors; an explain turn rendered with sources.
+
+### What was untestable here, why, and what testing requires
+
+1. **Browser voice end-to-end**: there's no microphone or Chrome speech service in headless CI. Requires Chrome on a machine with a mic: speak a request and confirm it's sent as a `voice` turn and not recorded without voice consent.
+2. **Prediction usefulness on real behavior**: the math is unit-tested on signals with known answers; real usefulness needs 2–3 weeks of opted-in usage, then compare the reported top-1 against the baseline.
+3. **Chat quality**: depends on the local model NEX picks. Requires a stronger local text model or a configured remote route (`privacy=remote-ok`).
+4. **Destructive commands that execute**: `purge_context` and `heimdall_approve_restart` have no NEX handler yet, so they're denied without a token and report "no handler" with one. Requires implementing the handlers with audit logging.
+5. **Per-person identity**: profiles are separated by `x-companion-user` behind the single hub token, which isn't authentication per person. Requires per-user hub accounts or tokens.
+6. **Phases 2–4 + HeimdallOS**: DESIGNED only. Requires a Twilio account and number; your own voice samples; a phone agent; and the custom GrapheneOS build plus a SIP provider for SIM-level access and SIP trunking.
+
 
 
 ## 2026-11-21 08:45 America/New_York — panel real seats (`feature/panel-real-seats`, rebased on main `0baa71e`)
