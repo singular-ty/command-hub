@@ -30,6 +30,9 @@ export default function TerminalPage() {
   const [resonanceMode, setResonanceMode] = useState(false)
   const [typingIntensity, setTypingIntensity] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
+  // HUB_API_TOKEN for the live shell (held in memory only, never stored or echoed).
+  const [hubToken, setHubToken] = useState("")
+  const shellSessionRef = useRef<string | null>(null)
   const terminalRef = useRef<HTMLDivElement>(null)
 
   // Load command history from localStorage
@@ -166,40 +169,107 @@ export default function TerminalPage() {
     saveCommandHistory(newHistory)
     setHistoryIndex(-1)
 
-    // Simulate command execution
+    // Real execution: shell commands run on this host via POST /api/live/shell (cwd-jailed,
+    // deny-listed, hub token required); status reads /api/live/sys; scan is passive recon.
     let response = ""
     const cmd = command.toLowerCase().split(" ")[0]
 
+    const runLiveShell = async (line: string): Promise<{ text: string; error: boolean }> => {
+      try {
+        const headers: Record<string, string> = { "Content-Type": "application/json" }
+        if (hubToken) headers.Authorization = `Bearer ${hubToken}`
+        const r = await fetch("/api/live/shell", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ command: line, sessionId: shellSessionRef.current ?? undefined }),
+          cache: "no-store",
+        })
+        const j = (await r.json().catch(() => ({}))) as {
+          ok?: boolean
+          sessionId?: string
+          stdout?: string
+          stderr?: string
+          exitCode?: number | null
+          error?: string
+        }
+        if (r.status === 401) return { text: "Live shell needs the hub token (HUB_API_TOKEN) — enter it above the prompt.", error: true }
+        if (j.sessionId) shellSessionRef.current = j.sessionId
+        const out = [j.stdout, j.stderr].filter(Boolean).join("\n").trimEnd()
+        if (!r.ok || j.ok === false) return { text: out || j.error || `HTTP ${r.status}`, error: true }
+        return { text: out || `(exit ${j.exitCode ?? 0}, no output)`, error: false }
+      } catch (e) {
+        return { text: `Live shell unreachable: ${e instanceof Error ? e.message : String(e)}`, error: true }
+      }
+    }
+
+    const pushError = (content: string) =>
+      setTerminalLines((prev) => [...prev, { type: "error", content, timestamp: new Date().toLocaleTimeString() }])
+
     switch (cmd) {
       case "help":
-        response = "Available commands: help, clear, ls, ps, netstat, ping, scan, status, history, resonance"
+        response =
+          "Local: help, clear, history, resonance [on|off], status, scan <domain>\n" +
+          "Anything else runs for real in the hub live shell (POST /api/live/shell, hub token required)."
         break
       case "clear":
         setTerminalLines([])
         return
-      case "ls":
-        response =
-          "drwxr-xr-x  2 user user 4096 Jan 15 14:30 documents\n-rw-r--r--  1 user user 1024 Jan 15 14:25 config.txt\n-rwxr-xr-x  1 user user 2048 Jan 15 14:20 scanner.sh"
+      case "status": {
+        try {
+          const r = await fetch("/api/live/sys", { cache: "no-store" })
+          const j = (await r.json()) as Record<string, unknown>
+          if (!r.ok || j.ok === false) {
+            pushError(`status: ${String(j.error || `HTTP ${r.status}`)}`)
+            return
+          }
+          const cpu = j.cpu as { overallPct?: number; instantPct?: number | null; count?: number } | undefined
+          const mem = j.memory as { pct?: number; usedMb?: number; totalMb?: number } | undefined
+          const disk = j.disk as { pct?: number } | undefined
+          const load = j.loadavg as Record<string, number> | undefined
+          response =
+            `Host: ${String(j.hostname ?? "?")} (measured via /api/live/sys)\n` +
+            `CPU: ${cpu?.instantPct ?? cpu?.overallPct ?? "n/a"}%${cpu?.count ? ` of ${cpu.count} cores` : ""}` +
+            `${load ? ` | load ${load["1"].toFixed(2)} ${load["5"].toFixed(2)} ${load["15"].toFixed(2)}` : ""}\n` +
+            `Memory: ${mem?.pct ?? "n/a"}%${mem?.usedMb != null && mem?.totalMb != null ? ` (${mem.usedMb} / ${mem.totalMb} MB)` : ""}\n` +
+            `Disk /: ${disk?.pct ?? "n/a"}% | Uptime: ${String(j.uptimeHuman ?? "n/a")}`
+        } catch (e) {
+          pushError(`status: ${e instanceof Error ? e.message : String(e)}`)
+          return
+        }
         break
-      case "ps":
-        response = "PID  COMMAND\n1234 singularity-hub\n5678 signal-processor\n9012 threat-analyzer"
+      }
+      case "scan": {
+        const target = command.split(" ")[1]
+        if (!target) {
+          pushError("Usage: scan <domain> — passive recon (DNS, crt.sh, InternetDB). No active scanning from here.")
+          return
+        }
+        try {
+          const r = await fetch(`/api/live/recon?q=${encodeURIComponent(target)}`, { cache: "no-store" })
+          const j = (await r.json()) as {
+            ok?: boolean
+            error?: string
+            dnsRecords?: Array<{ type: string; value: string }>
+            subdomains?: Array<{ name: string }>
+            ports?: Array<{ port: number; state: string }>
+          }
+          if (!r.ok || j.ok === false) {
+            pushError(`scan: ${j.error || `HTTP ${r.status}`}`)
+            return
+          }
+          response =
+            `Passive recon of ${target} (live /api/live/recon)\n` +
+            `DNS records: ${(j.dnsRecords || []).length}\n` +
+            (j.dnsRecords || []).slice(0, 10).map((d) => `  ${d.type} ${d.value}`).join("\n") +
+            `\nCT-log subdomains: ${(j.subdomains || []).length}\n` +
+            (j.subdomains || []).slice(0, 10).map((d) => `  ${d.name}`).join("\n") +
+            `\nInternetDB ports: ${(j.ports || []).map((p) => p.port).join(", ") || "none reported"}`
+        } catch (e) {
+          pushError(`scan: ${e instanceof Error ? e.message : String(e)}`)
+          return
+        }
         break
-      case "netstat":
-        response =
-          "Active connections:\nTCP 192.168.1.100:8080 LISTENING\nTCP 192.168.1.100:443 ESTABLISHED\nUDP 192.168.1.100:53 LISTENING"
-        break
-      case "ping":
-        const target = command.split(" ")[1] || "localhost"
-        response = `PING ${target}: 64 bytes from ${target}: icmp_seq=1 ttl=64 time=0.5ms\nPING ${target}: 64 bytes from ${target}: icmp_seq=2 ttl=64 time=0.3ms\nPING ${target}: 64 bytes from ${target}: icmp_seq=3 ttl=64 time=0.4ms`
-        break
-      case "scan":
-        response =
-          "Network scan initiated...\n192.168.1.1 - ONLINE (Router)\n192.168.1.100 - ONLINE (This machine)\n192.168.1.105 - ONLINE (Unknown device)\nScan complete: 3 devices found"
-        break
-      case "status":
-        response =
-          "System Status: OPERATIONAL\nCPU: 45% | Memory: 62% | Network: ACTIVE\nSecurity Level: GREEN | Threat Level: LOW"
-        break
+      }
       case "history":
         response = commandHistory
           .slice(0, 10)
@@ -219,17 +289,15 @@ export default function TerminalPage() {
           response = `Resonance Mode: ${resonanceMode ? "ENABLED" : "DISABLED"}\nUsage: resonance [on|off]`
         }
         break
-      default:
-        response = `Command not found: ${command}\nType 'help' for available commands`
-        setTerminalLines((prev) => [
-          ...prev,
-          {
-            type: "error",
-            content: response,
-            timestamp: new Date().toLocaleTimeString(),
-          },
-        ])
-        return
+      default: {
+        const res = await runLiveShell(command)
+        if (res.error) {
+          pushError(res.text)
+          return
+        }
+        response = res.text
+        break
+      }
     }
 
     // Animate the response
@@ -351,6 +419,14 @@ export default function TerminalPage() {
 
                     {/* Command Input */}
                     <div className="mt-4 flex items-center gap-2">
+                      <input
+                        type="password"
+                        value={hubToken}
+                        onChange={(e) => setHubToken(e.target.value)}
+                        className="w-40 bg-transparent border border-sky-900 rounded px-1 text-xs text-sky-300 font-mono"
+                        placeholder="hub token (memory)"
+                        aria-label="Hub API token for the live shell"
+                      />
                       <span className="font-mono text-sky-500">$</span>
                       <input
                         ref={inputRef}
