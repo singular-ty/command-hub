@@ -72,6 +72,8 @@ const GUARDS: Array<{ file: string; forbidden: RegExp[] }> = [
   { file: "components/layout/sidebar.tsx", forbidden: [/tracking-wider">87%</, /tracking-wider">SECURE</] },
   { file: "app/file-browser/page.tsx", forbidden: [/modified: "\d+ (minutes?|hours?|days?|weeks?) ago"/, /size: "[\d.]+ (KB|MB)"/] },
   { file: "app/intelligence/page.tsx", forbidden: [/status: "online"/, /SYSTEM READY/] },
+  { file: "components/dashboard/threat-analysis.tsx", forbidden: [/T-7291/, /2023-05-07/, /4 ACTIVE/] },
+  { file: "components/CommandHub/legacy/SecureMessages.tsx", forbidden: [/Agent Corvus/, /Agent Talon/, /E2E Encrypted/, /Secure message sent/] },
   { file: "app/network-security/page.tsx", forbidden: [/FIREWALL ACTIVE/, /<Badge variant="outline">ACTIVE<\/Badge>/] },
 ]
 
