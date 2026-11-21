@@ -17,8 +17,10 @@ git clone https://github.com/s3v3nlabs/command-hub.git
 cd command-hub
 cp .env.example .env.local
 npm install && npm run build
-npx next start -p 3100
+npm run start:secure -- --port 3100   # generates the hub token into local-data/secrets/, refuses half-configured launches
 ```
+
+Launch modes, token handling and the systemd unit: [docs/LAUNCH.md](./docs/LAUNCH.md).
 
 Full install: [INSTALL.md](./INSTALL.md) · Usage: [USAGE.md](./USAGE.md) · Updating: [UPDATING.md](./UPDATING.md) · Security: [SECURITY.md](./SECURITY.md) · Legal: [LEGAL.md](./LEGAL.md) · OffSec suite: [docs/OFFSEC_SUITE.md](./docs/OFFSEC_SUITE.md) · Ghostlight Vault: [docs/GHOSTLIGHT_VAULT.md](./docs/GHOSTLIGHT_VAULT.md)
 
@@ -131,7 +133,7 @@ Production build:
 
 ```bash
 npm run build
-npm start
+npm run start:secure     # see docs/LAUNCH.md (bare `npm start` skips the launcher's checks)
 ```
 
 ## Configuration
