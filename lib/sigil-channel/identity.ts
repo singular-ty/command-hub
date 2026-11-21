@@ -20,9 +20,9 @@ export function createIdentity(id: string): PublicIdentity {
   const edSkPath = path.join(dir, "ed25519.sk")
   if (fs.existsSync(edSkPath)) throw new Error(`identity already exists: ${safe}`)
 
-  const ed25519Secret = ed25519.utils.randomPrivateKey()
+  const ed25519Secret = ed25519.utils.randomSecretKey()
   const ed25519Public = ed25519.getPublicKey(ed25519Secret)
-  const x25519Secret = x25519.utils.randomPrivateKey()
+  const x25519Secret = x25519.utils.randomSecretKey()
   const x25519Public = x25519.getPublicKey(x25519Secret)
   const createdAt = Date.now()
 
