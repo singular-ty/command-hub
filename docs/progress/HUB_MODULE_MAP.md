@@ -51,6 +51,7 @@ Generated 2026-11-15 ~03:30 EST by Grok Bot for Christian Wilford (s3v3n), Found
 | Supabase-backed data modules | BUILT | `lib/supabase` (client, server, database, health-check), `lib/database`, `app/database-setup` | none | — | `lib/database/local-config.ts` |
 | GhostReferral / GhostSignal | MISSING | — | — | — | no code found for either name in app/lib/components |
 | IKY OSINT | TESTED (2026-11-21, `feature/iky-osint-integration`) | `lib/offsec/iky`, `app/api/offsec/iky`, `app/offsec/iky`, `components/offsec/iky-views.tsx`, marketplace entry `iky-osint` | iky-client, iky-route, e2e iky.spec (live iKy backend on this box) | private only | iKy (GPL-3.0) runs as a separate local service; not VALIDATED on an operator engagement yet. Keyed modules need operator keys; gitlab/sherlock/usersearch/instagram broken upstream (dev_mode TypeError) |
+| SIGIL CHANNEL (glyph + tone + cymatic) | TESTED (2026-11-21, `feature/sigil-encoding-layer`) | `lib/sigil-channel`, `app/api/sigil-channel`, `app/sigil-channel`, `scripts/sigil-channel/music21_analyze.py` | sigil-channel-crypto, -encoding, -music21, -route; e2e sigil-channel.spec | private only | Not VALIDATED cross-machine. Affect is SIMULATED FEELING (computed). Recipient-key compromise exposes past messages (no ratchet). music21 via SYMTRAIN_PYTHON, else TS classifier |
 | Heimdall Console | TESTED | see responsibility 4 | heimdall-* | 200 `/heimdal-terminal` | see row 4 |
 | AI Multiplexer | SUPERSEDED | `lib/AI_Multiplexer.ts` (used only by `lib/ConsciousTerminal.ts`) | none | — | provider/model routing is owned by GhostRelay (tested) |
 | SignalFrame | BUILT | see responsibility 2 | — | 200 | see row 2 |
@@ -66,7 +67,7 @@ There are 28 unique rows: 16 responsibilities plus 12 historical modules not alr
 
 | Status | Count | Modules |
 |---|---|---|
-| TESTED | 18 | SIGIL2VEC/GlyphSnap, NEX, WhisperMesh, Heimdall (incl. Console), GhostRelay, RunPod/SigPod, Ollama models, Vault/memory, System health, Logs/audit, Tools/models/nodes, OSINT/mapping, Provenance/audit, Threat Intel Hub, Kepler Intelligence Engine, EchoPulse, Symbolic/drift, IKY OSINT (2026-11-21) |
+| TESTED | 19 | SIGIL2VEC/GlyphSnap, NEX, WhisperMesh, Heimdall (incl. Console), GhostRelay, RunPod/SigPod, Ollama models, Vault/memory, System health, Logs/audit, Tools/models/nodes, OSINT/mapping, Provenance/audit, Threat Intel Hub, Kepler Intelligence Engine, EchoPulse, Symbolic/drift, IKY OSINT (2026-11-21), SIGIL CHANNEL (2026-11-21) |
 | BUILT | 7 | SignalFrame, SoundCheck (hub side), GrapheneBridge, Shodan Intel Node, Kepler legacy page, Supabase modules, terminals |
 | STUB | 1 | CCI |
 | MISSING | 1 | GhostReferral/GhostSignal (IKY OSINT moved to TESTED 2026-11-21) |
