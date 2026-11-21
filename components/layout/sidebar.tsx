@@ -208,6 +208,12 @@ const navigationItems: NavItem[] = [
         icon: Radar,
       },
       {
+        title: "DB Search Suite",
+        href: "/intelligence/db-search",
+        icon: Database,
+        status: "new",
+      },
+      {
         title: "Hunter Dashboard",
         href: "/intelligence/hunter",
         icon: Crosshair,
@@ -324,6 +330,7 @@ const navigationItems: NavItem[] = [
       { title: "Arsenal (kill-chain / CTF)", href: "/offsec", icon: Crosshair, status: "new" },
       { title: "OSINT Suite", href: "/offsec/osint", icon: Search, status: "new" },
       { title: "iKy OSINT", href: "/offsec/iky", icon: Search, status: "new" },
+      { title: "DB Search Suite", href: "/intelligence/db-search", icon: Database, status: "new" },
       { title: "Entity Graph", href: "/offsec/graph", icon: Network },
       { title: "Data Toolkit / Hash-ID", href: "/offsec/toolkit", icon: Cpu },
       { title: "Privacy Stack", href: "/offsec/privacy", icon: ShieldCheck },
@@ -400,6 +407,7 @@ const navigationItems: NavItem[] = [
       { title: "Harmonic Calibration", href: "/harmonic-calibration", icon: Activity },
       { title: "Obsidian Vault", href: "/obsidian-vault", icon: HardDrive },
       { title: "Markdown Editor", href: "/markdown-editor", icon: FileText },
+      { title: "DB Search Suite", href: "/intelligence/db-search", icon: Database, status: "new" },
       { title: "JSON Manager", href: "/json-manager", icon: Database },
       { title: "File Explorer", href: "/file-explorer", icon: FolderOpen },
       { title: "Module Bay", href: "/modules", icon: Package, status: "new" },

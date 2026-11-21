@@ -485,3 +485,29 @@ Requested by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, 
 - Cross-machine / agent-to-agent use is not done yet (VALIDATED pending).
 - Forward secrecy covers sender-side compromise only: no ratchet, so a recipient static-key compromise exposes past messages.
 - librosa is not used. Nothing analyses recorded audio yet.
+
+## DB Search Suite — 2026-11-21 12:30 America/New_York (`feature/db-search-suite`)
+
+Requested by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC: real JSON searcher + SQL/database console, shared query API for terminals / WhisperMesh / SignalFrame, marketplace module, no canned data.
+
+### Built
+- **JSONPath engine** `lib/db-search/jsonpath.ts`: `$`, `.key`, `[n]`, `[*]`, `[start:end]`, `..key`, `[?(@.k==v)]`, plus text search. No external deps.
+- **JSON doc store** `lib/db-search/store.ts`: uploads to `local-data/db-search/json/` (gitignored), sha256, size/count caps.
+- **SQL runners** `lib/db-search/sql.ts` + `sql-guard.ts` + `connections.ts`:
+  - Postgres via `pg` (`DB_SEARCH_DATABASE_URL` → `DATABASE_URL` → `NEON_DATABASE_URL` → `SUPABASE_DB_URL`).
+  - SQLite via `node:sqlite` (`DB_SEARCH_SQLITE_PATH` / `SQLITE_DATABASE_PATH` / existing `local-data/db-search/sqlite/default.db`).
+  - Read-only only (SELECT/WITH/EXPLAIN/SHOW/VALUES/safe PRAGMA); mutations and multi-statements blocked.
+  - Honest `no_db_configured` when nothing is set.
+- **API** (all hub-token gated, `requireInSecureMode: true`):
+  - `GET /api/db-search/status`
+  - `GET|POST /api/db-search/json` (list/upload/delete/query)
+  - `GET|POST /api/db-search/sql`
+  - `GET|POST /api/db-search/query` — shared surface for terminals / WhisperMesh / SignalFrame; optional `publish:true` posts a short summary (not raw rows) to the team bus.
+- **UI** `/intelligence/db-search` (SuiteShell / Ghostlight): JSON + SQL + Help tabs; never shows canned results.
+- **Terminal** `dbsearch` / `dbs` command in `components/terminal/command-executor.tsx` (status/sql/json via the shared API).
+- **Hands-free** phrases + sidebar entries (Intelligence, Offsec, Ops).
+- **Marketplace** `modules/db-search/module.json` + registry entry `db-search`, re-signed and verified against `public/registry/registry.pub`.
+
+### Not built / limits
+- Postgres path is TESTED for the "not configured" / auth / guard paths; a live Postgres query needs an operator-provided URL (shown as needs-config until set).
+- Legacy `/json-manager` still has its own canned editor demo and was left untouched; DB Search is the real searcher.

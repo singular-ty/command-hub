@@ -57,6 +57,9 @@ export async function executeCommand(command: string): Promise<CommandResult> {
       return handleClear()
     case "scan":
       return await handleScan(args)
+    case "dbsearch":
+    case "dbs":
+      return await handleDbSearch(args)
     case "status":
       return handleStatus(args)
     case "network":
@@ -448,6 +451,7 @@ function handleHelp(args: string[]): CommandResult {
           <div>help - Display this help</div>
           <div>clear - Clear terminal</div>
           <div>scan - Scan for vulnerabilities</div>
+          <div>dbsearch - JSON/SQL search via /api/db-search (hub token)</div>
           <div>status - System status</div>
           <div>network - Network operations</div>
           <div>firewall - Firewall management</div>
@@ -524,6 +528,100 @@ async function handleScan(args: string[]): Promise<CommandResult> {
     return { type: "output", content: out }
   } catch (e) {
     return { type: "error", content: `Recon failed: ${e instanceof Error ? e.message : String(e)}` }
+  }
+}
+
+
+async function handleDbSearch(args: string[]): Promise<CommandResult> {
+  const sub = (args[0] || "help").toLowerCase()
+  const token =
+    (typeof window !== "undefined" &&
+      ((window as unknown as { __HUB_API_TOKEN__?: string }).__HUB_API_TOKEN__ ||
+        window.localStorage?.getItem("hubApiToken") ||
+        "")) ||
+    ""
+  if (sub === "help" || sub === "--help" || sub === "-h") {
+    return {
+      type: "output",
+      content: `dbsearch — shared DB Search Suite (live: /api/db-search)
+Usage:
+  dbsearch help
+  dbsearch status
+  dbsearch sql <SELECT …>
+  dbsearch json <docId> <JSONPath|needle>
+
+Requires a Hub API token in localStorage.hubApiToken (or window.__HUB_API_TOKEN__).
+UI: /intelligence/db-search
+SQL needs DB_SEARCH_DATABASE_URL or DB_SEARCH_SQLITE_PATH on the hub.`,
+    }
+  }
+  if (!token) {
+    return {
+      type: "error",
+      content:
+        "dbsearch: no hub token. Open /intelligence/db-search, paste the Hub API token, or set localStorage.hubApiToken / window.__HUB_API_TOKEN__.",
+    }
+  }
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${token}`,
+    "content-type": "application/json",
+  }
+  try {
+    if (sub === "status") {
+      const r = await fetch("/api/db-search/status", { headers, cache: "no-store" })
+      const d = await r.json()
+      if (!r.ok) return { type: "error", content: `dbsearch status: ${d.error || r.status}` }
+      const pg = d.sql?.postgres
+      const sq = d.sql?.sqlite
+      return {
+        type: "success",
+        content: `DB Search status
+  json docs: ${d.json?.docCount ?? 0}
+  postgres:  ${pg?.configured ? pg.host : "not configured"} ${pg?.reason ? "(" + pg.reason + ")" : ""}
+  sqlite:    ${sq?.configured && sq?.exists ? sq.path : "not configured"} ${sq?.reason ? "(" + sq.reason + ")" : ""}`,
+      }
+    }
+    if (sub === "sql") {
+      const sql = args.slice(1).join(" ").trim()
+      if (!sql) return { type: "error", content: "Usage: dbsearch sql <SELECT …>" }
+      const r = await fetch("/api/db-search/query", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ kind: "sql", sql, dialect: "auto" }),
+      })
+      const d = await r.json()
+      if (!r.ok) {
+        return {
+          type: "error",
+          content: `dbsearch sql: ${d.detail || d.error || r.status}`,
+        }
+      }
+      const header = (d.columns || []).join(" | ")
+      const lines = (d.rows || []).map((row: unknown[]) => row.map((c) => String(c)).join(" | "))
+      return {
+        type: "success",
+        content: `dbsearch sql (${d.dialect}, ${d.rowCount} rows${d.truncated ? ", truncated" : ""}, ${d.durationMs}ms)\n${header}\n${lines.join("\n") || "(no rows)"}`,
+      }
+    }
+    if (sub === "json") {
+      const docId = args[1]
+      const expression = args.slice(2).join(" ").trim() || "$"
+      if (!docId) return { type: "error", content: "Usage: dbsearch json <docId> <JSONPath|needle>" }
+      const r = await fetch("/api/db-search/query", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ kind: "json", docId, expression }),
+      })
+      const d = await r.json()
+      if (!r.ok) return { type: "error", content: `dbsearch json: ${d.detail || d.error || r.status}` }
+      return {
+        type: "success",
+        content: `dbsearch json ${d.name || docId}: ${d.matchCount} matches${d.truncated ? " (truncated)" : ""}\n${JSON.stringify(d.matches, null, 2)}`,
+      }
+    }
+    return { type: "error", content: `Unknown dbsearch subcommand '${sub}'. Try: dbsearch help` }
+  } catch (e) {
+    return { type: "error", content: `dbsearch failed: ${(e as Error).message}` }
   }
 }
 
