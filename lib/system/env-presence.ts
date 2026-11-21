@@ -16,6 +16,12 @@ export const ENV_PRESENCE_ALLOWLIST = [
   "SECURE_MODE",
   "POSTGRES_URL",
   "NEON_DATABASE_URL",
+  "VIRUSTOTAL_API_KEY",
+  "ABUSEIPDB_API_KEY",
+  "GREYNOISE_API_KEY",
+  "OTX_API_KEY",
+  "CENSYS_API_ID",
+  "SHODAN_API_KEY",
 ] as const
 
 export function envPresence(env: NodeJS.ProcessEnv = process.env): Record<string, boolean> {
