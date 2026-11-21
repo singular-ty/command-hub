@@ -370,3 +370,19 @@ Audit of every `GET /api/live/<module>` read:
 | `osint`, `recon`, `leaks`, `recruit` (outbound lookups) | open | open — flagged: unauthenticated callers can trigger outbound lookups (quota/abuse), not a content leak; operator decision |
 
 Tests: `tests/live-content-read-auth.test.ts` (15) + `tests/live-db-get-auth.test.ts` (2).
+
+## 2026-11-21 11:00 America/New_York — quarantine of unreachable fakes (`chore/quarantine-legacy-fakes`)
+
+Credit: Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+
+- 97 files moved with `git mv` to `legacy/quarantine/<original path>`: 87 fakes and 10 dependents that import a fake. Nothing was deleted. tsc excludes the folder, and 19 stale per-file tsc excludes were dropped because the files moved.
+- Reachability: a static import crawl from all 282 app entry files plus root files. None of the moved files is imported by app code, tests or scripts.
+- Fixed in place instead of moved:
+  - `lib/database/local-config.ts`: key generation used `Math.random` as a fallback; it now uses Web Crypto only.
+  - `lib/resonance/weave.ts`: random default Hz, amplitude and phase replaced with fixed documented defaults.
+- `tests/quarantine-guard.test.ts` (5 tests):
+  - nothing imports from the quarantine (side-effect, `from`, dynamic and relative imports, verified with probe imports);
+  - tsconfig excludes the folder;
+  - every moved file has a MOCK_INVENTORY row;
+  - no fake `Math.random` in live code (IDs or a documented by-design allowlist only).
+- MOCK_INVENTORY lists every moved file with its evidence and the real wiring it would need, plus the files reviewed and kept, and why.
