@@ -275,3 +275,14 @@ Unit tests run with `vitest` on this box. "Guard" = `tests/no-fake-values.test.t
 | 2026-11-21 13:40 | Routes | connectors API auth + no key leak + probe; needs_key 503 on standalone + graph transform; TRX exception; fanout action via selector | `tests/intel-graph-mesh-route.test.ts` | TESTED | — |
 | 2026-11-21 13:40 | e2e | connector cards match API state; CVE + IP fan-out rows ok / needs_key; exploit + hostname nodes in graph | `tests/e2e/connector-mesh.spec.ts` | TESTED (live test hub) | Operator pass with paid keys |
 | 2026-11-21 13:40 | Marketplace | `connector-mesh` entry re-signed; signed index loads + verifies | `verify-registry.mjs`, registry tests | TESTED | — |
+
+
+## Person & Place Recon — 2026-11-21 13:55 America/New_York (`feature/person-recon`)
+
+| Date (America/New_York) | Surface | Case | Result | Real vs designed | Further validation needs |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-21 13:55 | Gate | stage1 423; ack/basis 412; no scope 412; subject not in scope 403; inactive scope / bad attestation blocked; exact typed match (no prefix looseness); haversine geofence; allow + deny audited with basis/ack | `tests/person-recon-gate.test.ts` (7) | TESTED | — |
+| 2026-11-21 13:55 | Parsers | EXIF JPEG (LE) + XMP + comment, TIFF (BE), PNG eXIf/tEXt from spec-built fixtures; unknown/corrupt input; correlation labels proven/self-declared/same-handle; per-site found/not-found/unknown; socialscan JSON; Commons/Flickr/WiGLE parse; **Flickr/WiGLE needs_key with no request**; WiGLE Basic auth + 401; engines not_installed; graph batches | `tests/person-recon-parsers.test.ts` (11) | TESTED (+ real-photo EXIF live) | Flickr/WiGLE live with operator keys |
+| 2026-11-21 13:55 | Route | fail-closed auth; status never echoes keys, iKy honest state; every gate denial before any outbound fetch + audited; gated EXIF multipart → graph, media not stored | `tests/person-recon-route.test.ts` (5) | TESTED | — |
+| 2026-11-21 13:55 | e2e | UI gate, audited denial, live username correlation, EXIF upload, geofenced place recon with needs_key rows, history tab | `tests/e2e/person-recon.spec.ts` | TESTED (live test hub) | Operator pass on a real engagement |
+| 2026-11-21 13:55 | Marketplace | `person-recon` entry validated + re-signed | `verify-registry.mjs` VERIFIED | TESTED | — |

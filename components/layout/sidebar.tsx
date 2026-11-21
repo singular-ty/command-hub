@@ -342,6 +342,7 @@ const navigationItems: NavItem[] = [
       { title: "Arsenal (kill-chain / CTF)", href: "/offsec", icon: Crosshair, status: "new" },
       { title: "OSINT Suite", href: "/offsec/osint", icon: Search, status: "new" },
       { title: "iKy OSINT", href: "/offsec/iky", icon: Search, status: "new" },
+      { title: "Person & Place Recon", href: "/offsec/person-recon", icon: Search, status: "new" },
       { title: "DB Search Suite", href: "/intelligence/db-search", icon: Database, status: "new" },
       { title: "Intel Graph (3D + Kanban)", href: "/intelligence/graph", icon: Network, status: "new" },
       { title: "Entity Graph", href: "/offsec/graph", icon: Network },

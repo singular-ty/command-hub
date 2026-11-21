@@ -1,0 +1,22 @@
+{
+  "id": "person-recon",
+  "name": "Person & Place Recon (lawful FBStalker/GeoStalker successor)",
+  "version": "1.0.0",
+  "description": "Modern, lawful successor to FBStalker/GeoStalker for authorized engagements: username correlation across public profile APIs (GitHub, GitLab, Codeberg, Keybase proofs, Hacker News, DEV, Bluesky, Mastodon, Docker Hub, Chess.com, Lichess) with honest proven/self-declared/same-handle evidence labels, optional socialscan; EXIF/XMP/GPS from media the operator provides (in-memory, native parser + optional exiftool); place recon via OSM Nominatim + Wikimedia Commons (free), Flickr and WiGLE (operator keys, needs-key until set). Off by default (PERSON_RECON_ENABLED) and gated per lookup by engagement scope (typed subjects, geofences), lawful basis, lawful-use acknowledgement and attestation; every decision is hash-chain audited. Documents what Graph Search did and why it is gone.",
+  "route": "/offsec/person-recon",
+  "nav": {
+    "label": "Person & Place Recon",
+    "group": "intel",
+    "order": 14,
+    "badge": "new"
+  },
+  "permissions": [
+    "ui",
+    "read",
+    "privacy"
+  ],
+  "entry": null,
+  "enabled": true,
+  "kind": "route",
+  "lattice_sync": false
+}
