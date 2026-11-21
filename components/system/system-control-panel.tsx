@@ -94,27 +94,39 @@ export function SystemControlPanel({ className, isFloating = false, onToggleFloa
     }
   }
 
+  // Real Heimdall re-probe: POST /api/heimdall/health {action:"refresh"} returns measured
+  // probes of the hub process, Ollama, SignalFrame bus, compute fabric and Ghostlight Vault.
+  // Service restarts are a separate Commander-gated request on that same API
+  // (request_restart → approve_restart); approved restarts are recorded, not executed.
   const rebootHeimdall = async () => {
     setIsLoading(true)
     try {
-      if (typeof window !== "undefined" && (window as any).Heimdall) {
-        // Store current state
-        const currentState = (window as any).Heimdall.dumpState()
-        console.log("⟐ HEIMDALL REBOOT - Storing current state:", currentState)
-
-        // Reinitialize (this is a simulation - actual reboot would require page reload)
-        console.log("⟐ HEIMDALL REBOOT INITIATED ⟐")
-
-        // Refresh status
-        setTimeout(() => {
-          checkSystemStatus()
-          console.log("⟐ HEIMDALL REBOOT COMPLETE ⟐")
-          alert("Heimdall reboot simulation complete - check console for details")
-        }, 1000)
+      const res = await fetch("/api/heimdall/health", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "refresh" }),
+        cache: "no-store",
+      })
+      if (!res.ok) {
+        alert(`Heimdall re-probe failed: HTTP ${res.status}`)
+        return
       }
+      const snap = (await res.json()) as {
+        generatedAt?: number
+        services?: Array<{ label: string; status: string; latencyMs: number | null; error: string | null }>
+      }
+      checkSystemStatus()
+      const lines = (snap.services ?? []).map(
+        (s) => `${s.label}: ${s.status}${s.latencyMs != null ? ` (${s.latencyMs} ms)` : ""}${s.error ? ` — ${s.error}` : ""}`,
+      )
+      alert(
+        `Heimdall re-probe (measured ${snap.generatedAt ? new Date(snap.generatedAt).toLocaleTimeString() : "now"})\n\n` +
+          (lines.length ? lines.join("\n") : "No services reported.") +
+          "\n\nRestarts need Commander approval via /api/heimdall/health and are recorded, not executed.",
+      )
     } catch (error) {
-      console.error("Failed to reboot Heimdall:", error)
-      alert("Failed to reboot Heimdall - check console for details")
+      console.error("Heimdall re-probe failed:", error)
+      alert("Heimdall re-probe failed — the hub API did not respond")
     } finally {
       setIsLoading(false)
     }
@@ -337,10 +349,11 @@ export function SystemControlPanel({ className, isFloating = false, onToggleFloa
               size="sm"
               variant="outline"
               className="text-xs"
-              disabled={isLoading || !heimdallStatus?.available}
+              disabled={isLoading}
+              title="Measured re-probe via /api/heimdall/health (restarts are Commander-gated there)"
             >
               <RefreshCw className="w-3 h-3 mr-1" />
-              REBOOT
+              RE-PROBE
             </TechButton>
             <TechButton
               onClick={wipeMemories}
