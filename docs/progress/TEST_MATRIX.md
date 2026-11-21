@@ -192,3 +192,13 @@ Unit tests run with `vitest` on this box. "Guard" = `tests/no-fake-values.test.t
 | 2026-11-21 10:40 | `/api/live/*` content reads | vault note, fs preview, shell session, messages, report: 401 without/with wrong token; fails closed with no token configured; correct token passes; facts/listings stay open | `tests/live-content-read-auth.test.ts` 15/15 | TESTED | Decide on auth for outbound lookups (osint/recon/leaks/recruit) |
 
 | 2026-11-21 11:00 | `legacy/quarantine/` | No live imports (probe-verified), tsc exclude, inventory rows for all 97, no fake randoms in live code | `tests/quarantine-guard.test.ts` 5/5 | TESTED | Revive files one by one as real sources are wired |
+## iKy OSINT integration — 2026-11-21 10:50 America/New_York (`feature/iky-osint-integration`)
+
+| Date (America/New_York) | Surface | Case | Result | Real vs designed | Further validation needs |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-21 10:50 | `lib/offsec/iky/client` | Loopback/LAN guard, not-running state, key names only, `dev_mode:false`, allowlist, traceback strip | `tests/iky-client.test.ts` 12/12 | TESTED | — |
+| 2026-11-21 10:50 | `lib/offsec/iky/normalize` | Recorded real iKy github output (operator's own `s3v3nlabs`) → nodes, calendar, repos, profile, timeline; empty input → empty | `tests/iky-client.test.ts` (in 12/12) | TESTED | More recorded modules (holehe, hudsonrock) |
+| 2026-11-21 10:50 | `/api/offsec/iky` | No token → 403 (even open lab); wrong/missing → 401 on all ops; down backend → running:false, 503 on result; ladder stage 1/2/3 + audit | `tests/iky-route.test.ts` 6/6 | TESTED | — |
+| 2026-11-21 10:50 | `/offsec/iky` in headless Chromium, hub on :3150 | Legal ack, token, scope+attestation, real github run against the live iKy backend → graph/profile/timeline | `tests/e2e/iky.spec.ts` 1/1 | TESTED (live iKy on this box) | Operator run on an authorized engagement → VALIDATED |
+| 2026-11-21 10:50 | Marketplace registry | `iky-osint` entry, re-signed | `node scripts/verify-registry.mjs` VERIFIED | TESTED | — |
+| 2026-11-21 10:50 | iKy modules (upstream f223ad5) | Probe of 27 modules with dummy selectors | 20 succeed (data or real not-found / missing-key message), 7 fail upstream | Measured | Keys for keyed modules |

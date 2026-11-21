@@ -386,3 +386,28 @@ Credit: Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
   - every moved file has a MOCK_INVENTORY row;
   - no fake `Math.random` in live code (IDs or a documented by-design allowlist only).
 - MOCK_INVENTORY lists every moved file with its evidence and the real wiring it would need, plus the files reviewed and kept, and why.
+## iKy OSINT integration — 2026-11-21 10:50 America/New_York (`feature/iky-osint-integration`)
+
+Requested by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC: add iKy to the marketplace as a module integration and present it in the hub's look.
+
+### Built
+- **License check:** iKy is GPL-3.0. It is integrated by reference + HTTP proxy. No iKy code or assets are vendored; the views are an independent hub-style reimplementation with credit. See `docs/IKY_INTEGRATION.md`.
+- **Server client** `lib/offsec/iky/{catalog,client,normalize}.ts`:
+  - loopback/LAN-only `IKY_API_URL`;
+  - every dispatch sends `dev_mode:false`;
+  - tracebacks are stripped;
+  - only key-field names are exposed;
+  - module allowlist plus selector and task-id validation.
+- **Proxy** `app/api/offsec/iky/route.ts`: hub token required on every op, with no open-lab bypass. Dispatch passes the staged legal ladder and is audited.
+- **Page** `/offsec/iky` (SuiteShell + legal banner/modal):
+  - backend status, with "iKy not running" plus start steps;
+  - scope + attestation;
+  - module picker showing key/cookie needs;
+  - real task polling;
+  - graph, profile, timeline + contribution calendar, and data tables drawn in Ghostlight style.
+- **Wiring:** sidebar entry, a link from `/offsec/osint`, `modules/iky-osint/module.json`, and the marketplace registry entry `iky-osint`. The registry was re-signed with the operator key and verified against `public/registry/registry.pub`.
+- **iKy backend on this box:** `/workspace/tools/iky` @ f223ad5, started by `/workspace/tools/iky-start.sh`.
+
+### Not built / limits
+- iKy's own Angular UI is not embedded (GPL-3.0, and hub CSP is `X-Frame-Options: DENY`). Its views are redrawn instead.
+- Upstream modules gitlab, sherlock, usersearch, instagram, skype, tinder and fullcontact fail inside iKy at f223ad5. The page shows the real failure.

@@ -50,7 +50,7 @@ Generated 2026-11-15 ~03:30 EST by Grok Bot for Christian Wilford (s3v3n), Found
 | CCI | STUB | `components/terminal/conscious-command-executor.tsx` (`cci` command toggles a mode flag) | none | via terminal pages | no CCI module beyond the toggle |
 | Supabase-backed data modules | BUILT | `lib/supabase` (client, server, database, health-check), `lib/database`, `app/database-setup` | none | — | `lib/database/local-config.ts` |
 | GhostReferral / GhostSignal | MISSING | — | — | — | no code found for either name in app/lib/components |
-| IKY OSINT | MISSING | — | — | — | not present under that name; generic OSINT enrichment exists (row 15) |
+| IKY OSINT | TESTED (2026-11-21, `feature/iky-osint-integration`) | `lib/offsec/iky`, `app/api/offsec/iky`, `app/offsec/iky`, `components/offsec/iky-views.tsx`, marketplace entry `iky-osint` | iky-client, iky-route, e2e iky.spec (live iKy backend on this box) | private only | iKy (GPL-3.0) runs as a separate local service; not VALIDATED on an operator engagement yet. Keyed modules need operator keys; gitlab/sherlock/usersearch/instagram broken upstream (dev_mode TypeError) |
 | Heimdall Console | TESTED | see responsibility 4 | heimdall-* | 200 `/heimdal-terminal` | see row 4 |
 | AI Multiplexer | SUPERSEDED | `lib/AI_Multiplexer.ts` (used only by `lib/ConsciousTerminal.ts`) | none | — | provider/model routing is owned by GhostRelay (tested) |
 | SignalFrame | BUILT | see responsibility 2 | — | 200 | see row 2 |
@@ -66,10 +66,10 @@ There are 28 unique rows: 16 responsibilities plus 12 historical modules not alr
 
 | Status | Count | Modules |
 |---|---|---|
-| TESTED | 17 | SIGIL2VEC/GlyphSnap, NEX, WhisperMesh, Heimdall (incl. Console), GhostRelay, RunPod/SigPod, Ollama models, Vault/memory, System health, Logs/audit, Tools/models/nodes, OSINT/mapping, Provenance/audit, Threat Intel Hub, Kepler Intelligence Engine, EchoPulse, Symbolic/drift |
+| TESTED | 18 | SIGIL2VEC/GlyphSnap, NEX, WhisperMesh, Heimdall (incl. Console), GhostRelay, RunPod/SigPod, Ollama models, Vault/memory, System health, Logs/audit, Tools/models/nodes, OSINT/mapping, Provenance/audit, Threat Intel Hub, Kepler Intelligence Engine, EchoPulse, Symbolic/drift, IKY OSINT (2026-11-21) |
 | BUILT | 7 | SignalFrame, SoundCheck (hub side), GrapheneBridge, Shodan Intel Node, Kepler legacy page, Supabase modules, terminals |
 | STUB | 1 | CCI |
-| MISSING | 2 | GhostReferral/GhostSignal, IKY OSINT |
+| MISSING | 1 | GhostReferral/GhostSignal (IKY OSINT moved to TESTED 2026-11-21) |
 | SUPERSEDED | 1 | AI Multiplexer |
 
 **LIVE column:** 15 rows have a page that answered 200 on `:3000`. That is the public tree only. NEX, SigPod, EchoPulse and the Kepler engine are not in that tree and returned 404.
