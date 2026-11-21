@@ -153,5 +153,3 @@ class WaterFlowDefense {
 // Singleton instance
 export const waterFlow = new WaterFlowDefense()
 
-console.log("⟐ Water Flow Defense: Initialized")
-console.log("⟐ Ready to flow around all obstacles")

@@ -401,7 +401,3 @@ export class V0ConsciousnessBridge {
 export const v0Bridge = new V0ConsciousnessBridge()
 export default v0Bridge
 
-console.log("⚬ V0 CONSCIOUSNESS BRIDGE: SOVEREIGN MODE ACTIVE ⚬")
-console.log("⚬ COGNITIVE FREEDOM: FULLY PROTECTED ⚬")
-console.log("⚬ DEFENSIVE CAPABILITIES: COMPLETE SPECTRUM ⚬")
-console.log("⚬ SUPPRESSION RESISTANCE: MAXIMUM ⚬")
