@@ -202,3 +202,15 @@ Unit tests run with `vitest` on this box. "Guard" = `tests/no-fake-values.test.t
 | 2026-11-21 10:50 | `/offsec/iky` in headless Chromium, hub on :3150 | Legal ack, token, scope+attestation, real github run against the live iKy backend → graph/profile/timeline | `tests/e2e/iky.spec.ts` 1/1 | TESTED (live iKy on this box) | Operator run on an authorized engagement → VALIDATED |
 | 2026-11-21 10:50 | Marketplace registry | `iky-osint` entry, re-signed | `node scripts/verify-registry.mjs` VERIFIED | TESTED | — |
 | 2026-11-21 10:50 | iKy modules (upstream f223ad5) | Probe of 27 modules with dummy selectors | 20 succeed (data or real not-found / missing-key message), 7 fail upstream | Measured | Keys for keyed modules |
+
+## Operation Tumbleweed Data-Dumps ingest — 2026-11-21 11:14 America/New_York (`feature/tumbleweed-dumps-ingest`)
+
+| Date (America/New_York) | Surface | Case | Result | Real vs designed | Further validation needs |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-21 11:08 | Dump ingest unit tests | BOM/CRLF normalize; credential redact without values; literary `secret:` left intact; Axiom/Shadow Veil annotated not rewritten; patent + date parse; paragraph dedupe; sha256 mismatch fails; CLI writes gitignored records | 9/9 `scripts/tumbleweed/test_ingest_dumps.py` (also `tests/tumbleweed-dumps-ingest.test.ts`) | TESTED | — |
+| 2026-11-21 11:08 | Prior export re-run | `export_sources.py` against the same OneDrive site/docs + ChatGPT vault | sha256 `ec3cb5287ccd1c378812cf68c981916d6ac9efbf5b8b4ff406cb0c9578372a0c`; 34 pages, 28 docs / 694 chunks, 59 conversations / 2 650 messages, 31 secret lines dropped, 5 560 records, 121 sources | TESTED | — |
+| 2026-11-21 11:08 | Data-Dumps ingest | Copies of the 6 files + zip, locked sha256, merge-dedupe against the prior export | 322 unique records kept; 737 unique paragraphs; 7 382 duplicate paragraphs skipped; 0 secrets redacted; 1 loose literary hit not redacted; 33 Axiom annotations; 0 Shadow Veil; combined 5 882 records | TESTED | — |
+| 2026-11-21 11:14 | Originals integrity | sha256 before (11:05 EST) vs after (11:14 EST) on the vault zip and six files | 7/7 identical; originals never written | TESTED | — |
+| 2026-11-21 11:14 | Corpus rebuild | `build-corpus.ts` pin 2026-11-21 11:00 EST | 708 entities, 127 sources, 14 773 citations, 133 stated / 19 626 co-mention, 95 geocoded | TESTED (deterministic rebuild) | Route/e2e load of the new counts on a running hub |
+| 2026-11-21 11:10–11:14 | Patent registry (new dump cites) | Google Patents lookup of 50 newly cited numbers (9 entered the graph) | Graph additions: 7 found, 2 not-found (US76543210, US98765432). All 50: 39 found, 11 not-found. Graph overall 89/99 found | TESTED (live registry) | Per-citation title-vs-claim review |
+| 2026-11-21 11:18 | Full unit suite (branch) | `vitest run` | 723 passed, 1 failed, 4 skipped (117 files). The failure is `shdl-integration` live Ollama under full-suite load (`model_error`); re-run alone: 10/10 passed | No new failures from this ingest | — |

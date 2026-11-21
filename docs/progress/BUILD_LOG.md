@@ -411,3 +411,33 @@ Requested by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, 
 ### Not built / limits
 - iKy's own Angular UI is not embedded (GPL-3.0, and hub CSP is `X-Frame-Options: DENY`). Its views are redrawn instead.
 - Upstream modules gitlab, sherlock, usersearch, instagram, skype, tinder and fullcontact fail inside iKy at f223ad5. The page shows the real failure.
+
+## 2026-11-21 11:14 America/New_York — Operation Tumbleweed Data-Dumps ingest (`feature/tumbleweed-dumps-ingest`)
+
+Branch off private main `6517d93` (after iKy PR #19). Credit: Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC. Private repo only; nothing pushed to public.
+
+### What shipped
+
+- **`scripts/tumbleweed/ingest_dumps.py`**: reads byte-identical *copies* of `Data-Dumps_OperationTumbleweed` (the ~6 MB OneDrive vault pack). Normalizes UTF-8 / CRLF in memory, redacts credential spans (values never stored), dedupes substantial paragraphs against the prior export and across the six files, parses records (date, source, author/speaker, text, cited patents), and annotates contested wording without rewriting source text (Axiom = contested alias for AXIOS; Shadow Veil = contested wording for Shadow Reclamation). Raw records stay in gitignored `local-data/tumbleweed/`.
+- **Corpus rebuild** via `export_sources.py` (prior export sha256 `ec3cb5287ccd1c378812cf68c981916d6ac9efbf5b8b4ff406cb0c9578372a0c`, 5 560 records, 121 sources — exact match to the 2026-11-15 export) + dump ingest (322 unique records) → combined 5 882 records, sha256 `153a409735798c5dc0c6c59142890d08c85d286ac8036d65516cea0dea74bb24`. `build-corpus.ts` now strips `#segment.chunk` as well as `#n` when aggregating sources, so the six dump files count as six sources (127 total). Build pin: 2026-11-21 11:00 EST.
+- **Counts after ingest:** 708 entities (43 technology, 165 organization, 137 program, 151 location, 99 patent, 113 person; 95 geocoded); 133 stated edges; 500 of 19 626 co-mention candidates; 14 773 citations.
+- **Originals intact:** sha256 of the zip and six files recorded 2026-11-21 11:05 EST and again 11:14 EST; every digest matches. Originals were never written. Locked sums: `data/tumbleweed/DUMP_SHA256SUMS`. Report: `data/tumbleweed/DUMP_INGEST_REPORT.json`.
+- **Secrets:** 0 credential spans redacted in the dumps. 1 literary `secret:` line would have been dropped by the older loose regex and was left in place. Prior export still dropped 31 credential-looking lines.
+- **Patents:** 9 new numbers entered the entity graph (7 found, 2 not found: US76543210, US98765432). Graph total 89 found / 10 not found of 99. All 50 newly cited dump numbers were looked up: 39 found, 11 not found (`dump-patent-registry-check.csv`). A found result is existence + title only; it does not verify the attached claim.
+
+### Real vs designed
+
+See `docs/progress/TEST_MATRIX.md` and `docs/TUMBLEWEED_DOSSIER.md`.
+
+| Surface | Status | Notes |
+| --- | --- | --- |
+| Dump ingest (normalize, redact, dedupe, annotations, patents, dates) | TESTED | `scripts/tumbleweed/test_ingest_dumps.py` 9/9, also run from `tests/tumbleweed-dumps-ingest.test.ts` |
+| Prior export reproducibility | TESTED | Re-run matched sha256 `ec3cb528…`, 5 560 records, 121 sources, 31 secret lines dropped |
+| Corpus rebuild + Kepler load | BUILT | Dataset replaced on this branch; route/e2e tests still assert DOCUMENTED / not OBSERVED and >500 entities |
+| Patent registry check for new numbers | TESTED | Live Google Patents lookups on 2026-11-21 |
+| Originals unchanged | TESTED | Before/after sha256 identical |
+
+### What was untestable here, why, and what testing requires
+
+- No document-level dates in the dumps (only `[Insert Date]` placeholders). Event dates inside the prose were not used as record dates.
+- Matching each patent title to the claim in the source still needs per-citation operator review.
