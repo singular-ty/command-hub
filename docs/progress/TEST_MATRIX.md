@@ -236,3 +236,4 @@ Unit tests run with `vitest` on this box. "Guard" = `tests/no-fake-values.test.t
 | 2026-11-21 11:58 | `/sigil-channel` in headless Chromium (prod build, :3162, isolated data dir) | create 2 identities, encrypt+sign, pattern has >50 nodal lines, music21 status shown, decrypt+verify, layers consistent, replay rejected, tamper rejected | `tests/e2e/sigil-channel.spec.ts` 1/1 | TESTED | Two machines / two agents → VALIDATED |
 | 2026-11-21 11:58 | Full suite (stacked on launch-config) | `vitest run` with SYMTRAIN_PYTHON | 771 passed, 2 failed (`panel-seats`, `shdl-integration` live-Ollama timeouts under load), 4 skipped; those two alone 17/17 | — | — |
 | 2026-11-21 11:58 | Typecheck / build | `tsc --noEmit`, `next build` | 0 errors / pass | — | — |
+| 2026-11-21 12:06 | `/api/sigil2vec` POST | no token / open lab → 403; wrong → 401; correct token add+clear | `tests/sigil2vec-route-auth.test.ts` 3/3 | TESTED | — |
