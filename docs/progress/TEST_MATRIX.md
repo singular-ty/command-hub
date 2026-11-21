@@ -155,3 +155,13 @@ Unit tests run with `vitest` on this box. "Guard" = `tests/no-fake-values.test.t
 | 2026-11-15 03:54 | E2E suite | `npm run test:e2e` after rebase onto PR #11 (includes EchoPulse / Kepler browser specs) | **13 passed, 0 failed, 0 skipped**, 31.2s Playwright | TESTED on this box | GitHub Actions CI has no local Ollama; e2e is not in the required CI job |
 | 2026-11-15 03:54 | Typecheck (branch) | `tsc --noEmit` | Same 5 pre-existing errors; 0 new | Known pre-existing | Dedicated fix branch |
 | 2026-11-15 03:54 | Public `s3v3nlabs/command-hub` | Equivalent unauthenticated probe-triggering routes? Report only; not pushed | Public main `3541ba4` has no `/api/sigpod`. Unauth probes remain: GET `/api/ai/ops/status`, GET `/api/s3v3n-panel`, GET `/api/compute` (default + `health`), POST `/api/compute` `health`, GET `/api/handsfree/status`; plus unauth POST `/api/s3v3n-panel` and POST `/api/triadic/ollama-chat` (more than probes) | Report only | Operator decision whether to require a hub token on those public routes |
+
+
+## Panel real seats — 2026-11-21 08:45 America/New_York (`feature/panel-real-seats`)
+
+| Date (America/New_York) | Surface | Case | Result | Real vs designed | Further validation needs |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-21 08:45 | Panel harness | No seat answers → empty responses + unavailable, no mock | `tests/panel-harness-no-mock.test.ts` pass | TESTED | — |
+| 2026-11-21 08:45 | Panel seats | Ollama seat answers from real local model | `tests/panel-seats.test.ts` pass (serial) | TESTED (live, this box) | Venice/xAI seats need operator keys |
+| 2026-11-21 08:45 | Seat bus | Handoff events on WhisperMesh whisper channel | `tests/panel-seat-bus.test.ts` pass | TESTED | — |
+| 2026-11-21 08:45 | Venice packs | Ghostlight/Twin bindings + ranked search | `tests/venice-bindings.test.ts`, `tests/venice-character-search.test.ts` pass | TESTED | Venice hosted catalog not built |
