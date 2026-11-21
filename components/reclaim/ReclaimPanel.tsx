@@ -324,7 +324,7 @@ export default function ReclaimPanel() {
                 disabled={busy === "axios"}
                 onClick={() => loadAxios(true)}
               >
-                Demo smoke
+                Artifact smoke (dry, no model)
               </Button>
             </div>
           </TechCardHeader>

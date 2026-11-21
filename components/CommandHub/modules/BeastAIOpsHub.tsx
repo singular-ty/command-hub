@@ -389,7 +389,7 @@ export default function BeastAIOpsHub() {
             <TechCardTitle className="flex items-center gap-2 text-sm font-mono text-amber-200">
               <Activity className="h-4 w-4" /> Engines rail
               <span className="text-[10px] text-dark-600 font-normal">
-                /workspace/singular-ty-engines · --demo / --handshake only
+                /workspace/singular-ty-engines · --demo = labeled artifact smoke (no model call) · --handshake = real engine handshake
               </span>
             </TechCardTitle>
           </TechCardHeader>
@@ -417,7 +417,7 @@ export default function BeastAIOpsHub() {
                         className="h-7 text-[10px] font-mono"
                       >
                         <Radio className="mr-1 h-3 w-3" />
-                        --demo
+                        --demo · artifact smoke (template, no model)
                       </Button>
                     )}
                     {e.modes.includes("handshake") && (
