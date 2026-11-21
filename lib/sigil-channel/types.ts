@@ -56,6 +56,8 @@ export type ChannelPayload = {
   text: string
   action?: string
   at: number
+  /** base64 sigil packet (glyph + tone + cymatic), see encoding/packet.ts. Inside the AEAD. */
+  sigil?: string
 }
 
 export type OpenedMessage = {

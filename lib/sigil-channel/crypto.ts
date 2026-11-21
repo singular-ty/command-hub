@@ -223,6 +223,7 @@ export function openSealed(raw: Uint8Array, recipient: SecretIdentity): OpenResu
     payload = JSON.parse(new TextDecoder().decode(plain)) as ChannelPayload
     if (payload.typ !== "message" && payload.typ !== "action") throw new Error("bad typ")
     if (typeof payload.text !== "string") throw new Error("bad text")
+    if (payload.sigil !== undefined && typeof payload.sigil !== "string") throw new Error("bad sigil")
   } catch {
     return { ok: false, error: "payload rejected" }
   }
