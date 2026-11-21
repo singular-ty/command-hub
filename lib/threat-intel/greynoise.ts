@@ -1,3 +1,4 @@
+import { SOURCE_WEIGHTS, SOURCE_WEIGHT_BASIS } from "./source-weights"
 interface GreyNoiseResponse {
   ip: string
   noise: boolean
@@ -18,6 +19,8 @@ export interface GreyNoiseResult {
   scanner_name?: string
   last_seen?: string
   confidence: number
+  /** What `confidence` means — see lib/threat-intel/source-weights.ts */
+  confidence_basis?: string
 }
 
 export async function analyzeWithGreyNoise(ip: string): Promise<GreyNoiseResult | null> {
@@ -48,7 +51,8 @@ export async function analyzeWithGreyNoise(ip: string): Promise<GreyNoiseResult 
           is_noise: false,
           is_riot: false,
           classification: "unknown",
-          confidence: 0.6,
+          confidence: SOURCE_WEIGHTS.greynoise_not_found,
+          confidence_basis: SOURCE_WEIGHT_BASIS,
         }
       }
       throw new Error(`GreyNoise API error: ${response.status}`)
@@ -69,7 +73,8 @@ export async function analyzeWithGreyNoise(ip: string): Promise<GreyNoiseResult 
       classification: data.classification,
       scanner_name: data.name,
       last_seen: data.last_seen,
-      confidence: 0.85,
+      confidence: SOURCE_WEIGHTS.greynoise,
+      confidence_basis: SOURCE_WEIGHT_BASIS,
     }
   } catch (error) {
     console.error("GreyNoise analysis failed:", error)

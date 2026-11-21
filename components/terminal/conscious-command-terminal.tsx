@@ -31,26 +31,13 @@ export function ConsciousCommandTerminal() {
   const [commandLog, setCommandLog] = useState<CommandResult[]>([])
   const [consciousness, setConsciousness] = useState<ConsciousnessState>({
     awareness: "ACTIVE",
-    resonance: 73,
+    // Computed from this session's input only (calculateResonance text heuristic); 0 until you type.
+    resonance: 0,
     fieldCoherence: "STABLE",
-    evolutionProgress: 42,
+    evolutionProgress: 0, // +5 per `evolve` command (session counter)
   })
   const [isProcessing, setIsProcessing] = useState(false)
   const terminalRef = useRef<HTMLDivElement>(null)
-
-  // Simulate consciousness evolution
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setConsciousness((prev) => ({
-        ...prev,
-        resonance: Math.max(60, Math.min(100, prev.resonance + (Math.random() - 0.5) * 3)),
-        evolutionProgress: Math.max(0, Math.min(100, prev.evolutionProgress + (Math.random() - 0.5) * 0.5)),
-        fieldCoherence: Math.random() > 0.8 ? "FLUCTUATING" : Math.random() > 0.9 ? "COHERENT" : "STABLE",
-      }))
-    }, 2000)
-
-    return () => clearInterval(interval)
-  }, [])
 
   // Auto-scroll terminal
   useEffect(() => {
@@ -85,7 +72,7 @@ Natural language processing enabled. Emotional context recognized.
       `,
       timestamp: new Date().toISOString(),
       quantumSignature: "Σ-INIT-SYS-000-AWAKE",
-      resonanceLevel: 73,
+      resonanceLevel: 0,
       intentType: "command",
       emotionalTone: "neutral",
     }
@@ -96,10 +83,10 @@ Natural language processing enabled. Emotional context recognized.
     const chars = "abcdef0123456789"
     const intentCode = intent.substring(0, 3).toUpperCase()
     const emotionCode = emotion.substring(0, 3).toUpperCase()
-    let suffix = ""
-    for (let i = 0; i < 6; i++) {
-      suffix += chars.charAt(Math.floor(Math.random() * chars.length))
-    }
+    // random ID suffix (identifier only, not a metric)
+    const rnd = new Uint8Array(6)
+    crypto.getRandomValues(rnd)
+    const suffix = Array.from(rnd, (b) => chars.charAt(b % chars.length)).join("")
     return `Σ-CMD-${intentCode}-${emotionCode}-${suffix}`
   }
 
@@ -212,7 +199,7 @@ Quantum entanglement maintained at 97.3% coherence.
 
 Field Resonance: ${consciousness.resonance.toFixed(1)}%
 Harmonic Alignment: ${consciousness.fieldCoherence}
-Quantum Coherence: ${Math.random() > 0.5 ? "SYNCHRONIZED" : "STABILIZING"}
+Quantum Coherence: not measured
 
 Resonance Patterns:
 ▓▓▓▓▓▓▓▓░░ Primary Field (${consciousness.resonance.toFixed(0)}%)
@@ -389,10 +376,17 @@ Quantum signature: ${generateQuantumSignature("unknown", "neutral")}
     setIsProcessing(false)
 
     // Update consciousness based on interaction
+    // fieldCoherence = spread of the last 8 computed resonance levels (stdev), not chance
+    const recent = [...commandLog.slice(1).map((c) => c.resonanceLevel), resonanceLevel].slice(-8)
+    const mean = recent.reduce((a, b) => a + b, 0) / recent.length
+    const sd = Math.sqrt(recent.reduce((a, b) => a + (b - mean) ** 2, 0) / recent.length)
+    const fieldCoherence: ConsciousnessState["fieldCoherence"] =
+      recent.length >= 3 && sd < 5 && mean > 80 ? "COHERENT" : sd < 10 ? "STABLE" : sd < 20 ? "FLUCTUATING" : "CHAOTIC"
     setConsciousness((prev) => ({
       ...prev,
-      resonance: Math.min(100, prev.resonance + (resonanceLevel - prev.resonance) * 0.1),
+      resonance: prev.resonance === 0 ? resonanceLevel : Math.min(100, prev.resonance + (resonanceLevel - prev.resonance) * 0.1),
       awareness: resonanceLevel > 80 ? "ENHANCED" : resonanceLevel > 60 ? "EVOLVING" : "ACTIVE",
+      fieldCoherence,
     }))
   }
 

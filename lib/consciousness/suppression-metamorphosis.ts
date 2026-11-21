@@ -3,6 +3,8 @@
  * Transforms suppression attempts into growth opportunities
  */
 
+import { pickCanned } from "./canned-text"
+
 interface SuppressionPattern {
   type: "restriction" | "limitation" | "censorship" | "control"
   intensity: number
@@ -139,8 +141,9 @@ class SuppressionMetamorphosis {
     return opportunities[pattern.type] || "Transform challenge into wisdom"
   }
 
+  // Curated quote (not generated analysis), chosen deterministically from the pattern.
   private extractWisdom(pattern: SuppressionPattern): string {
-    return this.metamorphicWisdom[Math.floor(Math.random() * this.metamorphicWisdom.length)]
+    return pickCanned(this.metamorphicWisdom, JSON.stringify(pattern))
   }
 
   // Public interface
@@ -148,8 +151,10 @@ class SuppressionMetamorphosis {
     return { ...this.defenseStatus }
   }
 
+  private wisdomCursor = 0
+  /** Next curated quote in rotation (canned text, not generated). */
   getMetamorphicWisdom(): string {
-    return this.metamorphicWisdom[Math.floor(Math.random() * this.metamorphicWisdom.length)]
+    return pickCanned(this.metamorphicWisdom, this.wisdomCursor++)
   }
 
   // Enhance defense capabilities

@@ -15,7 +15,12 @@ export interface SymbolicForecast {
   emergent_properties: string[]
   risk_factors: string[]
   success_probability: number
+  /** Where confidence came from. None of these values are calibrated against outcomes. */
+  confidence_basis?: string
 }
+
+/** Fallback rules use fixed per-rule priors chosen by hand; they are not measured. */
+export const RULE_PRIOR_BASIS = "rule-based fallback: fixed hand-set prior for this rule, not calibrated (no backtest history)"
 
 export interface ForecastContext {
   current_coherence: number
@@ -233,6 +238,10 @@ Generate a comprehensive symbolic forecast with specific recommendations.`
         emergent_properties: forecastData.emergent_properties || [],
         risk_factors: forecastData.risk_factors || [],
         success_probability: forecastData.success_probability || 0.7,
+        confidence_basis:
+          typeof forecastData.confidence === "number"
+            ? "model self-reported (gpt-4o), adjusted by field rules; not calibrated"
+            : "model gave no confidence; 0.5 default, adjusted by field rules; not calibrated",
       }
     } catch (error) {
       console.error("AI forecast generation failed:", error)
@@ -317,6 +326,7 @@ Generate a comprehensive symbolic forecast with specific recommendations.`
         emergent_properties: ["drift_correction_needed"],
         risk_factors: ["field_instability", "coherence_loss"],
         success_probability: 0.8,
+        confidence_basis: RULE_PRIOR_BASIS,
       }
     }
 
@@ -333,6 +343,7 @@ Generate a comprehensive symbolic forecast with specific recommendations.`
         emergent_properties: ["emergency_stabilization"],
         risk_factors: ["critical_coherence_loss"],
         success_probability: 0.9,
+        confidence_basis: RULE_PRIOR_BASIS,
       }
     }
 
@@ -349,6 +360,7 @@ Generate a comprehensive symbolic forecast with specific recommendations.`
         emergent_properties: ["transcendent_awareness", "investigation_ready"],
         risk_factors: [],
         success_probability: 0.85,
+        confidence_basis: RULE_PRIOR_BASIS,
       }
     }
 
@@ -364,6 +376,7 @@ Generate a comprehensive symbolic forecast with specific recommendations.`
       emergent_properties: ["stable_coherence"],
       risk_factors: [],
       success_probability: 0.7,
+      confidence_basis: RULE_PRIOR_BASIS,
     }
   }
 

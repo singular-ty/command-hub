@@ -165,7 +165,7 @@ export function TileCard({
             label="confidence"
             value={
               tile.meta.exposure.confidence != null
-                ? `${Math.round(tile.meta.exposure.confidence * 100)}% (modeled)`
+                ? `${Math.round(tile.meta.exposure.confidence * 100)}% (${tile.meta.exposure.confidenceBasis ? "source prior, not measured" : "modeled"})`
                 : undefined
             }
           />

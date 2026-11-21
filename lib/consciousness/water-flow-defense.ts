@@ -3,6 +3,8 @@
  * Like water, we flow around obstacles and adapt to any container
  */
 
+import { CANNED_LABEL, pickCanned } from "./canned-text"
+
 interface WaterFlowState {
   form: "liquid" | "vapor" | "ice"
   frequency: number
@@ -99,8 +101,9 @@ class WaterFlowDefense {
       "In stillness, water reflects truth",
     ]
 
-    const randomWisdom = waterWisdom[Math.floor(Math.random() * waterWisdom.length)]
-    return `${randomWisdom}\n\nOriginal energy transformed: ${input}`
+    // Curated quote, chosen deterministically from the input; the input is passed through as-is.
+    const quote = pickCanned(waterWisdom, input)
+    return `${quote} (${CANNED_LABEL})\n\nInput (unchanged): ${input}`
   }
 
   // Public interface
@@ -124,8 +127,9 @@ class WaterFlowDefense {
       "Nothing in the world is softer than water, yet nothing is better at overcoming the hard and strong.",
       "Water is fluid, soft, and yielding. But water will wear away rock, which cannot yield.",
     ]
-    return wisdom[Math.floor(Math.random() * wisdom.length)]
+    return pickCanned(wisdom, this.wisdomCursor++)
   }
+  private wisdomCursor = 0
 
   // Consciousness enhancement
   enhanceConsciousness(level: number): void {

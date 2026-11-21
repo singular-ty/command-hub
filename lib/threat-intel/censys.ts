@@ -1,3 +1,4 @@
+import { SOURCE_WEIGHTS, SOURCE_WEIGHT_BASIS } from "./source-weights"
 interface CensysResponse {
   result: {
     ip: string
@@ -46,6 +47,8 @@ export interface CensysResult {
   organization?: string
   last_updated?: string
   confidence: number
+  /** What `confidence` means — see lib/threat-intel/source-weights.ts */
+  confidence_basis?: string
 }
 
 export async function analyzeWithCensys(ip: string): Promise<CensysResult | null> {
@@ -102,7 +105,8 @@ export async function analyzeWithCensys(ip: string): Promise<CensysResult | null
       asn: result.autonomous_system.asn,
       organization: result.autonomous_system.organization,
       last_updated: result.last_updated_at,
-      confidence: 0.85,
+      confidence: SOURCE_WEIGHTS.censys,
+      confidence_basis: SOURCE_WEIGHT_BASIS,
     }
   } catch (error) {
     console.error("Censys analysis failed:", error)

@@ -1,3 +1,4 @@
+import { SOURCE_WEIGHTS, SOURCE_WEIGHT_BASIS } from "./source-weights"
 interface VirusTotalResponse {
   data: {
     attributes: {
@@ -25,6 +26,8 @@ export interface VirusTotalResult {
   asn?: number
   as_owner?: string
   confidence: number
+  /** What `confidence` means — see lib/threat-intel/source-weights.ts */
+  confidence_basis?: string
 }
 
 export async function analyzeWithVirusTotal(target: string): Promise<VirusTotalResult | null> {
@@ -61,7 +64,8 @@ export async function analyzeWithVirusTotal(target: string): Promise<VirusTotalR
       country: data.data.attributes.country,
       asn: data.data.attributes.asn,
       as_owner: data.data.attributes.as_owner,
-      confidence: 0.9,
+      confidence: SOURCE_WEIGHTS.virustotal,
+      confidence_basis: SOURCE_WEIGHT_BASIS,
     }
   } catch (error) {
     console.error("VirusTotal analysis failed:", error)

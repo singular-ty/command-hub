@@ -186,6 +186,9 @@ export function SymbolicForecastPanel({ fieldManager }: ForecastPanelProps) {
                             </span>
                           </div>
                           <Progress value={currentForecast.confidence * 100} className="h-2" />
+                          {currentForecast.confidence_basis && (
+                            <div className="text-[10px] text-gray-500">basis: {currentForecast.confidence_basis}</div>
+                          )}
                         </div>
                         <div className="space-y-2">
                           <div className="flex justify-between">

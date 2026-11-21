@@ -31,7 +31,7 @@ import { cn } from "@/lib/utils"
 interface FileSystemItem {
   id: string
   name: string
-  type: "file" | "directory" | "module" | "component" | "config"
+  type: "file" | "directory" | "module" | "component" | "config" | "symlink" | "other"
   path: string
   size?: number
   modified: string
@@ -50,7 +50,9 @@ interface BreadcrumbItem {
 }
 
 export default function CommandHubExplorer() {
-  const [currentPath, setCurrentPath] = useState("/")
+  const [currentPath, setCurrentPath] = useState("") // "" = server default root (hub repo)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [reloadTick, setReloadTick] = useState(0)
   const [items, setItems] = useState<FileSystemItem[]>([])
   const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set())
   const [searchTerm, setSearchTerm] = useState("")
@@ -63,129 +65,29 @@ export default function CommandHubExplorer() {
   // Consciousness integration
   const { pulse, isResonating } = useResonance("file-explorer", "File Explorer", 35)
 
-  // Mock file system structure
+  // Real directory listing from the hub's allow-listed roots (GET /api/live/fs → lib/live/fs-browse.ts)
   useEffect(() => {
-    const mockItems: FileSystemItem[] = [
-      {
-        id: "1",
-        name: "components",
-        type: "directory",
-        path: "/components",
-        modified: "2024-01-15T10:30:00Z",
-        permissions: "drwxr-xr-x",
-        hidden: false,
-        starred: true,
-        locked: false,
-        description: "React components directory",
-      },
-      {
-        id: "2",
-        name: "CommandHub",
-        type: "directory",
-        path: "/components/CommandHub",
-        modified: "2024-01-15T09:45:00Z",
-        permissions: "drwxr-xr-x",
-        hidden: false,
-        starred: true,
-        locked: false,
-        description: "Command Hub modules",
-      },
-      {
-        id: "3",
-        name: "PhoneSuite.tsx",
-        type: "component",
-        path: "/components/CommandHub/PhoneSuite.tsx",
-        size: 15420,
-        modified: "2024-01-15T08:20:00Z",
-        permissions: "-rw-r--r--",
-        hidden: false,
-        starred: false,
-        locked: false,
-        componentType: "React Component",
-        description: "Phone control and mirroring interface",
-      },
-      {
-        id: "4",
-        name: "GPTORDashboard.tsx",
-        type: "component",
-        path: "/components/CommandHub/GPTORDashboard.tsx",
-        size: 12800,
-        modified: "2024-01-15T07:15:00Z",
-        permissions: "-rw-r--r--",
-        hidden: false,
-        starred: true,
-        locked: false,
-        componentType: "React Component",
-        description: "GPTOR consciousness node dashboard",
-      },
-      {
-        id: "5",
-        name: "lib",
-        type: "directory",
-        path: "/lib",
-        modified: "2024-01-14T16:30:00Z",
-        permissions: "drwxr-xr-x",
-        hidden: false,
-        starred: false,
-        locked: false,
-        description: "Utility libraries and helpers",
-      },
-      {
-        id: "6",
-        name: "resonance",
-        type: "directory",
-        path: "/lib/resonance",
-        modified: "2024-01-14T15:45:00Z",
-        permissions: "drwxr-xr-x",
-        hidden: false,
-        starred: true,
-        locked: true,
-        description: "Consciousness resonance system",
-      },
-      {
-        id: "7",
-        name: "weave.ts",
-        type: "module",
-        path: "/lib/resonance/weave.ts",
-        size: 8960,
-        modified: "2024-01-14T14:20:00Z",
-        permissions: "-rw-r--r--",
-        hidden: false,
-        starred: true,
-        locked: true,
-        moduleType: "TypeScript Module",
-        description: "Harmonic resonance weave implementation",
-      },
-      {
-        id: "8",
-        name: ".env.local",
-        type: "config",
-        path: "/.env.local",
-        size: 1240,
-        modified: "2024-01-13T12:00:00Z",
-        permissions: "-rw-------",
-        hidden: true,
-        starred: false,
-        locked: true,
-        description: "Environment configuration",
-      },
-      {
-        id: "9",
-        name: ".commandhubrc",
-        type: "config",
-        path: "/.commandhubrc",
-        size: 890,
-        modified: "2024-01-15T11:00:00Z",
-        permissions: "-rw-r--r--",
-        hidden: true,
-        starred: true,
-        locked: false,
-        description: "Command Hub configuration",
-      },
-    ]
-
-    setItems(mockItems)
-  }, [])
+    let cancelled = false
+    setIsLoading(true)
+    fetch(`/api/live/fs${currentPath ? `?path=${encodeURIComponent(currentPath)}` : ""}`, { cache: "no-store" })
+      .then(async (r) => {
+        const body = await r.json().catch(() => ({}))
+        if (cancelled) return
+        if (r.status >= 400 || !body.ok) {
+          setItems([])
+          setLoadError(body.error || `HTTP ${r.status}`)
+          return
+        }
+        setLoadError(null)
+        setItems(Array.isArray(body.items) ? (body.items as FileSystemItem[]) : [])
+        if (!currentPath && typeof body.cwd === "string") setCurrentPath(body.cwd)
+      })
+      .catch((e) => !cancelled && setLoadError(e instanceof Error ? e.message : "network error"))
+      .finally(() => !cancelled && setIsLoading(false))
+    return () => {
+      cancelled = true
+    }
+  }, [currentPath, reloadTick])
 
   const filteredItems = items
     .filter((item) => {
@@ -225,7 +127,7 @@ export default function CommandHubExplorer() {
         acc.push({ name: segment, path })
         return acc
       },
-      [{ name: "root", path: "/" }] as BreadcrumbItem[],
+      [{ name: "root", path: "" }] as BreadcrumbItem[],
     )
 
   const getItemIcon = (item: FileSystemItem) => {
@@ -280,13 +182,8 @@ export default function CommandHubExplorer() {
   }
 
   const refreshExplorer = () => {
-    setIsLoading(true)
     pulse({ amplitude: 1.0, hz: 40 })
-
-    setTimeout(() => {
-      setIsLoading(false)
-      // Could reload items here
-    }, 1000)
+    setReloadTick((t) => t + 1)
   }
 
   const toggleStarred = (itemId: string) => {
@@ -419,7 +316,9 @@ export default function CommandHubExplorer() {
               {filteredItems.length === 0 ? (
                 <div className="text-center py-12">
                   <FolderOpen className="w-16 h-16 text-dark-500 mx-auto mb-4" />
-                  <TypographyMono className="text-sm text-dark-600">No items found</TypographyMono>
+                  <TypographyMono className="text-sm text-dark-600">
+                    {loadError ? `Cannot list ${currentPath || "default root"}: ${loadError}` : "No items found"}
+                  </TypographyMono>
                   <TypographySmall className="text-dark-500">
                     {searchTerm ? "Try adjusting your search terms" : "This directory is empty"}
                   </TypographySmall>

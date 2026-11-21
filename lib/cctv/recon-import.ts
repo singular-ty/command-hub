@@ -6,6 +6,13 @@
 import { emptyTileMeta, type CctvTileMeta, type StreamProtocol } from "./types"
 import { detectProtocol, detectVendor } from "./vendors"
 
+/**
+ * Fixed per-source priors for imported recon entries (how much an import from that
+ * source is trusted before any authorized verification). Hand-set, not measured.
+ */
+export const IMPORT_PRIORS = { shodan: 0.55, censys: 0.5, dork: 0.2 } as const
+export const IMPORT_PRIOR_BASIS = "fixed per-source import prior (hand-set), not measured; verify before relying on it"
+
 function asArr(v: unknown): string[] {
   if (!v) return []
   if (Array.isArray(v)) return v.map(String).filter(Boolean)
@@ -65,7 +72,8 @@ export function fromShodan(host: Record<string, unknown>, opts?: { engagementId?
         : [],
       authState: /401|unauthorized|www-authenticate/i.test(banners.join(" ")) ? "auth-required" : "unknown",
       lastSeen: host.last_update ? String(host.last_update) : undefined,
-      confidence: 0.55,
+      confidence: IMPORT_PRIORS.shodan,
+      confidenceBasis: IMPORT_PRIOR_BASIS,
       source: "shodan",
     },
     engagement: {
@@ -121,7 +129,8 @@ export function fromCensys(host: Record<string, unknown>, opts?: { engagementId?
       cves: [],
       defaultCredNotes: [],
       authState: "unknown",
-      confidence: 0.5,
+      confidence: IMPORT_PRIORS.censys,
+      confidenceBasis: IMPORT_PRIOR_BASIS,
       source: "censys",
     },
     engagement: {
@@ -152,7 +161,7 @@ export function fromUrl(url: string, opts?: { engagementId?: string; addedBy?: s
       streamUrl: url,
     },
     device: { vendor: vendor !== "generic" ? vendor : undefined },
-    exposure: { authState: "unknown", confidence: 0.2, source: "dork" },
+    exposure: { authState: "unknown", confidence: IMPORT_PRIORS.dork, confidenceBasis: IMPORT_PRIOR_BASIS, source: "dork" },
     engagement: {
       engagementId: opts?.engagementId,
       addedBy: opts?.addedBy,

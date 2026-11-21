@@ -26,29 +26,26 @@ import {
   MessageSquare,
 } from "lucide-react"
 import Link from "next/link"
+import {
+  EMPTY_SYS_CARDS,
+  sysCardsFromSnapshot,
+  moduleRowsFromHealth,
+  activityRowsFromTimeline,
+  overallStatus,
+  type HomeSysCards,
+  type HomeModuleRow,
+  type HomeActivityRow,
+} from "@/lib/dashboard/home-live"
 
 export default function HomePage() {
-  const [systemStats, setSystemStats] = useState({
-    cpu: 23,
-    memory: 67,
-    network: 89,
-    uptime: "7d 14h 32m",
-  })
+  // Live values only — see lib/dashboard/home-live.ts. Null renders as "—" with a reason.
+  const [systemStats, setSystemStats] = useState<HomeSysCards>(EMPTY_SYS_CARDS)
 
-  const [activeModules, setActiveModules] = useState([
-    { name: "HEIMDALL", status: "ACTIVE", color: "green" },
-    { name: "KEPLER", status: "MONITORING", color: "blue" },
-    { name: "SHODAN", status: "SCANNING", color: "orange" },
-    { name: "OSINT", status: "GATHERING", color: "purple" },
-  ])
+  const [activeModules, setActiveModules] = useState<HomeModuleRow[]>([])
+  const [modulesReason, setModulesReason] = useState<string | null>("loading /api/heimdall/health")
 
-  const [recentActivity, setRecentActivity] = useState([
-    { time: "14:32", event: "Network scan completed", type: "info" },
-    { time: "14:28", event: "New threat detected", type: "warning" },
-    { time: "14:25", event: "OSINT data updated", type: "success" },
-    { time: "14:20", event: "System backup completed", type: "info" },
-    { time: "14:15", event: "Security alert resolved", type: "success" },
-  ])
+  const [recentActivity, setRecentActivity] = useState<HomeActivityRow[]>([])
+  const [activityReason, setActivityReason] = useState<string | null>("loading /api/audit/timeline")
 
   const quickActions = [
     {
@@ -124,29 +121,52 @@ export default function HomePage() {
   ]
 
   const intelligenceModules = [
-    { name: "OSINT Dashboard", icon: Search, href: "/intelligence/osint", status: "ACTIVE" },
-    { name: "CCTV Viewer", icon: Eye, href: "/intelligence/cctv", status: "MONITORING" },
-    { name: "Shodan Interface", icon: Globe, href: "/intelligence/shodan", status: "SCANNING" },
-    { name: "Phone Suite", icon: Phone, href: "/phone-suite", status: "READY" },
-    { name: "Kepler Map", icon: Map, href: "/intelligence/kepler", status: "TRACKING" },
-    { name: "Hunter Tools", icon: Search, href: "/intelligence/hunter", status: "READY" },
-    { name: "SignalFrame", icon: Activity, href: "/signalframe", status: "BETA" },
-    { name: "Evidence Explorer", icon: HardDrive, href: "/evidence-explorer", status: "RECLAIM" },
+    { name: "OSINT Dashboard", icon: Search, href: "/intelligence/osint", status: "OPEN" },
+    { name: "CCTV Viewer", icon: Eye, href: "/intelligence/cctv", status: "OPEN" },
+    { name: "Shodan Interface", icon: Globe, href: "/intelligence/shodan", status: "OPEN" },
+    { name: "Phone Suite", icon: Phone, href: "/phone-suite", status: "OPEN" },
+    { name: "Kepler Map", icon: Map, href: "/intelligence/kepler", status: "OPEN" },
+    { name: "Hunter Tools", icon: Search, href: "/intelligence/hunter", status: "OPEN" },
+    { name: "SignalFrame", icon: Activity, href: "/signalframe", status: "OPEN" },
+    { name: "Evidence Explorer", icon: HardDrive, href: "/evidence-explorer", status: "OPEN" },
   ]
 
   useEffect(() => {
-    // Simulate real-time updates
-    const interval = setInterval(() => {
-      setSystemStats((prev) => ({
-        ...prev,
-        cpu: Math.floor(Math.random() * 40) + 10,
-        memory: Math.floor(Math.random() * 30) + 50,
-        network: Math.floor(Math.random() * 20) + 80,
-      }))
-    }, 5000)
-
-    return () => clearInterval(interval)
+    let cancelled = false
+    const getJson = async (url: string) => {
+      try {
+        const r = await fetch(url, { cache: "no-store" })
+        return { status: r.status, body: await r.json().catch(() => null) }
+      } catch (e) {
+        return { status: 0, body: { ok: false, error: e instanceof Error ? e.message : "network error" } }
+      }
+    }
+    const pollSys = async () => {
+      const { status, body } = await getJson("/api/live/sys")
+      if (!cancelled) setSystemStats(sysCardsFromSnapshot(body, status))
+    }
+    const pollSlow = async () => {
+      const [h, t] = await Promise.all([getJson("/api/heimdall/health"), getJson("/api/audit/timeline?limit=5")])
+      if (cancelled) return
+      const m = moduleRowsFromHealth(h.body, h.status)
+      setActiveModules(m.rows)
+      setModulesReason(m.reason)
+      const a = activityRowsFromTimeline(t.body, t.status)
+      setRecentActivity(a.rows)
+      setActivityReason(a.reason)
+    }
+    void pollSys()
+    void pollSlow()
+    const fast = setInterval(pollSys, 5000)
+    const slow = setInterval(pollSlow, 30000)
+    return () => {
+      cancelled = true
+      clearInterval(fast)
+      clearInterval(slow)
+    }
   }, [])
+
+  const fmt = (v: number | null, unit: string) => (v === null ? "—" : `${v}${unit}`)
 
   return (
     <div className="min-h-dvh max-w-[100dvw] overflow-x-hidden bg-black grid-bg p-4 sm:p-6 space-y-6">
@@ -162,7 +182,7 @@ export default function HomePage() {
         </div>
         <div className="flex items-center space-x-2">
           <Badge variant="outline" className="font-mono text-[10px] tracking-wider">
-            STATUS: OPERATIONAL
+            {overallStatus(activeModules)}
           </Badge>
           <Badge variant="outline" className="font-mono text-[10px] tracking-wider">
             USER: S3V3N
@@ -178,8 +198,11 @@ export default function HomePage() {
             <Cpu className="h-4 w-4 text-muted-foreground" />
           </TechCardHeader>
           <TechCardContent>
-            <div className="font-mono text-2xl font-bold">{systemStats.cpu}%</div>
-            <Progress value={systemStats.cpu} className="mt-2" />
+            <div className="font-mono text-2xl font-bold">{fmt(systemStats.cpuPct, "%")}</div>
+            <Progress value={systemStats.cpuPct ?? 0} className="mt-2" />
+            <p className="text-[10px] text-muted-foreground mt-1 font-mono">
+              {systemStats.available ? systemStats.cpuBasis : systemStats.reason}
+            </p>
           </TechCardContent>
         </TechCard>
 
@@ -189,8 +212,11 @@ export default function HomePage() {
             <HardDrive className="h-4 w-4 text-muted-foreground" />
           </TechCardHeader>
           <TechCardContent>
-            <div className="font-mono text-2xl font-bold">{systemStats.memory}%</div>
-            <Progress value={systemStats.memory} className="mt-2" />
+            <div className="font-mono text-2xl font-bold">{fmt(systemStats.memoryPct, "%")}</div>
+            <Progress value={systemStats.memoryPct ?? 0} className="mt-2" />
+            <p className="text-[10px] text-muted-foreground mt-1 font-mono">
+              {systemStats.available ? systemStats.memoryDetail : systemStats.reason}
+            </p>
           </TechCardContent>
         </TechCard>
 
@@ -200,8 +226,16 @@ export default function HomePage() {
             <Wifi className="h-4 w-4 text-muted-foreground" />
           </TechCardHeader>
           <TechCardContent>
-            <div className="font-mono text-2xl font-bold">{systemStats.network}%</div>
-            <Progress value={systemStats.network} className="mt-2" />
+            <div className="font-mono text-lg font-bold">
+              ↓ {fmt(systemStats.rxMbps, " Mb/s")} ↑ {fmt(systemStats.txMbps, " Mb/s")}
+            </div>
+            <p className="text-[10px] text-muted-foreground mt-1 font-mono">
+              {systemStats.available
+                ? systemStats.rxMbps === null
+                  ? `${systemStats.networkDetail} · rate needs a second sample`
+                  : systemStats.networkDetail
+                : systemStats.reason}
+            </p>
           </TechCardContent>
         </TechCard>
 
@@ -211,9 +245,9 @@ export default function HomePage() {
             <Activity className="h-4 w-4 text-muted-foreground" />
           </TechCardHeader>
           <TechCardContent>
-            <div className="text-2xl font-bold font-mono">{systemStats.uptime}</div>
+            <div className="text-2xl font-bold font-mono">{systemStats.uptime ?? "—"}</div>
             <p className="text-xs text-muted-foreground mt-2 font-mono uppercase tracking-wider">
-              System stable
+              {systemStats.hostname ? `host ${systemStats.hostname}` : systemStats.reason}
             </p>
           </TechCardContent>
         </TechCard>
@@ -255,13 +289,14 @@ export default function HomePage() {
             </TechCardTitle>
           </TechCardHeader>
           <TechCardContent className="space-y-3">
+            {modulesReason && <p className="text-xs text-muted-foreground font-mono">{modulesReason}</p>}
             {activeModules.map((module, index) => (
               <div key={index} className="flex items-center justify-between">
                 <div className="flex items-center space-x-2">
                   <div className={`w-2 h-2 rounded-full bg-${module.color}-500`} />
                   <span className="font-mono text-sm">{module.name}</span>
                 </div>
-                <Badge variant="outline" className="text-xs font-mono tracking-wider">
+                <Badge variant="outline" className="text-xs font-mono tracking-wider" title={module.detail}>
                   {module.status}
                 </Badge>
               </div>
@@ -306,6 +341,7 @@ export default function HomePage() {
             </TechCardTitle>
           </TechCardHeader>
           <TechCardContent className="space-y-3">
+            {activityReason && <p className="text-xs text-muted-foreground font-mono">{activityReason}</p>}
             {recentActivity.map((activity, index) => (
               <div key={index} className="flex items-start space-x-3">
                 <div className="text-xs text-muted-foreground font-mono mt-1">{activity.time}</div>
@@ -335,7 +371,7 @@ export default function HomePage() {
         <p className="font-mono text-xs uppercase tracking-wider">
           Singularity Hub v314 - operations workspace
         </p>
-        <p className="font-mono text-xs">⟐ All systems operational - systems nominal ⟐</p>
+        <p className="font-mono text-xs">⟐ {overallStatus(activeModules)} (Heimdall measured probes) ⟐</p>
       </div>
     </div>
   )

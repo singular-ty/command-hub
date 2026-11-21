@@ -180,7 +180,7 @@ export default function ThreatIntelHub({ className }: ThreatIntelHubProps) {
                       {results.risk_level}
                     </Badge>
                     <TypographyMono className="text-sm text-dark-600">
-                      {Math.round(results.confidence * 100)}% confidence
+                      <span title={results.confidence_basis}>{Math.round(results.confidence * 100)}% source weight</span>
                     </TypographyMono>
                   </div>
                 </div>
@@ -265,7 +265,7 @@ export default function ThreatIntelHub({ className }: ThreatIntelHubProps) {
                         <div className="flex items-center space-x-2">
                           <Badge variant="outline">{source.reputation}/100</Badge>
                           <TypographyMono className="text-xs text-dark-600">
-                            {Math.round(source.confidence * 100)}% confidence
+                            <span title={source.confidence_basis}>{Math.round(source.confidence * 100)}% weight</span>
                           </TypographyMono>
                         </div>
                       </div>

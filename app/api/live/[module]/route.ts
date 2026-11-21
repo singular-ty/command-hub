@@ -12,6 +12,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { requireHubAuth } from "@/lib/security/api-auth"
 import { getSystemSnapshot } from "@/lib/live/sys"
 import { getNetworkSnapshot, getFirewallLogs } from "@/lib/live/net"
+import { getTopology } from "@/lib/live/topology"
 import { listDir, readFilePreview } from "@/lib/live/fs-browse"
 import { execShell, getSession } from "@/lib/live/shell"
 import { liveOsint, asLegacyProfile } from "@/lib/live/osint"
@@ -41,6 +42,10 @@ async function handleGET(module: string, req: NextRequest) {
     case "net":
     case "network":
       return getNetworkSnapshot()
+    case "topology": {
+      const t = q("type")
+      return getTopology(t === "threats" || t === "traffic" ? t : "topology")
+    }
     case "firewall-logs":
       return getFirewallLogs(Number(q("limit") || 80))
     case "fs":

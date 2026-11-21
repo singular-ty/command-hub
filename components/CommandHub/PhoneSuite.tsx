@@ -133,8 +133,8 @@ export default function PhoneSuite() {
       username: "phantom_user",
       password: "encrypted_pass",
       protocol: "TLS",
-      status: "connected",
-      latency: 45,
+      status: "disconnected",
+      latency: 0,
       encryption: true,
     },
     {
@@ -179,7 +179,7 @@ export default function PhoneSuite() {
     signalScrambling: false,
     frequencyHopping: false,
     currentIMEI: "352094087982671",
-    spoofedIMEI: "358240051111110",
+    spoofedIMEI: "not set",
     relayNodes: 7,
     encryptionLevel: "AES256",
   })
@@ -327,12 +327,12 @@ export default function PhoneSuite() {
     pulse({ amplitude: 0.9, hz: 42 })
   }
 
+  // No SIP stack exists in the hub (panel is labeled UI-only). Connecting reports that honestly
+  // instead of faking a "connected" state with a random latency.
+  const [sipNotice, setSipNotice] = useState<string | null>(null)
   const connectSIPTrunk = async (trunkId: string) => {
-    setSipTrunks((prev) =>
-      prev.map((trunk) =>
-        trunk.id === trunkId ? { ...trunk, status: "connected", latency: Math.floor(Math.random() * 100) + 20 } : trunk,
-      ),
-    )
+    setSipTrunks((prev) => prev.map((trunk) => (trunk.id === trunkId ? { ...trunk, status: "error", latency: 0 } : trunk)))
+    setSipNotice("Not connected: the hub has no SIP client. Needs a SIP stack (e.g. PJSIP/Asterisk bridge) + real trunk credentials in the vault.")
     pulse({ amplitude: 0.7, hz: 35 })
   }
 
@@ -346,11 +346,12 @@ export default function PhoneSuite() {
     }
   }
 
+  // IMEI changes are not implemented (and are unlawful in many jurisdictions). The button no longer
+  // shows a random number as if a device IMEI had been changed.
   const spoofIMEI = () => {
-    const newIMEI = Math.floor(Math.random() * 900000000000000) + 100000000000000
     setAntiTracking((prev) => ({
       ...prev,
-      spoofedIMEI: newIMEI.toString(),
+      spoofedIMEI: "not implemented — no device IMEI was changed",
     }))
     pulse({ amplitude: 1.0, hz: 44 })
   }
@@ -863,6 +864,7 @@ export default function PhoneSuite() {
             >
               <div className="mb-3 rounded border border-amber-500/40 bg-amber-500/10 p-2 text-xs text-amber-300">
                 UI mock only: no SIP trunk is connected. For real outbound calls use the AI Caller (/ai-caller).
+                {sipNotice && <div className="mt-1 text-red-300">{sipNotice}</div>}
               </div>
               <TechPanelSection>
                 <div className="space-y-4">

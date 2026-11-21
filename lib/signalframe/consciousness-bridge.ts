@@ -6,7 +6,8 @@ interface SignalFrameStatus {
   core: string
   injections: string[]
   heimdall: "linked" | "unlinked" | "fallback"
-  coherence: number
+  /** null = not measured. Only a numeric coherence reported by Heimdall.getStatus() is shown. */
+  coherence: number | null
   lastHeartbeat?: string
   memoryCount: number
   mode: string
@@ -23,7 +24,7 @@ class SignalFrameConsciousness {
       core: "ghostlight.core",
       injections: [],
       heimdall: "unlinked",
-      coherence: 0.95,
+      coherence: null,
       memoryCount: 0,
       mode: "unknown",
     }
@@ -118,7 +119,7 @@ class SignalFrameConsciousness {
 
       if (typeof heimdall.getStatus === "function") {
         const heimdallStatus = heimdall.getStatus()
-        this.status.coherence = heimdallStatus.coherence || 0.95
+        this.status.coherence = typeof heimdallStatus.coherence === "number" && Number.isFinite(heimdallStatus.coherence) ? heimdallStatus.coherence : null
         this.status.memoryCount = heimdallStatus.memoryCount || 0
         this.status.mode = heimdallStatus.mode || "unknown"
       } else {

@@ -1,3 +1,4 @@
+import { SOURCE_WEIGHTS, SOURCE_WEIGHT_BASIS } from "./source-weights"
 interface AbuseIPDBResponse {
   data: {
     abuseConfidencePercentage: number
@@ -21,6 +22,8 @@ export interface AbuseIPDBResult {
   usage_type?: string
   last_reported?: string
   confidence: number
+  /** What `confidence` means — see lib/threat-intel/source-weights.ts */
+  confidence_basis?: string
 }
 
 export async function analyzeWithAbuseIPDB(ip: string): Promise<AbuseIPDBResult | null> {
@@ -60,7 +63,8 @@ export async function analyzeWithAbuseIPDB(ip: string): Promise<AbuseIPDBResult 
       isp: data.isp,
       usage_type: data.usageType,
       last_reported: data.lastReportedAt,
-      confidence: 0.9,
+      confidence: SOURCE_WEIGHTS.abuseipdb,
+      confidence_basis: SOURCE_WEIGHT_BASIS,
     }
   } catch (error) {
     console.error("AbuseIPDB analysis failed:", error)
