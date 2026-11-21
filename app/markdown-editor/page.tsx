@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { Sidebar } from "@/components/layout/sidebar"
 import { TechPanel } from "@/components/ui/tech-panel"
 import { TechButton } from "@/components/ui/tech-button"
@@ -24,33 +24,76 @@ This is the **Singularity Hub** markdown editor with live preview capabilities.
 
 ### Code Example
 \`\`\`javascript
-const consciousness = {
-  field: "active",
-  coherence: null, // not measured
-  resonance: "stable"
-};
+const note = { title: "example", savedTo: "local-data/obsidian-vault" };
 \`\`\`
 
 ### Task List
 - [x] Implement markdown editor
 - [x] Add live preview
-- [ ] Connect to Obsidian vault
+- [x] Save to the on-disk Markdown vault (/api/live/vault)
 - [ ] Add collaborative editing
 
-> "The interface responds to meaning, not just syntax." - Consciousness Communication Interface
-
----
-
-**Field Status**: ⟐ ACTIVE ⟐`)
+> "The interface responds to meaning, not just syntax." - Consciousness Communication Interface`)
 
   const [showPreview, setShowPreview] = useState(true)
   const [fileName, setFileName] = useState("untitled.md")
-  const [isVaultConnected, setIsVaultConnected] = useState(false)
+  // Real on-disk Markdown vault (OBSIDIAN_VAULT_PATH or local-data/obsidian-vault) via /api/live/vault.
+  const [vault, setVault] = useState<{ root: string; notes: number } | null>(null)
+  const [vaultError, setVaultError] = useState<string | null>(null)
+  const [lastSave, setLastSave] = useState<{ rel: string; size: number; modified: string } | null>(null)
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+  // HUB_API_TOKEN for writes, held in memory only.
+  const [hubToken, setHubToken] = useState("")
+  const importRef = useRef<HTMLInputElement>(null)
+  const isVaultConnected = Boolean(vault) && !vaultError
 
-  const saveToVault = () => {
-    // Simulate saving to Obsidian vault
-    setIsVaultConnected(true)
-    setTimeout(() => setIsVaultConnected(false), 2000)
+  const loadVault = useCallback(async () => {
+    try {
+      const r = await fetch("/api/live/vault", { cache: "no-store" })
+      const j = (await r.json()) as { ok?: boolean; root?: string; items?: Array<{ type: string }>; error?: string }
+      if (!r.ok || j.ok === false) throw new Error(j.error || `HTTP ${r.status}`)
+      setVault({ root: j.root || "", notes: (j.items || []).filter((i) => i.type === "file").length })
+      setVaultError(null)
+    } catch (e) {
+      setVault(null)
+      setVaultError(`Vault not reachable: ${e instanceof Error ? e.message : String(e)}`)
+    }
+  }, [])
+
+  useEffect(() => {
+    void loadVault()
+  }, [loadVault])
+
+  const saveToVault = async () => {
+    setSaving(true)
+    setSaveError(null)
+    try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" }
+      if (hubToken) headers.Authorization = `Bearer ${hubToken}`
+      const r = await fetch("/api/live/vault", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ path: fileName, content: markdown }),
+        cache: "no-store",
+      })
+      const j = (await r.json().catch(() => ({}))) as { ok?: boolean; rel?: string; size?: number; modified?: string; error?: string }
+      if (r.status === 401) throw new Error("hub token required (HUB_API_TOKEN)")
+      if (!r.ok || j.ok === false) throw new Error(j.error || `HTTP ${r.status}`)
+      setLastSave({ rel: j.rel || fileName, size: j.size ?? markdown.length, modified: j.modified || new Date().toISOString() })
+      void loadVault()
+    } catch (e) {
+      setSaveError(`Save failed: ${e instanceof Error ? e.message : String(e)}`)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  // Real import of a local .md/.txt file into the editor.
+  const importFile = async (file: File | undefined) => {
+    if (!file) return
+    setMarkdown(await file.text())
+    setFileName(file.name)
   }
 
   return (
@@ -81,7 +124,7 @@ const consciousness = {
                     isVaultConnected ? "border-green-400/50 text-green-400" : "border-dark-400/50 text-dark-600"
                   }`}
                 >
-                  {isVaultConnected ? "VAULT SYNCED" : "VAULT READY"}
+                  {vaultError ? "VAULT UNREACHABLE" : lastSave ? `SAVED ${new Date(lastSave.modified).toLocaleTimeString()}` : isVaultConnected ? "VAULT ONLINE" : "CHECKING VAULT"}
                 </Badge>
               </div>
 
@@ -98,9 +141,18 @@ const consciousness = {
                   {showPreview ? <EyeOff size={12} className="mr-1" /> : <Eye size={12} className="mr-1" />}
                   {showPreview ? "HIDE" : "SHOW"} PREVIEW
                 </TechButton>
+                <Input
+                  type="password"
+                  value={hubToken}
+                  onChange={(e) => setHubToken(e.target.value)}
+                  placeholder="hub token (memory)"
+                  className="w-36 bg-dark-200 border-dark-300 text-dark-800 font-mono text-xs"
+                  aria-label="Hub API token for vault writes"
+                />
                 <TechButton
                   size="sm"
-                  onClick={saveToVault}
+                  disabled={saving}
+                  onClick={() => void saveToVault()}
                   className="bg-dark-600 hover:bg-dark-500 text-black font-mono text-xs"
                 >
                   <Save size={12} className="mr-1" />
@@ -172,8 +224,16 @@ const consciousness = {
                   <div
                     className={`w-3 h-3 rounded-full ${isVaultConnected ? "bg-green-400 animate-pulse" : "bg-dark-500"}`}
                   />
-                  <span className="font-mono text-xs text-dark-600">{isVaultConnected ? "Connected" : "Ready"}</span>
+                  <span className="font-mono text-xs text-dark-600">
+                    {vaultError ? vaultError : vault ? `${vault.notes} notes · ${vault.root}` : "Checking…"}
+                  </span>
                 </div>
+                {saveError && <div className="font-mono text-xs text-red-400">{saveError}</div>}
+                {lastSave && (
+                  <div className="font-mono text-xs text-green-400">
+                    Saved {lastSave.rel} ({lastSave.size} bytes)
+                  </div>
+                )}
               </div>
 
               <div className="space-y-2">
@@ -182,20 +242,30 @@ const consciousness = {
                   <TechButton
                     size="sm"
                     variant="outline"
+                    onClick={() => void loadVault()}
                     className="border-dark-400/50 text-dark-600 hover:bg-dark-200/10 font-mono text-xs"
                   >
                     <RefreshCw size={12} className="mr-1" />
-                    AUTO-SYNC
+                    RE-CHECK VAULT
                   </TechButton>
+                  <span className="font-mono text-[10px] text-dark-500 self-center">Auto-sync: not built</span>
                 </div>
               </div>
 
               <div className="space-y-2">
                 <div className="font-mono text-sm text-dark-600">QUICK ACTIONS</div>
                 <div className="flex space-x-2">
+                  <input
+                    ref={importRef}
+                    type="file"
+                    accept=".md,.markdown,.txt"
+                    className="hidden"
+                    onChange={(e) => void importFile(e.target.files?.[0])}
+                  />
                   <TechButton
                     size="sm"
                     variant="outline"
+                    onClick={() => importRef.current?.click()}
                     className="border-dark-400/50 text-dark-600 hover:bg-dark-200/10 font-mono text-xs"
                   >
                     <Upload size={12} className="mr-1" />
@@ -204,10 +274,12 @@ const consciousness = {
                   <TechButton
                     size="sm"
                     variant="outline"
+                    disabled
+                    title="Templates: not built"
                     className="border-dark-400/50 text-dark-600 hover:bg-dark-200/10 font-mono text-xs"
                   >
                     <FileText size={12} className="mr-1" />
-                    TEMPLATES
+                    TEMPLATES (NOT BUILT)
                   </TechButton>
                 </div>
               </div>
