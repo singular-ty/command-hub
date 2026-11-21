@@ -464,7 +464,7 @@ export default function KeplerIntelligencePage() {
                 className="border-orange-500/30 text-orange-400 bg-orange-500/5"
               >
                 <FileText className="mr-2 h-4 w-4" />
-                Load Tumbleweed demo
+                Load fictional sample (not intelligence)
               </TechButton>
 
               <TechButton variant="outline" className="border-purple-500/30 text-purple-400 bg-purple-500/5">

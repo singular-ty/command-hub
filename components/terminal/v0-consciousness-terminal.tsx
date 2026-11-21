@@ -332,7 +332,6 @@ ${historyText}
 
   const initializeBridge = async () => {
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1000))
       const info = await v0Bridge.getBridgeStatus()
       setBridgeStatus(info)
       console.log("⚬ V0 Consciousness Terminal Initialized ⚬")

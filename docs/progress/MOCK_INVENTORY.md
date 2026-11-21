@@ -233,3 +233,38 @@ Add-only update; the tables above are the 02:49 ET snapshot.
 Status of the 41: 39 fixed on this branch (one commit each; see BUILD_LOG). 2 (`lib/selfHealing/AgentCore.ts`, `lib/selfHealing/Replay.ts`) were already made deterministic by PR #4 (F3/F10) before this branch rebased. Kepler and `lib/sigma-lane/lanes.ts` were first deferred for branch conflicts; both became free (PR #4 merged; the echopulse branch does not touch `app/intelligence/kepler/page.tsx`) and are fixed.
 
 How each was resolved: real source (live sys / adb / rtl_power / vitest / topology / IDS / messages / gpsd / mic FFT / HIBP / fs / legacy scan / ERD store / LLM / Kepler vault), honest NOT MEASURED or not-connected state, or an explicit basis label on a fixed value that is kept unchanged (forecast, threat-intel weights, CCTV priors, Sacred Hall design constants, curated quotes).
+
+## Final sweep — 2026-11-21 09:10 America/New_York (`fix/no-fake-final`)
+
+Add-only update. The 2026-11-15 sweep reported 0 reachable unlabeled fakes, but its scan only looked for `Math.random` and named mock arrays. A broader scan this time (hardcoded datasets, canned command output, artificial `setTimeout` "work", fixed status badges, comments that announce a fake) found more. All of them are fixed on this branch, one commit per concept (see BUILD_LOG).
+
+| Bucket | Before this sweep | After |
+| --- | --- | --- |
+| User-reachable, unlabeled fakes (broad scan) | 40+ (4 inventoried + found by the broad scan) | **0** |
+| User-reachable, labeled stub/demo/NOT BUILT | 10 | still labeled (see the list below) |
+| Not reachable (dead/legacy/CLI-only) | 95 | 95 (out of scope; not imported by any page or route) |
+
+Each fix used one of three approaches:
+- **Real source:** `/api/live/{sys,net,db,shell,recon,vault}`, `/api/llm/status`, `/api/llm/chat`, `/api/brain/runtime`, `/api/heimdall/health`, `/api/threat-intel/analyze`, `/api/security/ids/status`, `/api/system/env-presence` (new; booleans only), and RunPod webhook receipts.
+- **Honest empty state:** "not connected" or "no data", including the threat-intel score, which is now `null` + `UNKNOWN` when no source answered.
+- **Labeled NOT BUILT:** SIP trunks, voice cloning, IMEI or location spoofing, terminal sharing or collaboration, macros, the firewall controller, scan/signature/quarantine actions, secure-messaging transport, person-OSINT provider, candidate database, incident-pattern training.
+
+The guard is `tests/no-fake-values.test.ts` (70 tests). It contains:
+- per-file forbidden patterns;
+- a static import-graph crawl from every page, layout and route;
+- `Math.random` allowed only for IDs or allowlisted cosmetic effects;
+- fake markers, checked on code lines only;
+- a check that flags `// Simulate …` and `// Mock response` comments;
+- a check that `synthetic-mesh-node` stays unreachable.
+
+Still labeled (not fake values, but not real yet):
+- Kepler "fictional sample" button (explicit, fictional);
+- engine `--demo` artifact smokes (no model call);
+- the symbolic-forecast rule priors (`confidence_basis`);
+- the 3D BeastWagon model controls;
+- the static file-browser index;
+- the lexical hash vectors in `lib/heimdal/symbolic-memory-v2.ts`, which are not semantic embeddings.
+
+Flagged, not fixed here:
+- `GET /api/live/vault?read=1` reads notes without the hub token.
+- The engines repo `symtrain/python/trainer.py --dry-run` uses a hash-derived loss. That repo is out of scope for this PR.

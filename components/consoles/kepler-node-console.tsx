@@ -175,10 +175,10 @@ export default function KeplerNodeConsole({ nodes = [], selectedNodes = [], onNo
     }
   }
 
-  const refreshData = async () => {
-    setIsLoading(true)
-    await new Promise((resolve) => setTimeout(resolve, 500))
-    setIsLoading(false)
+  // Recompute from the nodes the page passed in (the old version only showed a 500ms spinner).
+  const refreshData = () => {
+    setFilteredEntities(nodes)
+    calculateStats(nodes)
   }
 
   if (isLoading) {

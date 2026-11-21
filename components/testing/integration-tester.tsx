@@ -169,251 +169,103 @@ export function IntegrationTester() {
   const [testProgress, setTestProgress] = useState(0)
 
   // Test individual integration
+  // Every check below is a real probe (server key presence, a live endpoint, or a browser
+  // capability). Nothing waits on an artificial timer or reports success it did not measure.
   const testIntegration = async (integration: TestResult): Promise<TestResult> => {
     const startTime = Date.now()
+    const done = (status: TestResult["status"], message: string, endpoint?: string): TestResult => ({
+      ...integration,
+      status,
+      message,
+      endpoint: endpoint ?? integration.endpoint,
+      responseTime: Date.now() - startTime,
+      lastTested: new Date(),
+    })
+    const getJson = async (url: string) => {
+      const r = await fetch(url, { cache: "no-store" })
+      const body = await r.json().catch(() => ({}))
+      return { ok: r.ok, status: r.status, body: body as Record<string, any> }
+    }
+    const presence = async () => (await getJson("/api/system/env-presence")).body.present || {}
+    const llmProvider = async (id: string, label: string) => {
+      const { ok, body } = await getJson("/api/llm/status")
+      if (!ok) return done("error", "LLM status endpoint failed", "/api/llm/status")
+      const p = (body.chat || []).find((c: { id: string }) => c.id === id)
+      if (!p) return done("warning", `${label} is not a known provider on this server`, "/api/llm/status")
+      return p.configured
+        ? done("warning", `${label} key configured (not live-tested)`, "/api/llm/status")
+        : done("error", `${label} not configured — needs ${p.needs ?? "a key"}`, "/api/llm/status")
+    }
 
     try {
       switch (integration.id) {
-        case "postgres":
-          // Test PostgreSQL connection
-          if (!process.env.POSTGRES_URL) {
-            return {
-              ...integration,
-              status: "error",
-              message: "POSTGRES_URL environment variable not set",
-              lastTested: new Date(),
-            }
-          }
-          // Simulate connection test
-          await new Promise((resolve) => setTimeout(resolve, 1000))
-          return {
-            ...integration,
-            status: "success",
-            message: "Database connection successful",
-            responseTime: Date.now() - startTime,
-            lastTested: new Date(),
-          }
-
-        case "supabase":
-          // Test Supabase connection
-          if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-            return {
-              ...integration,
-              status: "error",
-              message: "Supabase environment variables not set",
-              lastTested: new Date(),
-            }
-          }
-          await new Promise((resolve) => setTimeout(resolve, 800))
-          return {
-            ...integration,
-            status: "success",
-            message: "Supabase connection active",
-            responseTime: Date.now() - startTime,
-            lastTested: new Date(),
-          }
-
+        case "postgres": {
+          const p = await presence()
+          return p.POSTGRES_URL || p.NEON_DATABASE_URL
+            ? done("warning", "Postgres URL configured (connection is tested on query in the SQL explorer)", "/api/system/env-presence")
+            : done("error", "Not configured — needs POSTGRES_URL or NEON_DATABASE_URL on the server", "/api/system/env-presence")
+        }
+        case "supabase": {
+          const p = await presence()
+          return p.NEXT_PUBLIC_SUPABASE_URL
+            ? done("warning", "Supabase URL configured (not live-tested)", "/api/system/env-presence")
+            : done("error", "Not configured — needs NEXT_PUBLIC_SUPABASE_URL + anon key", "/api/system/env-presence")
+        }
         case "groq":
-          // Test Groq AI
-          if (!process.env.GROQ_API_KEY) {
-            return {
-              ...integration,
-              status: "error",
-              message: "GROQ_API_KEY not configured",
-              lastTested: new Date(),
-            }
-          }
-          await new Promise((resolve) => setTimeout(resolve, 1200))
-          return {
-            ...integration,
-            status: "success",
-            message: "Groq AI API accessible",
-            responseTime: Date.now() - startTime,
-            lastTested: new Date(),
-          }
-
+          return await llmProvider("groq", "Groq")
         case "xai":
-          // Test xAI
-          if (!process.env.XAI_API_KEY) {
-            return {
-              ...integration,
-              status: "error",
-              message: "XAI_API_KEY not configured",
-              lastTested: new Date(),
-            }
-          }
-          await new Promise((resolve) => setTimeout(resolve, 900))
-          return {
-            ...integration,
-            status: "success",
-            message: "xAI (Grok) API accessible",
-            responseTime: Date.now() - startTime,
-            lastTested: new Date(),
-          }
-
-        case "blob":
-          // Test Vercel Blob
-          if (!process.env.BLOB_READ_WRITE_TOKEN) {
-            return {
-              ...integration,
-              status: "error",
-              message: "BLOB_READ_WRITE_TOKEN not configured",
-              lastTested: new Date(),
-            }
-          }
-          await new Promise((resolve) => setTimeout(resolve, 600))
-          return {
-            ...integration,
-            status: "success",
-            message: "Blob storage accessible",
-            responseTime: Date.now() - startTime,
-            lastTested: new Date(),
-          }
-
-        case "terminal":
-          // Test terminal system
-          await new Promise((resolve) => setTimeout(resolve, 500))
-          return {
-            ...integration,
-            status: "success",
-            message: "Terminal system operational",
-            responseTime: Date.now() - startTime,
-            lastTested: new Date(),
-          }
-
-        case "3d-viz":
-          // Test 3D visualizations
-          try {
-            // Check if WebGL is available
-            const canvas = document.createElement("canvas")
-            const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl")
-            if (!gl) {
-              return {
-                ...integration,
-                status: "error",
-                message: "WebGL not supported",
-                lastTested: new Date(),
-              }
-            }
-            await new Promise((resolve) => setTimeout(resolve, 700))
-            return {
-              ...integration,
-              status: "success",
-              message: "3D rendering capabilities active",
-              responseTime: Date.now() - startTime,
-              lastTested: new Date(),
-            }
-          } catch (error) {
-            return {
-              ...integration,
-              status: "error",
-              message: "3D visualization error",
-              lastTested: new Date(),
-            }
-          }
-
-        case "network-map":
-          // Test network mapping
-          await new Promise((resolve) => setTimeout(resolve, 800))
-          return {
-            ...integration,
-            status: "success",
-            message: "Network topology mapping active",
-            responseTime: Date.now() - startTime,
-            lastTested: new Date(),
-          }
-
-        case "threat-analysis":
-          // Test threat analysis
-          await new Promise((resolve) => setTimeout(resolve, 1100))
-          return {
-            ...integration,
-            status: "success",
-            message: "Threat detection engine operational",
-            responseTime: Date.now() - startTime,
-            lastTested: new Date(),
-          }
-
+          return await llmProvider("xai", "xAI (Grok)")
+        case "blob": {
+          const p = await presence()
+          return p.BLOB_READ_WRITE_TOKEN
+            ? done("warning", "Blob token configured (not live-tested)", "/api/system/env-presence")
+            : done("error", "Not configured — needs BLOB_READ_WRITE_TOKEN", "/api/system/env-presence")
+        }
+        case "terminal": {
+          const { ok, status } = await getJson("/api/live/sys")
+          return ok
+            ? done("success", "Live host telemetry responded (shell runs via /api/live/shell with the hub token)", "/api/live/sys")
+            : done("error", `Live host endpoint returned HTTP ${status}`, "/api/live/sys")
+        }
+        case "3d-viz": {
+          const canvas = document.createElement("canvas")
+          const gl = canvas.getContext("webgl2") || canvas.getContext("webgl")
+          return gl ? done("success", "WebGL available in this browser") : done("error", "WebGL not supported in this browser")
+        }
+        case "network-map": {
+          const { ok, status } = await getJson("/api/live/net")
+          return ok
+            ? done("success", "Live network endpoint responded", "/api/live/net")
+            : done("error", `Live network endpoint returned HTTP ${status}`, "/api/live/net")
+        }
+        case "threat-analysis": {
+          const p = await presence()
+          const keys = ["VIRUSTOTAL_API_KEY", "ABUSEIPDB_API_KEY", "GREYNOISE_API_KEY", "OTX_API_KEY", "CENSYS_API_ID"].filter((k) => p[k])
+          return keys.length
+            ? done("warning", `${keys.length}/5 threat-intel keys configured (not live-tested)`, "/api/threat-intel/analyze")
+            : done("error", "No threat-intel keys configured — lookups return no data", "/api/threat-intel/analyze")
+        }
         case "osint":
-          // Test OSINT framework
-          await new Promise((resolve) => setTimeout(resolve, 900))
-          return {
-            ...integration,
-            status: "warning",
-            message: "OSINT framework partially available",
-            responseTime: Date.now() - startTime,
-            lastTested: new Date(),
-          }
-
-        case "shodan":
-          // Test Shodan integration
-          await new Promise((resolve) => setTimeout(resolve, 1300))
-          return {
-            ...integration,
-            status: "warning",
-            message: "Shodan API key required for full functionality",
-            responseTime: Date.now() - startTime,
-            lastTested: new Date(),
-          }
-
+          return done("warning", "Live recon backend exists (DNS/RDAP/crt.sh/InternetDB); not probed here to avoid an outbound scan", "/api/live/recon")
+        case "shodan": {
+          const { ok, status, body } = await getJson("/api/shodan/status")
+          return ok
+            ? done("success", `Shodan API answered (plan: ${body.plan ?? "unknown"})`, "/api/shodan/status")
+            : done("error", body.needs || body.error || `Shodan status HTTP ${status}`, "/api/shodan/status")
+        }
         case "rtl-sdr":
-          // Test RTL-SDR
-          await new Promise((resolve) => setTimeout(resolve, 1500))
-          return {
-            ...integration,
-            status: "error",
-            message: "RTL-SDR hardware not detected",
-            lastTested: new Date(),
-          }
-
+          return done("warning", "Spectrum sweep needs the hub token and RTL-SDR hardware; not probed from this page", "/api/sigint/spectrum")
         case "secure-messaging":
-          // Test secure messaging
-          await new Promise((resolve) => setTimeout(resolve, 600))
-          return {
-            ...integration,
-            status: "success",
-            message: "Secure messaging protocols active",
-            responseTime: Date.now() - startTime,
-            lastTested: new Date(),
-          }
-
+          return done("error", "Not built: no secure-messaging transport is wired in the hub")
         case "collaboration":
-          // Test collaboration system
-          await new Promise((resolve) => setTimeout(resolve, 700))
-          return {
-            ...integration,
-            status: "success",
-            message: "Collaboration features operational",
-            responseTime: Date.now() - startTime,
-            lastTested: new Date(),
-          }
-
+          return done("error", "Not built: terminal sharing / collaboration has no transport")
         case "self-healing":
-          // Test self-healing agent
-          await new Promise((resolve) => setTimeout(resolve, 800))
-          return {
-            ...integration,
-            status: "success",
-            message: "Self-healing agent core active",
-            responseTime: Date.now() - startTime,
-            lastTested: new Date(),
-          }
-
+          return done("warning", "Self-healing endpoint exists (Commander-gated, token required); not probed from this page", "/api/self-healing")
         default:
-          return {
-            ...integration,
-            status: "error",
-            message: "Unknown integration type",
-            lastTested: new Date(),
-          }
+          return done("error", "Unknown integration type")
       }
     } catch (error) {
-      return {
-        ...integration,
-        status: "error",
-        message: `Test failed: ${error instanceof Error ? error.message : "Unknown error"}`,
-        lastTested: new Date(),
-      }
+      return done("error", `Test failed: ${error instanceof Error ? error.message : "Unknown error"}`)
     }
   }
 

@@ -77,22 +77,23 @@ function BasicTerminal({ className }: { className?: string }) {
   )
 }
 
-// Static plugin display
+// Static plugin display (planned plugins; none run)
 function PluginDisplay({ className }: { className?: string }) {
   return (
     <TechPanel className={cn("flex flex-col", className)} variant="default" title="PLUGINS">
       <div className="p-2 space-y-2">
+        <p className="text-[10px] text-dark-600 font-mono">Planned plugins — none are installed or running.</p>
         <div className="flex justify-between items-center bg-dark-100/10 p-2 rounded">
           <span className="text-sm">Security Scanner</span>
-          <Badge variant="default">ACTIVE</Badge>
+          <Badge variant="outline">NOT BUILT</Badge>
         </div>
         <div className="flex justify-between items-center bg-dark-100/10 p-2 rounded">
           <span className="text-sm">Network Monitor</span>
-          <Badge variant="outline">INACTIVE</Badge>
+          <Badge variant="outline">NOT BUILT</Badge>
         </div>
         <div className="flex justify-between items-center bg-dark-100/10 p-2 rounded">
           <span className="text-sm">Log Analyzer</span>
-          <Badge variant="default">ACTIVE</Badge>
+          <Badge variant="outline">NOT BUILT</Badge>
         </div>
       </div>
     </TechPanel>

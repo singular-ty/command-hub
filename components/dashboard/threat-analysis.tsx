@@ -1,83 +1,70 @@
+"use client"
+
+import { useEffect, useState } from "react"
 import { TechPanel } from "../ui/tech-panel"
 import { Badge } from "../ui/badge"
 import { TypographyMono, TypographySmall } from "../ui/typography"
 
+type IdsEvent = { id: string; ts: string; severity: string; source: string; message: string; kind: string }
+
+/** Real local IDS events from GET /api/security/ids/status. No invented threats. */
 export function ThreatAnalysis() {
-  const threats = [
-    {
-      id: "T-7291",
-      type: "Malware",
-      source: "External",
-      severity: "High",
-      status: "Contained",
-      timestamp: "2023-05-07 14:32:21",
-    },
-    {
-      id: "T-6104",
-      type: "Phishing",
-      source: "Email",
-      severity: "Medium",
-      status: "Investigating",
-      timestamp: "2023-05-07 12:15:43",
-    },
-    {
-      id: "T-5872",
-      type: "Brute Force",
-      source: "Network",
-      severity: "Medium",
-      status: "Mitigated",
-      timestamp: "2023-05-07 09:47:12",
-    },
-    {
-      id: "T-5871",
-      type: "Zero-Day",
-      source: "Unknown",
-      severity: "Critical",
-      status: "Contained",
-      timestamp: "2023-05-06 23:12:05",
-    },
-  ]
+  const [events, setEvents] = useState<IdsEvent[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    const load = async () => {
+      try {
+        const r = await fetch("/api/security/ids/status", { cache: "no-store" })
+        const d = await r.json()
+        if (cancelled) return
+        if (!r.ok || d.ok === false) throw new Error(d.error || `HTTP ${r.status}`)
+        setEvents(Array.isArray(d.events) ? d.events : [])
+        setError(null)
+      } catch (e) {
+        if (!cancelled) setError(e instanceof Error ? e.message : String(e))
+      }
+    }
+    void load()
+    const t = setInterval(load, 15_000)
+    return () => {
+      cancelled = true
+      clearInterval(t)
+    }
+  }, [])
+
+  const sev = (s: string) => (s === "critical" ? "danger" : s === "high" ? "warning" : "info")
 
   return (
     <TechPanel
       borderAccent
-      title="Recent Threats"
+      title="Recent IDS Events"
       cornerAccent
-      actions={
-        <Badge variant="warning" glow>
-          4 ACTIVE
-        </Badge>
-      }
+      actions={<Badge variant={events && events.length ? "warning" : "outline"}>{events ? `${events.length} EVENTS` : "LOADING"}</Badge>}
     >
+      {error && <TypographySmall className="text-red-400">IDS status unavailable: {error}</TypographySmall>}
+      {events && events.length === 0 && (
+        <TypographySmall>No IDS events recorded. Events appear when the hub blocks or detects something.</TypographySmall>
+      )}
       <div className="space-y-2">
-        {threats.map((threat) => (
+        {(events || []).map((ev) => (
           <div
-            key={threat.id}
+            key={ev.id}
             className="flex items-center justify-between rounded-sm border border-dark-300 bg-dark-100/50 backdrop-blur-sm p-2"
           >
             <div>
               <div className="flex items-center space-x-2">
-                <TypographyMono>{threat.id}</TypographyMono>
-                <Badge
-                  variant={threat.severity === "Critical" ? "danger" : threat.severity === "High" ? "warning" : "info"}
-                  glow={threat.severity === "Critical"}
-                >
-                  {threat.severity}
-                </Badge>
+                <TypographyMono>{ev.source}</TypographyMono>
+                <Badge variant={sev(ev.severity)}>{ev.severity.toUpperCase()}</Badge>
               </div>
-              <TypographySmall>
-                {threat.type} attack from {threat.source}
-              </TypographySmall>
+              <TypographySmall>{ev.message}</TypographySmall>
             </div>
-            <div className="text-right">
-              <Badge variant={threat.status === "Contained" || threat.status === "Mitigated" ? "success" : "warning"}>
-                {threat.status}
-              </Badge>
-              <TypographySmall className="block">{threat.timestamp}</TypographySmall>
-            </div>
+            <TypographySmall className="block text-right">{new Date(ev.ts).toLocaleString()}</TypographySmall>
           </div>
         ))}
       </div>
+      <TypographySmall className="mt-2 block text-dark-600">Source: /api/security/ids/status (local IDS ring)</TypographySmall>
     </TechPanel>
   )
 }

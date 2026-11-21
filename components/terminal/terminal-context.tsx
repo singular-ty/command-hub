@@ -41,6 +41,8 @@ export interface TerminalSharing {
   encryptionEnabled: boolean
   vpnEnabled: boolean
   dnsProtectionEnabled: boolean
+  /** Set when sharing was requested but there is no sharing transport to start. */
+  notBuilt?: string
 }
 
 // Define terminal macro type
@@ -226,8 +228,13 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
     setCurrentSession(null)
     setRecording(false)
 
-    // In a real app, we would save the session to disk here
-    console.log(`Session saved to ${recordingPath}/${completedSession.id}.json`)
+    // Persisted in this browser's localStorage (there is no server-side recording store).
+    try {
+      localStorage.setItem(`terminal-session:${completedSession.id}`, JSON.stringify(completedSession))
+      console.log(`Session stored in browser localStorage as terminal-session:${completedSession.id} (not written to ${recordingPath})`)
+    } catch (e) {
+      console.warn("Session could not be stored:", e)
+    }
   }
 
   // Add command alias
@@ -250,37 +257,21 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
     return found ? found.command : null
   }
 
-  // Search command history
+  // Search command history: real commands from recorded sessions in this browser.
   const searchHistory = (query: string): string[] => {
-    // In a real app, this would search through a larger history
-    // For now, we'll just return a mock result
-    return ["network scan", "netmap topology", "status all", "firewall rules", "trace 192.168.1.1"].filter((cmd) =>
-      cmd.includes(query),
-    )
+    const all = recordingSessions.flatMap((sess) => sess.commands.map((c) => c.command))
+    return [...new Set(all.reverse())].filter((cmd) => cmd.includes(query))
   }
 
-  // Start sharing terminal
+  // Terminal sharing has no transport (no WebRTC/relay server), so it is not started and no
+  // viewers are invented. The state records why.
   const startSharing = () => {
     if (sharing.active) return
-
-    // Generate random session ID
-    const sessionId = `share-${Math.random().toString(36).substring(2, 9)}`
-
-    // In a real app, this would set up a WebRTC connection or similar
     setSharing((prev) => ({
       ...prev,
-      active: true,
-      sessionId,
-      viewers: [
-        {
-          id: `viewer-${Math.random().toString(36).substring(2, 9)}`,
-          ip: "192.168.1.42",
-          hostname: "agent-terminal",
-          port: 443,
-          status: "idle",
-          connectionTime: Date.now(),
-        },
-      ],
+      active: false,
+      viewers: [],
+      notBuilt: "Terminal sharing is not built: it needs a WebRTC or relay transport. No session was opened.",
     }))
   }
 
@@ -343,9 +334,9 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
     const macro = macros.find((m) => m.id === id)
     if (!macro) return
 
-    // In a real app, this would execute each command in sequence
-    console.log(`Executing macro: ${macro.name}`)
-    console.log(`Commands: ${macro.commands.join("; ")}`)
+    // Not built: macros are stored but not executed from this context (shell execution needs the
+    // hub token and lives in /terminal). Say so instead of logging as if they ran.
+    console.warn(`Macro "${macro.name}" was NOT executed: macro execution is not built. Run the commands in /terminal.`)
   }
 
   // Install a plugin
@@ -417,62 +408,35 @@ export function TerminalProvider({ children }: { children: React.ReactNode }) {
       throw new Error(`No API integration found for command: ${command}`)
     }
 
-    // In a real app, this would make an API request
-    console.log(`Executing API command: ${command}`)
-    console.log(`Args: ${args.join(", ")}`)
-    console.log(`Using API: ${integration.name} (${integration.endpoint})`)
-
-    // Mock response
-    return {
-      success: true,
-      data: {
-        message: `API command executed successfully`,
-        timestamp: Date.now(),
-      },
-    }
+    // Real request to the endpoint the user configured for this integration.
+    const res = await fetch(integration.endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ command, args }),
+    })
+    const data = await res.json().catch(() => null)
+    return { success: res.ok, status: res.status, data }
   }
 
-  // Start collaboration
+  // Collaboration has no transport (no WebSocket server), so it is not started and no users
+  // are invented. (The old version listed two fictional collaborators.)
   const startCollaboration = () => {
     if (collaborationActive) return
-
-    // In a real app, this would set up a WebSocket connection
-    setCollaborationActive(true)
-    setCollaborationUsers([
-      {
-        id: "user-1",
-        name: "Agent Smith",
-        avatar: "/avatars/agent-smith.jpg",
-        status: "active",
-        color: "#ff5555",
-        lastActivity: Date.now(),
-      },
-      {
-        id: "user-2",
-        name: "Trinity",
-        avatar: "/avatars/trinity.jpg",
-        status: "idle",
-        color: "#55ff55",
-        lastActivity: Date.now() - 5 * 60 * 1000,
-      },
-    ])
+    setCollaborationUsers([])
+    console.warn("Collaboration is not built: it needs a WebSocket/relay server. No session was started.")
   }
 
   // Stop collaboration
   const stopCollaboration = () => {
     if (!collaborationActive) return
-
-    // In a real app, this would close the WebSocket connection
     setCollaborationActive(false)
     setCollaborationUsers([])
   }
 
-  // Send collaboration message
+  // Send collaboration message — not built (no transport), so nothing is sent.
   const sendCollaborationMessage = (message: string) => {
     if (!collaborationActive) return
-
-    // In a real app, this would send a message over the WebSocket
-    console.log(`Sending collaboration message: ${message}`)
+    console.warn(`Collaboration message not sent (not built): ${message.length} chars`)
   }
 
   // Toggle beautify output

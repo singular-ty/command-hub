@@ -40,6 +40,9 @@ export type LessonPack = {
     steps?: number
     score?: number
     mesh?: "dry-run"
+    /** false for dry-runs: nothing was trained, so loss/score are absent. */
+    trained?: boolean
+    note?: string
   }
   strainMode?: StrainMode
   omniverse?: { status: "optional" | "unavailable" | "available"; reason?: string }

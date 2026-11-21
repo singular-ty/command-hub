@@ -16,8 +16,11 @@ export type ThreatIntelResult =
 
 export interface AggregatedThreatIntel {
   target: string
-  overall_reputation: number
-  risk_level: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL"
+  /** null when no source returned data (nothing was measured). */
+  overall_reputation: number | null
+  risk_level: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL" | "UNKNOWN"
+  /** true when no source returned data. */
+  no_data?: boolean
   confidence: number
   /** What `confidence` means — see lib/threat-intel/source-weights.ts */
   confidence_basis?: string
@@ -70,17 +73,20 @@ export async function aggregateThreatIntelligence(target: string): Promise<Aggre
     totalWeight += weight
   })
 
-  const overallReputation = totalWeight > 0 ? Math.round(totalReputation / totalWeight) : 50
+  // No data → no score. (Previously defaulted to 50, which rendered as an invented "HIGH" risk.)
+  const noData = sources.length === 0 || totalWeight === 0
+  const overallReputation: number | null = noData ? null : Math.round(totalReputation / totalWeight)
 
   // Determine risk level
-  let riskLevel: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL"
-  if (overallReputation >= 80) riskLevel = "LOW"
+  let riskLevel: AggregatedThreatIntel["risk_level"]
+  if (overallReputation === null) riskLevel = "UNKNOWN"
+  else if (overallReputation >= 80) riskLevel = "LOW"
   else if (overallReputation >= 60) riskLevel = "MEDIUM"
   else if (overallReputation >= 30) riskLevel = "HIGH"
   else riskLevel = "CRITICAL"
 
   // Calculate overall confidence
-  const overallConfidence = totalWeight > 0 ? totalWeight / sources.length : 0
+  const overallConfidence = sources.length > 0 && totalWeight > 0 ? totalWeight / sources.length : 0
 
   // Extract threat indicators
   const threatIndicators: string[] = []
@@ -114,7 +120,11 @@ export async function aggregateThreatIntelligence(target: string): Promise<Aggre
 
   // Generate recommendations
   const recommendations: string[] = []
-  if (riskLevel === "CRITICAL") {
+  if (riskLevel === "UNKNOWN") {
+    recommendations.push(
+      "No threat-intel source returned data. Set VIRUSTOTAL_API_KEY, ABUSEIPDB_API_KEY, GREYNOISE_API_KEY, OTX_API_KEY or CENSYS_API_ID/CENSYS_API_SECRET on the server.",
+    )
+  } else if (riskLevel === "CRITICAL") {
     recommendations.push("IMMEDIATE ACTION: Block this target in firewall")
     recommendations.push("Investigate any recent connections to this target")
     recommendations.push("Scan systems that may have communicated with this target")
@@ -151,6 +161,7 @@ export async function aggregateThreatIntelligence(target: string): Promise<Aggre
     target,
     overall_reputation: overallReputation,
     risk_level: riskLevel,
+    no_data: noData,
     confidence: Math.round(overallConfidence * 100) / 100,
     confidence_basis: AGGREGATE_WEIGHT_BASIS,
     sources,

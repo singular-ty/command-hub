@@ -4,7 +4,6 @@ import Link from "next/link"
 import { Header } from "@/components/layout/header"
 import { TechPanel, TechPanelSection } from "@/components/ui/tech-panel"
 import { TechButton } from "@/components/ui/tech-button"
-import { StatusIndicator } from "@/components/ui/status-indicator"
 import { TypographyHeading2, TypographyMono } from "@/components/ui/typography"
 import { BarChart3 } from "lucide-react"
 
@@ -12,49 +11,41 @@ const modules = [
   {
     title: "CCTV Surveillance",
     route: "/intelligence/cctv",
-    status: "online",
     description: "Monitor security camera feeds and alerts",
   },
   {
     title: "OSINT Operations",
     route: "/intelligence/osint",
-    status: "online",
     description: "Open-source intelligence gathering and analysis",
   },
   {
     title: "Shodan Scanner",
     route: "/intelligence/shodan",
-    status: "online",
     description: "Internet-wide device and vulnerability scanning",
   },
   {
     title: "Kepler Geospatial",
     route: "/intelligence/hunter",
-    status: "online",
     description: "Advanced geospatial intelligence and mapping",
   },
   {
     title: "Signal Intelligence",
     route: "/intelligence/signal",
-    status: "standby",
     description: "Radio frequency monitoring and analysis",
   },
   {
     title: "Recruitment Analysis",
     route: "/intelligence/recruit",
-    status: "online",
     description: "Talent identification and assessment",
   },
   {
     title: "Secure Messaging",
     route: "/intelligence/secure",
-    status: "online",
     description: "Encrypted communications platform",
   },
   {
     title: "Vault Streams",
     route: "/intelligence/vault-streams",
-    status: "online",
     description: "Monitor and analyze vault activity logs",
   },
 ]
@@ -70,13 +61,12 @@ export default function IntelligenceDashboard() {
             <div className="flex items-center justify-between">
               <TypographyHeading2>Intelligence Operations</TypographyHeading2>
               <div className="flex items-center space-x-2">
-                <StatusIndicator status="online" pulse />
-                <TypographyMono>SYSTEM READY</TypographyMono>
+                <TypographyMono>Each module reports its own live status</TypographyMono>
               </div>
             </div>
             <p className="text-dark-600 mt-2">
-              Select an intelligence module to begin surveillance and data collection operations. All modules are
-              operating under standard security protocols.
+              Select an intelligence module. Status is not shown here because this list is static; each module
+              page shows what is connected and what still needs a key or device.
             </p>
             <div className="mt-4 pt-4 border-t border-dark-300/20">
               <Link href="/">
@@ -99,7 +89,6 @@ export default function IntelligenceDashboard() {
                 <TechPanelSection>
                   <div className="flex justify-between items-start mb-2">
                     <TypographyMono className="font-bold">{mod.title}</TypographyMono>
-                    <StatusIndicator status={mod.status as any} size="sm" />
                   </div>
                   <p className="text-sm text-dark-600 mb-4">{mod.description}</p>
                   <TechButton className="w-full" cornerAccent>

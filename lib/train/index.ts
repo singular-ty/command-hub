@@ -88,7 +88,8 @@ export function dryRunTrain(opts?: { title?: string; modality?: string }): {
         title: opts?.title || "SYMTRAIN dry-run (TS fallback)",
         summary: "Hub TS dry-run — engines trainer missing; wrote LessonPack locally.",
         tags: ["symtrain", "dry-run", "ts-fallback"],
-        metrics: { dryRun: true, loss: 0.5, steps: 4, mesh: "dry-run", score: 0.5 },
+        // Dry-run: no training happened, so there is no loss or score to report.
+        metrics: { dryRun: true, mesh: "dry-run", trained: false, note: "dry-run — no training performed" },
         source: "symtrain-dry-run",
       })
       const saved = saveLesson(pack)
@@ -126,12 +127,13 @@ export function dryRunTrain(opts?: { title?: string; modality?: string }): {
       title: opts?.title || "SYMTRAIN dry-run lesson",
       summary: `Engines dry-run trainer lesson ${out.lessonId || ""}`.trim(),
       tags: ["symtrain", "dry-run", "engines"],
+      // The engines --dry-run trainer does not train; its "loss" is derived from a seed hash,
+      // not measured. Do not mirror it as a metric. Real training: GlyphSnap → train_real.py.
       metrics: {
         dryRun: true,
-        loss: out.metrics?.loss,
-        steps: out.metrics?.steps,
         mesh: "dry-run",
-        score: out.metrics?.loss != null ? Math.max(0, 1 - Number(out.metrics.loss)) : 0.5,
+        trained: false,
+        note: "dry-run — no training performed; engines dry-run loss is not a measurement and is not recorded",
       },
       source: "symtrain-dry-run",
     })
@@ -142,7 +144,7 @@ export function dryRunTrain(opts?: { title?: string; modality?: string }): {
       ok: true,
       lessonId: saved.pack.id,
       paths: out.paths || { lesson: saved.dimmPath },
-      metrics: out.metrics || saved.pack.metrics,
+      metrics: saved.pack.metrics,
       packSaved: true,
       mesh: "dry-run",
       omniverse: ov,

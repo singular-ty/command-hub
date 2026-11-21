@@ -154,7 +154,8 @@ export default function HarmonicCalibration() {
   const [activeTab, setActiveTab] = useState<"equalizer" | "binaural" | "consciousness">("equalizer")
   const [isShuffled, setIsShuffled] = useState(false)
   const [isRepeating, setIsRepeating] = useState(false)
-  const [fieldCoherence, setFieldCoherence] = useState(0.73)
+  // Preset target amplitude of the selected mode; null until a mode is chosen (not a measurement).
+  const [fieldCoherence, setFieldCoherence] = useState<number | null>(null)
 
   // Audio context and nodes
   const audioContextRef = useRef<AudioContext | null>(null)
@@ -431,7 +432,9 @@ export default function HarmonicCalibration() {
               </div>
 
               <Badge variant="outline" className="border-dark-400/50 text-dark-600 font-mono text-xs">
-                {fieldCoherence > 0.8 ? "HIGH" : fieldCoherence > 0.6 ? "MED" : "LOW"} COHERENCE
+                {fieldCoherence == null
+                  ? "NO MODE SELECTED"
+                  : `PRESET TARGET ${fieldCoherence > 0.8 ? "HIGH" : fieldCoherence > 0.6 ? "MED" : "LOW"} (not measured)`}
               </Badge>
             </div>
           </div>
@@ -644,7 +647,7 @@ export default function HarmonicCalibration() {
                     </div>
                     <div className="text-xs text-dark-600 mb-2">{mode.description}</div>
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-dark-500">Coherence: {(mode.fieldCoherence * 100).toFixed(0)}%</span>
+                      <span className="text-dark-500">Preset target: {(mode.fieldCoherence * 100).toFixed(0)}%</span>
                       <span className="text-dark-500">Harmonics: {mode.harmonics.length}</span>
                     </div>
                   </div>
@@ -662,7 +665,7 @@ export default function HarmonicCalibration() {
                     <span className="font-mono text-xs text-dark-700">{selectedConsciousnessMode.targetHz}Hz</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs text-dark-500">FIELD COHERENCE</span>
+                    <span className="font-mono text-xs text-dark-500">PRESET COHERENCE TARGET</span>
                     <span className="font-mono text-xs text-dark-700">
                       {(selectedConsciousnessMode.fieldCoherence * 100).toFixed(1)}%
                     </span>
@@ -692,10 +695,12 @@ export default function HarmonicCalibration() {
                   <div className="h-16 bg-dark-200/20 border border-dark-400/30 rounded flex items-center justify-center">
                     <div className="flex items-center space-x-2">
                       <div
-                        className={`w-3 h-3 rounded-full animate-pulse ${fieldCoherence > 0.8 ? "bg-green-400" : fieldCoherence > 0.6 ? "bg-yellow-400" : "bg-red-400"}`}
+                        className={`w-3 h-3 rounded-full animate-pulse ${fieldCoherence == null ? "bg-gray-500" : fieldCoherence > 0.8 ? "bg-green-400" : fieldCoherence > 0.6 ? "bg-yellow-400" : "bg-red-400"}`}
                       />
                       <span className="font-mono text-xs text-dark-600">
-                        Field Coherence: {(fieldCoherence * 100).toFixed(1)}%
+                        {fieldCoherence == null
+                          ? "No mode selected"
+                          : `Preset target ${(fieldCoherence * 100).toFixed(1)}% (design value, not measured)`}
                       </span>
                     </div>
                   </div>

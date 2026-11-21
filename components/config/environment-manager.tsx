@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -24,12 +24,21 @@ interface AIIntegration {
   id: string
   name: string
   provider: string
-  status: "connected" | "disconnected" | "error" | "mock"
-  apiKey: string
+  /** configured = key/endpoint present per GET /api/llm/status; not_configured = needs `needs`; unverified = added here, never checked */
+  status: "configured" | "not_configured" | "unverified" | "error"
+  /** What this provider still needs (env var or service), from /api/llm/status. */
+  needs?: string | null
+  /** "server" rows come from /api/llm/status; "local" rows were added in this form and are not probed. */
+  origin: "server" | "local"
+  /** Only for local rows; server keys are never sent to the browser. */
+  apiKey?: string
   endpoint?: string
   model?: string
   capabilities: string[]
-  lastUsed?: Date
+}
+
+type LlmStatus = {
+  chat?: Array<{ id: string; label: string; configured: boolean; needs: string | null; model: string | null }>
 }
 
 export function EnvironmentManager() {
@@ -43,28 +52,37 @@ export function EnvironmentManager() {
     DISABLE_TELEMETRY: true,
   })
 
-  const [aiIntegrations, setAiIntegrations] = useState<AIIntegration[]>([
-    {
-      id: "groq",
-      name: "Groq",
-      provider: "Groq Inc.",
-      status: "mock",
-      apiKey: process.env.GROQ_API_KEY || "",
-      model: "llama-3.1-70b-versatile",
-      capabilities: ["text-generation", "reasoning", "code-analysis"],
-      lastUsed: new Date(),
-    },
-    {
-      id: "xai",
-      name: "xAI (Grok)",
-      provider: "xAI",
-      status: "mock",
-      apiKey: process.env.XAI_API_KEY || "",
-      model: "grok-beta",
-      capabilities: ["text-generation", "real-time-data", "reasoning"],
-      lastUsed: new Date(),
-    },
-  ])
+  // Real provider status from the server (GET /api/llm/status). No key values are returned.
+  const [aiIntegrations, setAiIntegrations] = useState<AIIntegration[]>([])
+  const [statusError, setStatusError] = useState<string | null>(null)
+  const [checkedAt, setCheckedAt] = useState<Date | null>(null)
+
+  const loadProviderStatus = useCallback(async () => {
+    try {
+      const res = await fetch("/api/llm/status", { cache: "no-store" })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const j = (await res.json()) as LlmStatus
+      const server: AIIntegration[] = (j.chat ?? []).map((p) => ({
+        id: p.id,
+        name: p.label,
+        provider: p.id,
+        status: p.configured ? "configured" : "not_configured",
+        needs: p.configured ? null : p.needs,
+        origin: "server",
+        model: p.model ?? undefined,
+        capabilities: ["text-generation"],
+      }))
+      setAiIntegrations((prev) => [...server, ...prev.filter((x) => x.origin === "local")])
+      setStatusError(null)
+      setCheckedAt(new Date())
+    } catch (e) {
+      setStatusError(`Provider status unavailable: ${e instanceof Error ? e.message : String(e)}`)
+    }
+  }, [])
+
+  useEffect(() => {
+    void loadProviderStatus()
+  }, [loadProviderStatus])
 
   const [newIntegration, setNewIntegration] = useState<Partial<AIIntegration>>({
     name: "",
@@ -90,12 +108,12 @@ export function EnvironmentManager() {
       id: newIntegration.name?.toLowerCase().replace(/\s+/g, "-") || "",
       name: newIntegration.name || "",
       provider: newIntegration.provider || "",
-      status: "disconnected",
+      status: "unverified",
+      origin: "local",
       apiKey: newIntegration.apiKey || "",
       endpoint: newIntegration.endpoint,
       model: newIntegration.model,
       capabilities: newIntegration.capabilities || [],
-      lastUsed: new Date(),
     }
 
     setAiIntegrations((prev) => [...prev, integration])
@@ -108,18 +126,12 @@ export function EnvironmentManager() {
     setAiIntegrations((prev) => prev.filter((ai) => ai.id !== id))
   }
 
-  // Toggle AI integration status
-  const toggleAIIntegration = (id: string) => {
-    setAiIntegrations((prev) =>
-      prev.map((ai) => (ai.id === id ? { ...ai, status: ai.status === "connected" ? "mock" : "connected" } : ai)),
-    )
-  }
-
   // Export configuration
   const exportConfig = () => {
     const exportData = {
       environment: config,
-      aiIntegrations: aiIntegrations,
+      // Never export key values; server rows carry none, local rows are stripped.
+      aiIntegrations: aiIntegrations.map(({ apiKey: _omit, ...rest }) => rest),
       timestamp: new Date().toISOString(),
     }
 
@@ -134,9 +146,9 @@ export function EnvironmentManager() {
 
   const getStatusColor = (status: AIIntegration["status"]) => {
     switch (status) {
-      case "connected":
+      case "configured":
         return "bg-green-900/20 text-green-400 border-green-500"
-      case "mock":
+      case "unverified":
         return "bg-blue-900/20 text-blue-400 border-blue-500"
       case "error":
         return "bg-red-900/20 text-red-400 border-red-500"
@@ -169,6 +181,10 @@ export function EnvironmentManager() {
             </TabsList>
 
             <TabsContent value="environment" className="space-y-4">
+              <p className="text-xs text-gray-400">
+                Local draft: these fields start from the hub&apos;s documented defaults and are not read from the
+                server&apos;s environment. Export the config and set the values in <span className="font-mono">.env.local</span> to apply them.
+              </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-4">
                   <div>
@@ -253,6 +269,18 @@ export function EnvironmentManager() {
             </TabsContent>
 
             <TabsContent value="ai-integrations" className="space-y-4">
+              <div className="flex items-center justify-between text-xs text-gray-400">
+                <span>
+                  {statusError
+                    ? statusError
+                    : checkedAt
+                      ? `Provider status from GET /api/llm/status, checked ${checkedAt.toLocaleTimeString()}. Key values are never sent to the browser.`
+                      : "Checking provider status…"}
+                </span>
+                <Button onClick={() => void loadProviderStatus()} variant="outline" size="sm">
+                  Re-check
+                </Button>
+              </div>
               <div className="flex justify-between items-center">
                 <h3 className="text-lg font-semibold">AI Service Integrations</h3>
                 <Button
@@ -330,14 +358,12 @@ export function EnvironmentManager() {
                         </div>
                         <div className="flex items-center gap-2">
                           <Badge className={getStatusColor(ai.status)}>
-                            {ai.status === "connected" && <CheckCircle className="h-3 w-3 mr-1" />}
+                            {ai.status === "configured" && <CheckCircle className="h-3 w-3 mr-1" />}
                             {ai.status === "error" && <AlertTriangle className="h-3 w-3 mr-1" />}
-                            {ai.status.toUpperCase()}
+                            {ai.status.replace("_", " ").toUpperCase()}
                           </Badge>
-                          <Switch
-                            checked={ai.status === "connected"}
-                            onCheckedChange={() => toggleAIIntegration(ai.id)}
-                          />
+                          {ai.needs && <span className="text-xs text-gray-400">needs {ai.needs}</span>}
+                          {ai.origin === "local" && (
                           <Button
                             onClick={() => removeAIIntegration(ai.id)}
                             variant="outline"
@@ -346,6 +372,7 @@ export function EnvironmentManager() {
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
+                          )}
                         </div>
                       </div>
                       <div className="mt-2 flex flex-wrap gap-1">
@@ -364,10 +391,11 @@ export function EnvironmentManager() {
             <TabsContent value="learning-system" className="space-y-4">
               <div className="text-center text-gray-400 py-8">
                 <Database className="h-12 w-12 mx-auto mb-4 text-gray-500" />
-                <h3 className="text-lg font-semibold mb-2">Learning System Ready</h3>
+                <h3 className="text-lg font-semibold mb-2">Learning System</h3>
                 <p className="text-sm">
-                  All UI/UX components are in place. Connect your local AI with custom LM from the backend to populate
-                  the learning system with data.
+                  Real learning data (brain-hemisphere asks, learned entries, write-backs) is in the Learning System
+                  Dashboard below, loaded from <span className="font-mono">/api/brain/runtime</span>. Nothing is shown here
+                  until that runtime answers.
                 </p>
               </div>
             </TabsContent>

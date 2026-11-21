@@ -172,8 +172,15 @@ export default function SymtrainPage() {
                   <Activity className="mr-1 h-3 w-3" /> dryRunTrain
                 </Button>
                 <Button size="sm" variant="outline" disabled={busy} className="h-7 font-mono text-[10px]"
-                  onClick={() => void post("assimilateJob", { provider: "local-dry-run", summary: "Dry-run job output assimilated into Teacher lesson.", jobId: "local-demo" })}>
-                  Assimilate job (demo)
+                  onClick={() => {
+                    // Operator supplies a real job's id and output summary; nothing canned is assimilated.
+                    const jobId = window.prompt("Job id to assimilate (from a real job run)")?.trim()
+                    if (!jobId) return
+                    const summary = window.prompt("Paste that job's output summary")?.trim()
+                    if (!summary) return
+                    void post("assimilateJob", { provider: "operator", jobId, summary })
+                  }}>
+                  Assimilate job output…
                 </Button>
                 <Button size="sm" variant="outline" disabled={busy} className="h-7 font-mono text-[10px]"
                   onClick={() => void post("strain", { mode: "symbolic_miss_drill" })}>Strain: miss drill</Button>

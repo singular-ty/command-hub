@@ -13,13 +13,15 @@ export async function liveRecon(target: string, opts: { active?: boolean } = {})
   const osint = await liveOsint(target)
   if (!osint || (osint as { ok?: boolean }).ok === false) return osint
   const recs = ((osint as { dns?: { records?: Array<{ type: string; value: string; name: string }> } }).dns?.records) || []
-  const dnsRecords = recs.map((r) => ({ type: r.type, name: r.name, value: r.value, ttl: 0 }))
+  // The resolver does not return TTLs, so ttl is null (unknown) rather than an invented 0.
+  const dnsRecords = recs.map((r) => ({ type: r.type, name: r.name, value: r.value, ttl: null as number | null }))
   const certsBlock = (osint as { certificates?: { ok?: boolean; certs?: Array<{ issuer: string; notBefore: string; notAfter: string; nameValue: string; commonName: string }>; subdomains?: string[] } }).certificates
   const subdomains = (certsBlock?.subdomains || []).map((s) => ({
     name: s,
+    // From certificate-transparency logs only: not resolved, not probed, so no IP and no liveness claim.
     ip: "",
-    status: "active" as const,
-    lastSeen: new Date().toISOString(),
+    status: "seen-in-ct-logs" as const,
+    lastSeen: null as string | null,
   }))
   const certificates = (certsBlock?.certs || []).map((c) => ({
     issuer: c.issuer,
