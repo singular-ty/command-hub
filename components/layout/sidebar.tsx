@@ -771,12 +771,14 @@ export function Sidebar() {
                 <div className="flex items-center text-xs font-mono text-dark-500">
                   <div className="w-2 h-2 rounded-full bg-dark-600 mr-2 shadow-glow-sm animate-pulse-slow" />
                   <div className="tracking-wider">GHOSTNODE-7</div>
-                  <div className="ml-auto text-xs font-mono tracking-wider text-dark-600">ACTIVE</div>
+                  <div className="ml-auto text-xs font-mono tracking-wider text-dark-600">UI</div>
                 </div>
                 <div className="mt-3 pt-2 border-t border-dark-400/30">
                   <div className="flex justify-between text-xs font-mono text-dark-500">
                     <span className="tracking-wider">CONNECTION</span>
-                    <span className="text-dark-600 tracking-wider">SECURE</span>
+                    <span className="text-dark-600 tracking-wider" suppressHydrationWarning>
+                      {typeof window !== "undefined" && window.location.protocol === "https:" ? "HTTPS" : "HTTP"}
+                    </span>
                   </div>
                   <div className="flex justify-between text-xs font-mono text-dark-500 mt-1">
                     <span className="tracking-wider">CLEARANCE</span>
@@ -784,7 +786,7 @@ export function Sidebar() {
                   </div>
                   <div className="flex justify-between text-xs font-mono text-dark-500 mt-1">
                     <span className="tracking-wider">FIELD COHERENCE</span>
-                    <span className="text-dark-600 tracking-wider">87%</span>
+                    <span className="text-dark-600 tracking-wider">NOT MEASURED</span>
                   </div>
                 </div>
               </div>
