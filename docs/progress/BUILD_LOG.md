@@ -511,3 +511,49 @@ Requested by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, 
 ### Not built / limits
 - Postgres path is TESTED for the "not configured" / auth / guard paths; a live Postgres query needs an operator-provided URL (shown as needs-config until set).
 - Legacy `/json-manager` still has its own canned editor demo and was left untouched; DB Search is the real searcher.
+
+
+## Singular/ty Intel Graph + Maltego TRX — 2026-11-21 13:00 America/New_York (`feature/intel-graph`)
+
+Requested by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC. The goal is a proprietary native graph as the PRIMARY intel surface (Kanban + 3D data web), fed by the DB Search Suite, OSINT and Tumbleweed, with every source cross-linked, plus real Maltego TRX interop.
+
+### Built
+- **`lib/intel-graph/`**
+  - model: canonical-key nodes; one node per entity across sources.
+  - merge + cross-link: email→domain, url→host, literal mentions.
+  - store: `local-data/intel-graph/graph.json`. It starts empty and is never seeded.
+  - deterministic 3D layout.
+  - importers: Tumbleweed CSVs, DB-search JSON/SQL, OSINT seed, iKy task result.
+  - 10 transforms: email/url parse; DNS A/AAAA/MX/NS/SPF/PTR; crt.sh CT; Tumbleweed relations; DB-search matches.
+  - Maltego TRX XML parse/build. The parser is dependency-free and rejects DOCTYPE/ENTITY.
+- **API** (hub token, fail closed):
+  - `/api/intel-graph` (graph plus import/lane/link/transform/clear actions)
+  - `/api/intel-graph/transforms`
+  - `/api/intel-graph/trx/[transform]` (Maltego TRX: Bearer or `hub.token` transform setting)
+  - Every transform run is written to the hash-chained offsec audit log.
+- **UI** `/intelligence/graph`:
+  - 3D data web (deck.gl OrbitView), Kanban (drag + lane select, saved server-side), table, import panel, Maltego panel, inspector with per-type transforms.
+  - Ghostlight SuiteShell.
+- **Maltego local-transform bridge:** `scripts/maltego-local-transform.mjs`.
+- **Wiring:** sidebar (Intelligence + Offsec), link from the legacy `/offsec/graph`, hands-free phrases, `.env.example` (`INTEL_GRAPH_DATA_DIR`, `INTEL_GRAPH_TUMBLEWEED_DIR`).
+- **Marketplace:** `modules/intel-graph/module.json` plus registry entry `intel-graph`, re-signed and verified.
+
+### Live verification (build box, test hub on 127.0.0.1:3161, isolated store)
+Live runs gave:
+- example.com → 4 A/AAAA (Cloudflare)
+- google.com → MX smtp.google.com and SPF include `_spf.google.com`
+- cloudflare.com → 5 NS
+- 8.8.8.8 → PTR dns.google
+- crt.sh for singularitydefense.com → 3 subdomains
+
+Also verified:
+- TRX 401 unauthenticated; 200 with the `hub.token` field
+- local-transform CLI returns valid Maltego XML
+- Playwright e2e passes
+
+**DoH by default:** this box's system DNS is a fake-IP proxy (198.18.0.1 for everything, no TXT/PTR), so transforms default to DNS-over-HTTPS and refuse 198.18.0.0/15 answers.
+
+### Limits
+- **Maltego Desktop:** a separately licensed Maltego Technologies product. It was not installed or exercised here. The TRX endpoint and the local-transform bridge are tested over HTTP, but not from inside Maltego.
+- **Layout scale:** the 3D layout is O(n²) per iteration with iterations scaled down past 600/1500 nodes, which is fine up to a few thousand nodes. Barnes-Hut is a follow-up.
+- **Keyed connectors:** Shodan, Exploit-DB and leak databases arrive in Module 3 on the same transform registry.

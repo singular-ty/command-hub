@@ -247,3 +247,17 @@ Unit tests run with `vitest` on this box. "Guard" = `tests/no-fake-values.test.t
 | 2026-11-21 12:30 | `/api/db-search/*` | auth fail-closed; upload+query+delete; sql no_db_configured + real sqlite; mutating blocked | `tests/db-search-route.test.ts` | TESTED | — |
 | 2026-11-21 12:30 | `/intelligence/db-search` e2e | token gate, JSON upload+JSONPath, honest SQL state | `tests/e2e/db-search.spec.ts` | TESTED (when e2e hub up) | Operator Postgres URL |
 | 2026-11-21 12:30 | Marketplace registry | `db-search` entry, re-signed | `node scripts/verify-registry.mjs` VERIFIED | TESTED | — |
+
+
+## Singular/ty Intel Graph + Maltego TRX — 2026-11-21 13:00 America/New_York (`feature/intel-graph`)
+
+| Date (America/New_York) | Surface | Case | Result | Real vs designed | Further validation needs |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-21 13:00 | merge/cross-link/layout | cross-source merge, edge hygiene, email→domain, word-boundary mentions, lanes, deterministic layout | `tests/intel-graph-merge.test.ts` | TESTED | — |
+| 2026-11-21 13:00 | importers | real Tumbleweed corpus (>600 nodes, >300 edges), mention filter, missing corpus, DB-search JSON (primitive + object), SQL on real sqlite with link column, no_db_configured, OSINT seed | `tests/intel-graph-importers.test.ts` | TESTED | Live Postgres; iKy import against a running iKy |
+| 2026-11-21 13:00 | transforms | local parse; DNS A/MX/NS/SPF/PTR (injected resolver); crt.sh parser + HTTP error; Tumbleweed relations on a real entity | `tests/intel-graph-transforms.test.ts` | TESTED | Live DNS/crt.sh checked once on this box (see PR) |
+| 2026-11-21 13:00 | DoH resolver | A/MX/NS/TXT/PTR parse, CNAME filter, NXDOMAIN/ENODATA codes, ip6.arpa, fake-IP refusal | `tests/intel-graph-doh.test.ts` | TESTED | — |
+| 2026-11-21 13:00 | Maltego TRX XML | parse fields/settings/limits, XXE reject, typed + escaped response, exception | `tests/intel-graph-maltego.test.ts` | TESTED | Run inside a licensed Maltego Desktop |
+| 2026-11-21 13:00 | `/api/intel-graph*` routes | fail-closed auth, lifecycle (import → crosslink → lane → transform → clear), TRX 401 / hub.token / header / 404 | `tests/intel-graph-route.test.ts` | TESTED | — |
+| 2026-11-21 13:00 | `/intelligence/graph` e2e | import, 3D canvas, kanban move, transform, TRX round trip | `tests/e2e/intel-graph.spec.ts` | TESTED (live test hub) | Operator visual pass |
+| 2026-11-21 13:00 | Marketplace registry | `intel-graph` entry re-signed | `verify-registry.mjs` VERIFIED | TESTED | — |

@@ -187,6 +187,12 @@ const navigationItems: NavItem[] = [
     icon: Brain,
     children: [
       {
+        title: "Intel Graph (primary)",
+        href: "/intelligence/graph",
+        icon: Network,
+        status: "new",
+      },
+      {
         title: "OSINT Dashboard",
         href: "/intelligence/osint",
         icon: Search,
@@ -331,6 +337,7 @@ const navigationItems: NavItem[] = [
       { title: "OSINT Suite", href: "/offsec/osint", icon: Search, status: "new" },
       { title: "iKy OSINT", href: "/offsec/iky", icon: Search, status: "new" },
       { title: "DB Search Suite", href: "/intelligence/db-search", icon: Database, status: "new" },
+      { title: "Intel Graph (3D + Kanban)", href: "/intelligence/graph", icon: Network, status: "new" },
       { title: "Entity Graph", href: "/offsec/graph", icon: Network },
       { title: "Data Toolkit / Hash-ID", href: "/offsec/toolkit", icon: Cpu },
       { title: "Privacy Stack", href: "/offsec/privacy", icon: ShieldCheck },

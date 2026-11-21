@@ -127,6 +127,24 @@
       "homepage": "https://github.com/singularity-defense/command-hub",
       "license": "Apache-2.0",
       "category": "intel"
+    },
+    {
+      "id": "intel-graph",
+      "name": "Singular/ty Intel Graph",
+      "version": "1.0.0",
+      "description": "Proprietary native intel graph (primary intel surface): 3D data-web (deck.gl) + Kanban board + table over entities merged from the Tumbleweed corpus, DB Search Suite (JSON/SQL), OSINT seeds and iKy results, with live transforms (DNS, SPF, PTR, certificate transparency, corpus). Includes a Maltego TRX endpoint and local-transform bridge for operators who own Maltego Desktop (separately licensed); the native graph needs no Maltego. Starts empty — never seeded.",
+      "route": "/intelligence/graph",
+      "nav": { "label": "Intel Graph", "group": "intel", "order": 12, "badge": "new" },
+      "permissions": ["ui", "read", "ops"],
+      "entry": null,
+      "enabled": true,
+      "kind": "route",
+      "lattice_sync": false,
+      "sdkVersion": "1.0.0",
+      "publisher": "Singular/ty Defense Solutions, LLC",
+      "homepage": "https://github.com/singularity-defense/command-hub",
+      "license": "Apache-2.0",
+      "category": "intel"
     }
   ]
 }

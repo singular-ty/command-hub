@@ -85,6 +85,12 @@ export const HANDSFREE_COMMANDS: HandsFreeCommand[] = [
     label: "DB Search Suite",
   },
   {
+    id: "intel-graph",
+    phrases: ["open intel graph", "go to intel graph", "open graph", "open kanban", "open data web"],
+    href: "/intelligence/graph",
+    label: "Intel Graph",
+  },
+  {
     id: "handsfree",
     phrases: ["open handsfree", "open hands free", "go to handsfree"],
     href: "/handsfree",
