@@ -214,3 +214,13 @@ Unit tests run with `vitest` on this box. "Guard" = `tests/no-fake-values.test.t
 | 2026-11-21 11:14 | Corpus rebuild | `build-corpus.ts` pin 2026-11-21 11:00 EST | 708 entities, 127 sources, 14 773 citations, 133 stated / 19 626 co-mention, 95 geocoded | TESTED (deterministic rebuild) | Route/e2e load of the new counts on a running hub |
 | 2026-11-21 11:10–11:14 | Patent registry (new dump cites) | Google Patents lookup of 50 newly cited numbers (9 entered the graph) | Graph additions: 7 found, 2 not-found (US76543210, US98765432). All 50: 39 found, 11 not-found. Graph overall 89/99 found | TESTED (live registry) | Per-citation title-vs-claim review |
 | 2026-11-21 11:18 | Full unit suite (branch) | `vitest run` | 723 passed, 1 failed, 4 skipped (117 files). The failure is `shdl-integration` live Ollama under full-suite load (`model_error`); re-run alone: 10/10 passed | No new failures from this ingest | — |
+## Launch config — 2026-11-21 11:45 America/New_York (`feature/launch-config`)
+
+| Date (America/New_York) | Surface | Case | Result | Real vs designed | Further validation needs |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-21 11:45 | `scripts/hub-start.sh` | secrets generated 0600/0700; never printed; stable; refuses 644 / short / placeholder / short commander secret / conflicting env / unwritable path / no build / bad flag; open-lab loopback rule; llama3.2 pick, chat-model fallback, unreachable → unset, explicit wins; `.env.local` without eval | `tests/hub-start-script.test.ts` 15/15 | TESTED (real script, real child /api/tags server) | — |
+| 2026-11-21 11:45 | `.env.example` | every `process.env.X` / `env.X` read in app/lib/server/components/hooks/modules is documented; launcher vars present; no secret-looking values | `tests/env-example-coverage.test.ts` 3/3 | TESTED | — |
+| 2026-11-21 11:45 | Live launch | `hub-start.sh --secure --port 3161` → 200 `/`, 401/200 on `/api/live/messages` without/with token | manual, this box | TESTED live | Install the systemd unit on the operator host |
+| 2026-11-21 11:45 | Full suite | `vitest run` | 739 passed, 2 failed, 4 skipped: `panel-seats` and `shdl-integration` live-Ollama 120 s timeouts under load (known) | — | Run those two alone (see next row) |
+| 2026-11-21 11:45 | Typecheck / build | `tsc --noEmit`, `next build` | 0 errors / pass | — | — |
+| 2026-11-21 11:58 | Live-model tests alone | `panel-seats` + `shdl-integration` run by themselves | 17/17 passed | TESTED (real local Ollama) | — |

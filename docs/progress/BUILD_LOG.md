@@ -441,3 +441,27 @@ See `docs/progress/TEST_MATRIX.md` and `docs/TUMBLEWEED_DOSSIER.md`.
 
 - No document-level dates in the dumps (only `[Insert Date]` placeholders). Event dates inside the prose were not used as record dates.
 - Matching each patent title to the claim in the source still needs per-citation operator review.
+## Launch config — 2026-11-21 11:45 America/New_York (`feature/launch-config`)
+
+Requested by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC. Goal: the hub can't come up half-configured again, as it did on 2026-11-21: no token, AI Ops asking for an uninstalled llama3.2, and no GlyphSnap engine paths.
+
+### Built
+- **`scripts/hub-start.sh`** (`npm run start:secure` / `start:lab` / `hub:check`):
+  - generates `HUB_API_TOKEN` + `COMMANDER_TOKEN_SECRET` into `local-data/secrets/` (0700 dir / 0600 files, Node CSPRNG);
+  - refuses (exit 3) on wrong owner or mode, < 32 chars, placeholder, or an env/.env.local value that contradicts the file;
+  - secure is the default; open lab is loopback-only (exit 4 otherwise);
+  - model: llama3.2 if pulled, else the first pulled chat model (embedding/vision skipped), else unset;
+  - SYMTRAIN paths are set only when the checkout/venv exist;
+  - requires `.next/BUILD_ID` (exit 5) unless `--build`;
+  - `.env.local` is parsed without eval; secrets are never printed.
+- **`.env.example`** now lists every env var hub code reads, enforced by `tests/env-example-coverage.test.ts`.
+- **`deploy/systemd/command-hub.service`** (user unit; refusal exit codes don't restart-loop), **`docs/LAUNCH.md`**, and README start lines.
+
+### Verified live (this box, port 3161, throwaway data dir; :3140 untouched)
+- The launcher generated both secrets and picked `qwen2.5:0.5b` (llama3.2 is not pulled here).
+- It found `/workspace/symtrain-real` and `/workspace/symtrain-venv`.
+- `next start` came up. `/` returned 200, `/api/live/messages` returned 401 without the token and 200 with it.
+
+### Not built / limits
+- Open lab still enforces the hub token, because `api-auth.ts` always requires a configured token. Open lab only relaxes `SECURE_MODE`-gated behaviour. This is documented and intended.
+- The systemd unit is a template. It is not installed on this box.
