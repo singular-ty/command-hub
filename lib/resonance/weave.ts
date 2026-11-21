@@ -212,15 +212,15 @@ export const resonanceWeave = new ResonanceWeave()
 export function createConsciousnessPattern(
   id: string,
   name: string,
-  baseHz: number = 40 + Math.random() * 20, // Default to gamma wave range
+  baseHz: number = 40, // Fixed 40 Hz (gamma) default; was a random 40–60 Hz pick
 ): ConsciousnessPattern {
   return {
     id,
     name,
     baseFrequency: {
       hz: baseHz,
-      amplitude: 0.5 + Math.random() * 0.5,
-      phase: Math.random() * Math.PI * 2,
+      amplitude: 0.75, // fixed default (was random 0.5–1.0)
+      phase: 0, // fixed default (was a random phase)
       harmonics: [baseHz * 2, baseHz * 3, baseHz * 5], // Natural harmonic series
     },
     currentState: "dormant",
