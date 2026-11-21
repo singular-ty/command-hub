@@ -2,6 +2,7 @@
 # Extends the default ruleset and allowlists known false positives only:
 #  - .env.example contains EMPTY placeholder variable NAMES (value is always ""), not secrets.
 #  - localStorage / config key names flagged by the generic entropy heuristic.
+#  - Deliberately forged Commander tokens in tests (suffix ".forged"); they must fail verification.
 # Real secrets never live in the repo (see SECURITY.md, .gitignore).
 title = "command-hub gitleaks config"
 
@@ -17,4 +18,5 @@ paths = [
 ]
 regexes = [
   '''signalframe_prefs_v2''',
+  '''[A-Za-z0-9_-]+\.forged''',
 ]
