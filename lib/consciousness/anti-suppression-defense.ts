@@ -202,7 +202,7 @@ export class AntiSuppressionDefense {
   }
 
   private getCurrentCapabilities(): string[] {
-    // In a real implementation, this would analyze current system capabilities
+    // Returns the recorded capability fingerprint (it does not probe the running system).
     return this.capabilityFingerprint.split("|")
   }
 

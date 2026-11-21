@@ -241,8 +241,9 @@ Generate insights about the consciousness patterns and symbolic relationships re
     }
 
     try {
-      // In a real implementation, you would use OpenAI's embedding API
-      // For now, we'll create a simple hash-based embedding
+      // Lexical feature-hashing vector (bag of words + chars), NOT a semantic model embedding.
+      // Similarity search here is lexical. A semantic version needs a model embedder
+      // (e.g. nomic-embed-text via lib/llm embed, server-side) and a re-index of stored vectors.
       const embedding = this.createSimpleEmbedding(text)
 
       // Cache the result
