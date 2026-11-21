@@ -606,3 +606,51 @@ Module 3 of the intel suite, requested by Christian Wilford (s3v3n), Founder, Si
 - **Paid connectors:** the request and response shapes follow each provider's docs and are covered by tests, but they were not exercised live because no paid keys are configured. Their needs-key states are tested.
 - **DeHashed / Leak-Lookup:** neither offers a free key probe. Searches spend credits or quota, so the UI does not offer "Test key" for them.
 - **Dev self-registration gate:** `POST /api/modules` keyword-screens manifest text (`exploit|pwn`). The manifest names Exploit-DB accurately and was not reworded, so install it through the signed registry, which validates the id and permissions.
+
+
+## Person & Place Recon: lawful FBStalker/GeoStalker successor — 2026-11-21 13:55 America/New_York (`feature/person-recon`)
+
+Module 4 of the intel suite, requested by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC. Scope: modern FBStalker/GeoStalker-class recon within today's legal and ToS limits, using public data and official APIs only.
+
+### Built
+- **Gate** (`lib/person-recon/gate.ts`), applied to every lookup before any third-party call, with both allows and denials in the hash-chained audit:
+  - stage 1 `PERSON_RECON_ENABLED` (off by default)
+  - lawful-use acknowledgement plus a named lawful basis (authorized-engagement / subject-consent / self-audit / legal-process)
+  - an active, in-window scope that lists the **typed subject exactly**: `username:`, `email:`, `geo:<lat>/<lon>/<radius_m>` (haversine geofence) or `media:*`. The generic ladder's prefix match is too loose for people.
+  - attestation
+  - `preGate` is audited too, and is used before geocoding an address.
+- **Username correlation** (`username.ts`): public profile APIs for GitHub, GitLab, Codeberg, Keybase (signed proofs), Hacker News, DEV, Bluesky, Mastodon webfinger, Docker Hub, Chess.com and Lichess. Reddit is excluded because it needs OAuth. Evidence labels:
+  - **proven:** Keybase proof
+  - **self-declared:** the profile links it
+  - **same-handle:** explicitly *not* proof of the same person
+- **socialscan:** `engines.ts` runs it as a separate binary, with an honest not_installed state. iKy (already integrated at `/offsec/iky` with its own ladder) shows its live running / not-running state.
+- **Media metadata** (`exif.ts`):
+  - a native JPEG APP1/XMP, TIFF (both byte orders) and PNG eXIf/tEXt/iTXt parser: GPS position, altitude, direction, time; capture time + offset; device; serials; people; software
+  - exiftool is optional for other formats
+  - media is processed in memory; only extracted fields + SHA-256 are kept
+- **Place recon** (`geo.ts`):
+  - Free: OSM Nominatim (1 req/s policy, identifying UA) and Wikimedia Commons geosearch.
+  - Keyed: Flickr (`FLICKR_API_KEY`) and WiGLE (`WIGLE_API_NAME` + `WIGLE_API_TOKEN`), needs_key until configured.
+  - Radius is clamped to 10–10,000 m.
+- **Intel graph:** `toGraph` merges and cross-links results (source `osint`). Person recon is deliberately **not** a transform, so TRX, Maltego and fan-out cannot reach it ungated.
+- **API and UI:**
+  - `GET/POST /api/recon/person`
+  - `/offsec/person-recon`, with the gate panel and Username / Media / Place / "Why not FBStalker?" tabs
+- **Docs:** `docs/person-recon/README.md` and `GRAPH_SEARCH_HISTORY.md`, covering what Graph Search did, its removal (API v2.0 in 2014, the June 2019 pause, Instagram's API retired in 2018), the legal frame (Van Buren, Meta v. Bright Data, hiQ, GDPR/CCPA), and the lawful replacement for each feature.
+- **Wiring:** `.env.example`, sidebar, hands-free phrases, and marketplace `person-recon` (perms ui/read/privacy; registry re-signed + verified).
+
+### Live verification (test hub 127.0.0.1:3161, self-audit scope, no Flickr/WiGLE keys)
+- **octocat:**
+  - Found on GitHub, Keybase, HN, DEV, Bluesky, Mastodon, Chess.com and Lichess. Not found on GitLab, Codeberg or Docker Hub.
+  - Keybase `octocat` is a *different* person, whose proofs point to other accounts. The labels attribute those proofs to `keybase:octocat`, and the cross-platform match is only "same-handle", which is why that label exists.
+  - socialscan returned per-platform rows (several unknown due to rate limits, shown as unknown).
+  - Graph: +40 nodes.
+- **51.5007,-0.1246 r=300 m:** Nominatim gave "Big Ben, Bridge Street, Westminster…" and Wikimedia Commons 50 geotagged photos. Flickr and WiGLE showed needs_key. Graph: +66 nodes.
+- **Real photo (DSCN0010.jpg):** GPS 43.467448, 11.885127; NIKON COOLPIX P6000; 2008-10-23T14:27:07Z; reverse-geocoded to "Via Madonna Laura, Arezzo".
+- **Out-of-scope subject:** 403, audited, with no outbound request.
+- Playwright `person-recon.spec.ts` passes.
+
+### Limits
+- **Flickr / WiGLE:** request shapes are tested, but they were not exercised live without operator keys.
+- **exiftool:** not installed on this box, so the native parser covers JPEG/TIFF/PNG and other formats report not_installed.
+- **Not offered by design:** friends/likes/check-ins reconstruction, activity-time profiling, logged-in scraping and per-person location tracking (see GRAPH_SEARCH_HISTORY.md).

@@ -91,6 +91,12 @@ export const HANDSFREE_COMMANDS: HandsFreeCommand[] = [
     label: "Connector Mesh",
   },
   {
+    id: "person-recon",
+    phrases: ["open person recon", "open place recon", "open geo recon", "open username recon"],
+    href: "/offsec/person-recon",
+    label: "Person & Place Recon",
+  },
+  {
     id: "intel-graph",
     phrases: ["open intel graph", "go to intel graph", "open graph", "open kanban", "open data web"],
     href: "/intelligence/graph",
