@@ -47,7 +47,9 @@ describe("replay-before-heal (F3)", () => {
     expect(authorizeHeal({ action: "heal", proposal: { type: "x" }, commanderToken: tb, replayId: bad.replayId })).toMatchObject({ approved: false, error: "no_passed_replay" })
   })
   it("WorkflowPanel replays before it authorises (source order)", () => {
-    const src = fs.readFileSync(path.join(process.cwd(), "components/selfHealing/WorkflowPanel.tsx"), "utf8")
+    // WorkflowPanel is unreachable and has fake detection/replay, so it sits in legacy/quarantine/.
+    // The replay-before-authorise order is still enforced so a revived copy keeps it.
+    const src = fs.readFileSync(path.join(process.cwd(), "legacy/quarantine/components/selfHealing/WorkflowPanel.tsx"), "utf8")
     const replayAt = src.indexOf('stage: "replay"')
     const healAt = src.indexOf('stage: "heal"')
     expect(replayAt).toBeGreaterThan(0)
