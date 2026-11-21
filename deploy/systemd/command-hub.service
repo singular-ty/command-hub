@@ -1,0 +1,27 @@
+# systemd *user* unit for the private Command Hub (secure mode, loopback).
+#   mkdir -p ~/.config/systemd/user
+#   cp deploy/systemd/command-hub.service ~/.config/systemd/user/
+#   edit WorkingDirectory below to your checkout, then:
+#   npm run build && systemctl --user daemon-reload && systemctl --user enable --now command-hub
+# The launcher refuses to start half-configured (see docs/LAUNCH.md); systemd will show the
+# REFUSED line in `journalctl --user -u command-hub`.
+# Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+[Unit]
+Description=Singular/ty Command Hub (secure mode)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/command-hub
+Environment=PORT=3000
+ExecStart=/usr/bin/env bash scripts/hub-start.sh --secure
+Restart=on-failure
+RestartSec=5
+# Refusals are configuration errors; don't hot-loop on them.
+RestartPreventExitStatus=2 3 4 5
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0077
+
+[Install]
+WantedBy=default.target
