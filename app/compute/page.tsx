@@ -433,7 +433,7 @@ export default function ComputePage() {
                     void post({
                       action: "submit_job",
                       kind: "cpu-bound",
-                      label: "SHA-256 worker demo",
+                      label: "SHA-256 worker job (25k rounds)",
                       payload: { input: "singular-ty", rounds: 25000 },
                     })
                   }
