@@ -1,14 +1,17 @@
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
 
-import { NextResponse } from "next/server"
-import { addSigils, clearSigils, searchSigils, sigilStatus } from "@/lib/sigil2vec/store"
-
 /**
  * Sigil2vec embedding index.
- * GET  ?q=text&k=5  → nearest entries (or status when no q)
- * POST { action:"add", items:[{text,tags?}] } | { action:"clear" }
+ * GET  ?q=text&k=5  → nearest entries (or status when no q) — open read (no secrets)
+ * POST { action:"add", items:[{text,tags?}] } | { action:"clear" } — hub token required
+ * Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
  */
+
+import { NextResponse } from "next/server"
+import { requireHubAuth } from "@/lib/security/api-auth"
+import { addSigils, clearSigils, searchSigils, sigilStatus } from "@/lib/sigil2vec/store"
+
 export async function GET(req: Request) {
   const u = new URL(req.url)
   const q = u.searchParams.get("q")
@@ -18,6 +21,8 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const deny = requireHubAuth(req, { surface: "sigil2vec", requireInSecureMode: true })
+  if (deny) return deny
   const body = await req.json().catch(() => ({}) as any)
   if (body.action === "clear") {
     clearSigils()
