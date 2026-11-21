@@ -8,6 +8,7 @@ import { connectorEnv } from "./common"
 import { exploitDbStatus } from "./exploitdb"
 import { probeLeakConnector } from "./leaks"
 import { probeShodan } from "./shodan"
+import { probeSecurityTrails } from "./outlier"
 
 export type ConnectorState = "ready" | "needs-key" | "not-installed" | "web-fallback"
 
@@ -33,7 +34,7 @@ export function listConnectors(): ConnectorInfo[] {
     },
     {
       id: "shodan", name: "Shodan API", cost: "keyed", state: has("SHODAN_API_KEY") ? "ready" : "needs-key", envKeys: ["SHODAN_API_KEY"],
-      detail: has("SHODAN_API_KEY") ? "Key configured." : "Set SHODAN_API_KEY (account.shodan.io).", transforms: ["sd.IPToShodanHost", "sd.DomainToShodanDNS"], signup: "https://account.shodan.io/", probe: true,
+      detail: has("SHODAN_API_KEY") ? "Key configured." : "Set SHODAN_API_KEY (account.shodan.io).", transforms: ["sd.IPToShodanHost", "sd.DomainToShodanDNS", "sd.FaviconToShodanHosts"], signup: "https://account.shodan.io/", probe: true,
     },
     {
       id: "exploitdb", name: "Exploit-DB / searchsploit", cost: "free",
@@ -69,11 +70,45 @@ export function listConnectors(): ConnectorInfo[] {
       id: "intelx", name: "Intelligence X", cost: "keyed", state: has("INTELX_API_KEY") ? "ready" : "needs-key", envKeys: ["INTELX_API_KEY", "INTELX_API_URL"],
       detail: has("INTELX_API_KEY") ? `Key configured · ${connectorEnv("INTELX_API_URL") || "https://free.intelx.io"}` : "Set INTELX_API_KEY (+ INTELX_API_URL=https://2.intelx.io for paid).", transforms: ["sd.IntelXSearch"], signup: "https://intelx.io/account?tab=developer", probe: true,
     },
+    {
+      id: "ct-certs", name: "Certificate transparency (crt.sh → Cert Spotter)", cost: "free", state: "ready", envKeys: ["CERTSPOTTER_API_KEY"],
+      detail: has("CERTSPOTTER_API_KEY") ? "crt.sh with Cert Spotter fallback · Cert Spotter key configured (higher quota)." : "Keyless: crt.sh, falling back to Cert Spotter (free tier, rate-limited) when crt.sh is down.",
+      transforms: ["sd.DomainToCertificates", "sd.DomainToCertificatesCertSpotter"], signup: "https://sslmate.com/certspotter/api/", probe: false,
+    },
+    {
+      id: "mnemonic-pdns", name: "mnemonic PassiveDNS", cost: "free", state: "ready", envKeys: [],
+      detail: "Keyless passive-DNS history (first/last seen) for domains and IPs; rate-limited.", transforms: ["sd.PassiveDNSMnemonic"], signup: "https://docs.mnemonic.no/display/public/API/PassiveDNS+Integration+Guide", probe: false,
+    },
+    {
+      id: "securitytrails", name: "SecurityTrails", cost: "keyed", state: has("SECURITYTRAILS_API_KEY") ? "ready" : "needs-key", envKeys: ["SECURITYTRAILS_API_KEY"],
+      detail: has("SECURITYTRAILS_API_KEY") ? "Key configured." : "Set SECURITYTRAILS_API_KEY.", transforms: ["sd.PassiveDNSSecurityTrails"], signup: "https://securitytrails.com/app/signup", probe: true,
+    },
+    {
+      id: "virustotal", name: "VirusTotal", cost: "keyed", state: has("VIRUSTOTAL_API_KEY") ? "ready" : "needs-key", envKeys: ["VIRUSTOTAL_API_KEY"],
+      detail: has("VIRUSTOTAL_API_KEY") ? "Key configured (public keys: 4 req/min)." : "Set VIRUSTOTAL_API_KEY.", transforms: ["sd.PassiveDNSVirusTotal"], signup: "https://www.virustotal.com/gui/join-us", probe: false,
+    },
+    {
+      id: "circl-pdns", name: "CIRCL Passive DNS", cost: "keyed", state: has("CIRCL_PDNS_USER") && has("CIRCL_PDNS_PASSWORD") ? "ready" : "needs-key", envKeys: ["CIRCL_PDNS_USER", "CIRCL_PDNS_PASSWORD"],
+      detail: has("CIRCL_PDNS_USER") && has("CIRCL_PDNS_PASSWORD") ? "Credentials configured." : "Set CIRCL_PDNS_USER + CIRCL_PDNS_PASSWORD (access granted by CIRCL on request).", transforms: ["sd.PassiveDNSCIRCL"], signup: "https://www.circl.lu/services/passive-dns/", probe: false,
+    },
+    {
+      id: "favicon", name: "Favicon hash (local MurmurHash3)", cost: "free", state: "ready", envKeys: [],
+      detail: "Computed on the hub from the target's favicon (direct request to the target). Pivot with Shodan / FOFA.", transforms: ["sd.DomainToFaviconHash"], signup: "https://github.com/hajimes/mmh3", probe: false,
+    },
+    {
+      id: "fofa", name: "FOFA", cost: "keyed", state: has("FOFA_API_KEY") ? "ready" : "needs-key", envKeys: ["FOFA_API_KEY"],
+      detail: has("FOFA_API_KEY") ? "Key configured." : "Set FOFA_API_KEY.", transforms: ["sd.FaviconToFOFAHosts"], signup: "https://en.fofa.info/", probe: false,
+    },
+    {
+      id: "rdap", name: "RDAP (rdap.org)", cost: "free", state: "ready", envKeys: [],
+      detail: "Keyless registration / expiry / registrar / nameservers; network name + CIDR for IPs.", transforms: ["sd.ToRDAP"], signup: "https://about.rdap.org/", probe: false,
+    },
   ]
 }
 
 export async function probeConnector(id: string, ctx: TransformCtx = {}): Promise<{ ok: boolean; detail: string }> {
   if (id === "shodan") return probeShodan(ctx)
   if (id === "hibp" || id === "intelx") return probeLeakConnector(id, ctx)
+  if (id === "securitytrails") return probeSecurityTrails(ctx)
   return { ok: false, detail: "no free probe for this connector" }
 }

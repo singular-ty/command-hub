@@ -85,7 +85,16 @@ export function mergeInto(
     if (!byId.has(e.source) || !byId.has(e.target) || e.source === e.target) continue
     const label = (e.label || "related").slice(0, 80)
     const id = edgeId(e.source, label, e.target)
-    if (edgeMap.has(id)) continue
+    const prev = edgeMap.get(id)
+    if (prev) {
+      // Union per-anchor provenance (which queried selector produced this edge) so shared nodes stay attributable.
+      const add = e.props?.anchors
+      if (add) {
+        const set = new Set([...(prev.props?.anchors || "").split("\n"), ...add.split("\n")].filter(Boolean))
+        edgeMap.set(id, { ...prev, props: { ...(prev.props || {}), anchors: [...set].slice(0, 60).join("\n").slice(0, 2000) } })
+      }
+      continue
+    }
     edgeMap.set(id, { id, source: e.source, target: e.target, label, origin: e.origin, props: cleanProps(e.props) })
     addedEdges++
   }

@@ -14,6 +14,8 @@ import { requireHubAuth } from "@/lib/security/api-auth"
 import { isLane, isNodeType, nodeId, type IntelGraph } from "@/lib/intel-graph/model"
 import { crossLink, emptyGraph, mergeInto, removeNode, setLane } from "@/lib/intel-graph/merge"
 import { loadIntelGraph, saveIntelGraph } from "@/lib/intel-graph/store"
+import { commitIdentities, correlateIdentities } from "@/lib/intel-graph/identity"
+import { buildTimeline, TIMELINE_KINDS, type TimelineKind } from "@/lib/intel-graph/timeline"
 import {
   importDbSearchJson,
   importDbSearchSql,
@@ -161,6 +163,22 @@ export async function POST(request: NextRequest) {
         if (!r.ok) return NextResponse.json(r, { status: r.status })
         saveIntelGraph(r.graph)
         return NextResponse.json({ ok: true, id, added: r.added, edges: r.edges, results: r.results, stats: stats(r.graph) })
+      }
+      case "identities": {
+        // Breach → identity candidates from breach data already in the graph (no network).
+        const g = loadIntelGraph()
+        const r = correlateIdentities(g, { minBreaches: Number(b.minBreaches) || 1 })
+        if (b.commit === true) {
+          const m = commitIdentities(g, r.clusters)
+          saveIntelGraph(m.graph)
+          return NextResponse.json({ ok: true, ...r, committed: { addedNodes: m.addedNodes, addedEdges: m.addedEdges }, stats: stats(m.graph) })
+        }
+        return NextResponse.json({ ok: true, ...r })
+      }
+      case "timeline": {
+        const kinds = Array.isArray(b.kinds) ? b.kinds.map(String).filter((k): k is TimelineKind => (TIMELINE_KINDS as readonly string[]).includes(k)) : undefined
+        const r = buildTimeline(loadIntelGraph(), { kinds, focus: b.focus ? String(b.focus) : undefined, from: b.from ? String(b.from) : undefined, to: b.to ? String(b.to) : undefined, limit: Number(b.limit) || undefined })
+        return NextResponse.json({ ok: true, kinds: TIMELINE_KINDS, ...r })
       }
       case "clear": {
         if (b.confirm !== "clear") return NextResponse.json({ ok: false, error: "confirm_required", detail: 'send confirm:"clear"' }, { status: 400 })

@@ -25,6 +25,8 @@ export const INTEL_NODE_TYPES = [
   "vulnerability",
   "exploit",
   "breach",
+  "certificate",
+  "fingerprint",
   "note",
 ] as const
 export type IntelNodeType = (typeof INTEL_NODE_TYPES)[number]
@@ -89,6 +91,10 @@ export function normalizeValue(type: IntelNodeType, raw: string): string {
       return v.toLowerCase()
     case "vulnerability":
       return v.toUpperCase()
+    case "certificate":
+      return v.toLowerCase().replace(/^sha256:/, "")
+    case "fingerprint":
+      return v.toLowerCase().replace(/\s+/g, "")
     case "exploit":
       return v.toUpperCase().replace(/^(?:EDB-?ID:?\s*|EDB-)?(\d+)$/, "EDB-$1")
     default:
@@ -118,6 +124,7 @@ export function classifySelector(raw: string): IntelNodeType {
   if (/^https?:\/\//i.test(t)) return "url"
   if (/^CVE-\d{4}-\d{4,}$/i.test(t)) return "vulnerability"
   if (/^EDB-\d+$/i.test(t)) return "exploit"
+  if (/^(favicon-)?mmh3:-?\d{1,11}$/i.test(t)) return "fingerprint"
   if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(t)) return "email"
   if (/^(\d{1,3})(\.\d{1,3}){3}$/.test(t) || /^[0-9a-f]*:[0-9a-f:]+$/i.test(t)) return "ip"
   if (/^\+?\d[\d\s\-().]{6,}$/.test(t)) return "phone"

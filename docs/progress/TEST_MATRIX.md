@@ -286,3 +286,18 @@ Unit tests run with `vitest` on this box. "Guard" = `tests/no-fake-values.test.t
 | 2026-11-21 13:55 | Route | fail-closed auth; status never echoes keys, iKy honest state; every gate denial before any outbound fetch + audited; gated EXIF multipart → graph, media not stored | `tests/person-recon-route.test.ts` (5) | TESTED | — |
 | 2026-11-21 13:55 | e2e | UI gate, audited denial, live username correlation, EXIF upload, geofenced place recon with needs_key rows, history tab | `tests/e2e/person-recon.spec.ts` | TESTED (live test hub) | Operator pass on a real engagement |
 | 2026-11-21 13:55 | Marketplace | `person-recon` entry validated + re-signed | `verify-registry.mjs` VERIFIED | TESTED | — |
+
+
+## AXIOS Outlier Transforms — 2026-11-21 14:15 America/New_York (`feature/outlier-transforms`)
+
+| Date (America/New_York) | Surface | Case | Result | Real vs designed | Further validation needs |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-21 14:15 | Favicon | MurmurHash3 vectors = Python mmh3; base64 line wrapping; icon link parsing; live-shaped fetch + hash; private / fake-proxy / redirect-to-loopback refused before fetch | `tests/intel-graph-outlier.test.ts` | TESTED (+ live github.com hash = Python) | — |
+| 2026-11-21 14:15 | CT | crt.sh parse (precert+leaf merge, newest first, SAN links); Cert Spotter fallback message; both-fail typed error; Cert Spotter key header | `tests/intel-graph-outlier.test.ts` | TESTED (fallback fired live) | — |
+| 2026-11-21 14:15 | Passive DNS | mnemonic seen=0 fallback + per-counterpart aggregation; IP view; ST/VT/CIRCL parsers + auth headers; private IP refusal | `tests/intel-graph-outlier.test.ts` | TESTED (mnemonic live) | Live ST/VT/CIRCL with operator keys |
+| 2026-11-21 14:15 | needs-key | 5 keyed transforms return needs_key with no call; catalog states; keys never echoed; ST probe | `tests/intel-graph-outlier.test.ts` | TESTED | — |
+| 2026-11-21 14:15 | Favicon pivots / RDAP | Shodan + FOFA parse, FOFA error mapping + qbase64; RDAP domain/ip incl. redacted contacts | `tests/intel-graph-outlier.test.ts` (19 total) | TESTED (RDAP live) | Live Shodan search / FOFA with keys |
+| 2026-11-21 14:15 | Identity | per-anchor attribution (shared breach doesn't merge people), corroborated vs single-breach, minBreaches, legacy fallback + ambiguous count, idempotent commit | `tests/intel-graph-identity-timeline.test.ts` | TESTED | Operator pass with DeHashed/Leak-Lookup data |
+| 2026-11-21 14:15 | Timeline | cross-source ordering, kind/focus/date filters, date formats, junk dates skipped; route actions + auth | `tests/intel-graph-identity-timeline.test.ts` (7 total) | TESTED (375 live events) | — |
+| 2026-11-21 14:15 | e2e | connector cards, live RDAP + pDNS, Timeline + Identities tabs | `tests/e2e/outlier-transforms.spec.ts` | TESTED (live test hub) | — |
+| 2026-11-21 14:15 | Marketplace | `outlier-transforms` validated + re-signed | `verify-registry.mjs` VERIFIED | TESTED | — |

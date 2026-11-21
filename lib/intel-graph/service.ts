@@ -70,10 +70,11 @@ export function mergeTransformOutput(
   for (const e of out.entities) {
     nodes.push({ type: e.type, value: e.value, label: e.label, source: "transform", props: { ...(e.props || {}), via: transformId } })
     const eid = nodeId(e.type, e.value)
-    edges.push({ source: node.id, target: eid, label: e.link, origin: "transform", props: { via: transformId } })
+    edges.push({ source: node.id, target: eid, label: e.link, origin: "transform", props: { ...(e.linkProps || {}), via: transformId } })
     for (const r of e.related || []) {
       nodes.push({ type: r.type, value: r.value, label: r.label, source: "transform", props: { ...(r.props || {}), via: transformId } })
-      edges.push({ source: eid, target: nodeId(r.type, r.value), label: r.link, origin: "transform", props: { via: transformId } })
+      // anchors = the queried node that produced this chained edge (breach co-occurrence stays attributable per selector).
+      edges.push({ source: eid, target: nodeId(r.type, r.value), label: r.link, origin: "transform", props: { via: transformId, anchors: node.id } })
     }
   }
   return mergeInto(graph, nodes, edges)
