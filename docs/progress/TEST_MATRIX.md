@@ -186,3 +186,7 @@ Unit tests run with `vitest` on this box. "Guard" = `tests/no-fake-values.test.t
 | 2026-11-21 09:10 | RunPod webhook | Records real receipts; summary empty state | `tests/runpod-webhook-log.test.ts` 3/3 | TESTED | Real RunPod endpoint posting to the hub |
 | 2026-11-21 09:10 | Threat intel | No keys → score null, UNKNOWN, needs-keys recommendation | Code path; no unit test | DESIGNED | Run with real VirusTotal/AbuseIPDB keys |
 | 2026-11-21 09:10 | UI pages (PhoneSuite, OSINT, terminal, network, threat-analysis…) | Render real data or NOT BUILT/not connected | Guarded by no-fake test + build; covered pages in E2E smoke | TESTED (static) | Manual visual pass by operator |
+
+| Date (America/New_York) | Surface | Case | Result | Real vs designed | Further validation needs |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-21 10:40 | `/api/live/*` content reads | vault note, fs preview, shell session, messages, report: 401 without/with wrong token; fails closed with no token configured; correct token passes; facts/listings stay open | `tests/live-content-read-auth.test.ts` 15/15 | TESTED | Decide on auth for outbound lookups (osint/recon/leaks/recruit) |

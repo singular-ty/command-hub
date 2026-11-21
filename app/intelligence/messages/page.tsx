@@ -28,13 +28,19 @@ export default function MessagesPage() {
   const [showTracePanel, setShowTracePanel] = useState(false)
   // Real messages from the hub's AES-256-GCM message store (GET /api/live/messages).
   const [messages, setMessages] = useState<Message[]>([])
-  const [feed, setFeed] = useState<string | null>("loading /api/live/messages")
+  const [feed, setFeed] = useState<string | null>("Enter the hub token to read messages (GET /api/live/messages needs it)")
+  // Hub token kept in memory only (never stored); message bodies are a protected content read.
+  const [hubToken, setHubToken] = useState("")
 
   useEffect(() => {
     let cancelled = false
     const load = async () => {
+      if (!hubToken) return
       try {
-        const r = await fetch("/api/live/messages?limit=200", { cache: "no-store" })
+        const r = await fetch("/api/live/messages?limit=200", {
+          cache: "no-store",
+          headers: { Authorization: `Bearer ${hubToken}` },
+        })
         const body = await r.json().catch(() => ({}))
         if (cancelled) return
         if (r.status >= 400 || !body.ok) {
@@ -71,7 +77,7 @@ export default function MessagesPage() {
       cancelled = true
       clearInterval(t)
     }
-  }, [])
+  }, [hubToken])
 
   const renderMarkdown = (content: string) => {
     return escapeHtml(content)
@@ -100,6 +106,14 @@ export default function MessagesPage() {
             <div className="lg:col-span-2 space-y-4">
               <TechPanel title="INTERCEPTED MESSAGES" cornerAccent borderAccent>
                 <div className="space-y-3">
+                  <input
+                    type="password"
+                    value={hubToken}
+                    onChange={(e) => setHubToken(e.target.value)}
+                    placeholder="Hub token (memory only)"
+                    aria-label="Hub token"
+                    className="mb-2 w-full rounded border border-gray-700 bg-black/40 px-2 py-1 text-xs font-mono text-gray-200"
+                  />
                   {feed && <p className="text-xs text-yellow-300 font-mono">{feed}</p>}
                   {messages.map((message) => (
                     <div
