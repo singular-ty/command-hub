@@ -391,10 +391,11 @@ export function EnvironmentManager() {
             <TabsContent value="learning-system" className="space-y-4">
               <div className="text-center text-gray-400 py-8">
                 <Database className="h-12 w-12 mx-auto mb-4 text-gray-500" />
-                <h3 className="text-lg font-semibold mb-2">Learning System Ready</h3>
+                <h3 className="text-lg font-semibold mb-2">Learning System</h3>
                 <p className="text-sm">
-                  All UI/UX components are in place. Connect your local AI with custom LM from the backend to populate
-                  the learning system with data.
+                  Real learning data (brain-hemisphere asks, learned entries, write-backs) is in the Learning System
+                  Dashboard below, loaded from <span className="font-mono">/api/brain/runtime</span>. Nothing is shown here
+                  until that runtime answers.
                 </p>
               </div>
             </TabsContent>
