@@ -261,3 +261,17 @@ Unit tests run with `vitest` on this box. "Guard" = `tests/no-fake-values.test.t
 | 2026-11-21 13:00 | `/api/intel-graph*` routes | fail-closed auth, lifecycle (import → crosslink → lane → transform → clear), TRX 401 / hub.token / header / 404 | `tests/intel-graph-route.test.ts` | TESTED | — |
 | 2026-11-21 13:00 | `/intelligence/graph` e2e | import, 3D canvas, kanban move, transform, TRX round trip | `tests/e2e/intel-graph.spec.ts` | TESTED (live test hub) | Operator visual pass |
 | 2026-11-21 13:00 | Marketplace registry | `intel-graph` entry re-signed | `verify-registry.mjs` VERIFIED | TESTED | — |
+
+
+## Connector Mesh — 2026-11-21 13:40 America/New_York (`feature/connector-mesh`)
+
+| Date (America/New_York) | Surface | Case | Result | Real vs designed | Further validation needs |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-21 13:40 | needs-key | 6 keyed transforms return needs_key with no upstream call; metadata/catalog/probes honest; keys never in catalog JSON | `tests/intel-graph-connectors.test.ts` | TESTED | — |
+| 2026-11-21 13:40 | Shodan | InternetDB parse; host (key in query, services/org/geo/CVEs+cvss, input props); DNS related chains; 401/402/429 mapping; non-public IP refusal; /api-info probe | `tests/intel-graph-connectors.test.ts` | TESTED (InternetDB live) | Live Shodan API with an operator key |
+| 2026-11-21 13:40 | Leak DBs | HIBP account (header, 404, breached-site link); XposedOrNot (+cap); DeHashed v2 body/header, grouping, **secrets never imported**; Leak-Lookup form body, public vs private tier, redaction, error strings; IntelX search→poll→terminate, instance URL; free catalog | `tests/intel-graph-connectors.test.ts` | TESTED (free ones live) | Live HIBP/DeHashed/Leak-Lookup/IntelX with operator keys |
+| 2026-11-21 13:40 | Exploit-DB | offline CVE + all-terms title search, CPE → terms, local_file + EDB url + CVE back-link; web fallback JSON parse; not_installed when fallback off; **live archive on host** (skip in CI) | `tests/intel-graph-exploitdb-fanout.test.ts` | TESTED (offline archive live on box) | — |
+| 2026-11-21 13:40 | Fan-out | IP → InternetDB CVE → offline exploit at hop 2, keyed rows needs_key, cross-links + input props; includeKeyed=false / depth 1 / transform filter / 404 | `tests/intel-graph-exploitdb-fanout.test.ts` | TESTED | — |
+| 2026-11-21 13:40 | Routes | connectors API auth + no key leak + probe; needs_key 503 on standalone + graph transform; TRX exception; fanout action via selector | `tests/intel-graph-mesh-route.test.ts` | TESTED | — |
+| 2026-11-21 13:40 | e2e | connector cards match API state; CVE + IP fan-out rows ok / needs_key; exploit + hostname nodes in graph | `tests/e2e/connector-mesh.spec.ts` | TESTED (live test hub) | Operator pass with paid keys |
+| 2026-11-21 13:40 | Marketplace | `connector-mesh` entry re-signed; signed index loads + verifies | `verify-registry.mjs`, registry tests | TESTED | — |

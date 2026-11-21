@@ -26,5 +26,5 @@ export async function POST(request: NextRequest) {
   const b = (await request.json().catch(() => ({}))) as Record<string, unknown>
   if (!isNodeType(b.type) || !b.value) return NextResponse.json({ ok: false, error: "type_and_value_required" }, { status: 400 })
   const r = await runTransform(String(b.transform || ""), { type: b.type, value: String(b.value) }, {}, b.operator ? String(b.operator) : undefined)
-  return NextResponse.json(r, { status: r.ok ? 200 : r.error === "unknown_transform" ? 404 : 400 })
+  return NextResponse.json(r, { status: r.ok ? 200 : r.error === "unknown_transform" ? 404 : r.error === "needs_key" ? 503 : 400 })
 }

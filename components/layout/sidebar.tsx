@@ -193,6 +193,12 @@ const navigationItems: NavItem[] = [
         status: "new",
       },
       {
+        title: "Connector Mesh",
+        href: "/intelligence/graph?view=connectors",
+        icon: Network,
+        status: "new",
+      },
+      {
         title: "OSINT Dashboard",
         href: "/intelligence/osint",
         icon: Search,

@@ -13,8 +13,14 @@ import { mapExternalType, normalizeValue, type IntelNodeType } from "./model"
 import { tumbleweedDir } from "./importers"
 import { listJsonDocs, getJsonDoc } from "@/lib/db-search/store"
 import { jsonTextSearch } from "@/lib/db-search/jsonpath"
+import { connectorEnv } from "./connectors/common"
+import { SHODAN_TRANSFORMS } from "./connectors/shodan"
+import { EXPLOITDB_TRANSFORMS } from "./connectors/exploitdb"
+import { LEAK_TRANSFORMS } from "./connectors/leaks"
 
-export type TransformKind = "local" | "passive-network" | "corpus"
+export type TransformKind = "local" | "passive-network" | "corpus" | "keyed-api"
+/** free = no account; keyed = needs the operator's own API key (may spend their credits/quota); local = on-box data. */
+export type TransformCost = "free" | "keyed" | "local"
 
 export interface TransformEntity {
   type: IntelNodeType
@@ -23,9 +29,11 @@ export interface TransformEntity {
   props?: Record<string, string>
   /** Edge label from the input entity to this one. */
   link: string
+  /** Further entities linked FROM this entity (e.g. exploit → CVE, subdomain → IP). Lets one result chain-cross-link. */
+  related?: Array<{ type: IntelNodeType; value: string; label?: string; link: string; props?: Record<string, string> }>
 }
 export type TransformOutput =
-  | { ok: true; entities: TransformEntity[]; messages: string[] }
+  | { ok: true; entities: TransformEntity[]; messages: string[]; inputProps?: Record<string, string> }
   | { ok: false; error: string; detail?: string }
 
 export interface TransformResolver {
@@ -41,6 +49,8 @@ export interface TransformCtx {
   fetchImpl?: typeof fetch
   timeoutMs?: number
   limit?: number
+  /** Injected delay for polling APIs (IntelX); tests pass a no-op. */
+  sleep?: (ms: number) => Promise<void>
 }
 
 export interface TransformDef {
@@ -50,6 +60,12 @@ export interface TransformDef {
   inputTypes: IntelNodeType[]
   outputTypes: IntelNodeType[]
   kind: TransformKind
+  /** Defaults: local/corpus ⇒ "local", passive-network ⇒ "free". */
+  cost?: TransformCost
+  /** Upstream provider name shown in the UI (Shodan, Exploit-DB, HIBP…). */
+  provider?: string
+  /** Env vars that must ALL be set; otherwise the transform returns needs_key without calling out. */
+  requires?: string[]
   run(input: { type: IntelNodeType; value: string }, ctx: TransformCtx): Promise<TransformOutput>
 }
 
@@ -273,6 +289,16 @@ export const TRANSFORMS: TransformDef[] = [
   },
 ]
 
+TRANSFORMS.push(...SHODAN_TRANSFORMS, ...EXPLOITDB_TRANSFORMS, ...LEAK_TRANSFORMS)
+
+/** Env vars a transform needs that are not set (literal reads live in each connector's keyFor()). */
+export function missingKeys(t: TransformDef): string[] {
+  return (t.requires || []).filter((k) => !connectorEnv(k))
+}
+export function costOf(t: TransformDef): TransformCost {
+  return t.cost || (t.kind === "passive-network" ? "free" : t.kind === "keyed-api" ? "keyed" : "local")
+}
+
 export function getTransform(id: string): TransformDef | undefined {
   return TRANSFORMS.find((t) => t.id === id)
 }
@@ -280,7 +306,10 @@ export function transformsFor(type: IntelNodeType): TransformDef[] {
   return TRANSFORMS.filter((t) => t.inputTypes.includes(type))
 }
 export function listTransformMeta() {
-  return TRANSFORMS.map(({ run: _run, ...m }) => m)
+  return TRANSFORMS.map(({ run: _run, ...m }) => {
+    const missing = missingKeys(m as TransformDef)
+    return { ...m, cost: costOf(m as TransformDef), configured: missing.length === 0, missing }
+  })
 }
 
 /** Parse crt.sh JSON (array of {name_value, issuer_name, not_before, ...}). Exported for tests. */

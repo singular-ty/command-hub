@@ -85,6 +85,12 @@ export const HANDSFREE_COMMANDS: HandsFreeCommand[] = [
     label: "DB Search Suite",
   },
   {
+    id: "connector-mesh",
+    phrases: ["open connectors", "open connector mesh", "show connectors", "connector status"],
+    href: "/intelligence/graph?view=connectors",
+    label: "Connector Mesh",
+  },
+  {
     id: "intel-graph",
     phrases: ["open intel graph", "go to intel graph", "open graph", "open kanban", "open data web"],
     href: "/intelligence/graph",

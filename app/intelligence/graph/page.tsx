@@ -8,7 +8,7 @@
  */
 import dynamic from "next/dynamic"
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { Boxes, Columns3, Download, Network, RefreshCw, Table2, Trash2, Upload, Wand2 } from "lucide-react"
+import { Boxes, Columns3, Download, Network, Plug, RefreshCw, Share2, Table2, Trash2, Upload, Wand2 } from "lucide-react"
 import { SuiteShell, SuiteNavLink } from "@/components/offsec/suite-shell"
 import { KanbanBoard } from "@/components/intel-graph/kanban"
 import { INTEL_NODE_TYPES, KANBAN_LANES, type IntelGraph, type IntelNode, type KanbanLane } from "@/lib/intel-graph/model"
@@ -18,13 +18,41 @@ const Graph3D = dynamic(() => import("@/components/intel-graph/graph-3d").then((
   loading: () => <div className="h-[560px] rounded border border-[color:var(--ghost-line)] bg-black" />,
 })
 
-type View = "web" | "kanban" | "table" | "import" | "maltego"
+type View = "web" | "kanban" | "table" | "import" | "connectors" | "maltego"
 interface TransformMeta {
   id: string
   name: string
   description: string
   inputTypes: string[]
   kind: string
+  cost?: string
+  provider?: string
+  configured?: boolean
+  missing?: string[]
+}
+interface ConnectorInfo {
+  id: string
+  name: string
+  cost: string
+  state: string
+  envKeys: string[]
+  detail: string
+  transforms: string[]
+  signup: string
+  probe: boolean
+}
+interface FanRow {
+  transform: string
+  name: string
+  provider: string
+  cost: string
+  hop: number
+  input: string
+  status: string
+  entities: number
+  error?: string
+  detail?: string
+  messages?: string[]
 }
 interface Stats {
   nodes: number
@@ -60,6 +88,13 @@ export default function IntelGraphPage() {
   const [sqlCol, setSqlCol] = useState("email")
   const [sqlLink, setSqlLink] = useState("")
   const [ikyTask, setIkyTask] = useState("")
+  // connector mesh
+  const [connectors, setConnectors] = useState<ConnectorInfo[]>([])
+  const [probes, setProbes] = useState<Record<string, string>>({})
+  const [fanSel, setFanSel] = useState("")
+  const [fanKeyed, setFanKeyed] = useState(true)
+  const [fanDepth, setFanDepth] = useState("2")
+  const [fanRows, setFanRows] = useState<FanRow[]>([])
 
   const auth = useCallback((): Record<string, string> => (token ? { Authorization: `Bearer ${token}` } : {}), [token])
 
@@ -78,6 +113,8 @@ export default function IntelGraphPage() {
         setStats(d.stats)
         const t = await fetch("/api/intel-graph/transforms", { headers: h }).then((x) => x.json())
         if (Array.isArray(t.transforms)) setTransforms(t.transforms)
+        const c = await fetch("/api/intel-graph/connectors", { headers: h }).then((x) => x.json()).catch(() => ({}))
+        if (Array.isArray(c.connectors)) setConnectors(c.connectors)
         const j = await fetch("/api/db-search/json", { headers: h }).then((x) => x.json()).catch(() => ({}))
         if (Array.isArray(j.docs)) setDocs(j.docs)
       } catch (e) {
@@ -95,6 +132,12 @@ export default function IntelGraphPage() {
       /* ignore */
     }
     if (saved) setToken(saved)
+    try {
+      const v = new URLSearchParams(window.location.search).get("view")
+      if (v && ["web", "kanban", "table", "import", "connectors", "maltego"].includes(v)) setView(v as View)
+    } catch {
+      /* ignore */
+    }
     void load(saved)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -141,6 +184,24 @@ export default function IntelGraphPage() {
     const keep = new Set(graph.nodes.filter(filterFn).map((n) => n.id))
     return { ...graph, nodes: graph.nodes.filter((n) => keep.has(n.id)), edges: graph.edges.filter((e) => keep.has(e.source) && keep.has(e.target)) }
   }, [graph, filterFn, typeF, sourceF, q])
+
+  const runFanout = async (body: Record<string, unknown>) => {
+    const d = (await post(
+      { action: "fanout", includeKeyed: fanKeyed, depth: Number(fanDepth), ...body },
+      (r) => `fan-out: +${r.added} nodes, +${r.edges} edges across ${(r.results as FanRow[]).length} transform run(s)`,
+    )) as { ok?: boolean; id?: string; results?: FanRow[] } | undefined
+    if (d?.ok) {
+      setFanRows(d.results || [])
+      if (d.id) setSelectedId(d.id)
+    }
+  }
+  const probe = async (id: string) => {
+    setProbes((p) => ({ ...p, [id]: "probing…" }))
+    const r = await fetch("/api/intel-graph/connectors", { method: "POST", headers: { "content-type": "application/json", ...auth() }, body: JSON.stringify({ probe: id }) })
+      .then((x) => x.json())
+      .catch((e) => ({ probe: { ok: false, detail: (e as Error).message } }))
+    setProbes((p) => ({ ...p, [id]: `${r.probe?.ok ? "✓" : "✗"} ${r.probe?.detail || r.error || ""}` }))
+  }
 
   const moveLane = (id: string, lane: KanbanLane) => void post({ action: "set-lane", id, lane }, () => `moved to ${lane}`)
 
@@ -210,6 +271,7 @@ export default function IntelGraphPage() {
                 ["kanban", "Kanban", Columns3],
                 ["table", "Table", Table2],
                 ["import", "Import", Upload],
+                ["connectors", "Connectors", Plug],
                 ["maltego", "Maltego interop", Network],
               ] as const
             ).map(([v, label, Icon]) => (
@@ -220,6 +282,65 @@ export default function IntelGraphPage() {
             ))}
           </div>
         </div>
+
+        <form
+          className="flex flex-wrap items-end gap-2 rounded border border-[color:var(--ghost-line)] bg-black/40 p-2 text-xs"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (fanSel.trim()) void runFanout({ selector: fanSel.trim() })
+          }}
+          data-testid="fanout-bar"
+        >
+          <div className="flex flex-col gap-1">
+            <label className="ghost-label">Connector-mesh query (fans out to every connector)</label>
+            <input className="ghost-input !w-72" placeholder="email / domain / IP / username / CVE-… / product version" value={fanSel} onChange={(e) => setFanSel(e.target.value)} data-testid="fanout-selector" />
+          </div>
+          <label className="flex items-center gap-1 text-[color:var(--ghost-dim)]" title="Keyed connectors that are configured may spend your Shodan/DeHashed/Leak-Lookup/IntelX credits">
+            <input type="checkbox" checked={fanKeyed} onChange={(e) => setFanKeyed(e.target.checked)} data-testid="fanout-keyed" /> use keyed connectors
+          </label>
+          <select className="ghost-input !w-40" value={fanDepth} onChange={(e) => setFanDepth(e.target.value)} title="Hop 2 runs only free on-box transforms (Exploit-DB offline, Tumbleweed, DB-search)">
+            <option value="1">1 hop</option>
+            <option value="2">2 hops (free on-box)</option>
+          </select>
+          <button type="submit" className="ghost-btn" data-on="true" disabled={busy || !fanSel.trim()} data-testid="fanout-run">
+            <Share2 size={12} className="mr-1 inline" />
+            Fan out
+          </button>
+          <span className="text-[10px] text-[color:var(--ghost-faint)]">
+            {connectors.length ? `${connectors.filter((c) => c.state === "ready").length}/${connectors.length} connectors ready` : ""}
+          </span>
+        </form>
+
+        {fanRows.length > 0 && (
+          <div className="max-h-56 overflow-auto rounded border border-[color:var(--ghost-line)] text-xs" data-testid="fanout-results">
+            <table className="w-full text-left font-mono text-[11px]">
+              <thead className="sticky top-0 bg-black text-[color:var(--ghost-dim)]">
+                <tr>
+                  <th className="p-1">hop</th>
+                  <th className="p-1">transform</th>
+                  <th className="p-1">provider</th>
+                  <th className="p-1">input</th>
+                  <th className="p-1">status</th>
+                  <th className="p-1">entities / detail</th>
+                </tr>
+              </thead>
+              <tbody>
+                {fanRows.map((r, i) => (
+                  <tr key={`${r.transform}-${r.input}-${i}`} className="border-t border-[color:var(--ghost-line)]" data-testid={`fanout-row-${r.transform}`} data-status={r.status}>
+                    <td className="p-1">{r.hop}</td>
+                    <td className="p-1">{r.name}</td>
+                    <td className="p-1">
+                      {r.provider} <span className="text-[9px] text-[color:var(--ghost-faint)]">{r.cost}</span>
+                    </td>
+                    <td className="p-1 text-[color:var(--ghost-dim)]">{r.input}</td>
+                    <td className={`p-1 ${r.status === "ok" ? "text-emerald-300" : r.status === "needs_key" ? "text-amber-300" : "text-red-300"}`}>{r.status === "needs_key" ? "needs key" : r.status}</td>
+                    <td className="p-1">{r.status === "ok" ? `${r.entities}${r.messages?.length ? " · " + r.messages.join("; ") : ""}` : r.detail || r.error}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
 
         {(view === "web" || view === "kanban" || view === "table") && (
           <div className="flex flex-wrap items-end gap-2 text-xs">
@@ -350,6 +471,38 @@ export default function IntelGraphPage() {
                 </section>
               </div>
             )}
+            {view === "connectors" && (
+              <div className="grid gap-2 md:grid-cols-2" data-testid="intel-graph-connectors">
+                {connectors.map((c) => (
+                  <section key={c.id} className="ghost-glass space-y-1 p-3 text-xs" data-testid={`connector-${c.id}`} data-state={c.state}>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="text-[color:var(--ghost-ink)]">{c.name}</div>
+                      <span
+                        className={`rounded border px-1 font-mono text-[10px] ${c.state === "ready" ? "border-emerald-500/50 text-emerald-300" : c.state === "needs-key" ? "border-amber-500/50 text-amber-300" : "border-sky-500/50 text-sky-300"}`}
+                        data-testid={`connector-state-${c.id}`}
+                      >
+                        {c.state} · {c.cost}
+                      </span>
+                    </div>
+                    <div className="text-[color:var(--ghost-dim)]">{c.detail}</div>
+                    {c.envKeys.length > 0 && <div className="font-mono text-[10px] text-[color:var(--ghost-faint)]">env: {c.envKeys.join(", ")}</div>}
+                    <div className="font-mono text-[10px] text-[color:var(--ghost-faint)]">{c.transforms.join(" · ")}</div>
+                    <div className="flex items-center gap-2">
+                      <a className="underline" href={c.signup} target="_blank" rel="noreferrer noopener">
+                        provider
+                      </a>
+                      {c.probe && (
+                        <button type="button" className="ghost-btn" onClick={() => void probe(c.id)} disabled={c.state !== "ready"} data-testid={`connector-probe-${c.id}`}>
+                          Test key
+                        </button>
+                      )}
+                      {probes[c.id] && <span className="font-mono text-[10px]">{probes[c.id]}</span>}
+                    </div>
+                  </section>
+                ))}
+                {connectors.length === 0 && <div className="text-[color:var(--ghost-dim)]">Enter the hub token and Refresh to load connector status.</div>}
+              </div>
+            )}
             {view === "maltego" && (
               <div className="ghost-glass space-y-2 p-3 text-xs" data-testid="intel-graph-maltego">
                 <p>
@@ -403,13 +556,22 @@ Local transform (Maltego Desktop → New Local Transform):
                     <Trash2 size={12} />
                   </button>
                 </div>
+                <button type="button" className="ghost-btn w-full" data-on="true" disabled={busy} onClick={() => void runFanout({ id: selected.id })} data-testid="inspector-fanout">
+                  <Share2 size={12} className="mr-1 inline" />
+                  Fan out from this node ({applicable.filter((t) => t.configured !== false).length} ready / {applicable.length})
+                </button>
                 <div>
                   <div className="ghost-label">Transforms</div>
                   {applicable.length === 0 && <div className="text-[color:var(--ghost-faint)]">none for {selected.type}</div>}
                   <div className="flex flex-col gap-1">
                     {applicable.map((t) => (
-                      <button key={t.id} type="button" className="ghost-btn text-left" disabled={busy} title={t.description} onClick={() => void post({ action: "transform", id: selected.id, transform: t.id }, (d) => `${t.name}: +${d.added} nodes, +${d.edges} edges ${(d.messages as string[] | undefined)?.join("; ") || ""}`)} data-testid={`transform-${t.id}`}>
-                        {t.name} <span className="text-[9px] text-[color:var(--ghost-faint)]">({t.kind})</span>
+                      <button key={t.id} type="button" className="ghost-btn text-left" disabled={busy || t.configured === false} title={t.configured === false ? `needs key: ${(t.missing || []).join(", ")}` : t.description} onClick={() => void post({ action: "transform", id: selected.id, transform: t.id }, (d) => `${t.name}: +${d.added} nodes, +${d.edges} edges ${(d.messages as string[] | undefined)?.join("; ") || ""}`)} data-testid={`transform-${t.id}`}>
+                        {t.name}{" "}
+                        <span className="text-[9px] text-[color:var(--ghost-faint)]">
+                          ({t.provider ? `${t.provider} · ` : ""}
+                          {t.cost || t.kind})
+                        </span>
+                        {t.configured === false && <span className="ml-1 text-[9px] text-amber-300">needs key: {(t.missing || []).join(", ")}</span>}
                       </button>
                     ))}
                   </div>

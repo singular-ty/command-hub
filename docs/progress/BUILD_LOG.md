@@ -557,3 +557,52 @@ Also verified:
 - **Maltego Desktop:** a separately licensed Maltego Technologies product. It was not installed or exercised here. The TRX endpoint and the local-transform bridge are tested over HTTP, but not from inside Maltego.
 - **Layout scale:** the 3D layout is O(n²) per iteration with iterations scaled down past 600/1500 nodes, which is fine up to a few thousand nodes. Barnes-Hut is a follow-up.
 - **Keyed connectors:** Shodan, Exploit-DB and leak databases arrive in Module 3 on the same transform registry.
+
+
+## Connector Mesh: Shodan · Exploit-DB · leak databases — 2026-11-21 13:40 America/New_York (`feature/connector-mesh`)
+
+Module 3 of the intel suite, requested by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC. Each connector is a transform in the intel-graph registry, so it works in three places: the graph inspector, a one-query fan-out, and Maltego TRX.
+
+### Built
+- **`lib/intel-graph/connectors/`**
+  - **shodan:** InternetDB (free) plus API host/DNS (`SHODAN_API_KEY`), and an `/api-info` probe.
+  - **exploitdb:** the offline `files_exploits.csv` index (the same one searchsploit uses), auto-detected via `EXPLOITDB_PATH`, a `searchsploit` on PATH, `/usr/share/exploitdb`, `/opt/exploitdb` or `local-data/exploitdb`. Falls back to the exploit-db.com JSON search.
+  - **leaks:**
+    - Free: HIBP domain catalog, XposedOrNot.
+    - Keyed: HIBP breachedaccount, DeHashed v2, Leak-Lookup, Intelligence X (search → poll → terminate).
+  - **common:** typed upstream errors (key_rejected / no_credits / rate_limited / upstream_unreachable), non-public-IP refusal, and literal env reads.
+- **Registry:**
+  - `requires` + `cost` + `provider` on each transform.
+  - `needs_key` is returned before any network call; HTTP status 503 on the API, an exception on TRX.
+  - `related` chains (exploit→CVE, subdomain→A, breach→site); `inputProps` (ports/OS/ASN onto the IP node).
+  - New node types: vulnerability, exploit, breach.
+- **`lib/intel-graph/fanout.ts`:**
+  - One selector → all applicable transforms in parallel → merged + cross-linked.
+  - Hop 2 runs only free on-box transforms on new nodes (cap 40), so IP → CVE → exploit chains spend no credits.
+  - `includeKeyed:false` avoids spending credits.
+- **API:** `POST /api/intel-graph {action:"fanout", selector|id}`; `GET/POST /api/intel-graph/connectors` (states plus free probes; no key material is ever returned).
+- **UI** (`/intelligence/graph`):
+  - fan-out query bar with a per-transform results table (ok / needs key / error)
+  - Connectors tab (state, cost, env, "Test key")
+  - inspector "Fan out from this node"; transforms that need a key are disabled with "needs key: X"
+  - `?view=connectors` deep link
+- **Breach secrets are never imported:** password/hash/salt/secret/… fields are dropped. Only `has_secrets: yes (fields)` is recorded, and co-occurring selectors become linked leads.
+- **Install:** `scripts/install-exploitdb.sh` fetches the GPL-2.0 archive at install time into gitignored local-data; it is never vendored.
+  - On this box the archive is at `/workspace/tools/exploitdb` (47,182 exploits), with `searchsploit` linked on PATH.
+- **Wiring:**
+  - `.env.example`: DEHASHED_API_KEY, LEAKLOOKUP_API_KEY, INTELX_API_KEY, INTELX_API_URL, EXPLOITDB_PATH, EXPLOITDB_WEB_FALLBACK
+  - sidebar and hands-free phrases
+  - marketplace `connector-mesh` (registry re-signed + verified)
+
+### Live verification (test hub 127.0.0.1:3161, no paid keys set)
+- **Connectors:** 4 ready (InternetDB, Exploit-DB offline, HIBP catalog, XposedOrNot) and 5 needs-key (Shodan API, HIBP account, DeHashed, Leak-Lookup, IntelX).
+- **CVE-2021-41773** → EDB-50383 / EDB-50512. EDB-50512 also covers CVE-2021-42013, and hop 2 found 3 more exploits for that CVE.
+- **8.8.8.8** → PTR dns.google + InternetDB hostnames; the keyed rows showed needs_key.
+- **adobe.com** → DNS, plus the HIBP catalog "Adobe" breach. crt.sh returned an upstream HTTP 502, reported as an error and not hidden.
+- **test@example.com** → 215 XposedOrNot breaches. That result is now capped by the transform limit (default 200) with a message.
+- Playwright `connector-mesh.spec.ts` and `intel-graph.spec.ts` both pass.
+
+### Limits
+- **Paid connectors:** the request and response shapes follow each provider's docs and are covered by tests, but they were not exercised live because no paid keys are configured. Their needs-key states are tested.
+- **DeHashed / Leak-Lookup:** neither offers a free key probe. Searches spend credits or quota, so the UI does not offer "Test key" for them.
+- **Dev self-registration gate:** `POST /api/modules` keyword-screens manifest text (`exploit|pwn`). The manifest names Exploit-DB accurately and was not reworded, so install it through the signed registry, which validates the id and permissions.

@@ -37,7 +37,7 @@ Nodes merge on a canonical key (`type:normalized-value`). When the same email, d
 | sd.ToDbSearchMatches | corpus | text search across DB-search JSON docs |
 
 Every run requires the hub token and is written to the hash-chained offsec audit log (`intel-graph:transform:<id>`).
-Module 3 adds the keyed connectors (Shodan, Exploit-DB/searchsploit, leak DBs) to this same registry.
+The connector mesh (Shodan, Exploit-DB/searchsploit, leak databases) and one-query fan-out are documented in [docs/connector-mesh/README.md](../connector-mesh/README.md).
 
 ## Maltego interop (optional)
 **Maltego Desktop is a Maltego Technologies product and needs its own license. The native graph does not.**

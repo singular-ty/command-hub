@@ -2,7 +2,8 @@
  * /api/intel-graph — Singular/ty native intel graph (hub-token gated, fail closed).
  * GET  → graph (nodes/edges) + stats
  * POST → { action: import-tumbleweed | import-json | import-sql | import-osint | import-iky |
- *          add-node | link | set-lane | delete-node | crosslink | transform | clear }
+ *          add-node | link | set-lane | delete-node | crosslink | transform | fanout | clear }
+ * fanout: { id } or { selector } → every applicable connector transform, merged + cross-linked.
  * Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
  */
 export const dynamic = "force-dynamic"
@@ -22,6 +23,8 @@ import {
   type ImportResult,
 } from "@/lib/intel-graph/importers"
 import { applyTransformToGraph } from "@/lib/intel-graph/service"
+import { fanOut } from "@/lib/intel-graph/fanout"
+import { classifySelector } from "@/lib/intel-graph/model"
 
 const SURFACE = "intel-graph"
 
@@ -135,6 +138,29 @@ export async function POST(request: NextRequest) {
         if (!r.ok) return NextResponse.json(r, { status: r.status })
         saveIntelGraph(r.graph)
         return NextResponse.json({ ok: true, added: r.added, edges: r.edges, messages: r.messages, stats: stats(r.graph) })
+      }
+      case "fanout": {
+        let g = loadIntelGraph()
+        let id = String(b.id || "")
+        const selector = String(b.selector || "").trim()
+        if (!id && selector) {
+          // New query: seed the selector (OSINT launcher links only), then fan out from it.
+          const seed = await importOsintSeed(selector)
+          if (!seed.ok) return NextResponse.json(seed, { status: seed.status || 400 })
+          g = mergeInto(g, seed.nodes, seed.edges).graph
+          id = nodeId(classifySelector(selector), selector)
+        }
+        const depth = Number(b.depth) === 1 ? 1 : 2
+        const r = await fanOut(g, id, {
+          depth,
+          includeKeyed: b.includeKeyed !== false,
+          includeNetwork: b.includeNetwork !== false,
+          transforms: Array.isArray(b.transforms) ? b.transforms.map(String) : undefined,
+          operator: b.operator ? String(b.operator) : undefined,
+        })
+        if (!r.ok) return NextResponse.json(r, { status: r.status })
+        saveIntelGraph(r.graph)
+        return NextResponse.json({ ok: true, id, added: r.added, edges: r.edges, results: r.results, stats: stats(r.graph) })
       }
       case "clear": {
         if (b.confirm !== "clear") return NextResponse.json({ ok: false, error: "confirm_required", detail: 'send confirm:"clear"' }, { status: 400 })

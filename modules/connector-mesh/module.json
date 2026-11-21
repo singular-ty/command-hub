@@ -1,0 +1,22 @@
+{
+  "id": "connector-mesh",
+  "name": "Connector Mesh (Shodan · Exploit-DB · Leak DBs)",
+  "version": "1.0.0",
+  "description": "Connector mesh for the Singular/ty Intel Graph: one selector fans out to every connector and cross-links results into the graph. Real backends: Shodan InternetDB (free) + Shodan API host/DNS (SHODAN_API_KEY); Exploit-DB via the offline exploitdb/searchsploit archive with exploit-db.com fallback (free); HIBP domain catalog + XposedOrNot (free); HIBP account, DeHashed, Leak-Lookup, Intelligence X (operator's paid keys — honest needs-key state until configured). Breach secrets are never imported.",
+  "route": "/intelligence/graph?view=connectors",
+  "nav": {
+    "label": "Connector Mesh",
+    "group": "intel",
+    "order": 13,
+    "badge": "new"
+  },
+  "permissions": [
+    "ui",
+    "read",
+    "ops"
+  ],
+  "entry": null,
+  "enabled": true,
+  "kind": "route",
+  "lattice_sync": false
+}
