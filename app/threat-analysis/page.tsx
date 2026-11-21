@@ -6,7 +6,6 @@ import { ThreatIcon } from "@/components/ui/icons"
 import { GridItem, GridLayout } from "@/components/ui/grid-layout"
 import { TechPanel } from "@/components/ui/tech-panel"
 import { TypographyHeading2, TypographyMono } from "@/components/ui/typography"
-import { StatusIndicator } from "@/components/ui/status-indicator"
 import { TechButton } from "@/components/ui/tech-button"
 
 export default function ThreatAnalysisPage() {
@@ -29,8 +28,7 @@ export default function ThreatAnalysisPage() {
                   <div className="flex items-center justify-between mb-4">
                     <TypographyHeading2>Active Threat Analysis</TypographyHeading2>
                     <div className="flex items-center space-x-2">
-                      <StatusIndicator status="warning" pulse />
-                      <TypographyMono>THREATS DETECTED</TypographyMono>
+                      <TypographyMono>LIVE IDS EVENTS</TypographyMono>
                     </div>
                   </div>
                   <ThreatAnalysis />
@@ -40,14 +38,17 @@ export default function ThreatAnalysisPage() {
                 <TechPanel cornerAccent borderAccent>
                   <TypographyHeading2 className="mb-4">Threat Response</TypographyHeading2>
                   <div className="space-y-3">
-                    <TechButton className="w-full" cornerAccent>
-                      INITIATE SCAN
+                    <p className="text-xs text-dark-600">
+                      Not built: there is no scanner, signature feed or quarantine controller behind these actions.
+                    </p>
+                    <TechButton className="w-full" cornerAccent disabled title="Not built">
+                      INITIATE SCAN (NOT BUILT)
                     </TechButton>
-                    <TechButton className="w-full" cornerAccent>
-                      UPDATE SIGNATURES
+                    <TechButton className="w-full" cornerAccent disabled title="Not built">
+                      UPDATE SIGNATURES (NOT BUILT)
                     </TechButton>
-                    <TechButton className="w-full" cornerAccent variant="danger">
-                      QUARANTINE THREATS
+                    <TechButton className="w-full" cornerAccent variant="danger" disabled title="Not built">
+                      QUARANTINE THREATS (NOT BUILT)
                     </TechButton>
                   </div>
                 </TechPanel>
