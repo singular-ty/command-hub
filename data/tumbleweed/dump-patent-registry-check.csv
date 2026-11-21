@@ -1,0 +1,51 @@
+entity_id,patent_as_cited,registry_number_tried,url,http_status,result,registry_title,checked_at_utc,in_entity_graph
+patent:us10186740,US10186740,US10186740,https://patents.google.com/patent/US10186740/en,200,found,Electrochemical cell having a vanadium phosphorous alloy electrode,2026-11-21T16:11:19Z,yes
+patent:us11223344,US11223344,US11223344,https://patents.google.com/patent/US11223344/en,200,found,"Scan flip-flop, flip-flop and scan test circuit including the same",2026-11-21T16:11:21Z,yes
+dump-cite:us20030171688,US20030171688,US20030171688,https://patents.google.com/patent/US20030171688/en,200,found,Mind controller,2026-11-21T16:11:22Z,no
+dump-cite:us20080220749,US20080220749,US20080220749,https://patents.google.com/patent/US20080220749/en,200,found,Acquiring Identity Parameters by Emulating Base Stations,2026-11-21T16:11:24Z,no
+dump-cite:us20080267453,US20080267453,US20080267453,https://patents.google.com/patent/US20080267453/en,200,found,Method for estimating the pose of a ptz camera,2026-11-21T16:11:25Z,no
+dump-cite:us20100234697,US20100234697,US20100234697,https://patents.google.com/patent/US20100234697/en,200,found,"Systems, devices, and methods for monitoring a subject",2026-11-21T16:11:27Z,no
+dump-cite:us20130012345,US20130012345,US20130012345,https://patents.google.com/patent/US20130012345/en,200,found,Valve For A Ball And Method For Manufacturing Same,2026-11-21T16:12:11Z,no
+dump-cite:us20180012345,US20180012345,US20180012345,https://patents.google.com/patent/US20180012345/en,200,found,Maturity determination device and maturity determination method,2026-11-21T16:12:12Z,no
+dump-cite:us20180345678,US20180345678,US20180345678,https://patents.google.com/patent/US20180345678/en,200,found,Liquid tank,2026-11-21T16:12:14Z,no
+dump-cite:us20190067890,US20190067890,US20190067890,https://patents.google.com/patent/US20190067890/en,200,found,Electrical adapter with integral connector,2026-11-21T16:13:41Z,no
+dump-cite:us20190098765,US20190098765,US20190098765,https://patents.google.com/patent/US20190098765/en,200,found,Clearance size reduction for backdrilled differential vias,2026-11-21T16:12:20Z,no
+dump-cite:us20200011223,US20200011223,US20200011223,https://patents.google.com/patent/US20200011223/en,200,found,Improved selective catalytic reduction system and method,2026-11-21T16:12:22Z,no
+dump-cite:us20200123456,US20200123456,US20200123456,https://patents.google.com/patent/US20200123456/en,200,found,System for conversion of crude oil to petrochemicals and fuel products integrating vacuum residue hydroprocessing,2026-11-21T16:12:23Z,no
+dump-cite:us20200234567,US20200234567,US20200234567,https://patents.google.com/patent/US20200234567/en,200,found,Trainable transceiver and mobile communications device systems and methods,2026-11-21T16:12:25Z,no
+dump-cite:us20200246789,US20200246789,US20200246789,https://patents.google.com/patent/US20200246789/en,200,found,Capillary and pipette using same,2026-11-21T16:12:26Z,no
+dump-cite:us20200247825,US20200247825,US20200247825,https://patents.google.com/patent/US20200247825/en,200,found,"Biflavone-zinc complex, preparation method and application thereof",2026-11-21T16:11:28Z,no
+dump-cite:us20200345678,US20200345678,US20200345678,https://patents.google.com/patent/US20200345678/en,200,found,Combination of topical medications for the treatment of skin diseases and methods of use,2026-11-21T16:12:28Z,no
+dump-cite:us20210009723,US20210009723,US20210009723,https://patents.google.com/patent/US20210009723/en,200,found,"Acid-Labile, Crosslinked Polymers, Compositions and Methods of Their Use",2026-11-21T16:12:29Z,no
+dump-cite:us20210123456,US20210123456,US20210123456,https://patents.google.com/patent/US20210123456/en,200,found,Centrifugal compressor and turbocharger including the same,2026-11-21T16:12:31Z,no
+dump-cite:us20210234567,US20210234567,US20210234567,https://patents.google.com/patent/US20210234567/en,200,found,Active 1:n breakout cable,2026-11-21T16:12:32Z,no
+dump-cite:us20210245678,US20210245678,US20210245678,https://patents.google.com/patent/US20210245678/en,200,found,Camera system and assistance system for a vehicle and a method for operating a camera system,2026-11-21T16:12:34Z,no
+dump-cite:us20210456790,US20210456790,US20210456790,https://patents.google.com/patent/US20210456790/en,404,not-found,,2026-11-21T16:13:46Z,no
+dump-cite:us20220001234,US20220001234,US20220001234,https://patents.google.com/patent/US20220001234/en,200,found,Balance base for rowing machine,2026-11-21T16:12:40Z,no
+dump-cite:us20220256789,US20220256789,US20220256789,https://patents.google.com/patent/US20220256789/en,200,found,Plant health monitoring apparatus and methods,2026-11-21T16:12:42Z,no
+dump-cite:us20220289123,US20220289123,US20220289123,https://patents.google.com/patent/US20220289123/en,200,found,Split roof lining and datum scheme,2026-11-21T16:12:43Z,no
+dump-cite:us20220345691,US20220345691,US20220345691,https://patents.google.com/patent/US20220345691/en,200,found,Decoder side intra mode derivation,2026-11-21T16:12:45Z,no
+dump-cite:us20230123456,US20230123456,US20230123456,https://patents.google.com/patent/US20230123456/en,200,found,Communications security architecture implementing a service negotiation plane channel,2026-11-21T16:12:46Z,no
+dump-cite:us20230298765,US20230298765,US20230298765,https://patents.google.com/patent/US20230298765/en,200,found,Computer-implemented process for predicting health risk in real-time,2026-11-21T16:12:48Z,no
+dump-cite:us20230345678,US20230345678,US20230345678,https://patents.google.com/patent/US20230345678/en,200,found,Using the Casing of a Cooling Coil as the Only Casing of an Air Handler of a Data Center,2026-11-21T16:12:49Z,no
+dump-cite:us20230456789,US20230456789,US20230456789,https://patents.google.com/patent/US20230456789/en,404,not-found,,2026-11-21T16:12:54Z,no
+dump-cite:us20230512345,US20230512345,US20230512345,https://patents.google.com/patent/US20230512345/en,404,not-found,,2026-11-21T16:12:59Z,no
+dump-cite:us20230567890,US20230567890,US20230567890,https://patents.google.com/patent/US20230567890/en,404,not-found,,2026-11-21T16:13:05Z,no
+dump-cite:us20230678901,US20230678901,US20230678901,https://patents.google.com/patent/US20230678901/en,404,not-found,,2026-11-21T16:13:10Z,no
+dump-cite:us20230987654,US20230987654,US20230987654,https://patents.google.com/patent/US20230987654/en,404,not-found,,2026-11-21T16:13:15Z,no
+dump-cite:us20231011223,US20231011223,US20231011223,https://patents.google.com/patent/US20231011223/en,404,not-found,,2026-11-21T16:13:20Z,no
+dump-cite:us20231122334,US20231122334,US20231122334,https://patents.google.com/patent/US20231122334/en,404,not-found,,2026-11-21T16:13:25Z,no
+dump-cite:us30284756910,US30284756910,US30284756910,https://patents.google.com/patent/US30284756910/en,404,not-found,,2026-11-21T16:13:31Z,no
+dump-cite:us5213562,US5213562,US5213562,https://patents.google.com/patent/US5213562/en,200,found,"Method of inducing mental, emotional and physical states of consciousness, including specific mental activity, in human beings",2026-11-21T16:11:30Z,no
+dump-cite:us5352181,US5352181,US5352181,https://patents.google.com/patent/US5352181/en,200,found,Method and recording for producing sounds and messages to achieve Alpha and Theta brainwave states and positive emotional states in humans,2026-11-21T16:11:31Z,no
+dump-cite:us5551879,US5551879,US5551879,https://patents.google.com/patent/US5551879/en,200,found,Dream state teaching machine,2026-11-21T16:11:32Z,no
+dump-cite:us5954630,US5954630,US5954630,https://patents.google.com/patent/US5954630/en,200,found,"FM theta-inducing audible sound, and method, device and recorded medium to generate the same",2026-11-21T16:11:34Z,no
+patent:us5973999,US5973999,US5973999,https://patents.google.com/patent/US5973999/en,200,found,Acoustic cannon,2026-11-21T16:11:35Z,yes
+dump-cite:us6122322,US6122322,US6122322,https://patents.google.com/patent/US6122322/en,200,found,Subliminal message protection,2026-11-21T16:11:37Z,no
+patent:us7128046,US7128046,US7128046,https://patents.google.com/patent/US7128046/en,200,found,Fuel mixture stratification as a method for improving homogeneous charge compression ignition engine operation,2026-11-21T16:11:38Z,yes
+patent:us7128559,US7128559,US7128559,https://patents.google.com/patent/US7128559/en,200,found,Programmable imprint lithography template,2026-11-21T16:11:40Z,yes
+patent:us7151787,US7151787,US7151787B2,https://patents.google.com/patent/US7151787B2/en,200,found,Backscatter absorption gas imaging systems and light sources therefore,2026-11-21T16:11:43Z,yes
+patent:us76543210,US76543210,US76543210,https://patents.google.com/patent/US76543210/en,404,not-found,,2026-11-21T16:13:36Z,yes
+dump-cite:us8049173,US8049173,US8049173B1,https://patents.google.com/patent/US8049173B1/en,200,found,Dual use RF directed energy weapon and imager,2026-11-21T16:11:52Z,no
+patent:us8252223,US8252223,US8252223B2,https://patents.google.com/patent/US8252223B2/en,200,found,Methods and systems for integrating fluid dispensing technology with stereolithography,2026-11-21T16:11:55Z,yes
+patent:us98765432,US98765432,US98765432,https://patents.google.com/patent/US98765432/en,404,not-found,,2026-11-21T16:12:01Z,yes

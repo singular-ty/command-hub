@@ -25,9 +25,9 @@ async function main() {
   const [src, outDir] = process.argv.slice(2)
   if (!src || !outDir) throw new Error("usage: build-corpus.ts <sources.json> <out-dir>")
   const bytes = new Uint8Array(readFileSync(src))
-  const fixed = new Date("2026-11-15T08:00:00.000Z")
+  const fixed = new Date("2026-11-21T16:00:00.000Z")  // 2026-11-21 11:00 EST
   const { graph } = await buildEntityGraph(
-    [{ bytes, filename: "tumbleweed-sources.json", format: "json", operation: "TUMBLEWEED", source: "box-local export: OneDrive vault site+docs, ChatGPT vault (export_sources.py)", datasetId: "ds-tumbleweed-sources" }],
+    [{ bytes, filename: "tumbleweed-sources.json", format: "json", operation: "TUMBLEWEED", source: "box-local export: OneDrive vault site+docs, ChatGPT vault (export_sources.py), Data-Dumps_OperationTumbleweed (ingest_dumps.py)", datasetId: "ds-tumbleweed-sources" }],
     { evidence: "DOCUMENTED", llm: false, now: () => fixed },
   )
   if (!graph.validation.ok) throw new Error(graph.validation.errors.join("; "))
@@ -67,8 +67,8 @@ async function main() {
 
   const srcAgg = new Map<string, any>()
   for (const r of recs) {
-    const k = `${r.source_kind}|${r.source_id.replace(/#\d+$/, "")}`
-    const x = srcAgg.get(k) ?? { kind: r.source_kind, id: r.source_id.replace(/#\d+$/, ""), title: r.source_title, first: r.source_date, last: r.source_date, sha: r.source_sha256, records: 0, chars: 0 }
+    const k = `${r.source_kind}|${r.source_id.replace(/#\d+(?:\.\d+)?$/, "")}`
+    const x = srcAgg.get(k) ?? { kind: r.source_kind, id: r.source_id.replace(/#\d+(?:\.\d+)?$/, ""), title: r.source_title, first: r.source_date, last: r.source_date, sha: r.source_sha256, records: 0, chars: 0 }
     x.records++
     x.chars += (r.text || "").length
     if (r.source_date && (!x.first || r.source_date < x.first)) x.first = r.source_date

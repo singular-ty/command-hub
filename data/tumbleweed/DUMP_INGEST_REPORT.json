@@ -1,0 +1,482 @@
+{
+  "ingestedAt": "2026-11-21 11:08 EST",
+  "ingestedAt_iso": "2026-11-21T16:08:00Z",
+  "policy": {
+    "originals": "never modified; only copies were read",
+    "raw_text": "gitignored local-data only; not committed",
+    "claims": "DOCUMENTED (stated in a source), claim_status=unverified; nothing OBSERVED",
+    "physical_quantum_claims": "HYPOTHESIS unless independently measured",
+    "contested_wording": [
+      "Axiom is a contested alias for AXIOS — annotated, source text not rewritten",
+      "Shadow Veil is a contested wording for Shadow Reclamation — annotated, source text not rewritten"
+    ],
+    "material_label": "research operation sources and claims with provenance; not labeled lore, myth, or fiction"
+  },
+  "originals": {
+    "vault_path": "onedrive-vault/xboxlive777account/raw/Data-Dumps_OperationTumbleweed",
+    "zip_path": "onedrive-vault/xboxlive777account/raw/Data-Dumps_OperationTumbleweed.zip",
+    "files": [
+      {
+        "name": "datadump-2.txt",
+        "bytes": 969586,
+        "sha256": "ad25e6cc1a6ca8650199befc4020ec7642749ee57769f96e555b7607b6b156ed",
+        "matches_expected": true
+      },
+      {
+        "name": "datadump-3.txt",
+        "bytes": 1417684,
+        "sha256": "5b7cd536981b82228a96d1ce3ad4fd917096122a34d709bfd6ca802b4ca42b53",
+        "matches_expected": true
+      },
+      {
+        "name": "datadump-4.txt",
+        "bytes": 411417,
+        "sha256": "e6a104362607fb60b93efa8a669ef4533c4627c9160f3ef333ea06a947810205",
+        "matches_expected": true
+      },
+      {
+        "name": "datadump-5.txt",
+        "bytes": 189962,
+        "sha256": "bb254f50398a2efd13148a4aa017eb1691e5b896b04f25e9bf82bf1d8b3fb114",
+        "matches_expected": true
+      },
+      {
+        "name": "datadump.txt",
+        "bytes": 3158650,
+        "sha256": "0288563b91087c7e41beb69820eb7482993016177c8cd5b4f9c825ed6766fe8e",
+        "matches_expected": true
+      },
+      {
+        "name": "🔥 THE OPERATION TUMBLEWEED EXPANSI.txt",
+        "bytes": 6103,
+        "sha256": "72757da48b2616504a9d70eee915ddf97ccf7af60302ada0760e51b6b617ac84",
+        "matches_expected": true
+      }
+    ],
+    "zip": {
+      "name": "Data-Dumps_OperationTumbleweed.zip",
+      "sha256": "89bb5072116bb8eb1fd39c134e61c44091962ced030b3d58460d431c48f6ffce",
+      "entries": [
+        {
+          "name": "🔥 THE OPERATION TUMBLEWEED EXPANSI.txt",
+          "timestamp_as_stored": "2026-09-23 04:49:00",
+          "timezone": "unspecified (ZIP DOS timestamp)"
+        },
+        {
+          "name": "datadump.txt",
+          "timestamp_as_stored": "2026-09-23 04:49:00",
+          "timezone": "unspecified (ZIP DOS timestamp)"
+        },
+        {
+          "name": "datadump-2.txt",
+          "timestamp_as_stored": "2026-09-23 04:49:00",
+          "timezone": "unspecified (ZIP DOS timestamp)"
+        },
+        {
+          "name": "datadump-3.txt",
+          "timestamp_as_stored": "2026-09-23 04:49:00",
+          "timezone": "unspecified (ZIP DOS timestamp)"
+        },
+        {
+          "name": "datadump-4.txt",
+          "timestamp_as_stored": "2026-09-23 04:49:00",
+          "timezone": "unspecified (ZIP DOS timestamp)"
+        },
+        {
+          "name": "datadump-5.txt",
+          "timestamp_as_stored": "2026-09-23 04:49:00",
+          "timezone": "unspecified (ZIP DOS timestamp)"
+        }
+      ],
+      "matches_expected": true
+    },
+    "sha256_before": {
+      "Data-Dumps_OperationTumbleweed.zip": "89bb5072116bb8eb1fd39c134e61c44091962ced030b3d58460d431c48f6ffce",
+      "datadump-2.txt": "ad25e6cc1a6ca8650199befc4020ec7642749ee57769f96e555b7607b6b156ed",
+      "datadump-3.txt": "5b7cd536981b82228a96d1ce3ad4fd917096122a34d709bfd6ca802b4ca42b53",
+      "datadump-4.txt": "e6a104362607fb60b93efa8a669ef4533c4627c9160f3ef333ea06a947810205",
+      "datadump-5.txt": "bb254f50398a2efd13148a4aa017eb1691e5b896b04f25e9bf82bf1d8b3fb114",
+      "datadump.txt": "0288563b91087c7e41beb69820eb7482993016177c8cd5b4f9c825ed6766fe8e",
+      "🔥 THE OPERATION TUMBLEWEED EXPANSI.txt": "72757da48b2616504a9d70eee915ddf97ccf7af60302ada0760e51b6b617ac84"
+    },
+    "sha256_after": {
+      "Data-Dumps_OperationTumbleweed.zip": "89bb5072116bb8eb1fd39c134e61c44091962ced030b3d58460d431c48f6ffce",
+      "datadump-2.txt": "ad25e6cc1a6ca8650199befc4020ec7642749ee57769f96e555b7607b6b156ed",
+      "datadump-3.txt": "5b7cd536981b82228a96d1ce3ad4fd917096122a34d709bfd6ca802b4ca42b53",
+      "datadump-4.txt": "e6a104362607fb60b93efa8a669ef4533c4627c9160f3ef333ea06a947810205",
+      "datadump-5.txt": "bb254f50398a2efd13148a4aa017eb1691e5b896b04f25e9bf82bf1d8b3fb114",
+      "datadump.txt": "0288563b91087c7e41beb69820eb7482993016177c8cd5b4f9c825ed6766fe8e",
+      "🔥 THE OPERATION TUMBLEWEED EXPANSI.txt": "72757da48b2616504a9d70eee915ddf97ccf7af60302ada0760e51b6b617ac84"
+    },
+    "all_originals_intact": true,
+    "after_recorded_at": "2026-11-21 11:14 EST"
+  },
+  "normalization": {
+    "files": 6,
+    "crlf_files": 6,
+    "bom_files": 0,
+    "utf8_replacements": 0
+  },
+  "secrets": {
+    "redacted_count": 0,
+    "kinds": {},
+    "loose_regex_hits_not_redacted": 1,
+    "note": "values are not recorded"
+  },
+  "dedupe": {
+    "existing_corpus_paragraphs_seeded": 17632,
+    "unique_paragraphs_kept": 737,
+    "duplicate_paragraphs_skipped": 7382,
+    "note": "substantial paragraphs (>=80 normalized chars) are hashed and kept once; later copies are skipped. Short lines stay with their kept segment."
+  },
+  "records": {
+    "kept": 322,
+    "by_source_file": {
+      "datadump-2.txt": 84,
+      "datadump-3.txt": 111,
+      "datadump-4.txt": 10,
+      "datadump-5.txt": 15,
+      "datadump.txt": 100,
+      "🔥 THE OPERATION TUMBLEWEED EXPANSI.txt": 2
+    },
+    "with_date": 0,
+    "with_author": 57,
+    "authors": {
+      "Christian": 57
+    },
+    "date_range": {
+      "min": null,
+      "max": null
+    }
+  },
+  "sources": {
+    "kind": "data-dump",
+    "files": 6,
+    "file_reports": [
+      {
+        "name": "datadump-2.txt",
+        "bytes": 969586,
+        "sha256": "ad25e6cc1a6ca8650199befc4020ec7642749ee57769f96e555b7607b6b156ed",
+        "encoding": "utf-8",
+        "crlf_converted": 10493,
+        "bom_stripped": false,
+        "utf8_replacements": 0,
+        "segments": 6,
+        "records_kept": 84,
+        "unique_paragraphs_kept": 428,
+        "duplicate_paragraphs_skipped": 1548,
+        "secrets_redacted": 0,
+        "patents_cited_count": 46
+      },
+      {
+        "name": "datadump-3.txt",
+        "bytes": 1417684,
+        "sha256": "5b7cd536981b82228a96d1ce3ad4fd917096122a34d709bfd6ca802b4ca42b53",
+        "encoding": "utf-8",
+        "crlf_converted": 25378,
+        "bom_stripped": false,
+        "utf8_replacements": 0,
+        "segments": 19,
+        "records_kept": 111,
+        "unique_paragraphs_kept": 48,
+        "duplicate_paragraphs_skipped": 1759,
+        "secrets_redacted": 0,
+        "patents_cited_count": 67
+      },
+      {
+        "name": "datadump-4.txt",
+        "bytes": 411417,
+        "sha256": "e6a104362607fb60b93efa8a669ef4533c4627c9160f3ef333ea06a947810205",
+        "encoding": "utf-8",
+        "crlf_converted": 5635,
+        "bom_stripped": false,
+        "utf8_replacements": 0,
+        "segments": 29,
+        "records_kept": 10,
+        "unique_paragraphs_kept": 4,
+        "duplicate_paragraphs_skipped": 433,
+        "secrets_redacted": 0,
+        "patents_cited_count": 25
+      },
+      {
+        "name": "datadump-5.txt",
+        "bytes": 189962,
+        "sha256": "bb254f50398a2efd13148a4aa017eb1691e5b896b04f25e9bf82bf1d8b3fb114",
+        "encoding": "utf-8",
+        "crlf_converted": 2904,
+        "bom_stripped": false,
+        "utf8_replacements": 0,
+        "segments": 4,
+        "records_kept": 15,
+        "unique_paragraphs_kept": 49,
+        "duplicate_paragraphs_skipped": 179,
+        "secrets_redacted": 0,
+        "patents_cited_count": 36
+      },
+      {
+        "name": "datadump.txt",
+        "bytes": 3158650,
+        "sha256": "0288563b91087c7e41beb69820eb7482993016177c8cd5b4f9c825ed6766fe8e",
+        "encoding": "utf-8",
+        "crlf_converted": 52221,
+        "bom_stripped": false,
+        "utf8_replacements": 0,
+        "segments": 29,
+        "records_kept": 100,
+        "unique_paragraphs_kept": 187,
+        "duplicate_paragraphs_skipped": 3463,
+        "secrets_redacted": 0,
+        "patents_cited_count": 68
+      },
+      {
+        "name": "🔥 THE OPERATION TUMBLEWEED EXPANSI.txt",
+        "bytes": 6103,
+        "sha256": "72757da48b2616504a9d70eee915ddf97ccf7af60302ada0760e51b6b617ac84",
+        "encoding": "utf-8",
+        "crlf_converted": 103,
+        "bom_stripped": false,
+        "utf8_replacements": 0,
+        "segments": 1,
+        "records_kept": 2,
+        "unique_paragraphs_kept": 21,
+        "duplicate_paragraphs_skipped": 0,
+        "secrets_redacted": 0,
+        "patents_cited_count": 0
+      }
+    ]
+  },
+  "patents_cited": {
+    "unique": 93,
+    "numbers": [
+      "US6506148",
+      "US5213562",
+      "US5352181",
+      "US5551879",
+      "US5954630",
+      "US20030171688",
+      "US20100234697",
+      "US5973999",
+      "US8049173",
+      "US20080220749",
+      "US6122322",
+      "US10234567",
+      "US11012345",
+      "US9876543",
+      "US8654321",
+      "US9123456",
+      "US8543210",
+      "US7876123",
+      "US9999999",
+      "US8765432",
+      "US9543210",
+      "US12345678",
+      "US20305678",
+      "US10876321",
+      "US20230298765",
+      "US20230345678",
+      "US20230456789",
+      "US20230567890",
+      "US20130011834A1",
+      "US20080267665A1",
+      "US5981795",
+      "US6986874",
+      "US10256732",
+      "US20200247825",
+      "US10923948",
+      "US9912849",
+      "US10987634",
+      "US10829835",
+      "US7689261",
+      "US7654311",
+      "US9023456",
+      "US87654321",
+      "US20230512345",
+      "US20230678901",
+      "US20180012345",
+      "US20120256377A1",
+      "US20190119982A1",
+      "US20190278549A1",
+      "US20220001234",
+      "US20210009723",
+      "US20210245678",
+      "US20200123456",
+      "US20220256789",
+      "US7654321",
+      "US20220289123",
+      "US30284756910",
+      "US20190067890",
+      "US20200234567",
+      "US20200011223",
+      "US20200345678",
+      "US20210123456",
+      "US20210234567",
+      "US98765432",
+      "US76543210",
+      "US11223344",
+      "US7151787",
+      "US8252223",
+      "US7128559",
+      "US7128046",
+      "US10186740",
+      "US20190098765",
+      "US20230123456",
+      "US20180345678",
+      "US20200246789",
+      "US20210456790",
+      "US20220345691",
+      "US20230987654",
+      "US20231011223",
+      "US20231122334",
+      "US20130012345",
+      "US20080267453",
+      "US60881744",
+      "US3629521",
+      "US5784124",
+      "US4877027",
+      "US5507291",
+      "US6587729",
+      "US4717343",
+      "US6091994",
+      "US5123899",
+      "US5356368",
+      "US10144532B2",
+      "US10513353B2"
+    ]
+  },
+  "annotations": {
+    "Axiom": {
+      "count": 33,
+      "annotation": "contested alias for AXIOS — source text left unchanged"
+    },
+    "Shadow Veil": {
+      "count": 0,
+      "annotation": "contested wording for Shadow Reclamation — source text left unchanged"
+    }
+  },
+  "prior_export": {
+    "file": "tumbleweed-sources.prior.json (gitignored, box-local)",
+    "sha256": "ec3cb5287ccd1c378812cf68c981916d6ac9efbf5b8b4ff406cb0c9578372a0c",
+    "records": 5560,
+    "sources": 121,
+    "secret_lines_dropped": 31
+  },
+  "combined_export": {
+    "file": "tumbleweed-sources.json (gitignored, box-local)",
+    "sha256": "153a409735798c5dc0c6c59142890d08c85d286ac8036d65516cea0dea74bb24",
+    "records": 5882,
+    "sources_after_corpus_aggregation": 127
+  },
+  "corpus_after_ingest": {
+    "entities": 708,
+    "byType": {
+      "technology": 43,
+      "organization": 165,
+      "program": 137,
+      "location": 151,
+      "patent": 99,
+      "person": 113
+    },
+    "geocoded": 95,
+    "stated_relationships": 133,
+    "co_mention_candidates_exported": 500,
+    "co_mention_total": 19626,
+    "citations": 14773,
+    "sources": 127,
+    "builtAt": "2026-11-21T16:00:00.000Z"
+  },
+  "patent_registry_check": {
+    "checked_at_zone": "America/New_York",
+    "method": "Google Patents public page (scripts/tumbleweed/check_patents.py). A found result proves the number exists and records its registry title; it does not verify the claim attached to it in the source.",
+    "prior_graph": {
+      "total": 90,
+      "found": 82,
+      "not-found": 8,
+      "checked": "2026-11-15"
+    },
+    "new_graph_patents": {
+      "total": 9,
+      "results": {
+        "found": 7,
+        "not-found": 2
+      },
+      "numbers": [
+        {
+          "patent": "US10186740",
+          "result": "found",
+          "registry_title": "Electrochemical cell having a vanadium phosphorous alloy electrode",
+          "registry_number_tried": "US10186740",
+          "http_status": "200"
+        },
+        {
+          "patent": "US11223344",
+          "result": "found",
+          "registry_title": "Scan flip-flop, flip-flop and scan test circuit including the same",
+          "registry_number_tried": "US11223344",
+          "http_status": "200"
+        },
+        {
+          "patent": "US5973999",
+          "result": "found",
+          "registry_title": "Acoustic cannon",
+          "registry_number_tried": "US5973999",
+          "http_status": "200"
+        },
+        {
+          "patent": "US7128046",
+          "result": "found",
+          "registry_title": "Fuel mixture stratification as a method for improving homogeneous charge compression ignition engine operation",
+          "registry_number_tried": "US7128046",
+          "http_status": "200"
+        },
+        {
+          "patent": "US7128559",
+          "result": "found",
+          "registry_title": "Programmable imprint lithography template",
+          "registry_number_tried": "US7128559",
+          "http_status": "200"
+        },
+        {
+          "patent": "US7151787",
+          "result": "found",
+          "registry_title": "Backscatter absorption gas imaging systems and light sources therefore",
+          "registry_number_tried": "US7151787B2",
+          "http_status": "200"
+        },
+        {
+          "patent": "US76543210",
+          "result": "not-found",
+          "registry_title": "",
+          "registry_number_tried": "US76543210",
+          "http_status": "404"
+        },
+        {
+          "patent": "US8252223",
+          "result": "found",
+          "registry_title": "Methods and systems for integrating fluid dispensing technology with stereolithography",
+          "registry_number_tried": "US8252223B2",
+          "http_status": "200"
+        },
+        {
+          "patent": "US98765432",
+          "result": "not-found",
+          "registry_title": "",
+          "registry_number_tried": "US98765432",
+          "http_status": "404"
+        }
+      ]
+    },
+    "graph_patents_after": {
+      "total": 99,
+      "found": 89,
+      "not-found": 10
+    },
+    "all_new_dump_cited": {
+      "total": 50,
+      "results": {
+        "found": 39,
+        "not-found": 11
+      },
+      "csv": "data/tumbleweed/dump-patent-registry-check.csv"
+    }
+  }
+}
