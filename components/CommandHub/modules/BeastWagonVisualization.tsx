@@ -299,11 +299,12 @@ export default function BeastWagonVisualization() {
     temperature: null,
     signalStrength: null,
     location: null,
+    // Model display toggles only (no vehicle link): all start off rather than implying live sensors.
     sensors: {
-      radar: true,
-      camera: true,
+      radar: false,
+      camera: false,
       drone: false,
-      scanner: true,
+      scanner: false,
     },
     containerStatus: "attached",
     powerSource: "hybrid",
@@ -349,22 +350,13 @@ export default function BeastWagonVisualization() {
     }
   }, [isSimulating, pulse])
 
+  // 3D model control only: there is no vehicle link, so this changes the scene immediately
+  // instead of pretending a deployment is in progress.
   const toggleContainerDeployment = () => {
-    setContainerDeployed(!containerDeployed)
-    setTelemetry((prev) => ({
-      ...prev,
-      containerStatus: !containerDeployed ? "deploying" : "attached",
-    }))
-
+    const next = !containerDeployed
+    setContainerDeployed(next)
+    setTelemetry((prev) => ({ ...prev, containerStatus: next ? "detached" : "attached" }))
     pulse({ amplitude: 1.0, hz: 432 })
-
-    // Simulate deployment process
-    setTimeout(() => {
-      setTelemetry((prev) => ({
-        ...prev,
-        containerStatus: containerDeployed ? "attached" : "detached",
-      }))
-    }, 3000)
   }
 
   const toggleSensor = (sensor: keyof TelemetryData["sensors"]) => {
@@ -496,8 +488,9 @@ export default function BeastWagonVisualization() {
         {/* Control Panel */}
         <div className="space-y-4">
           {/* Container Controls */}
-          <TechPanel title="CONTAINER CONTROL" cornerAccent borderAccent>
+          <TechPanel title="CONTAINER CONTROL (3D MODEL ONLY)" cornerAccent borderAccent>
             <div className="space-y-3">
+              <div className="text-[10px] text-amber-400 font-mono">No vehicle link: these controls change the 3D model only.</div>
               <TechButton
                 onClick={toggleContainerDeployment}
                 className={`w-full font-mono ${
@@ -534,7 +527,7 @@ export default function BeastWagonVisualization() {
           </TechPanel>
 
           {/* Sensor Modules */}
-          <TechPanel title="SENSOR MODULES" cornerAccent borderAccent>
+          <TechPanel title="SENSOR MODULES (3D MODEL ONLY — NOT CONNECTED)" cornerAccent borderAccent>
             <div className="space-y-2">
               {Object.entries(telemetry.sensors).map(([sensor, enabled]) => (
                 <div key={sensor} className="flex items-center justify-between">
