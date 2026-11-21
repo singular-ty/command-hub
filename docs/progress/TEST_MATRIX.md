@@ -224,3 +224,16 @@ Unit tests run with `vitest` on this box. "Guard" = `tests/no-fake-values.test.t
 | 2026-11-21 11:45 | Full suite | `vitest run` | 739 passed, 2 failed, 4 skipped: `panel-seats` and `shdl-integration` live-Ollama 120 s timeouts under load (known) | — | Run those two alone (see next row) |
 | 2026-11-21 11:45 | Typecheck / build | `tsc --noEmit`, `next build` | 0 errors / pass | — | — |
 | 2026-11-21 11:58 | Live-model tests alone | `panel-seats` + `shdl-integration` run by themselves | 17/17 passed | TESTED (real local Ollama) | — |
+
+## Sigil channel encoding layer — 2026-11-21 11:58 America/New_York (`feature/sigil-encoding-layer`)
+
+| Date (America/New_York) | Surface | Case | Result | Real vs designed | Further validation needs |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-21 11:58 | Crypto core | round trip, tamper, wrong recipient, replay, new-session key isolation | `tests/sigil-channel-crypto.test.ts` 6/6 (first time it ever ran) | TESTED | Double ratchet for recipient-side FS |
+| 2026-11-21 11:58 | Glyph / tone / cymatic / affect / packet | quantisation cosine ≥ 0.999; codecs round-trip; 12-TET exact; 13 classifier cases; roughness ordering; plate formula + nearest mode; nodal segments on zero set (<0.05); transpose symmetry of degenerate pair; deterministic energy hash; affect labels felt:false; forged-layer detection; packet inside sealed channel | `tests/sigil-channel-encoding.test.ts` 19/19 | TESTED | Recall/similarity accuracy with a semantic embedder |
+| 2026-11-21 11:58 | music21 | unavailable without/with bad SYMTRAIN_PYTHON; real music21 10.5.2 agrees with the TS classifier on 10 chords | `tests/sigil-channel-music21.test.ts` 3/3 with SYMTRAIN_PYTHON (agreement test skips without it) | TESTED (real music21) | — |
+| 2026-11-21 11:58 | `/api/sigil-channel` | 403 no token (even open lab), 401 wrong/missing, identity → seal → open → decode, replay 422, wrong recipient, 400/404/409 | `tests/sigil-channel-route.test.ts` 4/4 | TESTED | — |
+| 2026-11-21 11:58 | `/sigil-channel` in headless Chromium (prod build, :3162, isolated data dir) | create 2 identities, encrypt+sign, pattern has >50 nodal lines, music21 status shown, decrypt+verify, layers consistent, replay rejected, tamper rejected | `tests/e2e/sigil-channel.spec.ts` 1/1 | TESTED | Two machines / two agents → VALIDATED |
+| 2026-11-21 11:58 | Full suite (stacked on launch-config) | `vitest run` with SYMTRAIN_PYTHON | 771 passed, 2 failed (`panel-seats`, `shdl-integration` live-Ollama timeouts under load), 4 skipped; those two alone 17/17 | — | — |
+| 2026-11-21 11:58 | Typecheck / build | `tsc --noEmit`, `next build` | 0 errors / pass | — | — |
+| 2026-11-21 12:06 | `/api/sigil2vec` POST | no token / open lab → 403; wrong → 401; correct token add+clear | `tests/sigil2vec-route-auth.test.ts` 3/3 | TESTED | — |

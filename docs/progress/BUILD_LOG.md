@@ -465,3 +465,23 @@ Requested by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, 
 ### Not built / limits
 - Open lab still enforces the hub token, because `api-auth.ts` always requires a configured token. Open lab only relaxes `SECURE_MODE`-gated behaviour. This is documented and intended.
 - The systemd unit is a template. It is not installed on this box.
+
+## Sigil channel encoding layer — 2026-11-21 11:58 America/New_York (`feature/sigil-encoding-layer`, stacked on `feature/launch-config`)
+
+Requested by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC. The branch finishes the sigil-harmonic channel whose crypto core sat on `feature/sigil-channel` (f477af2, cherry-picked here, so that branch is superseded).
+
+### Built
+- **Crypto core fix:** the WIP imported `@noble/hashes/sha256.js` and `utils.randomPrivateKey`, which don't exist in the pinned `@noble/*` 2.4.0. Its tests had never run. They are fixed and now pass 6/6.
+- **Glyph:** a SIGIL2VEC vector as the payload, int8 + scale, with provider and model carried. Embedding is local only.
+- **Tone:** chord from glyph chroma, exact 12-TET Hz, interval-set classifier, and Sethares roughness. **music21 10.5.2** runs via `SYMTRAIN_PYTHON` (installed into `/workspace/symtrain-venv` with `uv` today), with an honest "unavailable" otherwise.
+- **Cymatic:** Kirchhoff simply supported steel plate eigenmodes, degenerate Chladni pairs, marching-squares nodal lines, time-averaged chord energy, symmetry scores, and sand fraction. All computed.
+- **Affect:** labelled "SIMULATED FEELING — computed state, not felt emotion", with `felt: false`. A fixed quality table plus roughness and symmetry; the rule string is returned.
+- **SGP1 packet** inside the AEAD payload. The receiver recomputes every layer and flags inconsistent layers.
+- **`/api/sigil-channel`:** hub token on every op, no open-lab bypass. Ops: identity.create / encode / seal / open.
+- **`/sigil-channel` page:** sidebar entry, Web Audio chord playback, canvas energy map, and SVG nodal lines. Also `SIGIL_CHANNEL_DATA_DIR` isolation in the e2e harness, and `docs/SIGIL_CHANNEL.md`.
+
+### Real vs designed
+- The crypto, all encoding layers and the music21 analysis are TESTED.
+- Cross-machine / agent-to-agent use is not done yet (VALIDATED pending).
+- Forward secrecy covers sender-side compromise only: no ratchet, so a recipient static-key compromise exposes past messages.
+- librosa is not used. Nothing analyses recorded audio yet.

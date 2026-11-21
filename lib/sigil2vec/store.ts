@@ -31,6 +31,13 @@ export function sigilStatus() {
   return { count: ix?.entries.length || 0, provider: ix?.provider || null, model: ix?.model || null, path: "local-data/sigil2vec/index.json" }
 }
 
+/** One stored entry (with its vector) plus the index's provider/model, or null. */
+export function getSigil(id: string): (SigilEntry & { provider: string; model: string }) | null {
+  const ix = load()
+  const e = ix?.entries.find((x) => x.id === id)
+  return ix && e ? { ...e, provider: ix.provider, model: ix.model } : null
+}
+
 export async function addSigils(items: Array<{ text: string; tags?: string[] }>) {
   const ix = load()
   const res = await embed(items.map((i) => i.text), { provider: (ix?.provider as any) || "auto" })
