@@ -75,6 +75,24 @@
       "category": "core"
     },
     {
+      "id": "iky-osint",
+      "name": "iKy OSINT (integration)",
+      "version": "1.0.0",
+      "description": "Runs iKy (GPL-3.0, Kennedy Bro / kennbroorg, github.com/kennbroorg/iKy) as a separate local backend and drives it from the hub: hub-token proxy, staged legal ladder + audit, real Celery task dispatch (dev_mode off), results redrawn in the hub's HUD style. No iKy code is bundled; when the backend is down the page shows 'iKy not running' with start steps.",
+      "route": "/offsec/iky",
+      "nav": { "label": "iKy OSINT", "group": "intel", "order": 13, "badge": "new" },
+      "permissions": ["ui", "read", "ops"],
+      "entry": null,
+      "enabled": true,
+      "kind": "route",
+      "lattice_sync": false,
+      "sdkVersion": "1.0.0",
+      "publisher": "Singular/ty Defense Solutions, LLC (hub adapter); iKy by kennbroorg and contributors (GPL-3.0)",
+      "homepage": "https://github.com/kennbroorg/iKy",
+      "license": "Apache-2.0",
+      "category": "intel"
+    },
+    {
       "id": "acme-recon-sample",
       "name": "ACME Recon (sample third-party)",
       "version": "0.1.0",

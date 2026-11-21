@@ -105,6 +105,7 @@ export default function OsintSuitePage() {
       nav={
         <>
           <SuiteNavLink href="/offsec" label="Arsenal" />
+          <SuiteNavLink href="/offsec/iky" label="iKy OSINT" />
           <SuiteNavLink href="/offsec/graph" label="Entity Graph" />
           <SuiteNavLink href="/offsec/engagements" label="Engagements" />
           <SuiteNavLink href="/offsec/toolkit" label="Data Toolkit" />

@@ -1,0 +1,239 @@
+{
+ "_note": "RECORDED real iKy output (upstream f223ad5) for the operator's own GitHub account s3v3nlabs on 2026-11-21 via the local iKy backend; raw block dropped, calendar trimmed to 6 weeks. Test input for the normalizer only.",
+ "result": [
+  {
+   "module": "github"
+  },
+  {
+   "param": "s3v3nlabs"
+  },
+  {
+   "validation": "soft"
+  },
+  {
+   "graphic": [
+    {
+     "github": [
+      {
+       "name-node": "Github",
+       "title": "Github",
+       "subtitle": "",
+       "icon": "fab fa-github",
+       "link": "Github"
+      },
+      {
+       "name-node": "Gitemail",
+       "title": "Git Email",
+       "subtitle": "354372258+s3v3nlabs@users.noreply.github.com",
+       "icon": "fas fa-at",
+       "link": "Github"
+      },
+      {
+       "name-node": "Gitname",
+       "title": "Git Name",
+       "subtitle": null,
+       "icon": "fas fa-user",
+       "link": "Github"
+      },
+      {
+       "name-node": "GitEmail",
+       "title": "Email",
+       "subtitle": "354372258+s3v3nlabs@users.noreply.github.com",
+       "icon": "fas fa-envelope",
+       "link": "Github"
+      },
+      {
+       "name-node": "GitLanguages",
+       "title": "Languages",
+       "subtitle": {
+        "TypeScript": 1,
+        "Python": 1
+       },
+       "icon": "fas fa-code",
+       "link": "Github"
+      },
+      {
+       "name-node": "GitRepos",
+       "title": "Repos",
+       "subtitle": 3,
+       "icon": "fas fa-folder-open",
+       "link": "Github"
+      },
+      {
+       "name-node": "GitGists",
+       "title": "Gists",
+       "subtitle": 0,
+       "icon": "fas fa-code",
+       "link": "Github"
+      },
+      {
+       "name-node": "GitFollowers",
+       "title": "Followers",
+       "subtitle": 0,
+       "icon": "fas fa-users",
+       "link": "Github"
+      },
+      {
+       "name-node": "GitFollowing",
+       "title": "Following",
+       "subtitle": 0,
+       "icon": "fas fa-users",
+       "link": "Github"
+      },
+      {
+       "name-node": "GitId",
+       "title": "Id",
+       "subtitle": 354372258,
+       "icon": "fas fa-info",
+       "link": "Github"
+      },
+      {
+       "name-node": "GitAvatar",
+       "title": "Avatar",
+       "picture": "https://avatars.githubusercontent.com/u/354372258?v=4",
+       "subtitle": "",
+       "link": "Github"
+      }
+     ]
+    },
+    {
+     "cal_actual": [
+      {
+       "date": "2025-11-16",
+       "level": 0
+      },
+      {
+       "date": "2025-11-23",
+       "level": 0
+      },
+      {
+       "date": "2025-11-30",
+       "level": 0
+      },
+      {
+       "date": "2025-12-07",
+       "level": 0
+      },
+      {
+       "date": "2025-12-14",
+       "level": 0
+      },
+      {
+       "date": "2025-12-21",
+       "level": 0
+      }
+     ]
+    },
+    {
+     "repos": [
+      {
+       "name": "command-hub",
+       "description": "Singular/ty Command Hub \u2014 Next.js 15 ops workspace (SignalFrame, WhisperMesh, music hub, Heimdall/AXIOS panels)",
+       "language": "TypeScript",
+       "stars": 0,
+       "forks": 0,
+       "topics": [],
+       "fork": false
+      },
+      {
+       "name": "kalshi-termux-app",
+       "description": "Kalshi Termux portal: Nash/Kelly scanner, calibrated model, research, auto-bet",
+       "language": "Python",
+       "stars": 0,
+       "forks": 0,
+       "topics": [],
+       "fork": false
+      },
+      {
+       "name": "s3v3nlabs",
+       "description": "Profile README",
+       "language": null,
+       "stars": 0,
+       "forks": 0,
+       "topics": [],
+       "fork": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "profile": [
+    {
+     "email": "354372258+s3v3nlabs@users.noreply.github.com"
+    },
+    {
+     "name": null
+    },
+    {
+     "email": null
+    },
+    {
+     "photos": [
+      {
+       "picture": "https://avatars.githubusercontent.com/u/354372258?v=4",
+       "title": "Github"
+      }
+     ]
+    },
+    {
+     "presence": [
+      {
+       "name": "github",
+       "children": [
+        {
+         "name": "followers",
+         "value": 0
+        },
+        {
+         "name": "following",
+         "value": 0
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "social": [
+      {
+       "name": "Github",
+       "url": "https://www.github.com/s3v3nlabs",
+       "icon": "fab fa-github",
+       "source": "Github",
+       "username": "s3v3nlabs"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "timeline": [
+    {
+     "date": "2026/11/09 08:43:48",
+     "action": "Github : Create Account",
+     "icon": "fab fa-github"
+    },
+    {
+     "date": "2026/11/11 07:52:28",
+     "action": "Github : Update Account",
+     "icon": "fab fa-github"
+    },
+    {
+     "date": "2026/11/11 03:59:25",
+     "action": "Github : Created repo 'command-hub'",
+     "icon": "fab fa-github"
+    },
+    {
+     "date": "2026/11/09 08:45:54",
+     "action": "Github : Created repo 'kalshi-termux-app'",
+     "icon": "fab fa-github"
+    },
+    {
+     "date": "2026/11/11 07:52:22",
+     "action": "Github : Created repo 's3v3nlabs'",
+     "icon": "fab fa-github"
+    }
+   ]
+  }
+ ]
+}

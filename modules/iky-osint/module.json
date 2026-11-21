@@ -1,0 +1,13 @@
+{
+  "id": "iky-osint",
+  "name": "iKy OSINT",
+  "version": "1.0.0",
+  "description": "Hub-styled front end for a locally running iKy backend (GPL-3.0, kennbroorg/iKy). Hub-token proxy, staged legal ladder, real task dispatch with dev_mode off; shows 'iKy not running' with start steps when the backend is down.",
+  "route": "/offsec/iky",
+  "nav": { "label": "iKy OSINT", "group": "intel", "order": 13, "badge": "new" },
+  "permissions": ["ui", "read", "ops"],
+  "entry": null,
+  "enabled": true,
+  "kind": "route",
+  "lattice_sync": false
+}
