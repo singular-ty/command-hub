@@ -49,14 +49,10 @@ export class LocalDatabaseManager {
   private generateEncryptionKey(): string {
     // Browser-compatible encryption key generation
     const array = new Uint8Array(32)
-    if (typeof window !== "undefined" && window.crypto) {
-      window.crypto.getRandomValues(array)
-    } else {
-      // Fallback for server-side
-      for (let i = 0; i < array.length; i++) {
-        array[i] = Math.floor(Math.random() * 256)
-      }
-    }
+    // Web Crypto CSPRNG in the browser and in Node 18+ (globalThis.crypto). Never Math.random for keys.
+    const c = (globalThis as { crypto?: Crypto }).crypto
+    if (!c?.getRandomValues) throw new Error("No CSPRNG available (globalThis.crypto.getRandomValues) — refusing to generate a weak key")
+    c.getRandomValues(array)
     return Array.from(array, (byte) => byte.toString(16).padStart(2, "0")).join("")
   }
 
