@@ -32,11 +32,20 @@ type Pack = {
   hasReadme: boolean
   dir: string
   notes?: string
+  binding?: string | null
+  aliases?: string[]
 }
+
+type SearchRow = { id: string; score: number; matched: string[]; snippet: string | null; sourcesPresent: number; sourcesTotal: number }
+type BindingStatus = { state: "live" | "unavailable"; needs: string | null; detail: string; counts: Record<string, number>; checkedAt: string }
+type QueryHit = { title: string; excerpt: string; source: string; score: number | null; when: string | null }
+type QueryState = { loading: boolean; hits: QueryHit[] | null; error: string | null; detail?: string }
 
 type ListPayload = {
   ok?: boolean
   packs?: Pack[]
+  results?: SearchRow[]
+  bindings?: Record<string, BindingStatus>
   count?: number
   venice_pulse?: string
   error?: string
@@ -59,20 +68,26 @@ export default function VeniceCharacters() {
   const [newRole, setNewRole] = useState("")
   const [creating, setCreating] = useState(false)
   const [createMsg, setCreateMsg] = useState<string | null>(null)
+  const [rows, setRows] = useState<Record<string, SearchRow>>({})
+  const [bindings, setBindings] = useState<Record<string, BindingStatus>>({})
+  const [liveQ, setLiveQ] = useState<Record<string, string>>({})
+  const [liveRes, setLiveRes] = useState<Record<string, QueryState>>({})
 
   const load = useCallback(async (query?: string) => {
     setLoading(true)
     setError(null)
     try {
       const url = query?.trim()
-        ? `/api/venice/characters?q=${encodeURIComponent(query.trim())}`
-        : "/api/venice/characters"
+        ? `/api/venice/characters?live=1&q=${encodeURIComponent(query.trim())}`
+        : "/api/venice/characters?live=1"
       const res = await fetch(url)
       const data = (await res.json()) as ListPayload
       if (!res.ok || data.ok === false) {
         throw new Error(data.error || `HTTP ${res.status}`)
       }
       setPacks(Array.isArray(data.packs) ? data.packs : [])
+      setRows(Object.fromEntries((data.results || []).map((r) => [r.id, r])))
+      setBindings(data.bindings || {})
       setPulseNote(data.venice_pulse || "")
     } catch (err) {
       setError(err instanceof Error ? err.message : "list failed")
@@ -112,6 +127,23 @@ export default function VeniceCharacters() {
       )
     } finally {
       setDigestLoading(false)
+    }
+  }
+
+  const runLiveQuery = async (id: string) => {
+    const query = (liveQ[id] || "").trim()
+    if (!query) return
+    setLiveRes((m) => ({ ...m, [id]: { loading: true, hits: null, error: null } }))
+    try {
+      const res = await fetch(`/api/venice/characters?id=${encodeURIComponent(id)}&query=${encodeURIComponent(query)}`)
+      const data = await res.json()
+      if (!data.ok) {
+        setLiveRes((m) => ({ ...m, [id]: { loading: false, hits: null, error: data.needs ? `unavailable — needs ${data.needs}` : data.detail || data.error || `HTTP ${res.status}` } }))
+      } else {
+        setLiveRes((m) => ({ ...m, [id]: { loading: false, hits: data.hits || [], error: null, detail: data.detail } }))
+      }
+    } catch (err) {
+      setLiveRes((m) => ({ ...m, [id]: { loading: false, hits: null, error: err instanceof Error ? err.message : "query failed" } }))
     }
   }
 
@@ -199,7 +231,7 @@ export default function VeniceCharacters() {
           <Input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search local packs…"
+            placeholder="Search packs (name, alias, role, digest text)…"
             className="h-8 border-dark-300/40 bg-dark-100/30 pl-8 font-mono text-xs"
             autoComplete="off"
             spellCheck={false}
@@ -274,6 +306,75 @@ export default function VeniceCharacters() {
                     <p className="font-mono text-[10px] leading-relaxed text-dark-500">
                       {p.notes}
                     </p>
+                  )}
+                  {rows[p.id] && (
+                    <div className="font-mono text-[10px] text-dark-500">
+                      sources on disk: {rows[p.id].sourcesPresent}/{rows[p.id].sourcesTotal}
+                      {rows[p.id].score > 0 && (
+                        <>
+                          {" · "}match score {rows[p.id].score} ({rows[p.id].matched.join(", ")})
+                        </>
+                      )}
+                    </div>
+                  )}
+                  {rows[p.id]?.snippet && (
+                    <p className="rounded border border-dark-300/30 bg-black/30 px-2 py-1 font-mono text-[10px] leading-relaxed text-violet-100/70">
+                      {rows[p.id].snippet}
+                    </p>
+                  )}
+                  {p.binding && (
+                    <div className="rounded border border-cyan-500/25 bg-cyan-950/10 p-2 font-mono text-[10px]">
+                      <div className="flex flex-wrap items-center gap-1">
+                        <span className="text-cyan-300">bound: {p.binding}</span>
+                        {bindings[p.id] ? (
+                          bindings[p.id].state === "live" ? (
+                            <span className="text-emerald-300">
+                              · live{" "}
+                              {Object.entries(bindings[p.id].counts)
+                                .map(([k, v]) => `${k} ${v}`)
+                                .join(" · ")}
+                            </span>
+                          ) : (
+                            <span className="text-amber-300">· unavailable — needs {bindings[p.id].needs}</span>
+                          )
+                        ) : (
+                          <span className="text-dark-500">· status not checked</span>
+                        )}
+                      </div>
+                      <div className="mt-1 flex gap-1">
+                        <Input
+                          value={liveQ[p.id] || ""}
+                          onChange={(e) => setLiveQ((m) => ({ ...m, [p.id]: e.target.value }))}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") runLiveQuery(p.id)
+                          }}
+                          placeholder={`query ${p.binding}…`}
+                          className="h-7 border-dark-300/40 bg-black/40 font-mono text-[10px]"
+                          autoComplete="off"
+                          spellCheck={false}
+                        />
+                        <Button size="sm" variant="outline" className="h-7 font-mono text-[10px]" onClick={() => runLiveQuery(p.id)}>
+                          {liveRes[p.id]?.loading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Search className="h-3 w-3" />}
+                        </Button>
+                      </div>
+                      {liveRes[p.id]?.error && <p className="mt-1 text-amber-300">{liveRes[p.id].error}</p>}
+                      {liveRes[p.id]?.hits && (
+                        <div className="mt-1 space-y-1">
+                          <div className="text-dark-500">{liveRes[p.id].detail}</div>
+                          {liveRes[p.id].hits!.map((h, i) => (
+                            <div key={i} className="rounded bg-black/40 px-2 py-1">
+                              <div className="text-violet-200">
+                                {h.title}
+                                {h.when ? ` · ${h.when}` : ""}
+                                {h.score != null ? ` · score ${h.score}` : ""}
+                              </div>
+                              <div className="text-dark-600">{h.excerpt}</div>
+                              <div className="text-dark-500">{h.source}</div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   )}
                   <div className="mt-auto flex flex-wrap gap-2 pt-1">
                     <Button

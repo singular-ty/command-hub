@@ -406,20 +406,23 @@ export function AiAutonomyTester() {
           const buildshipRecommendations: string[] = []
 
           try {
-            const { getMultiModelResponses } = await import("@/lib/selfHealing/BuildShipHarness")
-            buildshipDetails.push("✓ BuildShip harness module loaded")
+            const { getPanelOutcome } = await import("@/lib/selfHealing/BuildShipHarness")
+            buildshipDetails.push("✓ Panel harness module loaded")
 
-            // Test multi-model responses
-            const responses = await getMultiModelResponses("test prompt")
-            buildshipDetails.push(`✓ Multi-model responses functional: ${responses.length} models`)
-
+            // Real seats only — no mock fallback
+            const { responses, unavailable } = await getPanelOutcome("In one sentence, what is a checksum?")
+            buildshipDetails.push(`✓ ${responses.length} seat(s) answered`)
             responses.forEach((response) => {
-              buildshipDetails.push(`  - ${response.model}: ${response.confidence} confidence`)
+              buildshipDetails.push(
+                `  - ${response.model}: agreement ${response.confidence == null ? "not measured" : response.confidence}`,
+              )
             })
-
-            if (responses.length < 3) {
-              buildshipIssues.push("Insufficient model diversity in responses")
-              buildshipRecommendations.push("Ensure all mock models are properly configured")
+            unavailable.forEach((u) => {
+              buildshipDetails.push(`  - ${u.seat}: unavailable${u.needs ? ` — needs ${u.needs}` : ` — ${u.detail}`}`)
+            })
+            if (responses.length === 0) {
+              buildshipIssues.push("No panel seat answered")
+              buildshipRecommendations.push("Configure at least one seat (see the 'needs' list above)")
             }
           } catch (error) {
             buildshipIssues.push("BuildShip harness failure")

@@ -264,3 +264,19 @@ Public `origin/main` is `3541ba4` (PR #3 `fix/tsc-typecheck`, 2026-11-15 01:53:2
 - `POST /api/s3v3n-panel` and `POST /api/triadic/ollama-chat` — more than probes (panel run / Ollama chat)
 
 No public push was made.
+
+
+## 2026-11-21 08:45 America/New_York — panel real seats (`feature/panel-real-seats`, rebased on main `0baa71e`)
+
+Credit: Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+
+### Built
+- Panel seats (Operator Twin, Ollama, AXIOS, Ghostlight Vault, Venice, xAI) route through GhostRelay; seat-to-seat handoffs are logged on the WhisperMesh whisper channel (`lib/s3v3n-panel/seat-bus.ts`, `GET /api/s3v3n-panel/messages`).
+- Mock-model fallback removed from `lib/selfHealing/BuildShipHarness.ts` and `lib/selfHealing/S3v3nPanel.ts`. A seat that does not answer reports `unavailable` with what it needs; when no seat answers the panel returns an empty response list and `NO_SEAT_ANSWERED`. Nothing is invented.
+- Venice Ghostlight and Twin packs bound to their real sources; ranked character search over real pack data. Browsing Venice's own hosted character catalog is still not built (no public API used here).
+- `/test-harness` header renamed from "Simulator" to "live seats".
+- Rebase conflict in `lib/compute-fabric/policy.ts` resolved by keeping main's text-primary filter and adding `code` + `multimodal` from this branch.
+
+### Verified (this box)
+- `tsc --noEmit`: 0 errors. `npm run build`: pass. No-fake guard: 34/34.
+- vitest full run: 572 passed, 4 skipped, 2 live-Ollama tests timed out under parallel CPU load; both files re-run serially: 17/17 passed.
