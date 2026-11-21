@@ -22,6 +22,8 @@ export const ENV_PRESENCE_ALLOWLIST = [
   "OTX_API_KEY",
   "CENSYS_API_ID",
   "SHODAN_API_KEY",
+  "BLOB_READ_WRITE_TOKEN",
+  "NEXT_PUBLIC_SUPABASE_URL",
 ] as const
 
 export function envPresence(env: NodeJS.ProcessEnv = process.env): Record<string, boolean> {
