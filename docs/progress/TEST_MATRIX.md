@@ -165,3 +165,14 @@ Unit tests run with `vitest` on this box. "Guard" = `tests/no-fake-values.test.t
 | 2026-11-21 08:45 | Panel seats | Ollama seat answers from real local model | `tests/panel-seats.test.ts` pass (serial) | TESTED (live, this box) | Venice/xAI seats need operator keys |
 | 2026-11-21 08:45 | Seat bus | Handoff events on WhisperMesh whisper channel | `tests/panel-seat-bus.test.ts` pass | TESTED | — |
 | 2026-11-21 08:45 | Venice packs | Ghostlight/Twin bindings + ranked search | `tests/venice-bindings.test.ts`, `tests/venice-character-search.test.ts` pass | TESTED | Venice hosted catalog not built |
+
+## Final no-fake sweep — 2026-11-21 09:10 America/New_York (`fix/no-fake-final`)
+
+| Date (America/New_York) | Surface | Case | Result | Real vs designed | Further validation needs |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-21 09:10 | No-fake guard | Per-file guards + broad reachable scan (Math.random, markers on code lines, Simulate/Mock comments, synthetic-mesh unreachable) | `tests/no-fake-values.test.ts` 70/70 | TESTED | Static crawl misses computed dynamic imports |
+| 2026-11-21 09:10 | `/api/live/db` GET sql | No token → 401 | `tests/live-db-get-auth.test.ts` 2/2 | TESTED | — |
+| 2026-11-21 09:10 | `/api/system/env-presence` | Booleans only, allowlist | `tests/env-presence.test.ts` 2/2 | TESTED | — |
+| 2026-11-21 09:10 | RunPod webhook | Records real receipts; summary empty state | `tests/runpod-webhook-log.test.ts` 3/3 | TESTED | Real RunPod endpoint posting to the hub |
+| 2026-11-21 09:10 | Threat intel | No keys → score null, UNKNOWN, needs-keys recommendation | Code path; no unit test | DESIGNED | Run with real VirusTotal/AbuseIPDB keys |
+| 2026-11-21 09:10 | UI pages (PhoneSuite, OSINT, terminal, network, threat-analysis…) | Render real data or NOT BUILT/not connected | Guarded by no-fake test + build; covered pages in E2E smoke | TESTED (static) | Manual visual pass by operator |

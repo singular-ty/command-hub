@@ -280,3 +280,40 @@ Credit: Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
 ### Verified (this box)
 - `tsc --noEmit`: 0 errors. `npm run build`: pass. No-fake guard: 34/34.
 - vitest full run: 572 passed, 4 skipped, 2 live-Ollama tests timed out under parallel CPU load; both files re-run serially: 17/17 passed.
+
+## 2026-11-21 09:10 America/New_York — final no-fake sweep (`fix/no-fake-final`, on main `0bde6df`)
+
+Credit: Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+
+Operator instruction: "Fix everything fake… Fix everything 100%". This branch has 47 commits, one concept each, and only replaces fake output (add-only).
+
+### Built / fixed
+- **Inventoried four:**
+  - The PostgresPanel runs real SQL through `/api/live/db` (token required).
+  - The Heimdall "reboot" button became a measured re-probe.
+  - The environment manager reads `/api/llm/status`.
+  - The learning dashboard reads `/api/brain/runtime`.
+- **Security:** `GET /api/live/db?sql=` now requires the hub token (it was unauthenticated SQL).
+- **New:** `GET /api/system/env-presence` returns booleans for allowlisted server env vars and never returns values.
+- **RunPod:** `synthetic-mesh-node` reports NOT_BUILT and invents no counts. The webhook records real receipts only.
+- **symtrain:** the dry run records no loss or score. Assimilate takes a real job id.
+- **Recon and terminal now hit the real backends:**
+  - the recon scanner and `lib/live/recon` (CT-log subdomains are no longer marked active, and an unknown TTL is null);
+  - `/terminal` (live shell, `/api/live/sys`, passive recon);
+  - the markdown editor (real vault save and import).
+- **Broad-scan finds:**
+  - PhoneSuite: invented trunks, profiles and IMEI removed.
+  - terminal-context: the invented viewer, collaborators and mock API reply removed.
+  - Threat intel: the aggregator no longer defaults to 50 (shown as HIGH), and the page and panel are real.
+  - OSINT and recruitment no longer list invented people.
+  - The integration tester runs real probes.
+  - The conscious terminal shows live status and answers through a real model.
+  - kepler-node-console, BeastWagon, Shodan error display.
+  - The file browser no longer shows invented sizes or times.
+  - The intelligence index no longer hardcodes "online".
+  - Network status reads `/api/live/net`; network-security and the sidebar no longer hardcode SECURE or 87%.
+  - terminal-dashboard plugins, threat-analysis (real IDS events) and secure messages.
+- **Guard:** `tests/no-fake-values.test.ts` is extended with a broad reachable-code scan (70 tests).
+
+### Note
+The first round of no-fake guard edits was committed together with the `/terminal` commit (`5ae7157`). Later guard edits have their own `test(no-fake)` commits.
