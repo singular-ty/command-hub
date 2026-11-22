@@ -202,6 +202,8 @@ export const LAB_MODULES: LabModule[] = [
     ],
     credit: "Frida / eBPF / auditd",
     link: "https://frida.re/",
+    route: "/offsec/hooks",
+    routeLabel: "OS + browser hook points (real detection, installs nothing)",
   },
   {
     id: "browser-hook",
@@ -214,6 +216,8 @@ export const LAB_MODULES: LabModule[] = [
     ],
     credit: "BeEF Project / Playwright",
     link: "https://beefproject.com/",
+    route: "/offsec/hooks",
+    routeLabel: "OS + browser hook points (real detection, installs nothing)",
   },
 ]
 

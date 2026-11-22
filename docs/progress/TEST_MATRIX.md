@@ -323,3 +323,15 @@ Unit tests run with `vitest` on this box. "Guard" = `tests/no-fake-values.test.t
 | 2026-11-22 13:07 | Hard limits | spoofer / cell-intercept / sip / driver-hooks / leaked-toolkits are `wip`, no bins, legalLimit present; IMEI cites § 1029, interception § 2511; leaked toolkits reference-only; catalogue imports nothing and cannot exec | `tests/offsec-lab-modules.test.ts` | TESTED (shells are DESIGNED/WIP by intent) | — |
 | 2026-11-22 13:07 | Real-module links | ≥8 routes, each resolves to an existing `app/<route>/page.tsx`; external links https | `tests/offsec-lab-modules.test.ts` | TESTED | — |
 | 2026-11-22 13:07 | Probe fix | labBins ⊆ /api/offsec/tools probe list; mutation check: reverting the fix makes the test fail | `tests/offsec-lab-modules.test.ts` (14 total) | TESTED | Positive detection on a host with docker/qemu installed |
+
+---
+
+## Bug bounty + OS/browser hooks (osec5) — 2026-11-22 13:20 America/New_York (`feature/osec5-bounty-hooks`)
+
+| Date (America/New_York) | Surface | Case | Result | Real vs designed | Further validation needs |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-22 13:20 | Bounty scope matcher | URL/port/path normalisation; exact hosts (no implicit subdomains / look-alikes); `*.` subdomains not apex; `!` exclusions win; IPv4 exact + CIDR incl. /0 and invalid /33; empty scope / junk never match | `tests/bounty-scope.test.ts` (8) | TESTED | — |
+| 2026-11-22 13:20 | Bounty ↔ engagements DB | legacy lane works (scope-unverified); in-scope verified; out-of-scope/excluded refused with list; unknown + closed engagement refused; weaponized filter kept | `tests/bounty-engagement-export.test.ts` | TESTED (+ live 3178: accept / 400 refuse) | — |
+| 2026-11-22 13:20 | Bounty export | md/json from real data; related findings only for matching assets; unlinked says "not linked" / "NO"; steps marked not recorded; pipe/newline escaping; safe filename | `tests/bounty-engagement-export.test.ts` (9 total) | TESTED (+ live: 401 without token, real md with token) | Operator submission via a real program channel |
+| 2026-11-22 13:20 | OS/browser hooks | none installed → never available; detection flips to available with evidence; BTF alone ≠ eBPF; hub hooks always wip; BeEF reference-only with no command; WIP has no command; CDP loopback; fixed bin list; missing cache safe; route gated, no client input | `tests/offsec-hooks.test.ts` (8) | TESTED (+ live: chrome + playwright available, rest not_installed) | Host with bpftrace/auditd/Frida installed |
+| 2026-11-22 13:20 | Lab links | os-hook / browser-hook route to /offsec/hooks (page exists) | `tests/offsec-lab-modules.test.ts` | TESTED | — |
