@@ -235,3 +235,28 @@ with browser tests, then WhisperMesh transport abstraction, optional RelayDaemon
   passed locally with symtrain-glyph-mlp-v1. CI has no engines → the engines_not_found branch.
 - Gaps: neighbours empty without local captures; no glyph→sigil-channel broadcast yet.
   Maturity: **BUILT · TESTED**. Not VALIDATED. lattice_sync: false.
+
+
+---
+
+## 2026-11-22T19:00Z — G: browser console inspection API
+
+- `lib/signalframe/console-api.ts`, installed by `SignalFrameConsolePipe` onto the existing
+  `window.signalframe` (add-only: consciousness-bridge / bridge keys kept).
+- Read: `status()` (core + spine summary), `frames.list()`, `inspect(id)` (message metadata —
+  lengths, model, token counts — never bodies), `mesh.status()` (measured: session bus mode, bridge,
+  `/api/signalframe/relay`), `transports()` (registry ids/kinds/connected), `events.recent(n)`
+  (200-entry ring buffer of bridge event metadata), `help()`.
+- Every return passes `redactForConsole`: secret-named keys (token, cookie, authorization, api key,
+  private key, ticket, csrf, signature…) and secret-shaped values (Bearer, JWT, PEM, relay ticket,
+  gh/sk-style keys) → `[redacted]`; functions dropped; cycles cut.
+- Mutators were previously open on every browser. Now `whisper`, `vision`, `addInjection`,
+  `ghostlog.write`, `bridge.publish|start|stop`, `CommandHubDev.whisper` return
+  `developer_mode_required` and `_heimdall` reads `null` until `signalframe.dev.enable()`; that is
+  refused unless `NODE_ENV=development` or `NEXT_PUBLIC_SIGNALFRAME_DEV_CONSOLE=1`. Per-tab
+  (sessionStorage). Re-bound bridge objects are re-gated. Server routes stay guarded either way —
+  this is defence-in-depth, not an auth boundary.
+- Tests: `tests/signalframe/console-api.test.ts` (10), `tests/e2e/signalframe-console-api.spec.ts`
+  (1; real page, session, frame, gate, no hub token / cookie value in any output).
+- Gaps: CommandHubDev.status()/help() remain open (read-only); events buffer starts at install
+  (no history). Maturity: **BUILT · TESTED**. Not VALIDATED. lattice_sync: false.
