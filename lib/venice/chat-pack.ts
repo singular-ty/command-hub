@@ -53,9 +53,11 @@ function packSystemPrefix(id: string, file: string, truncated: boolean): string 
   const trunc = truncated ? `\nDigest truncated to first ${PACK_DIGEST_MAX} characters.` : ""
   return [
     `[LOCAL PACK · ${id}]`,
-    `Source: data/venice-characters/${id}/${file}`,
-    `Not live on Venice.ai cloud. ${HOLD} · lattice_sync: false.`,
-    `Do not claim persistent memory on venice.ai character ekV8PiO. Pulse is bayed — not auto.${trunc}`,
+    `Adopt the persona in the digest below for this conversation.`,
+    `This system prompt is loaded from Command Hub disk pack data/venice-characters/${id}/${file}.`,
+    `It is a LOCAL PACK, not a live Venice.ai marketplace / ekV8PiO character, and has no persistent cloud memory.`,
+    `Do not invent live ekV8PiO memory. Pulse is bayed — not auto.`,
+    `${HOLD} · lattice_sync: false.${trunc}`,
     "",
     "---",
     "",
