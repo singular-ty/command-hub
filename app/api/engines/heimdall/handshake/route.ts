@@ -7,6 +7,7 @@ import crypto from "crypto"
 import fs from "fs"
 import path from "path"
 import { requireHubAuth } from "@/lib/security/api-auth"
+import { resolveEnginesRoot, resolveEnginesPython } from "@/lib/engines/root"
 
 /*
  * F6 hardening (blue-team review):
@@ -16,8 +17,10 @@ import { requireHubAuth } from "@/lib/security/api-auth"
  *  • the child gets an allowlisted env only (no hub tokens / keys);
  *  • one handshake at a time (429 while one is running).
  * Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+ *
+ * Engines root: ENGINES_ROOT (preferred) or HEIMDALL_ENGINES_ROOT (alias).
  */
-const ENGINES_ROOT = process.env.HEIMDALL_ENGINES_ROOT?.trim() || "/workspace/singular-ty-engines"
+const ENGINES_ROOT = resolveEnginesRoot()
 const SCRIPT = "run_heimdall.py"
 const TIMEOUT_MS = 12000
 const CHILD_ENV_ALLOW = ["PATH", "HOME", "LANG", "LC_ALL", "TZ"]
@@ -76,12 +79,7 @@ function runHandshake(): Promise<{
   if (pinErr) {
     return Promise.resolve({ ok: false, exitCode: null, stdout: "", detail: pinErr })
   }
-  const pyCandidates = [
-    path.join(ENGINES_ROOT, ".venv/bin/python"),
-    "/usr/bin/python3",
-    "python3",
-  ]
-  const python = pyCandidates.find((p) => (p === "python3" ? true : fs.existsSync(p))) || "python3"
+  const { python } = resolveEnginesPython(ENGINES_ROOT)
 
   return new Promise((resolve) => {
     const child = spawn(python, [scriptPath, "--handshake"], {

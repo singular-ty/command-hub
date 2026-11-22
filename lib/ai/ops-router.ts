@@ -6,8 +6,10 @@
 import { spawn } from "child_process"
 import path from "path"
 import fs from "fs"
+import { resolveEnginesRoot, resolveEnginesPython } from "@/lib/engines/root"
 
-export const ENGINES_ROOT = "/workspace/singular-ty-engines"
+/** Resolved at module load; set ENGINES_ROOT (or HEIMDALL_ENGINES_ROOT) before import in tests. */
+export const ENGINES_ROOT = resolveEnginesRoot()
 /** Local OpenAI-compatible / Ollama base. Override via LOCAL_LLM_BASE_URL or OLLAMA_BASE_URL. */
 export const OLLAMA_BASE = (
   process.env.LOCAL_LLM_BASE_URL?.trim() ||
@@ -641,12 +643,7 @@ export async function runEngineSmoke(
     return { ok: false, stdout: "", detail: `Missing script ${spec.script}`, exitCode: null }
   }
 
-  const pyCandidates = [
-    path.join(ENGINES_ROOT, ".venv/bin/python"),
-    "/usr/bin/python3",
-    "python3",
-  ]
-  const python = pyCandidates.find((p) => (p === "python3" ? true : fs.existsSync(p))) || "python3"
+  const { python } = resolveEnginesPython(ENGINES_ROOT)
   const flag = mode === "handshake" ? "--handshake" : "--demo"
   // echonexus has no --demo flag in argparse — run bare smoke
   const args =
