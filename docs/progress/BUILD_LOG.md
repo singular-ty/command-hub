@@ -752,3 +752,38 @@ Offsec backlog item osec4, requested by Christian Wilford (s3v3n), Founder, Sing
 ### Limits
 - These remain honest non-functional shells by design. The hard limits (IMEI rewrite, live interception, packaged leaked exploits) will never ship as working code.
 - The probe fix could not be shown with a positive detection on the build box, because none of the 8 binaries are on its PATH. The test proves they are now probed.
+
+---
+
+## Bug bounty engagement interface + OS/browser hook points (osec5) — 2026-11-22 13:20 America/New_York (`feature/osec5-bounty-hooks`)
+
+Offsec backlog item osec5, requested by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+
+### Found
+- `/bounty` was a stand-alone draft→review→submitted tracker. It had no link to the engagements DB, no scope, no asset list and no export.
+- The OS/browser hooks were text-only WIP cards in the Lab.
+
+### Built
+- **`lib/bounty/scope.ts`:** a fail-closed scope matcher. Plain hosts match exactly; `*.` matches subdomains only (not the apex); `!` exclusions win; IPv4 CIDR and exact IPs are supported; URLs reduce to their host.
+- **`lib/bounty/store.ts`** (new fields optional, add-only):
+  - `engagementId`, `program`, `platform`, `targets`, `scopeVerified`.
+  - Out-of-scope or excluded assets are **refused**. Unknown and closed engagements are refused.
+  - The legacy title-plus-summary lane is kept and labelled scope-unverified.
+- **`lib/bounty/export.ts` + `GET /api/bounty/export`** (hub-auth gated): Markdown/JSON from stored data only, with asset scope status and related engagement findings. Steps to reproduce are marked "not recorded" rather than invented.
+- **`/api/bounty` GET** now returns real engagements plus a platform list. The UI shows an engagement picker with live scope, a program/platform/assets form, verified/unverified chips, token-gated .md/.json export, and an honest no-engagements empty state.
+- **`lib/offsec/hooks.ts`, `GET /api/offsec/hooks`** (hub-auth gated, no client input) **and `/offsec/hooks`:**
+  - Read-only detection: fixed `which` list, kernel BTF, Playwright cache.
+  - Statuses: available / not_installed / wip / reference.
+  - The hub installs no hooks: hub-side hook points are WIP, BeEF is reference-only, and commands are copy-only. The CDP command binds loopback only.
+- The Lab's os-hook and browser-hook cards link to `/offsec/hooks`. Docs updated: `docs/OFFSEC_SUITE.md`, `docs/BOUNTY_DISCLOSURE.md`.
+
+### Live verification (scratch hub 127.0.0.1:3178, SECURE_MODE=1, throwaway token)
+- **Engagement setup:** created "Live VDP" (`*.acme.test`, `!admin.acme.test`) with one finding.
+- **Scope checks:** the in-scope bounty was accepted with `scopeVerified: true`. `admin.acme.test` and `google.com` were **refused with 400**, naming both assets.
+- **Export:** returned 401 without a token. With the token it returned real Markdown with the related "IDOR on orders" finding and an attachment filename.
+- **Hooks:** returned 401 without a token. With the token: own-browser-cdp **available** (google-chrome), playwright **available** (chromium-1255); auditd/strace/frida/osquery/bpftrace/firefox not_installed; hub hooks wip; BeEF reference. This matches the box exactly.
+- **Pages:** /bounty, /offsec/hooks and /offsec/lab all returned 200. The test data was removed afterwards; `data/` is gitignored.
+
+### Limits
+- No submission to a real bug-bounty platform API (HackerOne/Bugcrowd). Export is a file for the operator to submit through the program's official channel.
+- Hub-side OS hook and browser extension are WIP placeholders and not functional. eBPF, auditd and Frida hook points could not show "available" on the build box because those tools are not installed.
