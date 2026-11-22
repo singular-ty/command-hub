@@ -16,6 +16,7 @@
     "install-deps": "npm install && npm run setup-android",
     "caller:bridge": "node server/caller-bridge/index.mjs",
     "caller:smoke": "node server/caller-bridge/smoke.mjs",
+    "relay:daemon": "node server/relay-daemon/index.mjs",
     "typecheck": "tsc --noEmit -p .",
     "test": "vitest run",
     "test:watch": "vitest",

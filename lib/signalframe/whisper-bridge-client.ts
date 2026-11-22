@@ -26,7 +26,7 @@ export type WhisperBridgeEvent = {
   createdAt: string
   lattice_sync: false
   hold: "HOLD_VYRNA_UNSYNC"
-  source: "broadcast" | "sse" | "local"
+  source: "broadcast" | "sse" | "relay" | "local"
   tabId: string
   bodyLen?: number
 }
@@ -43,6 +43,8 @@ export type WhisperBridgeStatus = {
   hold: "HOLD_VYRNA_UNSYNC"
   badge: "LOCAL MULTI-TAB"
   note: string
+  /** RelayDaemon transport connected (opt-in; false when not registered). */
+  relayConnected?: boolean
 }
 
 type Listener = (ev: WhisperBridgeEvent) => void
@@ -92,6 +94,7 @@ export function getWhisperBridgeStatus(): WhisperBridgeStatus {
     hold: "HOLD_VYRNA_UNSYNC",
     badge: "LOCAL MULTI-TAB",
     note: "Same-origin multi-tab fanout only. Not live Vyrna / mesh lattice sync.",
+    relayConnected: st.relay,
   }
 }
 
@@ -120,7 +123,7 @@ function emit(ev: WhisperBridgeEvent, fromRemote: boolean): void {
   }
 }
 
-function normalizeIncoming(raw: unknown, source: "broadcast" | "sse"): WhisperBridgeEvent | null {
+function normalizeIncoming(raw: unknown, source: "broadcast" | "sse" | "relay"): WhisperBridgeEvent | null {
   if (!raw || typeof raw !== "object") return null
   const r = raw as Record<string, unknown>
   const body = typeof r.body === "string" ? r.body : ""
@@ -135,7 +138,7 @@ function normalizeIncoming(raw: unknown, source: "broadcast" | "sse"): WhisperBr
   const from = typeof r.from === "string" ? r.from.slice(0, 64) : "peer"
   const tabId = typeof r.tabId === "string" ? r.tabId : "unknown"
   // Ignore our own BroadcastChannel echoes
-  if (source === "broadcast" && tabId === TAB_ID) return null
+  if ((source === "broadcast" || source === "relay") && tabId === TAB_ID) return null
   return {
     type: channel === "system" ? "system" : channel === "team" ? "team" : "whisper",
     id,
@@ -196,7 +199,7 @@ export function publishWhisperBridgeEvent(input: {
   }
   const pub = reg.publish(envelope)
   if (pub.ok) {
-    metaLog(`publish · id=${ev.id.slice(0, 8)} · ch=${ev.channel} · len=${ev.bodyLen} · via=broadcast`)
+    metaLog(`publish · id=${ev.id.slice(0, 8)} · ch=${ev.channel} · len=${ev.bodyLen} · via=${pub.via.includes("relay-daemon") ? "broadcast+relay" : "broadcast"}`)
   } else {
     metaLog("publish failed (BroadcastChannel)")
   }
@@ -226,6 +229,8 @@ export function startWhisperBridge(opts?: { sse?: boolean; channel?: WhisperBrid
       if (!ev) return
       if (msg.source === "broadcast") {
         metaLog(`recv BC · id=${ev.id.slice(0, 8)} · ch=${ev.channel} · len=${ev.bodyLen ?? 0} · fromTab=${ev.tabId}`)
+      } else if (msg.source === "relay") {
+        metaLog(`recv RELAY · id=${ev.id.slice(0, 8)} · ch=${ev.channel} · len=${ev.bodyLen ?? 0}`)
       } else {
         metaLog(`recv SSE · id=${ev.id.slice(0, 8)} · ch=${ev.channel} · len=${ev.bodyLen ?? 0}`)
       }

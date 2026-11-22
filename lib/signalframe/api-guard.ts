@@ -108,6 +108,8 @@ export type GuardErrorCode =
   | "rate_limited"
   | "too_many_streams"
   | "method_not_allowed"
+  | "relay_not_configured"
+  | "relay_requires_operator"
   | "session_unavailable"
 
 export function sfError(
@@ -228,6 +230,8 @@ export const RATE_LIMITS = {
   "session.post": { capacity: 10, perSec: 10 / 60 },
   "stream.get": { capacity: 20, perSec: 0.2 },
   "compute-events.get": { capacity: 120, perSec: 2 },
+  "relay.get": { capacity: 60, perSec: 1 },
+  "relay.ticket": { capacity: 10, perSec: 10 / 60 },
 } as const
 export type RateBucket = keyof typeof RATE_LIMITS
 export const MAX_STREAMS_PER_PRINCIPAL = 4
