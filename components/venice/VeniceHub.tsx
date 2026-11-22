@@ -27,6 +27,10 @@ import {
 import { cn } from "@/lib/utils"
 import VeniceCharacters from "@/components/venice/VeniceCharacters"
 import Link from "next/link"
+import {
+  DEFAULT_CHAT_MAX_TOKENS,
+  CHAT_MAX_TOKENS_CAP,
+} from "@/lib/venice/chat-pack-constants"
 
 type VeniceModel = {
   id: string
@@ -59,6 +63,15 @@ type TermLine = {
   text: string
 }
 
+type PackMeta = {
+  pack: string | null
+  packSource: string | null
+  digestTruncated?: boolean
+  digestChars?: number
+  continuityAttached?: boolean
+  max_tokens?: number
+}
+
 function uid() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 }
@@ -75,18 +88,22 @@ export default function VeniceHub() {
   const [input, setInput] = useState("")
   const [sending, setSending] = useState(false)
   const [chatError, setChatError] = useState<string | null>(null)
+  const [activePack, setActivePack] = useState<string>("axios-vedic")
+  const [continuity, setContinuity] = useState("")
+  const [showContinuity, setShowContinuity] = useState(false)
+  const [lastPackMeta, setLastPackMeta] = useState<PackMeta | null>(null)
 
   const [termLines, setTermLines] = useState<TermLine[]>([
     {
       id: uid(),
       kind: "sys",
-      text: "Venice terminal console — type a message, or: clear | help | models",
+      text: "Venice terminal console — type a message, or: clear | help | models | pack [id|none]",
     },
   ])
   const [termInput, setTermInput] = useState("")
   const [termBusy, setTermBusy] = useState(false)
   const [localPacks, setLocalPacks] = useState<
-    Array<{ id: string; name: string; stub?: boolean }>
+    Array<{ id: string; name: string; stub?: boolean; hasDigest?: boolean }>
   >([])
   const termEndRef = useRef<HTMLDivElement>(null)
   const chatEndRef = useRef<HTMLDivElement>(null)
@@ -135,13 +152,20 @@ export default function VeniceHub() {
         const res = await fetch("/api/venice/characters")
         const data = await res.json()
         if (!cancelled && Array.isArray(data.packs)) {
-          setLocalPacks(
-            data.packs.map((p: { id: string; name: string; stub?: boolean }) => ({
+          const packs = data.packs.map(
+            (p: { id: string; name: string; stub?: boolean; hasDigest?: boolean }) => ({
               id: p.id,
               name: p.name,
               stub: p.stub,
-            })),
+              hasDigest: p.hasDigest,
+            }),
           )
+          setLocalPacks(packs)
+          setActivePack((prev) => {
+            if (prev && packs.some((p: { id: string }) => p.id === prev)) return prev
+            if (packs.some((p: { id: string }) => p.id === "axios-vedic")) return "axios-vedic"
+            return prev && prev !== "axios-vedic" ? prev : ""
+          })
         }
       } catch {
         /* Characters panel has its own error path */
@@ -161,8 +185,9 @@ export default function VeniceHub() {
   }, [termLines])
 
   const sendChat = async (text: string, history: ChatMsg[]) => {
-    const payload = {
+    const payload: Record<string, unknown> = {
       model: model || undefined,
+      max_tokens: DEFAULT_CHAT_MAX_TOKENS,
       messages: [
         ...history
           .filter((m) => m.role === "user" || m.role === "assistant")
@@ -170,6 +195,9 @@ export default function VeniceHub() {
         { role: "user" as const, content: text },
       ],
     }
+    if (activePack) payload.pack = activePack
+    const c = continuity.trim()
+    if (c) payload.continuity = c
     const res = await fetch("/api/venice/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -179,6 +207,14 @@ export default function VeniceHub() {
     if (!res.ok || !data.ok) {
       throw new Error(typeof data.error === "string" ? data.error : `HTTP ${res.status}`)
     }
+    setLastPackMeta({
+      pack: data.pack ?? null,
+      packSource: data.packSource ?? null,
+      digestTruncated: Boolean(data.digestTruncated),
+      digestChars: typeof data.digestChars === "number" ? data.digestChars : undefined,
+      continuityAttached: Boolean(data.continuityAttached),
+      max_tokens: typeof data.max_tokens === "number" ? data.max_tokens : DEFAULT_CHAT_MAX_TOKENS,
+    })
     return String(data.message?.content || "")
   }
 
@@ -223,7 +259,7 @@ export default function VeniceHub() {
         {
           id: uid(),
           kind: "sys",
-          text: "commands: clear | help | models | <any text to chat>",
+          text: "commands: clear | help | models | pack [id|none] | <any text to chat>",
         },
       ])
       return
@@ -238,6 +274,43 @@ export default function VeniceHub() {
           text: ids.length
             ? `models (${ids.length}+): ${ids.join(", ")}${status.models.length > 40 ? " …" : ""}`
             : status.error || "no models loaded",
+        },
+      ])
+      return
+    }
+    if (cmd === "pack" || cmd.startsWith("pack ")) {
+      const arg = raw.slice(4).trim()
+      if (!arg) {
+        setTermLines((prev) => [
+          ...prev,
+          {
+            id: uid(),
+            kind: "sys",
+            text: activePack
+              ? `active pack: ${activePack} (LOCAL PACK system prompt re-sent each request)`
+              : "active pack: none (plain model, no fabricated system prompt)",
+          },
+        ])
+        return
+      }
+      if (arg.toLowerCase() === "none") {
+        setActivePack("")
+        setTermLines((prev) => [
+          ...prev,
+          { id: uid(), kind: "sys", text: "pack cleared — next chat has no pack system prompt" },
+        ])
+        return
+      }
+      const known = localPacks.some((p) => p.id === arg)
+      setActivePack(arg)
+      setTermLines((prev) => [
+        ...prev,
+        {
+          id: uid(),
+          kind: known ? "sys" : "err",
+          text: known
+            ? `active pack set to ${arg} — digest injected as first system message on next send`
+            : `pack id "${arg}" is not in the local list; the next send will 404 if it is missing on disk`,
         },
       ])
       return
@@ -264,6 +337,8 @@ export default function VeniceHub() {
   }
 
   const packs = status.characterPacks || []
+  const listedPacks = localPacks.length ? localPacks : packs.map((p) => ({ id: p, name: p }))
+  const activePackName = listedPacks.find((p) => p.id === activePack)?.name || activePack
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-4 lg:flex-row">
@@ -305,6 +380,15 @@ export default function VeniceHub() {
           <Badge variant="outline" className="font-mono text-xs border-amber-500/40 text-amber-300">
             HOLD_VYRNA_UNSYNC
           </Badge>
+          {activePack ? (
+            <Badge variant="outline" className="font-mono text-xs border-violet-500/50 text-violet-200">
+              system prompt: LOCAL PACK · {activePack}
+            </Badge>
+          ) : (
+            <Badge variant="outline" className="font-mono text-xs border-dark-400/50 text-dark-500">
+              system prompt: none (plain model)
+            </Badge>
+          )}
           <Button
             size="sm"
             variant="ghost"
@@ -336,6 +420,28 @@ export default function VeniceHub() {
               ))}
             </SelectContent>
           </Select>
+          <span className="font-mono text-xs text-dark-600">pack</span>
+          <Select
+            value={activePack || "none"}
+            onValueChange={(v) => setActivePack(v === "none" ? "" : v)}
+          >
+            <SelectTrigger className="h-8 w-[min(100%,280px)] border-violet-500/30 bg-dark-100/40 font-mono text-xs">
+              <SelectValue placeholder="no pack" />
+            </SelectTrigger>
+            <SelectContent className="max-h-72">
+              <SelectItem value="none" className="font-mono text-xs">
+                none (no system pack)
+              </SelectItem>
+              {listedPacks.map((p) => (
+                <SelectItem key={p.id} value={p.id} className="font-mono text-xs">
+                  {p.name} ({p.id})
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <span className="font-mono text-[10px] text-dark-500">
+            max_tokens default {DEFAULT_CHAT_MAX_TOKENS} (cap {CHAT_MAX_TOKENS_CAP})
+          </span>
         </div>
 
         <Tabs defaultValue="gui" className="flex min-h-0 flex-1 flex-col">
@@ -357,9 +463,18 @@ export default function VeniceHub() {
           <TabsContent value="gui" className="mt-3 flex min-h-0 flex-1 flex-col data-[state=inactive]:hidden">
             <div className="flex min-h-[320px] flex-1 flex-col overflow-hidden rounded-lg border border-dark-300/40 bg-black/50">
               <div className="flex items-center justify-between border-b border-dark-300/30 px-3 py-2">
-                <div className="flex items-center gap-2 font-mono text-xs text-cyan-300/90">
+                <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-cyan-300/90">
                   <Sparkles className="h-3.5 w-3.5" />
                   Venice chat
+                  {activePack ? (
+                    <Badge variant="outline" className="font-mono text-[10px] border-violet-500/40 text-violet-200">
+                      system prompt from LOCAL PACK · {activePackName}
+                    </Badge>
+                  ) : (
+                    <Badge variant="outline" className="font-mono text-[10px] border-dark-400/40 text-dark-500">
+                      no pack — plain model
+                    </Badge>
+                  )}
                 </div>
                 <Button
                   size="sm"
@@ -368,6 +483,7 @@ export default function VeniceHub() {
                   onClick={() => {
                     setMessages([])
                     setChatError(null)
+                    setLastPackMeta(null)
                   }}
                 >
                   <Trash2 className="h-3 w-3" />
@@ -378,7 +494,10 @@ export default function VeniceHub() {
                 <div className="space-y-3">
                   {messages.length === 0 && (
                     <p className="font-mono text-xs text-dark-500">
-                      No messages yet. Pick a model and send a prompt.
+                      No messages yet. Pick a model
+                      {activePack ? ` and pack (${activePack})` : ""} and send a prompt. The
+                      selected pack digest is prepended as a system message on every request. Not
+                      live on Venice.ai cloud.
                     </p>
                   )}
                   {messages.map((m) => (
@@ -399,14 +518,47 @@ export default function VeniceHub() {
                 </div>
               </ScrollArea>
               <div className="border-t border-dark-300/30 p-3">
+                {lastPackMeta && (
+                  <p className="mb-2 font-mono text-[10px] text-dark-500">
+                    last send:{" "}
+                    {lastPackMeta.pack
+                      ? `system prompt from LOCAL PACK · ${lastPackMeta.pack}${
+                          lastPackMeta.digestTruncated ? " (digest truncated)" : ""
+                        }`
+                      : "no pack"}
+                    {lastPackMeta.continuityAttached ? " · continuity attached" : ""} · max_tokens{" "}
+                    {lastPackMeta.max_tokens ?? DEFAULT_CHAT_MAX_TOKENS}
+                  </p>
+                )}
                 {chatError && (
                   <p className="mb-2 font-mono text-xs text-rose-400">{chatError}</p>
                 )}
+                <div className="mb-2">
+                  <button
+                    type="button"
+                    className="font-mono text-[10px] text-dark-500 hover:text-violet-300"
+                    onClick={() => setShowContinuity((v) => !v)}
+                  >
+                    {showContinuity ? "hide" : "add"} Operator continuity (optional, local only — not a pulse)
+                  </button>
+                  {showContinuity && (
+                    <Textarea
+                      value={continuity}
+                      onChange={(e) => setContinuity(e.target.value)}
+                      placeholder="Optional Operator continuity text. Not auto-pulsed to venice.ai / ekV8PiO."
+                      className="mt-2 min-h-[56px] resize-none border-dark-300/40 bg-dark-100/30 font-mono text-xs"
+                    />
+                  )}
+                </div>
                 <div className="flex gap-2">
                   <Textarea
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
-                    placeholder="Message Venice…"
+                    placeholder={
+                      activePack
+                        ? `Message ${activePackName} (LOCAL PACK)…`
+                        : "Message Venice…"
+                    }
                     className="min-h-[64px] flex-1 resize-none border-dark-300/40 bg-dark-100/30 font-mono text-sm"
                     onKeyDown={(e) => {
                       if (e.key === "Enter" && !e.shiftKey) {
@@ -435,6 +587,11 @@ export default function VeniceHub() {
                 <span className="flex items-center gap-2 text-xs">
                   <Terminal className="h-3.5 w-3.5" />
                   venice console
+                  {activePack ? (
+                    <span className="text-violet-300/80">pack:{activePack}</span>
+                  ) : (
+                    <span className="text-emerald-700">pack:none</span>
+                  )}
                 </span>
                 <button
                   type="button"
@@ -500,9 +657,8 @@ export default function VeniceHub() {
           LOCAL PACK · Phase 2
         </Badge>
         <p className="mb-3 font-mono text-[11px] leading-relaxed text-dark-500">
-          Disk packs under <code className="text-dark-600">data/venice-characters/</code>. Not live on
-          Venice.ai cloud. Open the <span className="text-violet-300">Characters</span> tab for search /
-          digests / new pack.
+          Disk packs under <code className="text-dark-600">data/venice-characters/</code>. Click a pack
+          to use its digest as the chat system prompt. Not live on Venice.ai cloud.
         </p>
         <p className="mb-3 font-mono text-[10px] leading-relaxed text-amber-300/80">
           Pulse bayed — paste VENICE_PULSE_SCRIPT when Operator wakes — not auto.
@@ -513,24 +669,35 @@ export default function VeniceHub() {
         >
           FULL_RECALL → /reclaim
         </Link>
-        {(localPacks.length ? localPacks : packs.map((p) => ({ id: p, name: p }))).length === 0 ? (
+        {listedPacks.length === 0 ? (
           <div className="rounded border border-dashed border-dark-300/40 px-3 py-6 text-center font-mono text-xs text-dark-500">
             No packs yet
           </div>
         ) : (
           <ul className="space-y-1">
-            {(localPacks.length
-              ? localPacks
-              : packs.map((p) => ({ id: p, name: p }))
-            ).map((p) => (
-              <li
-                key={p.id}
-                className="rounded border border-dark-300/30 bg-black/30 px-2 py-1.5 font-mono text-xs text-dark-600"
-              >
-                <span className="text-violet-200/90">{p.name}</span>
-                <span className="block text-[10px] text-dark-500">{p.id}</span>
-              </li>
-            ))}
+            {listedPacks.map((p) => {
+              const selected = p.id === activePack
+              return (
+                <li key={p.id}>
+                  <button
+                    type="button"
+                    onClick={() => setActivePack(selected ? "" : p.id)}
+                    className={cn(
+                      "w-full rounded border px-2 py-1.5 text-left font-mono text-xs",
+                      selected
+                        ? "border-violet-500/60 bg-violet-950/40 text-violet-100"
+                        : "border-dark-300/30 bg-black/30 text-dark-600 hover:border-violet-500/30",
+                    )}
+                  >
+                    <span className={selected ? "text-violet-100" : "text-violet-200/90"}>{p.name}</span>
+                    <span className="block text-[10px] text-dark-500">
+                      {p.id}
+                      {selected ? " · active system prompt" : ""}
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
           </ul>
         )}
       </aside>

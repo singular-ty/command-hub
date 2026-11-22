@@ -28,7 +28,7 @@ export default function VenicePage() {
             <Eye className="h-3 w-3" /> Reclaim / Eye of Truth
           </Link>
           <span className="text-xs text-dark-600 font-mono">
-            Ghostlight chrome · LOCAL PACK characters · Phase 2 · no marketplace
+            Ghostlight chrome · LOCAL PACK characters prime GUI chat · Phase 2 · no marketplace · pulse bayed
           </span>
         </div>
         <main className="hub-shell-scroll flex-1 overflow-hidden p-4 md:p-6 grid-bg">
