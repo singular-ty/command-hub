@@ -725,3 +725,30 @@ Offsec backlog item osec3, requested by Christian Wilford (s3v3n), Founder, Sing
 ### Limits
 - A real connected Proton or WireGuard tunnel is **not tested**: no VPN binary or account is on the build box. Proton login stays out of band in the Proton CLI/app; the hub stores no VPN credentials.
 - Tor still needs an HTTP→SOCKS bridge in `S3V3N_HTTP_PROXY` (undici has no native SOCKS). Without one, Tor mode now refuses instead of leaking.
+
+---
+
+## Honest WIP lab: driver hooks · leaked-toolkit reference · legal limits · links to real modules (osec4) — 2026-11-22 13:07 America/New_York (`feature/osec4-wip-lab-honest`)
+
+Offsec backlog item osec4, requested by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+
+### Found
+- Most osec4 shells already existed on main in `lib/offsec/wip-modules.ts`: spoofer, SIP/dip-trunk, phreaking, cell interception, Kali/ADB, virtualization, LoRa, forensics and RE. They were kept as-is, with no duplication.
+- **Missing:** driver hooks, and any reference entry for Shadow Brokers / Kon-Boot.
+- **Missing:** legal-limit labels, and links from the shells to the REAL modules that already exist.
+- **Bug:** `/api/offsec/tools` never probed 8 Lab binaries (`docker`, `qemu-system-x86_64`, `virsh`, `VBoxManage`, `vagrant`, `rtl_sdr`, `analyzeHeadless`, `rea`), so the Virtualization, SDR and RE cards always showed "not detected".
+
+### Built
+- **`LabModule`:** new add-only optional fields `route`, `routeLabel`, `legalLimit` and `referenceOnly`.
+- **New entries:**
+  - `driver-hooks`: a WIP shell. No driver is built, signed, loaded or bundled.
+  - `leaked-toolkits`: **reference only**. Shadow Brokers / MS17-010 history and detection, and Kon-Boot mitigations. Nothing is packaged.
+- **Legal limits on the hard-limit cards:** IMEI rewrite (18 U.S.C. § 1029(a)(9)), interception or audio injection (18 U.S.C. § 2511), caller-ID fraud (47 U.S.C. § 227(e)), toll fraud (§ 1343), unauthorized drivers (§ 1030). These are not legal advice.
+- **Links to existing modules:** cards now link to Phone Suite, Android Lab, Hardware & RF, Toolkit and the RE Workbench. Native console is not linked because it is not on main.
+- **Probe fix:** `labBins()` is now part of `/api/offsec/tools`.
+- **`/offsec/lab`:** legal-limit lines, an "Open real module" link, and a REFERENCE ONLY chip.
+- **Docs:** `docs/OFFSEC_SUITE.md` WIP section.
+
+### Limits
+- These remain honest non-functional shells by design. The hard limits (IMEI rewrite, live interception, packaged leaked exploits) will never ship as working code.
+- The probe fix could not be shown with a positive detection on the build box, because none of the 8 binaries are on its PATH. The test proves they are now probed.

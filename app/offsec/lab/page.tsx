@@ -1,9 +1,33 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { FlaskConical, ExternalLink, Wrench, CheckCircle2, Circle, RefreshCw } from "lucide-react"
+import Link from "next/link"
+import { FlaskConical, ExternalLink, Wrench, CheckCircle2, Circle, RefreshCw, ArrowRight, Scale } from "lucide-react"
 import { SuiteShell, SuiteNavLink } from "@/components/offsec/suite-shell"
-import { LAB_MODULES } from "@/lib/offsec/wip-modules"
+import { LAB_MODULES, type LabModule } from "@/lib/offsec/wip-modules"
+
+/** osec4: legal-limit line + link to the REAL hub module that covers the lawful part. */
+function CardFooter({ m }: { m: LabModule }) {
+  return (
+    <>
+      {m.legalLimit && (
+        <div className="mt-2 flex gap-1.5 text-[10px] text-[color:var(--ghost-dim)]" data-testid={`legal-${m.id}`}>
+          <Scale size={11} className="mt-[1px] shrink-0" />
+          <span>{m.legalLimit}</span>
+        </div>
+      )}
+      {m.route && (
+        <Link
+          href={m.route}
+          className="mt-2 inline-flex items-center gap-1 text-[10px] text-[color:var(--ghost-ink)] hover:underline"
+          data-testid={`route-${m.id}`}
+        >
+          <ArrowRight size={10} /> Open real module: {m.routeLabel || m.route}
+        </Link>
+      )}
+    </>
+  )
+}
 
 export default function WipLabPage() {
   const [installed, setInstalled] = useState<Record<string, string>>({})
@@ -87,6 +111,7 @@ export default function WipLabPage() {
                     ))}
                   </ul>
                   {present.length > 0 && <div className="mt-1 font-mono text-[10px] text-[color:var(--ghost-faint)]">detected: {present.map((b) => `${b}`).join(" · ")}</div>}
+                  <CardFooter m={m} />
                   {m.link && (
                     <a href={m.link} target="_blank" rel="noreferrer noopener" className="mt-2 inline-flex items-center gap-1 text-[10px] text-[color:var(--ghost-dim)] hover:text-[color:var(--ghost-ink)]">
                       <ExternalLink size={10} /> {m.credit}
@@ -105,7 +130,7 @@ export default function WipLabPage() {
               <div key={m.id} className="ghost-glass rounded-[2px] border-dashed p-3" style={{ borderColor: "rgba(217,197,143,0.35)" }}>
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-[12px] uppercase tracking-[0.08em] text-[color:var(--ghost-ink)]">{m.title}</span>
-                  <span className="ghost-chip warn">WIP · non-functional</span>
+                  <span className="ghost-chip warn">{m.referenceOnly ? "REFERENCE ONLY · nothing packaged" : "WIP · non-functional"}</span>
                 </div>
                 <p className="mt-1 text-[11px] text-[color:var(--ghost-dim)]">{m.summary}</p>
                 <ul className="mt-2 space-y-1 text-[11px] text-[color:var(--ghost-faint)]">
@@ -116,8 +141,9 @@ export default function WipLabPage() {
                     </li>
                   ))}
                 </ul>
+                <CardFooter m={m} />
                 {m.link && (
-                  <a href={m.link} target="_blank" rel="noreferrer noopener" className="mt-2 inline-flex items-center gap-1 text-[10px] text-[color:var(--ghost-dim)] hover:text-[color:var(--ghost-ink)]">
+                  <a href={m.link} target="_blank" rel="noreferrer noopener" className="mt-2 ml-3 inline-flex items-center gap-1 text-[10px] text-[color:var(--ghost-dim)] hover:text-[color:var(--ghost-ink)]">
                     <ExternalLink size={10} /> {m.credit}
                   </a>
                 )}
@@ -127,8 +153,8 @@ export default function WipLabPage() {
         </section>
 
         <div className="pb-6 text-center text-[10px] text-[color:var(--ghost-faint)]">
-          TODO notes and status live in docs/OFFSEC_SUITE.md. Nothing on this page performs spoofing, interception, or
-          real hooking.
+          TODO notes and status live in docs/OFFSEC_SUITE.md. Nothing on this page performs spoofing, interception, driver
+          loading, or real hooking, and no leaked exploits are packaged. Legal notes are not legal advice.
         </div>
       </div>
     </SuiteShell>

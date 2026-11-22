@@ -6,6 +6,7 @@ import { execFile } from "child_process"
 import { promisify } from "util"
 import { allBins } from "@/lib/offsec/arsenal"
 import { hardwareBins } from "@/lib/offsec/hardware"
+import { labBins } from "@/lib/offsec/wip-modules"
 
 const run = promisify(execFile)
 
@@ -26,7 +27,8 @@ async function detect(bin: string): Promise<string | null> {
 }
 
 export async function GET() {
-  const bins = [...new Set([...allBins(), ...hardwareBins()])].sort()
+  // labBins: Lab cards (virtualization, RE, SDR) advertise binaries outside arsenal/hardware.
+  const bins = [...new Set([...allBins(), ...hardwareBins(), ...labBins()])].sort()
   const results = await Promise.all(bins.map(async (b) => [b, await detect(b)] as const))
   const present: Record<string, string> = {}
   for (const [b, p] of results) if (p) present[b] = p

@@ -41,6 +41,13 @@ prefers REAL launcher/config/reference panels that drive the operator's own loca
 (detect presence, document setup, build safe commands) and only falls back to WIP where a real local
 hook is not feasible in this environment.
 
+**osec4 additions (`lib/offsec/wip-modules.ts`, tested by `tests/offsec-lab-modules.test.ts`):**
+- **Driver hooks:** a WIP shell. No driver is built, signed, loaded or bundled; BYOVD content is detection-oriented (LOLDrivers, Microsoft blocklist).
+- **Leaked toolkits (Shadow Brokers / Kon-Boot):** **reference only**. Covers MS17-010 history, patching and detection, plus pre-boot-auth mitigations. Nothing is packaged.
+- **Legal limit on every card:** each hard-limit card carries a `legalLimit` line, e.g. IMEI rewrite (18 U.S.C. § 1029(a)(9)), interception (18 U.S.C. § 2511) and caller-ID fraud (47 U.S.C. § 227(e)). These are not legal advice.
+- **Links to real modules instead of duplicates:** cards point to Phone Suite, Android Lab, Hardware & RF, Toolkit and the RE Workbench. A test fails if a link has no page behind it.
+- **Bug fix:** `/api/offsec/tools` did not probe 8 Lab binaries (`docker`, `qemu-system-x86_64`, `virsh`, `VBoxManage`, `vagrant`, `rtl_sdr`, `analyzeHeadless`, `rea`), so those cards always showed "not detected". `labBins()` is now part of the probe.
+
 ## Secrets
 Shodan (`SHODAN_API_KEY`) and Censys (`CENSYS_API_ID`/`CENSYS_API_SECRET`) keys are read server-side only and
 never shipped to the browser; `/api/shodan/*` and `/api/censys/*` require hub auth in SECURE_MODE and block
