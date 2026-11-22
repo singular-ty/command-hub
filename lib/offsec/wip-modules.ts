@@ -1,4 +1,13 @@
-/** WIP / local-tool integration modules for the Lab. "wip" = honest non-functional shell. */
+/**
+ * WIP / local-tool integration modules for the Lab. "wip" = honest non-functional shell.
+ *
+ * osec4: every entry carries an honest status. Hard-limit capabilities (IMEI /
+ * chip-serial rewrite, live call interception or audio injection, self-propagating
+ * malware, packaged leaked exploits) are WIP shells or reference-only — they hold
+ * no binaries to run and this file imports nothing that executes.
+ * Where a REAL hub module already covers the need, `route` links to it instead of
+ * duplicating it. Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+ */
 
 export type LabKind = "wip" | "local"
 
@@ -12,6 +21,13 @@ export interface LabModule {
   bins?: string[]
   credit?: string
   link?: string
+  /** Internal route of an existing REAL hub module that covers the lawful part of this need. */
+  route?: string
+  routeLabel?: string
+  /** Legal limit / hard line, shown verbatim on the card. Not legal advice. */
+  legalLimit?: string
+  /** Reference documentation only — nothing is packaged, downloaded, or runnable. */
+  referenceOnly?: boolean
 }
 
 export const LAB_MODULES: LabModule[] = [
@@ -24,6 +40,10 @@ export const LAB_MODULES: LabModule[] = [
       "Caller-ID, IMEI, and location spoofing are hardware-gated and, in most jurisdictions, illegal to use for fraud.",
       "This suite will not ship working interception/spoofing code. This page is an honest placeholder only.",
     ],
+    legalLimit:
+      "HARD LIMIT — never shipped. US: modifying telecom identifiers (IMEI/ESN) is 18 U.S.C. § 1029(a)(9); caller-ID spoofing with intent to defraud violates the Truth in Caller ID Act (47 U.S.C. § 227(e)). IMEI lives in modem firmware/secure storage.",
+    route: "/offsec/phone",
+    routeLabel: "Phone Suite (your own device, ADB/scrcpy)",
   },
   {
     id: "sip-diptrunk",
@@ -34,6 +54,9 @@ export const LAB_MODULES: LabModule[] = [
       "Carrier 'dip' trunking and SIP origination abuse are telecom-fraud vectors.",
       "No dialing/trunking is implemented. Placeholder for lawful lab-only VoIP research documentation.",
     ],
+    legalLimit: "No origination, dialing, or trunk access. Toll fraud / unauthorized trunk use is wire fraud (18 U.S.C. § 1343).",
+    route: "/offsec/hardware",
+    routeLabel: "Hardware & RF → VoIP panel (sngrep / Asterisk reference)",
   },
   {
     id: "phreaking",
@@ -41,6 +64,8 @@ export const LAB_MODULES: LabModule[] = [
     kind: "wip",
     summary: "WORK IN PROGRESS — historical/education placeholder.",
     detail: ["Reserved for historical/educational reference material only. Nothing functional is shipped."],
+    legalLimit: "Historical/educational only. No tone generators or signalling tools are bundled.",
+    referenceOnly: true,
   },
   {
     id: "cell-intercept",
@@ -52,6 +77,10 @@ export const LAB_MODULES: LabModule[] = [
       "This will never ship as working code.",
       "For YOUR own device ops, use the real Phone Suite at /offsec/phone (scrcpy + ADB).",
     ],
+    legalLimit:
+      "HARD LIMIT — never shipped. Intercepting others' calls or injecting audio into them violates the Wiretap Act (18 U.S.C. § 2511). IMSI-catcher operation also breaks FCC rules.",
+    route: "/offsec/phone",
+    routeLabel: "Phone Suite (your own device only)",
   },
   {
     id: "kali-adb",
@@ -66,6 +95,9 @@ export const LAB_MODULES: LabModule[] = [
     bins: ["adb", "fastboot"],
     credit: "Android Open Source Project / Offensive Security (Kali)",
     link: "https://www.kali.org/",
+    route: "/offsec/android-lab",
+    routeLabel: "Android Lab (disposable AVDs + adb) · Phone Suite at /offsec/phone",
+    legalLimit: "Only devices you own or are authorized to test. External real devices are staged-ladder gated.",
   },
   {
     id: "virtualization",
@@ -79,6 +111,8 @@ export const LAB_MODULES: LabModule[] = [
     bins: ["qemu-system-x86_64", "VBoxManage", "virsh", "docker", "vagrant"],
     credit: "QEMU / Oracle VirtualBox / libvirt / Docker",
     link: "https://www.qemu.org/",
+    route: "/offsec/android-lab",
+    routeLabel: "Android Lab (real emulator/AVD virtualization on this host)",
   },
   {
     id: "lora",
@@ -92,6 +126,9 @@ export const LAB_MODULES: LabModule[] = [
     bins: ["gnuradio-companion", "rtl_sdr", "gqrx"],
     credit: "GNU Radio / Osmocom",
     link: "https://www.gnuradio.org/",
+    route: "/offsec/hardware",
+    routeLabel: "Hardware & RF (SDR: rtl-sdr / HackRF / GNU Radio panels)",
+    legalLimit: "RX only by default. TX only on bands/power you are licensed for (FCC Part 15/97).",
   },
   {
     id: "forensics",
@@ -105,6 +142,9 @@ export const LAB_MODULES: LabModule[] = [
     bins: ["vol", "autopsy", "binwalk", "foremost", "mmls"],
     credit: "Volatility Foundation / Brian Carrier / ReFirmLabs",
     link: "https://github.com/volatilityfoundation/volatility3",
+    route: "/offsec/toolkit",
+    routeLabel: "Data toolkit / Hash-ID (offline)",
+    legalLimit: "Evidence you are authorized to examine. Anti-forensics content is detection-oriented — no evidence destruction tooling.",
   },
   {
     id: "reverse-engineering",
@@ -119,6 +159,37 @@ export const LAB_MODULES: LabModule[] = [
     bins: ["r2", "analyzeHeadless", "rea", "gdb", "apktool"],
     credit: "morluto (REA, MIT) / NSA (Ghidra) / pancake (radare2) / GNU",
     link: "https://github.com/morluto/rea",
+    route: "/offsec/reverse-engineering",
+    routeLabel: "RE Workbench (live)",
+  },
+  {
+    id: "driver-hooks",
+    title: "Driver Hooks (kernel / KMDF / BYOVD research)",
+    kind: "wip",
+    summary: "WORK IN PROGRESS — non-functional shell. No driver is built, signed, loaded, or bundled.",
+    detail: [
+      "Planned scope: lawful kernel-driver research on your own lab VM. WinDbg/KD kernel debugging, KMDF/WDM sample drivers, Linux kernel modules, and BYOVD (vulnerable-driver) detection.",
+      "Nothing here loads code into a kernel. Use the Android Lab or your own disposable VM. Never test on a production host.",
+      "Defensive references: Microsoft vulnerable driver blocklist, LOLDrivers catalogue.",
+    ],
+    credit: "Microsoft (WinDbg / driver blocklist) / LOLDrivers",
+    link: "https://www.loldrivers.io/",
+    legalLimit: "No vulnerable or malicious drivers are packaged. Loading unsigned drivers on systems you don't own is unauthorized access (18 U.S.C. § 1030).",
+  },
+  {
+    id: "leaked-toolkits",
+    title: "Leaked Toolkits & Auth-Bypass (Shadow Brokers · Kon-Boot)",
+    kind: "wip",
+    summary: "REFERENCE ONLY — nothing packaged, downloaded, or runnable.",
+    detail: [
+      "Shadow Brokers (2016–17) leak: EternalBlue/EternalRomance (MS17-010) and related tools. Covered here as history, patch status and detection only.",
+      "Kon-Boot: a commercial login-bypass boot tool. Covered here for awareness and mitigations only (full-disk encryption, Secure Boot, BIOS/UEFI passwords).",
+      "Defenders: patch MS17-010, disable SMBv1, enable BitLocker/LUKS with pre-boot auth. The hub ships none of these tools or payloads.",
+    ],
+    credit: "Microsoft Security Bulletin MS17-010",
+    link: "https://learn.microsoft.com/en-us/security-updates/securitybulletins/2017/ms17-010",
+    legalLimit: "HARD LIMIT — no packaged Shadow Brokers exploits or Kon-Boot images. Reference documentation only.",
+    referenceOnly: true,
   },
   {
     id: "os-hook",
@@ -145,3 +216,8 @@ export const LAB_MODULES: LabModule[] = [
     link: "https://beefproject.com/",
   },
 ]
+
+/** Every binary a Lab card advertises — probed by GET /api/offsec/tools so cards never show a false "not detected". */
+export function labBins(): string[] {
+  return [...new Set(LAB_MODULES.flatMap((m) => m.bins || []))]
+}

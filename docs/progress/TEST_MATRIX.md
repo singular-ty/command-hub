@@ -312,3 +312,14 @@ Unit tests run with `vitest` on this box. "Guard" = `tests/no-fake-values.test.t
 | 2026-11-22 12:57 | VPN probe sources | no bins → not_installed; iface alone ≠ connected; proton connected/disconnected; v3 binary fallthrough; CLI error / unparseable → unknown; wg up / none / EPERM | `tests/privacy-vpn-probe.test.ts` (15 total) | TESTED (live box probe = not_installed) | Real connected tunnel |
 | 2026-11-22 12:57 | Egress readiness | direct ready; proxy-chain/tor without http(s) proxy blocked; vpn ready only on connected probe or proxy; legacy flagged IP LEAK RISK | `tests/privacy-egress-failclosed.test.ts` | TESTED | — |
 | 2026-11-22 12:57 | privacyFetch fail-closed | no tunnel → EgressBlockedError + zero direct calls; proxy down / undici missing → refused, no direct retry; proxy route uses ProxyAgent; legacy opt-out; loopback bypass | `tests/privacy-egress-failclosed.test.ts` (13 total) | TESTED | Live proxied fetch through operator proxy |
+
+---
+
+## Honest WIP lab (osec4) — 2026-11-22 13:07 America/New_York (`feature/osec4-wip-lab-honest`)
+
+| Date (America/New_York) | Surface | Case | Result | Real vs designed | Further validation needs |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-22 13:07 | Lab coverage | all 10 osec4 items present, unique ids | `tests/offsec-lab-modules.test.ts` | TESTED | — |
+| 2026-11-22 13:07 | Hard limits | spoofer / cell-intercept / sip / driver-hooks / leaked-toolkits are `wip`, no bins, legalLimit present; IMEI cites § 1029, interception § 2511; leaked toolkits reference-only; catalogue imports nothing and cannot exec | `tests/offsec-lab-modules.test.ts` | TESTED (shells are DESIGNED/WIP by intent) | — |
+| 2026-11-22 13:07 | Real-module links | ≥8 routes, each resolves to an existing `app/<route>/page.tsx`; external links https | `tests/offsec-lab-modules.test.ts` | TESTED | — |
+| 2026-11-22 13:07 | Probe fix | labBins ⊆ /api/offsec/tools probe list; mutation check: reverting the fix makes the test fail | `tests/offsec-lab-modules.test.ts` (14 total) | TESTED | Positive detection on a host with docker/qemu installed |
