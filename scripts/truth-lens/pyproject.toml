@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "truth-lens"
+version = "0.1.0"
+description = "Clean-session, multi-engine search ranking comparison and research ledger. Model-agnostic."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [
+  { name = "Christian Wilford (s3v3n), Singular/ty Defense Solutions, LLC" }
+]
+keywords = ["search", "ranking", "privacy", "osint", "research"]
+dependencies = [
+  "requests>=2.31",
+  "beautifulsoup4>=4.12",
+]
+classifiers = [
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Environment :: Console",
+  "Topic :: Internet :: WWW/HTTP :: Indexing/Search",
+]
+
+[project.optional-dependencies]
+dev = []
+
+[project.scripts]
+truth-lens = "truth_lens:main"
+
+[project.urls]
+# Private for now; no public forge URL is claimed.
+Documentation = "docs/DESIGN.md"
+
+[tool.setuptools]
+py-modules = [
+  "truth_lens", "session", "robots", "engines", "metrics", "classify",
+  "report", "steering", "motive", "insights", "ledger", "drift", "graph",
+  "operators", "llm",
+]
+include-package-data = true
+
+[tool.setuptools.package-data]
+"*" = ["prompts/*.md", "claims/*.json", "docs/*.md"]

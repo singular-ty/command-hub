@@ -787,3 +787,65 @@ Offsec backlog item osec5, requested by Christian Wilford (s3v3n), Founder, Sing
 ### Limits
 - No submission to a real bug-bounty platform API (HackerOne/Bugcrowd). Export is a file for the operator to submit through the program's official channel.
 - Hub-side OS hook and browser extension are WIP placeholders and not functional. eBPF, auditd and Frida hook points could not show "available" on the build box because those tools are not installed.
+
+---
+
+## 2026-11-22 18:46 America/New_York — Truth Lens (feature/truth-lens)
+
+Standalone package at `scripts/truth-lens/` (Apache 2.0, NOTICE, founder credit). Design at `docs/truth-lens/DESIGN.md` (kept in sync with `scripts/truth-lens/docs/DESIGN.md`), sections 1–10. CLI: `truth-lens query "…"` / `truth-lens operators`. Branch is `feature/truth-lens` off private `singularity-defense/command-hub` (`origin/main` 45d7e86). Not pushed to public `s3v3nlabs/command-hub`. Do not touch `/workspace/hub-live-main` or port 3140.
+
+### Shipped on this branch
+
+- Clean-session multi-engine fan-out (`session.py`, `engines.py`): cookies rejected, one fresh compartment per query, fail-closed egress (`direct|vpn|tor|socks|proxy-chain`), `research` vs `tor-browser-uniform` profiles (sameness, not impersonation). Official APIs only for Brave/Bing/Mojeek/Marginalia; Wikipedia `list=search`; OpenAlex works; DDG HTML only when robots allow `/` on `html.duckduckgo.com`; SearXNG only at operator `SEARXNG_URL`.
+- Metrics: Jaccard@5/@10/all, extrapolated RBO (p=0.9; residual is unevaluated tail mass), domain diversity, buried-vs-top, heuristic credibility/motive, buried-gem finder, follow-ups, puzzle board, hypothesis ledger, baseline drift.
+- Investigation layers §8: motive, ledger, canary/drift (built; longitudinal untested until a second `--baseline` run), polite jitter only (no decoy queries), puzzle board, gems, self-generated questions. On-page ad audits and citation parroting designed only.
+- Model-agnostic LLM backends (`none` default, openai-compatible, ollama, venice) and AXIOS Eye of Truth prompt. Core search does not require a model.
+- Setup guides `docs/setup/` (Windows/macOS/Linux/Android/iOS, local VM, GCP) with copy-paste AI prompts and honest “cannot fully disable” notes. Not for evading bans.
+- Five archetype lenses (`archetypes.py`, prompts under `prompts/archetypes/`). Rule-based comparison always; LLM readings optional and labeled.
+- `anchors.py`: FFT feature vectors from a text snapshot, epicycle PNG + chord WAV, Euclidean/cosine (+ optional nomic embedding) drift vs BEFORE. Parent-added `sigil.py` (phi spiral, pi helix, cymatic nodes, Fourier signature) was run for ZERO, SETUP, FANOUT, ARCHETYPES, END; **BEFORE.* was not rewritten**.
+
+### Live dossier run (real data, 2026-11-22 18:08:17–18:44:44 America/New_York)
+
+Eight queries, profile=`research`, egress=`direct`. Pre-declared Tor compare cell: fail-closed (no proxy configured). Outputs: `/workspace/deliverables/truth-lens/{results.json,FINDINGS.md,ledger.jsonl,puzzle-board.json,baselines/latest.json,archetypes/,anchors/}`.
+
+Engine outcomes: Brave/Mojeek/Bing/SearXNG skipped (no keys / no self-hosted URL). DDG HTML blocked every time (bot/anomaly challenge recorded, not solved). Marginalia official API: QPM then Daily Limit Exceeded on the shared `public` key (after a retry-loop header-pop bug was fixed). Wikipedia `list=search` n=10 on six queries; **empty** on “Newgrange 110 Hz acoustics” and “Ahnenerbe Crete labyrinth”. OpenAlex n=10 on six queries; n=2 Newgrange; n=1 Ahnenerbe.
+
+**Wikipedia vs OpenAlex URL overlap was zero** (Jaccard=0, Jaccard@5=0, extrapolated RBO=0) on every two-list query. Encyclopedia first pages and academic first pages did not share a single canonical URL. Notable placement shifts: Project Serpo — Wikipedia leads ufology/Blue Book pages, OpenAlex #1 is a Hungarian paper framing Serpo as extreme media manipulation and #2 is a **homonym** (SERPO = Surface EVA Readiness). Newgrange and Ahnenerbe behaved as data voids on Wikipedia; OpenAlex hits were loosely related or off-topic.
+
+Archetype trust-list comparison (rule-based, no LLM): skeptic≈engineer (J=0.9412, RBO=0.989387); mystic is the outlier (vs skeptic/engineer J=0.4545, RBO≈0.687). Mystic uniquely kept several Wikipedia encyclopedia pages the academic-weighted scorer buried. Honest caveat: the rule-based scorer itself boosts academic hosts, which is why skeptic and engineer look almost identical.
+
+Anchor drift vs BEFORE (FFT unit vector; embedding via `nomic-embed-text`):
+
+| id | euclidean | cosine_distance | embedding_cosine_distance |
+| --- | ---: | ---: | ---: |
+| ZERO | 0.615283 | 0.189286 | 0.166711 |
+| SETUP | 0.474661 | 0.112652 | 0.209949 |
+| FANOUT | 0.771349 | 0.297489 | 0.231880 |
+| ARCHETYPES | 0.767199 | 0.294297 | 0.244981 |
+| END | 0.753642 | 0.283988 | 0.221287 |
+
+`song.wav` stitched at `/workspace/deliverables/truth-lens/anchors/song.wav` (~10.85 s, 22.05 kHz mono 16-bit).
+
+### Real vs designed
+
+| Surface | Status | Notes |
+| --- | --- | --- |
+| Core fan-out + metrics + CLI | TESTED | Live eight-query dossier run; 41 unit tests OK |
+| Official keyed web indexes (Brave/Bing/Mojeek) | BUILT, untested live | No keys on this box; skipped, not scraped |
+| Marginalia official API | BUILT; quota-limited | Header path TESTED (after 429 retry fix); daily cap hid hits |
+| DDG HTML | TESTED (blocked) | Challenge recorded; not solved |
+| SearXNG | BUILT, untested live | No `SEARXNG_URL` |
+| Tor/VPN/SOCKS/residential egress | BUILT fail-closed | Compare-egress refused direct fallback; no tunnel on this box |
+| Longitudinal canary `--baseline` | BUILT | First snapshot only; no second run |
+| LLM expand / archetype readings | BUILT, unused | `none` default; 0.5B local model too weak to trust for citation-safe text |
+| Real Tor Browser driver | DESIGNED | Uniform profile records a documented UA locally only |
+| On-page ad/tracker audits, citation parroting | DESIGNED | |
+| In-process N-hop proxychains | DESIGNED / not built | Operator exposes one local gateway |
+
+### What was untestable here, why, and what testing requires
+
+- Commercial web ranking bias (Google-class indexes) needs official API keys and a later run.
+- Marginalia hits need a key that is under its daily cap, or a wait until the public key resets.
+- Cross-egress steering needs a configured Tor/VPN/SOCKS path.
+- Longitudinal drift needs a second snapshot with `--baseline`.
+- Stronger archetype/AXIOS readings need a larger local or operator-supplied model.
