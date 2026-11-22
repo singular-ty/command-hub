@@ -193,3 +193,23 @@ with browser tests, then WhisperMesh transport abstraction, optional RelayDaemon
   (BC only), inbound fan-in, facade peer-BC delivery equivalent to pre-refactor.
   Maturity: **BUILT · TESTED**. Not VALIDATED.
 
+
+---
+
+## 2026-11-22T18:30Z — E: RelayDaemon (third transport behind TransportRegistry)
+
+- `server/relay-daemon/index.mjs` (`npm run relay:daemon`): standalone loopback WebSocket relay
+  (Next routes can't host WS). Core in `lib/signalframe/relay/core.mjs` (shared ESM).
+- Auth: single-use 60 s HMAC tickets keyed from HUB_API_TOKEN, minted by
+  `POST /api/signalframe/relay` behind api-guard (operator bus only; local-dev bus cannot mint).
+  Daemon refuses to start without a token. Nonce replay set; 5 s auth timeout; Origin allowlist;
+  16 KiB app cap + ws maxPayload; 30-burst 1/s per socket; 64 clients; system channel refused;
+  server-stamped `relayPrincipal`; metadata-only logs.
+- Client: `lib/signalframe/transports/relay-daemon.ts` registered only when
+  `NEXT_PUBLIC_SIGNALFRAME_RELAY=1`. BC + SSE unchanged; `transport` label unchanged; relay reported
+  as `relayConnected`.
+- `GET /api/signalframe/relay` = measured status (configured / reachable / counts via daemon /health).
+- Tests: `tests/signalframe/relay-daemon.test.ts` (8, live daemon on ephemeral port);
+  `tests/e2e/signalframe-relay.spec.ts` (hub route → ticket → real daemon process → relay) passed.
+- Scope: one loopback relay process. NOT a cross-host mesh, no persistence, lattice_sync: false.
+  Not yet started by the hub launcher; no UI chip yet. Maturity: **BUILT · TESTED**. Not VALIDATED.

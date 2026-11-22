@@ -1,10 +1,11 @@
 /**
  * WhisperMesh transport contract — pluggable fanout backends.
- * First implementations: BroadcastChannel + SSE (same-origin LOCAL MULTI-TAB).
+ * First implementations: BroadcastChannel + SSE (same-origin LOCAL MULTI-TAB);
+ * third: RelayDaemon WebSocket (opt-in, loopback daemon).
  * Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
  */
 
-export type TransportKind = "broadcast" | "sse"
+export type TransportKind = "broadcast" | "sse" | "relay"
 
 export type TransportEnvelope = {
   id: string

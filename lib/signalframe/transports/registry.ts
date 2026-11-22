@@ -5,11 +5,14 @@
 import type { TransportEnvelope, TransportInbound, TransportKind, WhisperTransport } from "./types"
 import { BroadcastChannelTransport } from "./broadcast-channel"
 import { SseTransport } from "./sse"
+import { RelayDaemonTransport } from "./relay-daemon"
 
 export type RegistryStatus = {
+  /** BC/SSE label, unchanged from the pre-abstraction bridge. Relay is reported separately. */
   transport: "broadcast" | "sse" | "both" | "none"
   connected: Record<string, boolean>
   kinds: TransportKind[]
+  relay: boolean
 }
 
 export class TransportRegistry {
@@ -86,6 +89,7 @@ export class TransportRegistry {
     const connected: Record<string, boolean> = {}
     let bc = false
     let sse = false
+    let relay = false
     const kinds: TransportKind[] = []
     for (const t of this.transports.values()) {
       const c = t.isConnected()
@@ -93,9 +97,10 @@ export class TransportRegistry {
       kinds.push(t.kind)
       if (t.kind === "broadcast" && c) bc = true
       if (t.kind === "sse" && c) sse = true
+      if (t.kind === "relay" && c) relay = true
     }
     const transport = bc && sse ? "both" : bc ? "broadcast" : sse ? "sse" : "none"
-    return { transport, connected, kinds }
+    return { transport, connected, kinds, relay }
   }
 
   /** Test helper — stop and clear registrations. */
@@ -110,9 +115,13 @@ export class TransportRegistry {
 export function createDefaultWhisperRegistry(deps?: {
   bcName?: string
   ssePath?: string
+  /** Register the RelayDaemon transport. Default: NEXT_PUBLIC_SIGNALFRAME_RELAY === "1". */
+  relay?: boolean
 }): TransportRegistry {
   const reg = new TransportRegistry()
   reg.register(new BroadcastChannelTransport(deps?.bcName))
   reg.register(new SseTransport(deps?.ssePath))
+  const relayOn = deps?.relay ?? process.env.NEXT_PUBLIC_SIGNALFRAME_RELAY === "1"
+  if (relayOn) reg.register(new RelayDaemonTransport())
   return reg
 }
