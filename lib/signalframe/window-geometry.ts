@@ -1,8 +1,9 @@
 /**
  * SignalFrame window geometry — pure helpers for the ghostnode window system.
  * Grid snap, magnetic edge snap (workspace + sibling windows), drag-to-edge
- * snap zones, tiling presets, free-slot placement and layout persistence.
+ * snap zones, tiling presets (incl. mobile stack), free-slot placement and layout persistence.
  * No DOM access except the optional localStorage helpers at the bottom.
+ * Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
  */
 
 export type Rect = { x: number; y: number; width: number; height: number }
@@ -18,11 +19,48 @@ export type SnapZone =
   | "bottom-right"
   | null
 
-export type TilePreset = "grid" | "columns" | "rows" | "cascade" | "focus"
+export type TilePreset = "grid" | "columns" | "rows" | "cascade" | "focus" | "stack"
 
 export const MIN_W = 280
 export const MIN_H = 200
 export const GAP = 8
+
+/** Workspace width below this (CSS px) is treated as mobile / stacked layout. */
+export const MOBILE_BREAKPOINT = 768
+export const TABLET_BREAKPOINT = 1024
+/** Stacked mobile card height floor/ceiling (px). */
+export const MOBILE_CARD_MIN_H = MIN_H
+export const MOBILE_CARD_MAX_H = 320
+
+export type DeviceType = "mobile" | "tablet" | "desktop"
+
+export function deviceTypeFromWidth(width: number): DeviceType {
+  if (width < MOBILE_BREAKPOINT) return "mobile"
+  if (width < TABLET_BREAKPOINT) return "tablet"
+  return "desktop"
+}
+
+/**
+ * Vertical full-width stack for narrow viewports.
+ * Cards share the workspace width; height is clamped so 1–2 cards fit without
+ * horizontal overflow. Extra cards scroll the workspace (caller enables overflow-y).
+ */
+export function stackMobile(count: number, ws: Size): Rect[] {
+  if (count <= 0) return []
+  const W = Math.max(0, ws.width)
+  const H = Math.max(0, ws.height)
+  const width = Math.max(160, W - GAP * 2)
+  // Prefer fitting two cards; otherwise use a readable fixed card height and scroll.
+  const available = Math.max(MOBILE_CARD_MIN_H, H - GAP * 2)
+  const target = count === 1 ? available : Math.floor((available - GAP) / 2)
+  const height = clamp(target, MOBILE_CARD_MIN_H, MOBILE_CARD_MAX_H)
+  const out: Rect[] = []
+  for (let i = 0; i < count; i++) {
+    out.push({ x: GAP, y: GAP + i * (height + GAP), width, height })
+  }
+  return out
+}
+
 
 export function clamp(n: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, n))
@@ -146,6 +184,7 @@ export function zoneRect(zone: Exclude<SnapZone, null>, ws: Size): Rect {
 /** Tile N windows inside the workspace using a preset. Order = z-order (front first for focus). */
 export function tile(preset: TilePreset, count: number, ws: Size): Rect[] {
   if (count <= 0) return []
+  if (preset === "stack") return stackMobile(count, ws)
   const W = Math.max(MIN_W, ws.width)
   const H = Math.max(MIN_H, ws.height)
   const out: Rect[] = []

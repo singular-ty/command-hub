@@ -53,6 +53,8 @@ interface EnhancedFrameWindowProps {
   onMinimize: (frameId: string) => void
   onDetach?: (frameId: string) => void
   snapEnabled: boolean
+  /** free = desktop floating windows; stacked = mobile full-width cards (no drag/resize). */
+  layoutMode?: "free" | "stacked"
 }
 
 type Gesture =
@@ -92,7 +94,9 @@ export function EnhancedFrameWindow({
   onUpdateFrame,
   onMinimize,
   snapEnabled,
+  layoutMode = "free",
 }: EnhancedFrameWindowProps) {
+  const stacked = layoutMode === "stacked"
   const ws = { width: bounds?.width || 800, height: bounds?.height || 600 }
   const [rect, setRect] = useState<Rect>({ ...frame.position, ...frame.size })
   const [gesture, setGesture] = useState<Gesture>(null)
@@ -122,6 +126,7 @@ export function EnhancedFrameWindow({
   )
 
   const beginDrag = (e: React.PointerEvent) => {
+    if (stacked) return
     if ((e.target as HTMLElement).closest("button,input")) return
     if (e.button !== 0) return
     onActivate(frame.id)
@@ -139,7 +144,7 @@ export function EnhancedFrameWindow({
   }
 
   const beginResize = (handle: string) => (e: React.PointerEvent) => {
-    if (isMaximized) return
+    if (stacked || isMaximized) return
     e.preventDefault()
     e.stopPropagation()
     onActivate(frame.id)
@@ -284,19 +289,23 @@ export function EnhancedFrameWindow({
         "ghost-glass ghost-brackets absolute flex flex-col overflow-hidden rounded-[2px]",
         isActive && "is-active",
         gesture?.kind === "drag" && "cursor-grabbing select-none",
+        stacked && "max-w-full",
       )}
+      data-layout-mode={layoutMode}
+      data-frame-id={frame.id}
       style={{
         left: rect.x,
         top: rect.y,
-        width: w,
+        width: Math.min(w, ws.width),
         height: h,
+        maxWidth: "100%",
         zIndex,
         transition: gesture ? "none" : "left 120ms ease-out, top 120ms ease-out, width 120ms ease-out, height 120ms ease-out",
         willChange: gesture ? "left, top, width, height" : undefined,
       }}
       onPointerDown={() => !isActive && onActivate(frame.id)}
     >
-      {!isMaximized &&
+      {!stacked && !isMaximized &&
         HANDLES.map(({ h: hd, cls }) => (
           <div
             key={hd}
@@ -312,13 +321,14 @@ export function EnhancedFrameWindow({
       <div
         className={cn(
           "ghost-titlebar relative z-[3] flex h-8 shrink-0 touch-none items-center justify-between gap-2 px-2",
-          !isMaximized ? "cursor-grab" : "cursor-default",
+          !stacked && !isMaximized ? "cursor-grab" : "cursor-default",
         )}
         onPointerDown={beginDrag}
         onPointerMove={onPointerMove}
         onPointerUp={endGesture}
         onPointerCancel={endGesture}
         onDoubleClick={(e) => {
+          if (stacked) return
           if ((e.target as HTMLElement).closest("button,input")) return
           toggleMaximize()
         }}
