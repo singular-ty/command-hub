@@ -301,3 +301,14 @@ Unit tests run with `vitest` on this box. "Guard" = `tests/no-fake-values.test.t
 | 2026-11-21 14:15 | Timeline | cross-source ordering, kind/focus/date filters, date formats, junk dates skipped; route actions + auth | `tests/intel-graph-identity-timeline.test.ts` (7 total) | TESTED (375 live events) | — |
 | 2026-11-21 14:15 | e2e | connector cards, live RDAP + pDNS, Timeline + Identities tabs | `tests/e2e/outlier-transforms.spec.ts` | TESTED (live test hub) | — |
 | 2026-11-21 14:15 | Marketplace | `outlier-transforms` validated + re-signed | `verify-registry.mjs` VERIFIED | TESTED | — |
+
+---
+
+## Privacy egress fail-closed (osec3) — 2026-11-22 12:57 America/New_York (`feature/osec3-privacy-egress-failclosed`)
+
+| Date (America/New_York) | Surface | Case | Result | Real vs designed | Further validation needs |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-22 12:57 | VPN probe parser | Proton v2/v3 connected, "Disconnected" never connected, "No active connection", header-without-server/garbage → unknown, exit IP never returned, wg iface filter | `tests/privacy-vpn-probe.test.ts` | TESTED | Live Proton CLI output on an operator host |
+| 2026-11-22 12:57 | VPN probe sources | no bins → not_installed; iface alone ≠ connected; proton connected/disconnected; v3 binary fallthrough; CLI error / unparseable → unknown; wg up / none / EPERM | `tests/privacy-vpn-probe.test.ts` (15 total) | TESTED (live box probe = not_installed) | Real connected tunnel |
+| 2026-11-22 12:57 | Egress readiness | direct ready; proxy-chain/tor without http(s) proxy blocked; vpn ready only on connected probe or proxy; legacy flagged IP LEAK RISK | `tests/privacy-egress-failclosed.test.ts` | TESTED | — |
+| 2026-11-22 12:57 | privacyFetch fail-closed | no tunnel → EgressBlockedError + zero direct calls; proxy down / undici missing → refused, no direct retry; proxy route uses ProxyAgent; legacy opt-out; loopback bypass | `tests/privacy-egress-failclosed.test.ts` (13 total) | TESTED | Live proxied fetch through operator proxy |

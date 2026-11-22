@@ -696,3 +696,32 @@ Module 5, the last module of the intel suite, requested by Christian Wilford (s3
 - **Keyed providers:** SecurityTrails, VirusTotal, CIRCL, Shodan search and FOFA follow their documented shapes and are tested, but were not exercised live without keys. Shodan favicon search needs a plan with query credits.
 - **Favicon SSRF check:** it resolves via DoH before each request. The fetch itself still resolves independently, so a DNS-rebinding window remains; this is documented.
 - **Identity candidates** depend on keyed breach data (DeHashed / Leak-Lookup). With only free connectors the graph has no co-occurrence data, so the tab honestly shows 0 candidates.
+
+---
+
+## Privacy egress: fail-closed gate + real VPN probe (osec3) — 2026-11-22 12:57 America/New_York (`feature/osec3-privacy-egress-failclosed`)
+
+Offsec backlog item osec3, requested by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+
+### Found
+- **IP leak:** `privacyFetch` silently sent requests **direct** whenever the privacy route was missing (e.g. `S3V3N_EGRESS_MODE=vpn` with no proxy) or the proxy or `undici` failed. `egressAwareFetch` is used by `/api/venice/chat` and `/api/venice/models`.
+- **No VPN state:** `/api/offsec/privacy` only ran `which`, so nothing checked whether a VPN was actually up.
+
+### Built
+- **`lib/privacy/egress.ts`** (add-only API; behaviour fixed):
+  - `evaluateEgressReadiness` (pure), `getEgressReadiness`, `EgressBlockedError`.
+  - `privacyFetch` now fails closed on a blocked route, a proxy error, or a missing undici.
+  - Legacy opt-out `S3V3N_EGRESS_ALLOW_DIRECT_FALLBACK=1` (off by default, flagged IP LEAK RISK).
+- **`lib/privacy/vpn-probe.ts`:** read-only Proton CLI (v2/v3) and WireGuard probe plus a sysfs interface scan.
+  - Reports `connected` only on CLI evidence; interfaces alone are not proof; the exit IP is never returned.
+  - The runner is injectable; 15 s cache on the fetch path.
+- **`GET /api/offsec/privacy/egress`:** hub-auth gated, no client input.
+- **`/offsec/privacy`:** new **Egress gate · fail-closed** panel with honest auth/error states and Proton → hub wiring steps.
+- **Docs:** `docs/PRIVACY_EGRESS.md`, the `docs/OFFSEC_SUITE.md` privacy row, and `.env.example` (`S3V3N_EGRESS_ALLOW_DIRECT_FALLBACK`).
+
+### Live verification
+- Probe on the build box: `not_installed` (no protonvpn/wg binaries; interfaces docker0/enp0s3/lo). Correct; nothing faked.
+
+### Limits
+- A real connected Proton or WireGuard tunnel is **not tested**: no VPN binary or account is on the build box. Proton login stays out of band in the Proton CLI/app; the hub stores no VPN credentials.
+- Tor still needs an HTTP→SOCKS bridge in `S3V3N_HTTP_PROXY` (undici has no native SOCKS). Without one, Tor mode now refuses instead of leaking.
