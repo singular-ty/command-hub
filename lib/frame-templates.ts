@@ -315,7 +315,7 @@ Privacy default is local-only. Remote providers require an explicit remote-ok jo
 
 lattice_sync: false · HOLD_VYRNA_UNSYNC`,
         sender: "assistant",
-        timestamp: new Date(),
+        timestamp: nowIso(),
         type: "text",
         metadata: { tokens: 90, processingTime: 0 },
       },
