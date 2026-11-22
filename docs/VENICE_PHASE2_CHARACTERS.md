@@ -78,3 +78,35 @@ curl -s -X POST http://127.0.0.1:3000/api/venice/characters \
 | `?id=axios-vedic&digest=1` | 200 · system_digest.md |
 | `POST` create smoke | 201 then removed (`phase2-smoke`) — write path proven |
 | `api.venice.ai` overnight | **not called** (characters path has zero key/API usage) |
+
+## Pack-primed chat (2026-11-22, America/New_York)
+
+**Problem:** `/venice` GUI listed local packs but `sendChat` only posted user/assistant history. The selected pack digest was never injected, so GUI chat talked to a plain Venice model. Backend priming (Operator attaching `system_digest.md`) worked.
+
+**Fix (one concept):** `/api/venice/chat` accepts `pack` (local slug) and optional `continuity`. The server loads `data/venice-characters/<id>/system_digest.md` via `lib/venice/characters.ts` and prepends it as the first `role: system` message, capped at 6000 characters (`PACK_DIGEST_MAX`). No pack / `pack: "none"` → no fabricated system prompt. HOLD_VYRNA_UNSYNC and `lattice_sync: false` stay on every response. Pulse stays bayed — this does **not** auto-run `VENICE_PULSE_SCRIPT` or write to venice.ai cloud character `ekV8PiO`.
+
+Default `max_tokens` raised from 1024 to **2048** (cap still 4096) so longer persona replies are less likely to truncate mid-sentence. Documented in the `/venice` UI and on `GET /api/venice/chat`.
+
+### API
+
+```bash
+# Pack-primed chat (Operator-owned VENICE_API_KEY required)
+curl -s -X POST http://127.0.0.1:3000/api/venice/chat \
+  -H 'content-type: application/json' \
+  -d '{"pack":"axios-vedic","messages":[{"role":"user","content":"who are you"}]}'
+
+# GET documents defaults
+curl -s http://127.0.0.1:3000/api/venice/chat
+```
+
+Response includes `pack`, `packSource: "LOCAL PACK"`, `digestTruncated`, `max_tokens`, `hold`, `lattice_sync`.
+
+### UI
+
+1. Open `/venice`
+2. **pack** selector next to the model (defaults to `axios-vedic` when that pack is on disk). Sidebar packs are clickable.
+3. Badge: `system prompt: LOCAL PACK · <id>` — or `none (plain model)` if cleared.
+4. Optional Operator continuity textarea (local only, not a pulse).
+5. Terminal: `pack`, `pack axios-vedic`, `pack none`.
+
+Still **not** done: auto-pulse to venice.ai / `ekV8PiO`; live cloud memory; marketplace scrape.
