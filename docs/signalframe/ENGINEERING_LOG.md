@@ -167,3 +167,17 @@ with browser tests, then WhisperMesh transport abstraction, optional RelayDaemon
   token mode → anon 401, bearer 200, session login sets HttpOnly SameSite=Strict cookie, cookie GET/POST 200.
 - **Behaviour change:** with no `HUB_API_TOKEN` and no `SIGNALFRAME_LOCAL_DEV_BUS=1` the bus now returns 503
   BUS LOCKED (previously open). Local workspace frames are unaffected (IndexedDB); bus relay reports failure truthfully.
+
+---
+
+## 2026-11-22T18:05Z — C: mobile / responsive stacked workspace
+
+- Pure geometry: `MOBILE_BREAKPOINT` (768), `deviceTypeFromWidth`, `stackMobile`, `tile("stack")` in
+  `lib/signalframe/window-geometry.ts`. Unit tests: `tests/signalframe/mobile-layout.test.ts`.
+- Workspace: `data-layout-mode=stacked|free`, `data-device-type`; on mobile auto-applies vertical
+  full-width stack, overflow-y scroll, skips free-slot placement; tile presets coerce to stack.
+- Frames: `layoutMode` prop — stacked disables drag/resize/maximize and resize handles; max-width 100%.
+- Browser: `tests/e2e/signalframe-mobile.spec.ts` (390×844 + desktop free-mode check) via existing
+  Playwright harness. Maturity: **BUILT · TESTED** (unit); e2e when `npm run test:e2e` is run with
+  local Ollama. Not VALIDATED.
+

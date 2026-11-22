@@ -5,9 +5,12 @@
  * "+" reticle field, transparent glass windows, grid + magnetic snap,
  * drag-to-edge snap zones with preview, tiling presets, z-order,
  * free-slot auto placement, saved layouts, keyboard control.
+ * Mobile (<768px): stacked full-width cards, scrollable workspace, no free-drag.
+ * Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
  */
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react"
+import { cn } from "@/lib/utils"
 import { useSignalFrame } from "@/hooks/useSignalFrame"
 import { EnhancedFrameWindow, type DragFeedback } from "./enhanced-frame-window"
 import { FrameTemplateMenu } from "./frame-template-menu"
@@ -27,6 +30,8 @@ import {
   loadLayouts,
   saveLayout,
   deleteLayout,
+  deviceTypeFromWidth,
+  stackMobile,
 } from "@/lib/signalframe/window-geometry"
 
 export type WorkspaceBounds = {
@@ -111,7 +116,7 @@ export function SignalFrameWorkspace() {
       height,
       left: r.left,
       top: r.top,
-      deviceType: width < 768 ? "mobile" : width < 1024 ? "tablet" : "desktop",
+      deviceType: deviceTypeFromWidth(width),
       pixelRatio: typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1,
     })
   }, [])
@@ -130,9 +135,11 @@ export function SignalFrameWorkspace() {
     }
   }, [measure])
 
-  // Clamp windows when workspace shrinks (remembered layout is otherwise preserved)
+  // Clamp windows when workspace shrinks (remembered layout is otherwise preserved).
+  // Skip on mobile — the stacked layout effect owns geometry and must not fight clampRect.
   useEffect(() => {
     if (!ws.width || !ws.height) return
+    if (deviceTypeFromWidth(ws.width) === "mobile") return
     frames.forEach((f) => {
       const r = clampRect({ ...f.position, ...f.size }, ws)
       if (r.x !== f.position.x || r.y !== f.position.y || r.width !== f.size.width || r.height !== f.size.height) {
@@ -141,6 +148,26 @@ export function SignalFrameWorkspace() {
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ws.width, ws.height, frames.length])
+
+  const isStacked = bounds.deviceType === "mobile"
+  const visibleStacked = useMemo(
+    () => frames.filter((f) => !minimizedFrames.includes(f.id)),
+    [frames, minimizedFrames],
+  )
+
+  // Mobile: force a vertical full-width stack so frames never overflow horizontally.
+  useEffect(() => {
+    if (!isStacked || !ws.width || !ws.height) return
+    const rects = stackMobile(visibleStacked.length, ws)
+    visibleStacked.forEach((f, i) => {
+      const r = rects[i]
+      if (!r) return
+      if (r.x !== f.position.x || r.y !== f.position.y || r.width !== f.size.width || r.height !== f.size.height) {
+        updateFrame(f.id, { position: { x: r.x, y: r.y }, size: { width: r.width, height: r.height } })
+      }
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isStacked, ws.width, ws.height, visibleStacked.map((f) => f.id).join("|"), minimizedFrames.join("|")])
 
   // z-order bookkeeping + smart placement of newly spawned frames
   useEffect(() => {
@@ -158,6 +185,10 @@ export function SignalFrameWorkspace() {
     for (const f of frames) {
       if (seenIds.current.has(f.id)) continue
       seenIds.current.add(f.id)
+      if (isStacked) {
+        setActiveFrameId(f.id)
+        continue // stack effect assigns geometry
+      }
       const others = frames.filter((o) => o.id !== f.id && !minimizedFrames.includes(o.id)).map((o) => ({ ...o.position, ...o.size }))
       const size = {
         width: Math.min(f.size.width || 520, Math.max(280, ws.width - 16)),
@@ -193,18 +224,19 @@ export function SignalFrameWorkspace() {
 
   const handleTile = useCallback(
     (preset: TilePreset) => {
+      const effective: TilePreset = isStacked ? "stack" : preset
       // focus preset puts the active window in the main slot
       const ordered = [...visibleFrames].sort((a, b) => {
-        if (preset === "focus") {
+        if (effective === "focus") {
           if (a.id === activeFrameId) return -1
           if (b.id === activeFrameId) return 1
         }
         return zOrder.indexOf(a.id) - zOrder.indexOf(b.id)
       })
-      const rects = tile(preset, ordered.length, ws)
+      const rects = tile(effective, ordered.length, ws)
       ordered.forEach((f, i) => setRect(f.id, rects[i]))
     },
-    [visibleFrames, activeFrameId, zOrder, ws, setRect],
+    [visibleFrames, activeFrameId, zOrder, ws, setRect, isStacked],
   )
 
   const handleSaveLayout = (name: string) => {
@@ -290,7 +322,15 @@ export function SignalFrameWorkspace() {
   const previewRect = feedback?.zone ? zoneRect(feedback.zone, ws) : null
 
   return (
-    <div className="ghost-grid-bg relative h-full min-h-0 w-full overflow-hidden" data-snap={snapEnabled ? "on" : "off"}>
+    <div
+      className={cn(
+        "ghost-grid-bg relative h-full min-h-0 w-full",
+        isStacked ? "overflow-x-hidden overflow-y-auto" : "overflow-hidden",
+      )}
+      data-snap={snapEnabled ? "on" : "off"}
+      data-layout-mode={isStacked ? "stacked" : "free"}
+      data-device-type={bounds.deviceType}
+    >
       <ControlPanel
         frames={frames}
         viewportInfo={{ width: bounds.width, height: bounds.height, deviceType: bounds.deviceType, pixelRatio: bounds.pixelRatio }}
@@ -315,7 +355,12 @@ export function SignalFrameWorkspace() {
       )}
 
       {/* Window area (between ops bar and taskbar) */}
-      <div ref={areaRef} className="absolute left-0 right-0 z-[1]" style={{ top: TOP_BAR, bottom: TASKBAR }}>
+      <div
+        ref={areaRef}
+        className={cn("absolute left-0 right-0 z-[1]", isStacked && "overflow-x-hidden overflow-y-auto")}
+        style={{ top: TOP_BAR, bottom: TASKBAR }}
+        data-workspace-area
+      >
         {/* corner telemetry */}
         <div className="pointer-events-none absolute bottom-2 right-3 z-0 text-right font-mono text-[9px] uppercase leading-4 tracking-[0.18em] text-[color:var(--ghost-faint)]">
           <div>ghostnode // signalframe v2</div>
@@ -352,6 +397,7 @@ export function SignalFrameWorkspace() {
             bounds={bounds}
             zIndex={10 + Math.max(0, zOrder.indexOf(frame.id))}
             gridSize={gridSize}
+            layoutMode={isStacked ? "stacked" : "free"}
             getOtherRects={getOtherRects}
             onDragFeedback={setFeedback}
             onActivate={activate}
