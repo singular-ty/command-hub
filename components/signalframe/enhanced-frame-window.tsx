@@ -15,6 +15,7 @@ import type { Frame } from "@/types/signalframe"
 import { parseTimestamp } from "@/lib/signalframe/timestamps"
 import type { WorkspaceBounds } from "./signal-frame-workspace"
 import { FrameToolbar } from "./frame-toolbar"
+import { GlyphPad, type GlyphSubmit } from "./glyph-pad"
 import {
   type Rect,
   type SnapZone,
@@ -42,6 +43,8 @@ interface EnhancedFrameWindowProps {
   onClose: (frameId: string) => void
   onUpdateTitle: (frameId: string, title: string) => void
   onSendMessage: (frameId: string, message: string) => void
+  /** Optional: identify a drawn glyph via GlyphSnap → SIGIL2VEC image. Resolves when the reply is in. */
+  onSendGlyph?: (frameId: string, glyph: GlyphSubmit) => Promise<void>
   onToggleInputMode: (frameId: string, mode: "filtered" | "raw") => void
   /** Optional: FILTERED-only PII masking toggle. */
   onTogglePiiMask?: (frameId: string, enabled: boolean) => void
@@ -85,6 +88,7 @@ export function EnhancedFrameWindow({
   onClose,
   onUpdateTitle,
   onSendMessage,
+  onSendGlyph,
   onToggleInputMode,
   onTogglePiiMask,
   onMirror,
@@ -97,6 +101,8 @@ export function EnhancedFrameWindow({
   layoutMode = "free",
 }: EnhancedFrameWindowProps) {
   const stacked = layoutMode === "stacked"
+  const [glyphOpen, setGlyphOpen] = useState(false)
+  const [glyphBusy, setGlyphBusy] = useState(false)
   const ws = { width: bounds?.width || 800, height: bounds?.height || 600 }
   const [rect, setRect] = useState<Rect>({ ...frame.position, ...frame.size })
   const [gesture, setGesture] = useState<Gesture>(null)
@@ -439,6 +445,20 @@ export function EnhancedFrameWindow({
 
       {/* Input */}
       <div className="relative z-[3] shrink-0 border-t border-[color:var(--ghost-line)] bg-black/25 px-2 py-2">
+        {glyphOpen && onSendGlyph && (
+          <GlyphPad
+            busy={glyphBusy}
+            onClose={() => setGlyphOpen(false)}
+            onSubmit={async (g) => {
+              setGlyphBusy(true)
+              try {
+                await onSendGlyph(frame.id, g)
+              } finally {
+                setGlyphBusy(false)
+              }
+            }}
+          />
+        )}
         <div className="flex items-center gap-1.5">
           <input
             type="text"
@@ -463,6 +483,19 @@ export function EnhancedFrameWindow({
           >
             <Send size={11} /> TX
           </button>
+          {onSendGlyph && (
+            <button
+              type="button"
+              className="ghost-btn"
+              data-on={glyphOpen ? "true" : undefined}
+              onClick={() => setGlyphOpen((v) => !v)}
+              disabled={Boolean(frame.isMuted)}
+              title="Draw a glyph · GlyphSnap → SIGIL2VEC image identify"
+              aria-label="Glyph pad"
+            >
+              ⟐ glyph
+            </button>
+          )}
         </div>
         <div className="mt-1.5 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.12em] text-[color:var(--ghost-faint)]">
           <div className="flex items-center gap-2">

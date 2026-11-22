@@ -213,3 +213,25 @@ with browser tests, then WhisperMesh transport abstraction, optional RelayDaemon
   `tests/e2e/signalframe-relay.spec.ts` (hub route → ticket → real daemon process → relay) passed.
 - Scope: one loopback relay process. NOT a cross-host mesh, no persistence, lattice_sync: false.
   Not yet started by the hub launcher; no UI chip yet. Maturity: **BUILT · TESTED**. Not VALIDATED.
+
+
+---
+
+## 2026-11-22T18:45Z — F: GlyphSnap / image SIGIL2VEC inside Frames
+
+- Existing pieces reused, not rewritten: `lib/glyphsnap/*` capture validation + server-side raster,
+  symtrain `identify.py` (SHA-verified trained pack → class probs + SIGIL2VEC-image embedding +
+  nearest local captures).
+- New guarded route `POST /api/signalframe/glyph` (api-guard, mutating, `glyph.post` rate bucket,
+  128 KiB cap, unknown keys rejected). Works with the HttpOnly operator session — the old
+  `/api/glyphsnap/*` routes need a header token the browser Frame doesn't hold.
+- Drawing is NOT stored (no capture written); response carries stroke/point counts + PNG sha256.
+  `sanitizeIdentify` strips absolute paths (pack dir, captures dir) from the public result.
+- UI: `⟐ glyph` button per Frame → `GlyphPad` (pointer-events canvas). Result posts into the
+  Frame as `SIGIL2VEC-image`, with the pack's own test-split accuracy labelled as such (not a
+  confidence on this drawing). Engines absent → "not identified · engines_not_found", no label.
+- Tests: `tests/signalframe/glyph-frame.test.ts` (5; real engines when present, honest failure
+  otherwise); `tests/e2e/signalframe-glyph.spec.ts` (2; mouse-drawn Σ → real identify → Frame text)
+  passed locally with symtrain-glyph-mlp-v1. CI has no engines → the engines_not_found branch.
+- Gaps: neighbours empty without local captures; no glyph→sigil-channel broadcast yet.
+  Maturity: **BUILT · TESTED**. Not VALIDATED. lattice_sync: false.
