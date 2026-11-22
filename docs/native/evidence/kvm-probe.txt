@@ -1,0 +1,57 @@
+# Captured 2026-11-14 03:28 EST on the Command Hub build box
+$ scripts/native/kvm-probe.sh
+kernel:              6.12.113+
+host:                grok-bot-vm-450008193 (running as a VM guest: yes)
+cpu virt flag:       vmx
+kvm nested param:    Y
+/dev/kvm:            present (crw-rw---- root:pulse-access); current user can open rw: no
+VERDICT: UNVERIFIED — static pre-flight only; /dev/kvm presence is not proof. Run --live to attempt KVM_CREATE_VCPU + a HLT guest. VM tier stays DISABLED.
+JSON {"probe":"kvm","version":1,"verdict":"UNVERIFIED","reason":"static pre-flight only; /dev/kvm presence is not proof. Run --live to attempt KVM_CREATE_VCPU + a HLT guest. VM tier stays DISABLED.","live":false,"kernel":"6.12.113+","host":"grok-bot-vm-450008193","guest":"yes","cpu_flag":"vmx","nested":"Y","dev_kvm":"present (crw-rw---- root:pulse-access)","stages":"","checked_at":"2026-11-14T08:28:37Z"}
+exit=3
+
+$ scripts/native/kvm-probe.sh --live
+kernel:              6.12.113+
+host:                grok-bot-vm-450008193 (running as a VM guest: yes)
+cpu virt flag:       vmx
+kvm nested param:    Y
+/dev/kvm:            present (crw-rw---- root:pulse-access); current user can open rw: no
+VERDICT: FAIL — current user cannot open /dev/kvm read-write (add to the kvm device group); live probe not attempted
+JSON {"probe":"kvm","version":1,"verdict":"FAIL","reason":"current user cannot open /dev/kvm read-write (add to the kvm device group); live probe not attempted","live":true,"kernel":"6.12.113+","host":"grok-bot-vm-450008193","guest":"yes","cpu_flag":"vmx","nested":"Y","dev_kvm":"present (crw-rw---- root:pulse-access)","stages":"","checked_at":"2026-11-14T08:28:37Z"}
+exit=1
+
+# NOTE: --live was deliberately NOT run with elevated /dev/kvm access here.
+# The same KVM_CREATE_VCPU ioctl already oopsed this host 6 times (excerpt below,
+# from /workspace/vm-proof, QEMU -accel kvm attempts on Nov 13-14 2026).
+# Repeating it can wedge or reboot the shared box. The tier stays gated (FAIL).
+
+# --- prior host kernel oops excerpt ---
+[Fri Nov 13 20:46:22 2026] kernel BUG at arch/x86/kvm/x86.c:689!
+[Fri Nov 13 20:46:22 2026] Oops: invalid opcode: 0000 [#1] PREEMPT SMP NOPTI
+[Fri Nov 13 20:46:22 2026] CPU: 4 UID: 1000 PID: 419361 Comm: qemu-system-x86 Not tainted 6.12.113+ #1
+[Fri Nov 13 20:46:22 2026] RIP: 0010:kvm_spurious_fault+0xe/0x10
+[Fri Nov 13 20:46:22 2026]  vmx_vcpu_create+0xac/0x490
+[Fri Nov 13 20:46:22 2026]  kvm_vm_ioctl_create_vcpu+0x185/0x4f0
+[Fri Nov 13 20:47:31 2026] kernel BUG at arch/x86/kvm/x86.c:689!
+[Fri Nov 13 20:47:31 2026] Oops: invalid opcode: 0000 [#2] PREEMPT SMP NOPTI
+[Fri Nov 13 20:47:31 2026] CPU: 1 UID: 1000 PID: 419938 Comm: qemu-system-x86 Tainted: G      D            6.12.113+ #1
+[Fri Nov 13 20:47:31 2026] RIP: 0010:kvm_spurious_fault+0xe/0x10
+[Fri Nov 13 20:47:31 2026]  vmx_vcpu_create+0xac/0x490
+[Fri Nov 13 20:47:31 2026]  kvm_vm_ioctl_create_vcpu+0x185/0x4f0
+[Fri Nov 13 20:48:09 2026] kernel BUG at arch/x86/kvm/x86.c:689!
+[Fri Nov 13 20:48:09 2026] Oops: invalid opcode: 0000 [#3] PREEMPT SMP NOPTI
+[Fri Nov 13 20:48:09 2026] CPU: 1 UID: 1000 PID: 420249 Comm: qemu-system-x86 Tainted: G      D            6.12.113+ #1
+[Fri Nov 13 20:48:09 2026] RIP: 0010:kvm_spurious_fault+0xe/0x10
+[Fri Nov 13 20:48:09 2026]  vmx_vcpu_create+0xac/0x490
+[Fri Nov 13 20:48:09 2026]  kvm_vm_ioctl_create_vcpu+0x185/0x4f0
+[Fri Nov 13 20:49:54 2026] kernel BUG at arch/x86/kvm/x86.c:689!
+[Fri Nov 13 20:49:54 2026] Oops: invalid opcode: 0000 [#4] PREEMPT SMP NOPTI
+[Fri Nov 13 20:49:54 2026] CPU: 7 UID: 1000 PID: 421132 Comm: qemu-system-x86 Tainted: G      D            6.12.113+ #1
+[Fri Nov 13 20:49:54 2026] RIP: 0010:kvm_spurious_fault+0xe/0x10
+[Fri Nov 13 20:49:54 2026]  vmx_vcpu_create+0xac/0x490
+[Fri Nov 13 20:49:54 2026]  kvm_vm_ioctl_create_vcpu+0x185/0x4f0
+[Sat Nov 14 02:49:49 2026] kernel BUG at arch/x86/kvm/x86.c:689!
+[Sat Nov 14 02:49:49 2026] Oops: invalid opcode: 0000 [#5] PREEMPT SMP NOPTI
+[Sat Nov 14 02:49:49 2026] CPU: 2 UID: 1000 PID: 654424 Comm: qemu-system-x86 Tainted: G      D            6.12.113+ #1
+[Sat Nov 14 02:49:49 2026] RIP: 0010:kvm_spurious_fault+0xe/0x10
+[Sat Nov 14 02:49:49 2026]  vmx_vcpu_create+0xac/0x490
+[Sat Nov 14 02:49:49 2026]  kvm_vm_ioctl_create_vcpu+0x185/0x4f0
