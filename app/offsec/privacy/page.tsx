@@ -6,6 +6,68 @@ import { SuiteShell, SuiteNavLink } from "@/components/offsec/suite-shell"
 
 type Status = { bins: Record<string, boolean>; envSet: Record<string, boolean> }
 
+type EgressGate =
+  | {
+      kind: "ok"
+      mode: string
+      readiness: { ready: boolean; route: string; reason: string; failClosed: boolean; legacyDirectFallback: boolean }
+      vpn: { state: string; source: string; binary: string | null; detail: string; server?: string; country?: string; killSwitch?: string; tunnelInterfaces: string[]; checkedAt: string }
+    }
+  | { kind: "auth" }
+  | { kind: "error"; message: string }
+
+const VPN_LABEL: Record<string, string> = {
+  connected: "CONNECTED (CLI-verified)",
+  disconnected: "DISCONNECTED",
+  not_installed: "NOT INSTALLED",
+  unknown: "UNKNOWN — not assumed connected",
+}
+
+function EgressGatePanel({ gate, loading, onRefresh }: { gate: EgressGate | null; loading: boolean; onRefresh: () => void }) {
+  return (
+    <div className="ghost-glass ghost-brackets space-y-2 rounded-[2px] p-4" data-testid="egress-gate">
+      <div className="flex items-center justify-between">
+        <span className="font-mono text-[13px] uppercase tracking-[0.1em] text-[color:var(--ghost-ink)]">Egress gate · fail-closed</span>
+        <button type="button" className="ghost-icon-btn" onClick={onRefresh} title="Re-probe">
+          <RefreshCw size={13} className={loading ? "animate-spin" : ""} />
+        </button>
+      </div>
+      {!gate && <p className="text-[11px] text-[color:var(--ghost-dim)]">Probing…</p>}
+      {gate?.kind === "auth" && (
+        <p className="text-[11px] text-[color:var(--ghost-dim)]">
+          Hub auth required to run the VPN probe (set HUB_API_TOKEN and send it as a Bearer token). Status unknown — nothing assumed.
+        </p>
+      )}
+      {gate?.kind === "error" && <p className="text-[11px] text-[color:var(--ghost-dim)]">Probe failed: {gate.message}. Status unknown — nothing assumed.</p>}
+      {gate?.kind === "ok" && (
+        <>
+          <div className="flex flex-wrap gap-1.5">
+            <span className="ghost-chip">mode: {gate.mode}</span>
+            <span className={`ghost-chip ${gate.readiness.ready ? "accent" : "warn"}`}>
+              {gate.readiness.ready ? `READY · ${gate.readiness.route}` : "BLOCKED · requests refused"}
+            </span>
+            <span className={`ghost-chip ${gate.vpn.state === "connected" ? "accent" : ""}`}>VPN: {VPN_LABEL[gate.vpn.state] || gate.vpn.state}</span>
+            {gate.readiness.legacyDirectFallback && <span className="ghost-chip warn">LEGACY DIRECT FALLBACK ON — IP LEAK RISK</span>}
+          </div>
+          <p className="text-[11px] text-[color:var(--ghost-dim)]">{gate.readiness.reason}</p>
+          <p className="text-[11px] text-[color:var(--ghost-dim)]">
+            {gate.vpn.detail}
+            {gate.vpn.server ? ` · server ${gate.vpn.server}` : ""}
+            {gate.vpn.country ? ` · ${gate.vpn.country}` : ""}
+            {gate.vpn.killSwitch ? ` · kill-switch ${gate.vpn.killSwitch}` : ""}
+          </p>
+          <p className="font-mono text-[10px] text-[color:var(--ghost-faint)]">checked {gate.vpn.checkedAt}</p>
+        </>
+      )}
+      <p className="text-[10px] text-[color:var(--ghost-faint)]">
+        Proton → hub wiring: log in and connect with the Proton CLI/app on this host (credentials stay in Proton&apos;s keychain), then set
+        S3V3N_EGRESS_MODE=vpn. Server fetches only go out while the tunnel is CLI-verified (or via S3V3N_HTTP_PROXY); if it drops, requests are
+        refused — never sent direct.
+      </p>
+    </div>
+  )
+}
+
 function Cmd({ label, cmd }: { label: string; cmd: string }) {
   const [c, setC] = useState(false)
   return (
@@ -88,6 +150,24 @@ function Panel({
 export default function PrivacyStackPage() {
   const [status, setStatus] = useState<Status | null>(null)
   const [loading, setLoading] = useState(true)
+  const [gate, setGate] = useState<EgressGate | null>(null)
+  const [gateLoading, setGateLoading] = useState(true)
+  const loadGate = async () => {
+    setGateLoading(true)
+    try {
+      const r = await fetch("/api/offsec/privacy/egress")
+      if (r.status === 401 || r.status === 403) setGate({ kind: "auth" })
+      else {
+        const d = await r.json()
+        if (d?.ok) setGate({ kind: "ok", mode: d.mode, readiness: d.readiness, vpn: d.vpn })
+        else setGate({ kind: "error", message: String(d?.error || r.status) })
+      }
+    } catch (e) {
+      setGate({ kind: "error", message: e instanceof Error ? e.message : "network error" })
+    } finally {
+      setGateLoading(false)
+    }
+  }
   const load = async () => {
     setLoading(true)
     try {
@@ -101,6 +181,7 @@ export default function PrivacyStackPage() {
   }
   useEffect(() => {
     void load()
+    void loadGate()
   }, [])
 
   return (
@@ -126,6 +207,8 @@ export default function PrivacyStackPage() {
             </button>
           </div>
         </div>
+
+        <EgressGatePanel gate={gate} loading={gateLoading} onRefresh={() => void loadGate()} />
 
         <Panel title="Proton VPN (CLI / WireGuard)" credit="Proton AG" link="https://protonvpn.com/support/linux-vpn-tool/" bins={["protonvpn-cli", "protonvpn", "proton-vpn-cli", "wg", "wireguard"]} status={status} envVars={["PROTONVPN_USERNAME"]}>
           <div className="grid gap-2 sm:grid-cols-2">

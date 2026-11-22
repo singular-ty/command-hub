@@ -10,10 +10,19 @@
  *   S3V3N_EGRESS_MODE   = direct | vpn | tor | proxy-chain  (default: direct)
  *   S3V3N_HTTP_PROXY    = http(s)://host:port  (vpn / proxy-chain / optional Tor HTTP bridge)
  *   S3V3N_TOR_SOCKS     = socks5://127.0.0.1:9050  (default)
+ *   S3V3N_EGRESS_ALLOW_DIRECT_FALLBACK = 1  (LEGACY, LEAK-RISK — restore old fail-open behaviour)
+ *
+ * FAIL-CLOSED (osec3): when a non-direct mode is selected and the privacy route is
+ * not verifiably available, privacyFetch THROWS EgressBlockedError instead of
+ * silently sending the request direct (which would leak the operator's real IP).
+ *   vpn         → needs S3V3N_HTTP_PROXY (http/s) OR a VERIFIED tunnel (lib/privacy/vpn-probe)
+ *   tor         → needs S3V3N_HTTP_PROXY pointing at an HTTP→SOCKS bridge
+ *   proxy-chain → needs S3V3N_HTTP_PROXY (http/s)
  */
 
 import net from "net"
 import { URL } from "url"
+import { probeVpnCached, type VpnProbe } from "./vpn-probe"
 
 export type EgressMode = "direct" | "vpn" | "tor" | "proxy-chain"
 
@@ -140,28 +149,113 @@ export function checkTorSocksReachable(
   })
 }
 
+export type EgressRoute = "direct" | "proxy" | "system-tunnel" | "blocked"
+
+export interface EgressReadiness {
+  mode: EgressMode
+  ready: boolean
+  route: EgressRoute
+  reason: string
+  /** True unless the LEGACY direct-fallback opt-out is set. */
+  failClosed: boolean
+  legacyDirectFallback: boolean
+  vpn: VpnProbe | null
+}
+
+/** Thrown when a privacy egress route was requested but is not available. Never falls back to direct. */
+export class EgressBlockedError extends Error {
+  readonly code = "EGRESS_BLOCKED"
+  readonly mode: EgressMode
+  constructor(message: string, mode: EgressMode) {
+    super(message)
+    this.name = "EgressBlockedError"
+    this.mode = mode
+  }
+}
+
+export function allowsLegacyDirectFallback(): boolean {
+  const v = (process.env.S3V3N_EGRESS_ALLOW_DIRECT_FALLBACK || "").trim().toLowerCase()
+  return v === "1" || v === "true"
+}
+
 /**
- * privacyFetch — wraps fetch with undici ProxyAgent when egress mode != direct
- * and S3V3N_HTTP_PROXY is an http(s) URL. Best-effort; falls back to global fetch.
- * Loopback / local seats should call fetch directly (skip this helper).
+ * Pure readiness decision (unit-tested). `vpn` is only consulted for mode=vpn without a proxy.
+ * A VPN counts ONLY when the probe state is exactly "connected".
+ */
+export function evaluateEgressReadiness(cfg: EgressConfig, vpn: VpnProbe | null): EgressReadiness {
+  const legacy = allowsLegacyDirectFallback()
+  const base = { mode: cfg.mode, failClosed: !legacy, legacyDirectFallback: legacy, vpn }
+  if (cfg.mode === "direct") {
+    return { ...base, ready: true, route: "direct", reason: "direct egress selected (no privacy route requested)" }
+  }
+  if (cfg.proxyActive) {
+    return { ...base, ready: true, route: "proxy", reason: `${cfg.mode}: http(s) proxy configured — requests use ProxyAgent` }
+  }
+  if (cfg.mode === "vpn" && vpn?.state === "connected") {
+    return {
+      ...base,
+      ready: true,
+      route: "system-tunnel",
+      reason: `vpn: verified tunnel via ${vpn.source}${vpn.server ? ` (${vpn.server})` : ""} — OS routes egress`,
+    }
+  }
+  const why =
+    cfg.mode === "vpn"
+      ? `vpn selected but no verified tunnel (probe=${vpn?.state ?? "not_run"}) and S3V3N_HTTP_PROXY not http(s)`
+      : cfg.mode === "tor"
+        ? "tor selected but S3V3N_HTTP_PROXY (HTTP→SOCKS bridge) not configured"
+        : "proxy-chain selected but S3V3N_HTTP_PROXY not configured as http(s)://"
+  return {
+    ...base,
+    ready: false,
+    route: "blocked",
+    reason: legacy ? `${why} — LEGACY fallback ON: requests go DIRECT (IP LEAK RISK)` : `${why} — FAIL-CLOSED: requests refused`,
+  }
+}
+
+export async function getEgressReadiness(
+  opts: { probe?: () => Promise<VpnProbe> } = {},
+): Promise<EgressReadiness> {
+  const cfg = getEgressConfig()
+  const needsVpn = cfg.mode === "vpn" && !cfg.proxyActive
+  const vpn = needsVpn ? await (opts.probe ?? (() => probeVpnCached()))() : null
+  return evaluateEgressReadiness(cfg, vpn)
+}
+
+type UndiciLike = {
+  ProxyAgent: new (opts: string | { uri: string }) => unknown
+  fetch: (url: string | URL, opts?: Record<string, unknown>) => Promise<Response>
+}
+
+function loadUndiciDefault(): UndiciLike {
+  // Dynamic require so edge/runtime without undici still builds
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  return require("undici") as UndiciLike
+}
+
+/**
+ * privacyFetch — direct mode uses global fetch. Non-direct modes FAIL CLOSED:
+ * a blocked route or a failed proxied request throws EgressBlockedError and the
+ * request is never re-sent direct (unless the LEGACY opt-out is set).
  */
 export async function privacyFetch(
   input: RequestInfo | URL,
   init?: RequestInit,
+  deps: { probe?: () => Promise<VpnProbe>; loadUndici?: () => UndiciLike } = {},
 ): Promise<Response> {
   const cfg = getEgressConfig()
-  if (cfg.mode === "direct" || !cfg.proxyActive || !cfg.httpProxy) {
-    return fetch(input, init)
+  if (cfg.mode === "direct") return fetch(input, init)
+
+  const readiness = await getEgressReadiness({ probe: deps.probe })
+  if (readiness.route === "blocked") {
+    if (readiness.legacyDirectFallback) return fetch(input, init)
+    throw new EgressBlockedError(readiness.reason, cfg.mode)
   }
+  if (readiness.route === "system-tunnel") return fetch(input, init)
 
   try {
-    // Dynamic require so edge/runtime without undici still builds
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const undici = require("undici") as {
-      ProxyAgent: new (opts: string | { uri: string }) => unknown
-      fetch: (url: string | URL, opts?: Record<string, unknown>) => Promise<Response>
-    }
-    const agent = new undici.ProxyAgent(cfg.httpProxy)
+    const undici = (deps.loadUndici ?? loadUndiciDefault)()
+    const agent = new undici.ProxyAgent(cfg.httpProxy as string)
     const url =
       typeof input === "string"
         ? input
@@ -178,9 +272,13 @@ export async function privacyFetch(
       dispatcher: agent,
       signal: init?.signal as AbortSignal | undefined,
     })) as unknown as Response
-  } catch {
-    // Best-effort fallback — never throw solely because proxy agent missing
-    return fetch(input, init)
+  } catch (err) {
+    if (readiness.legacyDirectFallback) return fetch(input, init)
+    const msg = err instanceof Error ? err.message : String(err)
+    throw new EgressBlockedError(
+      `${cfg.mode}: proxied request failed (${msg.slice(0, 120)}) — refused direct fallback (fail-closed)`,
+      cfg.mode,
+    )
   }
 }
 
