@@ -1,12 +1,19 @@
 /**
  * WhisperMesh multi-tab bus bridge (client).
- * Transports: BroadcastChannel ("signalframe-whisper") + optional SSE /api/signalframe/bus/stream
- * HOLD_VYRNA_UNSYNC · lattice_sync: false · LOCAL MULTI-TAB only (not live mesh)
+ * Behavioral facade over TransportRegistry — BroadcastChannel + SSE are the first
+ * registered transports (LOCAL MULTI-TAB). Not live mesh.
+ * HOLD_VYRNA_UNSYNC · lattice_sync: false
  * Privacy Fortress: never console.log message bodies — meta / ids / lengths only.
+ * Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
  */
 
-export const WHISPER_BC_NAME = "signalframe-whisper"
-export const WHISPER_SSE_PATH = "/api/signalframe/bus/stream"
+import { createDefaultWhisperRegistry, type TransportRegistry } from "@/lib/signalframe/transports/registry"
+import { DEFAULT_BC_NAME } from "@/lib/signalframe/transports/broadcast-channel"
+import { DEFAULT_SSE_PATH } from "@/lib/signalframe/transports/sse"
+import type { TransportEnvelope } from "@/lib/signalframe/transports/types"
+
+export const WHISPER_BC_NAME = DEFAULT_BC_NAME
+export const WHISPER_SSE_PATH = DEFAULT_SSE_PATH
 
 export type WhisperBridgeChannel = "whisper" | "team" | "system"
 
@@ -45,37 +52,42 @@ const TAB_ID =
     ? crypto.randomUUID().slice(0, 8)
     : `tab-${Date.now().toString(36)}`
 
-let bc: BroadcastChannel | null = null
-let es: EventSource | null = null
+let registry: TransportRegistry | null = null
 let started = false
 let lastEventAt: string | null = null
 let lastEventId: string | null = null
 let eventCount = 0
-let sseConnected = false
 const seenIds = new Set<string>()
 const listeners = new Set<Listener>()
+let inboundUnsub: (() => void) | null = null
 
 function metaLog(msg: string): void {
   console.log(`⟐ whisper-bridge · ${msg} · lattice_sync: false`)
 }
 
+function ensureRegistry(): TransportRegistry {
+  if (!registry) {
+    registry = createDefaultWhisperRegistry({ bcName: WHISPER_BC_NAME, ssePath: WHISPER_SSE_PATH })
+  }
+  return registry
+}
+
 function transportLabel(): WhisperBridgeStatus["transport"] {
-  const bcOk = Boolean(bc)
-  if (bcOk && sseConnected) return "both"
-  if (bcOk) return "broadcast"
-  if (sseConnected) return "sse"
-  return "none"
+  return ensureRegistry().status().transport
 }
 
 export function getWhisperBridgeStatus(): WhisperBridgeStatus {
+  const st = ensureRegistry().status()
+  const bcOk = Object.entries(st.connected).some(([id, c]) => c && id.includes("broadcast"))
+  const sseOk = Object.entries(st.connected).some(([id, c]) => c && id.includes("sse"))
   return {
-    channelConnected: Boolean(bc),
-    sseConnected,
+    channelConnected: bcOk,
+    sseConnected: sseOk,
     lastEventAt,
     lastEventId,
     eventCount,
     tabId: TAB_ID,
-    transport: transportLabel(),
+    transport: st.transport,
     lattice_sync: false,
     hold: "HOLD_VYRNA_UNSYNC",
     badge: "LOCAL MULTI-TAB",
@@ -108,7 +120,7 @@ function emit(ev: WhisperBridgeEvent, fromRemote: boolean): void {
   }
 }
 
-function normalizeIncoming(raw: unknown, source: WhisperBridgeEvent["source"]): WhisperBridgeEvent | null {
+function normalizeIncoming(raw: unknown, source: "broadcast" | "sse"): WhisperBridgeEvent | null {
   if (!raw || typeof raw !== "object") return null
   const r = raw as Record<string, unknown>
   const body = typeof r.body === "string" ? r.body : ""
@@ -148,7 +160,9 @@ export function publishWhisperBridgeEvent(input: {
   createdAt?: string
 }): WhisperBridgeEvent | null {
   if (typeof window === "undefined") return null
-  ensureBroadcast()
+  const reg = ensureRegistry()
+  // Ensure broadcast is up even if startWhisperBridge has not been called yet (pre-refactor behavior).
+  reg.get("broadcast-channel")?.start()
   const body = typeof input.body === "string" ? input.body : ""
   const channel = input.channel || "whisper"
   const ev: WhisperBridgeEvent = {
@@ -168,91 +182,25 @@ export function publishWhisperBridgeEvent(input: {
   lastEventAt = new Date().toISOString()
   lastEventId = ev.id
   eventCount += 1
-  try {
-    bc?.postMessage({
-      ...ev,
-      source: "broadcast",
-      // peers receive via BC; include body for UI — never console.log it
-    })
+  const envelope: TransportEnvelope = {
+    id: ev.id,
+    channel: ev.channel,
+    from: ev.from,
+    body: ev.body,
+    createdAt: ev.createdAt,
+    tabId: ev.tabId,
+    lattice_sync: false,
+    hold: "HOLD_VYRNA_UNSYNC",
+    type: ev.type,
+    bodyLen: ev.bodyLen,
+  }
+  const pub = reg.publish(envelope)
+  if (pub.ok) {
     metaLog(`publish · id=${ev.id.slice(0, 8)} · ch=${ev.channel} · len=${ev.bodyLen} · via=broadcast`)
-  } catch {
+  } else {
     metaLog("publish failed (BroadcastChannel)")
   }
   return ev
-}
-
-function ensureBroadcast(): void {
-  if (typeof window === "undefined") return
-  if (bc) return
-  if (typeof BroadcastChannel === "undefined") {
-    metaLog("BroadcastChannel unavailable")
-    return
-  }
-  try {
-    bc = new BroadcastChannel(WHISPER_BC_NAME)
-    bc.onmessage = (msg) => {
-      const ev = normalizeIncoming(msg.data, "broadcast")
-      if (!ev) return
-      metaLog(`recv BC · id=${ev.id.slice(0, 8)} · ch=${ev.channel} · len=${ev.bodyLen ?? 0} · fromTab=${ev.tabId}`)
-      emit(ev, true)
-    }
-    metaLog(`BroadcastChannel open · name=${WHISPER_BC_NAME} · tab=${TAB_ID}`)
-  } catch {
-    bc = null
-    metaLog("BroadcastChannel open failed")
-  }
-}
-
-function startSse(channel: WhisperBridgeChannel | "all" = "whisper"): void {
-  if (typeof window === "undefined") return
-  if (typeof EventSource === "undefined") {
-    metaLog("EventSource unavailable")
-    return
-  }
-  if (es) return
-  const since = encodeURIComponent(new Date(Date.now() - 5000).toISOString())
-  const url = `${WHISPER_SSE_PATH}?channel=${channel}&since=${since}`
-  try {
-    es = new EventSource(url)
-    es.onopen = () => {
-      sseConnected = true
-      metaLog("SSE connected · LOCAL MULTI-TAB")
-    }
-    es.onerror = () => {
-      sseConnected = false
-      // EventSource auto-reconnects; keep status honest
-    }
-    es.addEventListener("message", (e) => {
-      try {
-        const data = JSON.parse((e as MessageEvent).data)
-        const ev = normalizeIncoming(data, "sse")
-        if (!ev) return
-        metaLog(`recv SSE · id=${ev.id.slice(0, 8)} · ch=${ev.channel} · len=${ev.bodyLen ?? 0}`)
-        emit(ev, true)
-      } catch {
-        /* ignore bad frames */
-      }
-    })
-    es.addEventListener("bus", (e) => {
-      try {
-        const data = JSON.parse((e as MessageEvent).data)
-        const ev = normalizeIncoming(data, "sse")
-        if (!ev) return
-        metaLog(`recv SSE bus · id=${ev.id.slice(0, 8)} · ch=${ev.channel} · len=${ev.bodyLen ?? 0}`)
-        emit(ev, true)
-      } catch {
-        /* ignore */
-      }
-    })
-    es.addEventListener("hello", () => {
-      sseConnected = true
-      metaLog("SSE hello · lattice_sync: false")
-    })
-  } catch {
-    es = null
-    sseConnected = false
-    metaLog("SSE start failed")
-  }
 }
 
 export function subscribeWhisperBridge(listener: Listener): () => void {
@@ -270,11 +218,23 @@ export function startWhisperBridge(opts?: { sse?: boolean; channel?: WhisperBrid
   if (typeof window === "undefined") {
     return getWhisperBridgeStatus()
   }
+  const reg = ensureRegistry()
   if (!started) {
     started = true
-    ensureBroadcast()
-    if (opts?.sse !== false) {
-      startSse(opts?.channel || "whisper")
+    inboundUnsub = reg.onInbound((msg) => {
+      const ev = normalizeIncoming(msg.raw, msg.source)
+      if (!ev) return
+      if (msg.source === "broadcast") {
+        metaLog(`recv BC · id=${ev.id.slice(0, 8)} · ch=${ev.channel} · len=${ev.bodyLen ?? 0} · fromTab=${ev.tabId}`)
+      } else {
+        metaLog(`recv SSE · id=${ev.id.slice(0, 8)} · ch=${ev.channel} · len=${ev.bodyLen ?? 0}`)
+      }
+      emit(ev, true)
+    })
+    // startAll wires each transport's onInbound into the registry fan-in.
+    reg.startAll({ channel: opts?.channel || "whisper" })
+    if (opts?.sse === false) {
+      reg.get("sse-bus-stream")?.stop()
     }
     bindSignalFrameBridgeApi()
     metaLog(`started · transport=${transportLabel()} · badge=LOCAL MULTI-TAB`)
@@ -284,20 +244,24 @@ export function startWhisperBridge(opts?: { sse?: boolean; channel?: WhisperBrid
 
 export function stopWhisperBridge(): void {
   try {
-    bc?.close()
+    inboundUnsub?.()
   } catch {
     /* ignore */
   }
-  bc = null
-  try {
-    es?.close()
-  } catch {
-    /* ignore */
-  }
-  es = null
-  sseConnected = false
+  inboundUnsub = null
+  ensureRegistry().stopAll()
   started = false
   metaLog("stopped")
+}
+
+/** Test-only: swap registry (behavioral equivalence harness). */
+export function __setWhisperRegistryForTests(reg: TransportRegistry | null): void {
+  stopWhisperBridge()
+  registry = reg
+  lastEventAt = null
+  lastEventId = null
+  eventCount = 0
+  seenIds.clear()
 }
 
 function bindSignalFrameBridgeApi(): void {
@@ -316,7 +280,6 @@ function bindSignalFrameBridgeApi(): void {
     start: () => startWhisperBridge(),
     stop: () => stopWhisperBridge(),
   }
-  // Soft-augment status() if it exists so Operator sees bridge in one call
   if (typeof prevStatus === "function") {
     w.signalframe.status = () => {
       const base = (prevStatus as () => unknown)()

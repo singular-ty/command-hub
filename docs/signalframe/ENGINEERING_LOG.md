@@ -181,3 +181,15 @@ with browser tests, then WhisperMesh transport abstraction, optional RelayDaemon
   Playwright harness. Maturity: **BUILT · TESTED** (unit); e2e when `npm run test:e2e` is run with
   local Ollama. Not VALIDATED.
 
+---
+
+## 2026-11-22T18:15Z — D: WhisperMesh transport abstraction
+
+- Behavioral refactor only. Public bridge API unchanged (`startWhisperBridge`,
+  `publishWhisperBridgeEvent`, `subscribeWhisperBridge`, status shape).
+- New `lib/signalframe/transports/`: `WhisperTransport` contract, `TransportRegistry`,
+  first impls `BroadcastChannelTransport` + `SseTransport`. Bridge is a facade.
+- Tests: `tests/signalframe/transport-registry.test.ts` — status labels, publish fan-out
+  (BC only), inbound fan-in, facade peer-BC delivery equivalent to pre-refactor.
+  Maturity: **BUILT · TESTED**. Not VALIDATED.
+
