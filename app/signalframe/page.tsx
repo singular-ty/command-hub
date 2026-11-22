@@ -5,6 +5,7 @@ import { Header } from "@/components/layout/header"
 import { Sidebar } from "@/components/layout/sidebar"
 import { SignalFrameWorkspace } from "@/components/signalframe/signal-frame-workspace"
 import { SignalFrameConsolePipe } from "@/components/signalframe/signalframe-console-pipe"
+import { BusModeChip } from "@/components/signalframe/bus-mode-chip"
 
 export default function SignalFramePage() {
   return (
@@ -14,6 +15,7 @@ export default function SignalFramePage() {
         <Header title="SIGNALFRAME // WHISPERMESH" />
         <div className="flex flex-wrap items-center gap-1.5 border-b border-[color:var(--ghost-line)] bg-black px-3 py-1">
           <span className="ghost-chip">local multi-tab</span>
+          <BusModeChip />
           <span className="ghost-chip">seat: axios · twin-rag</span>
           <span className="ghost-chip">lattice_sync: false</span>
           <span className="ghost-chip">hold_vyrna_unsync</span>

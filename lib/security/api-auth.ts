@@ -29,6 +29,14 @@ function tokenMatches(presented: string | null, token: string): boolean {
   return crypto.timingSafeEqual(a, b)
 }
 
+/**
+ * Server-only accessor for the configured hub token (same resolution as requireHubAuth).
+ * Never return this value in a response body; callers compare digests only.
+ */
+export function getConfiguredHubToken(): string | null {
+  return configuredToken()
+}
+
 export function isOpenLab(): boolean {
   return (process.env.HUB_OPEN_LAB === "1" || process.env.HUB_OPEN_LAB === "true") && !isSecureMode()
 }

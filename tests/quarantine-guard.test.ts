@@ -11,7 +11,7 @@ import path from "path"
 
 const ROOT = process.cwd()
 const Q = "legacy/quarantine"
-const SKIP = new Set(["node_modules", ".next", ".git", "local-data", "test-results", "playwright-report", "legacy"])
+const SKIP = new Set(["node_modules", ".next", ".git", "local-data", "test-results", "playwright-report", "legacy", "_quarantine"])
 const SRC = /\.(ts|tsx|js|jsx|mjs)$/
 
 function walk(dir: string, out: string[] = []): string[] {

@@ -8,11 +8,17 @@ export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
 export const preferredRegion = "auto"
 
+import { listTeamMessagesSince, teamBusStatus } from "@/lib/signalframe/team-bus"
 import {
-  listTeamMessagesSince,
-  teamBusStatus,
-  type TeamChannel,
-} from "@/lib/signalframe/team-bus"
+  acquireStream,
+  busStatus,
+  guardSignalFrame,
+  parseReadChannel,
+  releaseStream,
+  sfError,
+} from "@/lib/signalframe/api-guard"
+
+const SURFACE = "signalframe.bus.stream"
 
 const POLL_MS = 1200
 const HEARTBEAT_MS = 15000
@@ -23,20 +29,33 @@ function encodeSse(event: string, data: unknown): string {
 }
 
 export async function GET(req: Request) {
+  // Same access boundary as GET /api/signalframe/messages (shared guard).
+  const g = guardSignalFrame(req, { surface: SURFACE, mutating: false, rate: "stream.get" })
+  if (!g.ok) return g.response
   const url = new URL(req.url)
-  const channelParam = url.searchParams.get("channel") || "whisper"
-  const channel: TeamChannel | "all" =
-    channelParam === "team" ||
-    channelParam === "whisper" ||
-    channelParam === "system" ||
-    channelParam === "all"
-      ? (channelParam as TeamChannel | "all")
-      : "whisper"
-  let cursor =
-    url.searchParams.get("since") || new Date(Date.now() - 10_000).toISOString()
+  const channel = parseReadChannel(url.searchParams.get("channel"), "whisper")
+  if (channel === null) return sfError(400, "unsupported_channel", "channel must be team | whisper | system | all.", SURFACE)
+  const sinceParam = url.searchParams.get("since")
+  if (sinceParam !== null && (sinceParam.length > 40 || Number.isNaN(Date.parse(sinceParam)))) {
+    return sfError(400, "invalid_schema", "since must be an ISO-8601 timestamp.", SURFACE)
+  }
+  let cursor = sinceParam ? new Date(sinceParam).toISOString() : new Date(Date.now() - 10_000).toISOString()
+  if (!acquireStream(g.rateKey)) {
+    return sfError(429, "too_many_streams", "Too many concurrent bus streams for this principal.", SURFACE, { "Retry-After": "5" })
+  }
+  const streamKey = g.rateKey
+  let released = false
+  const releaseOnce = () => {
+    if (released) return
+    released = true
+    releaseStream(streamKey)
+  }
   const seen = new Set<string>()
 
   const stream = new ReadableStream({
+    cancel() {
+      releaseOnce()
+    },
     start(controller) {
       const encoder = new TextEncoder()
       let closed = false
@@ -48,6 +67,7 @@ export async function GET(req: Request) {
           controller.enqueue(encoder.encode(chunk))
         } catch {
           closed = true
+          releaseOnce()
         }
       }
 
@@ -60,8 +80,10 @@ export async function GET(req: Request) {
           hold: "HOLD_VYRNA_UNSYNC",
           lattice_sync: false,
           channel,
+          bus: busStatus(),
+          principal: { id: g.principal.id, kind: g.principal.kind },
           note: "Same-origin multi-tab reconnect. Not live mesh / Vyrna lattice.",
-          bus: {
+          store: {
             count: teamBusStatus().count,
             encryptionAvailable: teamBusStatus().encryptionAvailable,
           },
@@ -69,7 +91,10 @@ export async function GET(req: Request) {
       )
 
       const tick = () => {
-        if (closed) return
+        if (closed) {
+          stopTimers()
+          return
+        }
         if (Date.now() - startedAt > MAX_MS) {
           push(
             encodeSse("bye", {
@@ -102,6 +127,7 @@ export async function GET(req: Request) {
                 id: m.id,
                 channel: m.channel,
                 from: m.from,
+                displayName: m.displayName,
                 body: m.body,
                 createdAt: m.createdAt,
                 lattice_sync: false as const,
@@ -141,11 +167,14 @@ export async function GET(req: Request) {
       // Initial poll
       tick()
 
-      const cleanup = () => {
-        if (closed) return
-        closed = true
+      function stopTimers() {
         clearInterval(pollTimer)
         clearInterval(hbTimer)
+        releaseOnce()
+      }
+      const cleanup = () => {
+        closed = true
+        stopTimers()
       }
 
       req.signal.addEventListener("abort", () => {

@@ -7,11 +7,15 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { MessageSquare, Send, X, RefreshCw } from "lucide-react"
+import { busChipText, busChipTone, useBusMode } from "./bus-mode-chip"
 
 type TeamMsg = {
   id: string
   channel: string
+  /** Server-assigned identity. */
   from: string
+  /** Cosmetic label chosen by the poster. */
+  displayName?: string
   body: string
   createdAt: string
   lattice_sync?: false
@@ -24,13 +28,36 @@ export function TeamCollabPanel() {
   const [draft, setDraft] = useState("")
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
+  const [bus, refreshBus] = useBusMode()
+  const [tokenDraft, setTokenDraft] = useState("")
+
+  const signIn = async () => {
+    if (!tokenDraft) return
+    setErr(null)
+    try {
+      const res = await fetch("/api/signalframe/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: tokenDraft }),
+      })
+      const data = await res.json().catch(() => ({}))
+      setTokenDraft("")
+      if (!data?.ok) setErr(data?.detail || data?.error || "sign-in failed")
+      await refreshBus()
+      if (data?.ok) await refresh()
+    } catch {
+      setErr("sign-in failed")
+    }
+  }
 
   const refresh = useCallback(async () => {
     try {
       const res = await fetch(`/api/signalframe/messages?channel=${channel}&limit=40`)
       const data = await res.json()
-      if (data?.ok) setMessages(data.messages || [])
-      else setErr(data?.error || "load failed")
+      if (data?.ok) {
+        setMessages(data.messages || [])
+        setErr(null)
+      } else setErr(data?.detail || data?.error || "load failed")
     } catch {
       setErr("network error")
     }
@@ -48,10 +75,10 @@ export function TeamCollabPanel() {
       const res = await fetch("/api/signalframe/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ channel, body: draft, from: "operator" }),
+        body: JSON.stringify({ channel, body: draft, displayName: "operator" }),
       })
       const data = await res.json()
-      if (!data?.ok) setErr(data?.error || "send failed")
+      if (!data?.ok) setErr(data?.detail || data?.error || "send failed")
       else {
         setDraft("")
         await refresh()
@@ -107,6 +134,29 @@ export function TeamCollabPanel() {
             <span className="ml-auto font-mono text-[9px] text-white/35">lattice_sync:false</span>
           </div>
 
+          <div className={`border-b border-white/10 px-2 py-1 font-mono text-[9px] ${busChipTone(bus)}`}>{busChipText(bus)}</div>
+          {bus.mode === "authenticated" && !bus.session && (
+            <form
+              className="flex gap-1 border-b border-white/10 p-2"
+              onSubmit={(e) => {
+                e.preventDefault()
+                void signIn()
+              }}
+            >
+              <input
+                type="password"
+                autoComplete="off"
+                value={tokenDraft}
+                onChange={(e) => setTokenDraft(e.target.value)}
+                placeholder="Operator token (exchanged for HttpOnly session)"
+                className="flex-1 rounded border border-white/15 bg-black px-2 py-1 font-mono text-[10px] text-white outline-none"
+              />
+              <button type="submit" className="ghost-btn text-[10px]">
+                Sign in
+              </button>
+            </form>
+          )}
+
           <div className="flex-1 space-y-2 overflow-auto p-2">
             {messages.length === 0 && (
               <div className="font-mono text-[10px] text-white/40">No messages in {channel}.</div>
@@ -114,7 +164,10 @@ export function TeamCollabPanel() {
             {messages.map((m) => (
               <div key={m.id} className="rounded border border-white/10 bg-white/5 p-2">
                 <div className="mb-1 flex justify-between font-mono text-[9px] text-white/45">
-                  <span>{m.from}</span>
+                  <span>
+                    {m.displayName ?? m.from}
+                    {m.displayName && m.displayName !== m.from ? ` (${m.from})` : ""}
+                  </span>
                   <span>{m.createdAt?.slice(11, 19)}</span>
                 </div>
                 <div className="whitespace-pre-wrap text-[11px] text-white/85">{m.body}</div>

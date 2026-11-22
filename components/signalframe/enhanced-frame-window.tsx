@@ -12,6 +12,7 @@ import { useState, useRef, useEffect, useCallback } from "react"
 import { cn } from "@/lib/utils"
 import { X, Minus, Square, Copy as RestoreIcon, Send } from "lucide-react"
 import type { Frame } from "@/types/signalframe"
+import { parseTimestamp } from "@/lib/signalframe/timestamps"
 import type { WorkspaceBounds } from "./signal-frame-workspace"
 import { FrameToolbar } from "./frame-toolbar"
 import {
@@ -42,6 +43,8 @@ interface EnhancedFrameWindowProps {
   onUpdateTitle: (frameId: string, title: string) => void
   onSendMessage: (frameId: string, message: string) => void
   onToggleInputMode: (frameId: string, mode: "filtered" | "raw") => void
+  /** Optional: FILTERED-only PII masking toggle. */
+  onTogglePiiMask?: (frameId: string, enabled: boolean) => void
   onMirror: (frameId: string) => void
   onFork: (frameId: string) => void
   onMute: (frameId: string) => void
@@ -81,6 +84,7 @@ export function EnhancedFrameWindow({
   onUpdateTitle,
   onSendMessage,
   onToggleInputMode,
+  onTogglePiiMask,
   onMirror,
   onFork,
   onMute,
@@ -394,12 +398,22 @@ export function EnhancedFrameWindow({
                 <span>{m.sender === "user" ? "operator" : m.type === "system" ? "bus" : "relay"}</span>
                 <span>
                   {(() => {
-                    const d = new Date(m.timestamp)
-                    return isNaN(d.getTime()) ? "" : d.toTimeString().slice(0, 8)
+                    const d = parseTimestamp(m.timestamp)
+                    return d ? d.toTimeString().slice(0, 8) : ""
                   })()}
                 </span>
               </div>
-              <div className="whitespace-pre-wrap break-words text-[12px] leading-relaxed">{m.content}</div>
+              <div className="whitespace-pre-wrap break-words text-[12px] leading-relaxed">{m.displayContent}</div>
+              {m.processing?.fallback && (
+                <div className="mt-1 font-mono text-[9px] text-amber-400/80" title={m.processing.errors.map((e) => `${e.processor}: ${e.message}`).join("; ")}>
+                  filter error · raw shown
+                </div>
+              )}
+              {m.processing?.citations && m.processing.citations.length > 0 && (
+                <div className="mt-1 font-mono text-[9px] text-[color:var(--ghost-faint)]">
+                  {m.processing.citations.length} citation{m.processing.citations.length === 1 ? "" : "s"}
+                </div>
+              )}
               {m.metadata?.tokens != null && (
                 <div className="mt-1 font-mono text-[9px] text-[color:var(--ghost-faint)]">
                   {Math.round(m.metadata.tokens)} tok
@@ -446,10 +460,20 @@ export function EnhancedFrameWindow({
               type="button"
               className="hover:text-[color:var(--ghost-ink)]"
               onClick={() => onToggleInputMode(frame.id, frame.inputMode === "raw" ? "filtered" : "raw")}
-              title="Toggle input mode"
+              title="Display mode · RAW = source-preserving (exact original text) · FILTERED = deterministic processors (markdown normalize, metadata, citations, audit). Original text is always kept."
             >
               mode:{frame.inputMode || "filtered"}
             </button>
+            {onTogglePiiMask && (
+              <button
+                type="button"
+                className="hover:text-[color:var(--ghost-ink)]"
+                onClick={() => onTogglePiiMask(frame.id, !frame.piiMask)}
+                title="Mask emails / phones / SSNs / card numbers in FILTERED display only (off by default). Original text is kept."
+              >
+                pii:{frame.piiMask ? "masked" : "off"}
+              </button>
+            )}
             {frame.preferSeat && <span>seat:{frame.preferSeat}</span>}
             <span>msgs:{frame.messages.length}</span>
           </div>

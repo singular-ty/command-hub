@@ -1,4 +1,5 @@
 import type { Frame, BridgePayload, Message } from "@/types/signalframe"
+import { nowIso } from "@/lib/signalframe/timestamps"
 
 export class SignalFrameBridge {
   private frames: Map<string, Frame> = new Map()
@@ -25,12 +26,12 @@ export class SignalFrameBridge {
       messages: [],
       metadata: {
         sourcePingCount: 0,
-        syncState: "offline",
+        syncState: "unknown",
         mirrorStatus: "none",
         timestampDrift: 0,
-        lastActivity: new Date(),
+        lastActivity: nowIso(),
         memoryUsage: 0,
-        connectionQuality: "excellent",
+        connectionQuality: "unknown",
       },
       position: { x: 100 + this.frames.size * 50, y: 100 + this.frames.size * 50 },
       size: { width: 600, height: 400 },
@@ -61,13 +62,13 @@ export class SignalFrameBridge {
     const message: Message = {
       id: `msg_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
       content,
-      timestamp: new Date(),
+      timestamp: nowIso(),
       sender: "user",
       type: "text",
     }
 
     frame.messages.push(message)
-    frame.metadata.lastActivity = new Date()
+    frame.metadata.lastActivity = nowIso()
 
     // Placeholder for AI response
     setTimeout(
@@ -75,8 +76,8 @@ export class SignalFrameBridge {
         const aiResponse: Message = {
           id: `msg_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
           content: `Echo: ${content}`,
-          timestamp: new Date(),
-          sender: "ai",
+          timestamp: nowIso(),
+          sender: "assistant",
           type: "text",
           metadata: {
             tokens: content.length,
@@ -113,14 +114,15 @@ export class SignalFrameBridge {
       metadata: {
         ...sourceFrame.metadata,
         mirrorStatus: "mirrored",
-        lastActivity: new Date(),
-        syncState: "synced",
+        lastActivity: nowIso(),
+        syncState: "unknown",
+        connectionQuality: "unknown",
       },
     }
     sourceFrame.metadata = {
       ...sourceFrame.metadata,
       mirrorStatus: "mirroring",
-      lastActivity: new Date(),
+      lastActivity: nowIso(),
     }
     this.frames.set(sourceFrame.id, sourceFrame)
     this.frames.set(mirrored.id, mirrored)
@@ -148,7 +150,7 @@ export class SignalFrameBridge {
       metadata: {
         ...sourceFrame.metadata,
         mirrorStatus: "none",
-        lastActivity: new Date(),
+        lastActivity: nowIso(),
       },
     }
 
@@ -163,7 +165,7 @@ export class SignalFrameBridge {
     const frame = this.frames.get(frameId)
     if (!frame) return
     frame.isMuted = true
-    frame.metadata = { ...frame.metadata, lastActivity: new Date() }
+    frame.metadata = { ...frame.metadata, lastActivity: nowIso() }
     this.frames.set(frameId, frame)
     console.log(`[SignalFrame] Mute · id=${frameId.slice(0, 12)} · lattice_sync: false`)
   }
@@ -173,7 +175,7 @@ export class SignalFrameBridge {
     if (!frame) return
     frame.isMuted = false
     frame.isMinimized = false
-    frame.metadata = { ...frame.metadata, lastActivity: new Date() }
+    frame.metadata = { ...frame.metadata, lastActivity: nowIso() }
     this.frames.set(frameId, frame)
     console.log(`[SignalFrame] Reveal · id=${frameId.slice(0, 12)} · lattice_sync: false`)
   }

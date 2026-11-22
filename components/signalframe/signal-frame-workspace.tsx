@@ -76,6 +76,7 @@ export function SignalFrameWorkspace() {
     forkFrame,
     muteFrame,
     revealFrame,
+    persistence,
   } = useSignalFrame()
 
   // prefs
@@ -321,7 +322,18 @@ export function SignalFrameWorkspace() {
           <div>
             grid {gridSize}px · snap {snapEnabled ? "armed" : "off"} · {visibleFrames.length}/{frames.length} vis
           </div>
+          <div data-persistence-backend={persistence.backend}>store {persistence.backend}</div>
         </div>
+
+        {persistence.notice && (
+          <div
+            role="status"
+            data-persistence-notice
+            className="absolute left-3 right-3 top-2 z-[50] rounded-[2px] border border-amber-500/40 bg-black/80 px-2 py-1 font-mono text-[10px] text-amber-300"
+          >
+            {persistence.notice}
+          </div>
+        )}
 
         {previewRect && (
           <div
@@ -347,6 +359,7 @@ export function SignalFrameWorkspace() {
             onUpdateTitle={(id, title) => updateFrame(id, { title })}
             onSendMessage={sendMessage}
             onToggleInputMode={(id, mode) => updateFrame(id, { inputMode: mode })}
+            onTogglePiiMask={(id, enabled) => updateFrame(id, { piiMask: enabled })}
             onMirror={mirrorFrame}
             onFork={forkFrame}
             onMute={muteFrame}

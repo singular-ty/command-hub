@@ -9,8 +9,15 @@ import {
   publishWhisperBridgeEvent,
   type WhisperBridgeEvent,
 } from "@/lib/signalframe/whisper-bridge-client"
+import { nowIso, toIsoTimestamp } from "@/lib/signalframe/timestamps"
+import { processContent, reconcileFrameDisplay } from "@/lib/signalframe/pipeline"
+import { bootPersistence, type PersistenceStatus } from "@/lib/signalframe/persistence/boot"
+import { saveSnapshot } from "@/lib/signalframe/persistence/store"
+import type { SignalFrameDb } from "@/lib/signalframe/persistence/db"
+import { INITIAL_RUNTIME_STATE, stateFromRelay, type RelayEvidence } from "@/lib/signalframe/runtime-state"
 
-const STORAGE_KEY = "signalframe_data"
+/** Debounce for IndexedDB snapshot writes (ms). */
+const SAVE_DEBOUNCE_MS = 250
 
 type ApiTeamMsg = {
   id: string
@@ -26,20 +33,27 @@ function makeMessage(
   type: Message["type"] = "text",
   extra?: Message["metadata"],
 ): Message {
+  // Created source-preserving; reconcileFrameDisplay derives displayContent for the target frame's mode.
   return {
     id: `msg-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-    content,
+    ...processContent(content, "raw"),
     sender,
-    timestamp: new Date(),
+    timestamp: nowIso(),
     type,
     metadata: extra,
   }
 }
 
 export function useSignalFrame() {
-  const [frames, setFrames] = useState<Frame[]>([])
+  const [frames, setFramesState] = useState<Frame[]>([])
+  /** Every frames update passes through display reconciliation (RAW/FILTERED); rawContent is never touched. */
+  const setFrames = useCallback((update: Frame[] | ((prev: Frame[]) => Frame[])) => {
+    setFramesState((prev) => reconcileFrameDisplay(typeof update === "function" ? update(prev) : update))
+  }, [])
   const [activeFrameId, setActiveFrameId] = useState<string | null>(null)
   const [hydrated, setHydrated] = useState(false)
+  const dbRef = useRef<SignalFrameDb | null>(null)
+  const [persistence, setPersistence] = useState<PersistenceStatus>({ backend: "memory", notice: null, migration: null })
   const bootstrappedRef = useRef(false)
   const framesRef = useRef<Frame[]>([])
   useEffect(() => {
@@ -58,13 +72,13 @@ export function useSignalFrame() {
           : `**Peer whisper** · id \`${ev.id.slice(0, 8)}\` · from \`${ev.from}\` · via ${ev.source}`
       const peerMsg = makeMessage(
         content,
-        ev.from === "operator" || ev.from === "user" ? "user" : "ai",
+        ev.from === "operator" || ev.from === "user" ? "user" : ev.channel === "system" ? "system" : "assistant",
         ev.channel === "system" ? "system" : "text",
         { tokens: Math.max(1, Math.round((ev.bodyLen || content.length) / 4)), model: `bridge:${ev.source}` },
       )
       const tag = makeMessage(
         `**LOCAL MULTI-TAB** · peer via ${ev.source} · tab=${ev.tabId} · id \`${ev.id.slice(0, 8)}\` · lattice_sync: false`,
-        "ai",
+        "system",
         "system",
         { tokens: 8, model: "whisper-bridge", processingTime: 0 },
       )
@@ -76,7 +90,7 @@ export function useSignalFrame() {
             ? {
                 ...f,
                 messages: [...f.messages, peerMsg, tag],
-                metadata: { ...f.metadata, lastActivity: new Date(), syncState: "synced" },
+                metadata: { ...f.metadata, lastActivity: nowIso(), syncState: "synced" },
               }
             : f,
         )
@@ -88,48 +102,58 @@ export function useSignalFrame() {
     // activeFrameId read at event time via closure; re-subscribe when it changes is fine
   }, [hydrated, activeFrameId])
 
-  // Load frames from localStorage on mount
+  // Load durable state from IndexedDB (one-time legacy localStorage import inside bootPersistence).
+  // localStorage["signalframe_data"] is no longer written — it is kept as a read-only backup.
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY)
-      if (saved) {
-        const data = JSON.parse(saved)
-        const loaded: Frame[] = (data.frames || []).map((f: Frame) => ({
-          ...f,
-          messages: (f.messages || []).map((m: Message) => ({
-            ...m,
-            timestamp: new Date(m.timestamp),
-          })),
-          metadata: {
-            ...f.metadata,
-            lastActivity: f.metadata?.lastActivity
-              ? new Date(f.metadata.lastActivity)
-              : new Date(),
-          },
-        }))
-        setFrames(loaded)
-        setActiveFrameId(data.activeFrameId || null)
+    let cancelled = false
+    ;(async () => {
+      let storage: Storage | null = null
+      try {
+        storage = window.localStorage
+      } catch {
+        storage = null
       }
-    } catch (error) {
-      console.error("Failed to load frames from storage:", error)
-    } finally {
-      setHydrated(true)
+      try {
+        const boot = await bootPersistence({ storage })
+        if (cancelled) {
+          boot.db?.close()
+          return
+        }
+        dbRef.current = boot.db
+        setPersistence({ backend: boot.backend, notice: boot.notice, migration: boot.migration })
+        setFrames(boot.state.frames)
+        setActiveFrameId(boot.state.activeFrameId)
+      } catch (error) {
+        if (!cancelled) {
+          setPersistence({
+            backend: "memory",
+            notice: `Persistence error (${error instanceof Error ? error.message : String(error)}) · in-memory only — changes are NOT saved.`,
+            migration: null,
+          })
+        }
+      } finally {
+        if (!cancelled) setHydrated(true)
+      }
+    })()
+    return () => {
+      cancelled = true
     }
-  }, [])
+  }, [setFrames])
 
-  // Save frames to localStorage whenever they change (after hydrate)
+  // Save snapshot to IndexedDB (debounced, one transaction per save). No-op in memory mode.
   useEffect(() => {
     if (!hydrated) return
-    try {
-      const data = {
-        frames,
-        activeFrameId,
-        timestamp: Date.now(),
-      }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
-    } catch (error) {
-      console.error("Failed to save frames to storage:", error)
-    }
+    const db = dbRef.current
+    if (!db) return
+    const t = setTimeout(() => {
+      saveSnapshot(db, { frames, activeFrameId }).catch((error) => {
+        setPersistence((p) => ({
+          ...p,
+          notice: `IndexedDB save failed (${error instanceof Error ? error.message : String(error)}) · latest changes may not be stored.`,
+        }))
+      })
+    }, SAVE_DEBOUNCE_MS)
+    return () => clearTimeout(t)
   }, [frames, activeFrameId, hydrated])
 
   const createFrame = useCallback((title?: string, templateId?: string) => {
@@ -170,13 +194,13 @@ export function useSignalFrame() {
       ...frameData,
       metadata: {
         sourcePingCount: 0,
-        syncState: "synced",
         mirrorStatus: "none",
         timestampDrift: 0,
-        lastActivity: new Date(),
+        lastActivity: nowIso(),
         memoryUsage: 0,
-        connectionQuality: "excellent",
         ...frameData.metadata,
+        // Truth-only: a new frame has measured nothing yet.
+        ...INITIAL_RUNTIME_STATE,
       },
       title: frameData.title || title || "WhisperMesh",
       preferSeat: frameData.preferSeat || "twin-rag",
@@ -209,24 +233,45 @@ export function useSignalFrame() {
 
     // Optionally hydrate recent whisper bus messages into the default frame
     ;(async () => {
+      const setProbeState = (patch: Partial<Frame["metadata"]>, notice?: Message) =>
+        setFrames((prev) =>
+          prev.map((f) =>
+            f.id === frameId
+              ? {
+                  ...f,
+                  messages: notice && f.messages.length === 0 ? [notice] : f.messages,
+                  metadata: { ...f.metadata, ...patch },
+                }
+              : f,
+          ),
+        )
+      setProbeState({ syncState: "connecting" })
+      const t0 = typeof performance !== "undefined" ? performance.now() : Date.now()
       try {
         const res = await fetch("/api/signalframe/messages?channel=whisper&limit=12")
-        const data = await res.json()
-        if (!data?.ok || !Array.isArray(data.messages) || data.messages.length === 0) {
-          setFrames((prev) =>
-            prev.map((f) =>
-              f.id === frameId && f.messages.length === 0
-                ? {
-                    ...f,
-                    messages: [
-                      makeMessage(
-                        "**WhisperMesh online**\n\nGlass relay ready. Messages post to the team bus (channel: whisper). lattice_sync: false · HOLD_VYRNA_UNSYNC.",
-                        "ai",
-                        "system",
-                      ),
-                    ],
-                  }
-                : f,
+        const rttMs = (typeof performance !== "undefined" ? performance.now() : Date.now()) - t0
+        const data = await res.json().catch(() => ({}))
+        if (!data?.ok) {
+          // Bus answered but did not return ok — report it, do not claim "online".
+          setProbeState(
+            { ...stateFromRelay({ kind: "response", ok: false, rttMs }) },
+            makeMessage(
+              `**WhisperMesh bus UNAVAILABLE** · history probe returned ${res.status} ${data?.error ? `(${String(data.error).slice(0, 80)})` : ""}· messages stay local until a relay succeeds. lattice_sync: false · HOLD_VYRNA_UNSYNC.`,
+              "system",
+              "system",
+            ),
+          )
+          return
+        }
+        // A successful read proves the bus endpoint is reachable, not that anything is synced yet.
+        const reachable = { syncState: "unknown" as const, connectionQuality: stateFromRelay({ kind: "response", ok: true, rttMs }).connectionQuality }
+        if (!Array.isArray(data.messages) || data.messages.length === 0) {
+          setProbeState(
+            reachable,
+            makeMessage(
+              "**WhisperMesh bus reachable** · no recent whisper traffic. Messages post to the team bus (channel: whisper). lattice_sync: false · HOLD_VYRNA_UNSYNC.",
+              "system",
+              "system",
             ),
           )
           return
@@ -234,13 +279,15 @@ export function useSignalFrame() {
         const hydratedMsgs: Message[] = (data.messages as ApiTeamMsg[])
           .slice()
           .reverse()
-          .map((m) =>
-            makeMessage(
+          .map((m) => ({
+            ...makeMessage(
               m.body,
-              m.from === "operator" || m.from === "user" ? "user" : "ai",
+              m.from === "operator" || m.from === "user" ? "user" : m.channel === "system" ? "system" : "assistant",
               m.channel === "system" ? "system" : "text",
             ),
-          )
+            // Keep the bus's own createdAt instead of inventing a load-time timestamp.
+            timestamp: toIsoTimestamp(m.createdAt) ?? nowIso(),
+          }))
         setFrames((prev) =>
           prev.map((f) =>
             f.id === frameId
@@ -251,18 +298,27 @@ export function useSignalFrame() {
                       ? [
                           makeMessage(
                             "**WhisperMesh** — loaded recent whisper bus traffic (local). lattice_sync: false.",
-                            "ai",
+                            "system",
                             "system",
                           ),
                           ...hydratedMsgs,
                         ]
                       : f.messages,
+                  metadata: { ...f.metadata, ...reachable },
                 }
               : f,
           ),
         )
       } catch {
-        // Network optional — local frame still works
+        // Network optional — local frame still works, but say so.
+        setProbeState(
+          stateFromRelay({ kind: "network-error" }),
+          makeMessage(
+            "**WhisperMesh bus OFFLINE** · history probe failed (network). Local frame still works; SEND will retry the bus. lattice_sync: false.",
+            "system",
+            "system",
+          ),
+        )
       }
     })()
   }, [hydrated, frames.length, createFrame])
@@ -282,11 +338,11 @@ export function useSignalFrame() {
                   ...frame.messages,
                   makeMessage(
                     "**Muted** · message not sent. Use Reveal to unmute. lattice_sync: false.",
-                    "ai",
+                    "system",
                     "system",
                   ),
                 ],
-                metadata: { ...frame.metadata, lastActivity: new Date() },
+                metadata: { ...frame.metadata, lastActivity: nowIso() },
               }
             : frame,
         ),
@@ -313,7 +369,7 @@ export function useSignalFrame() {
               metadata: {
                 ...frame.metadata,
                 sourcePingCount: frame.metadata.sourcePingCount + 1,
-                lastActivity: new Date(),
+                lastActivity: nowIso(),
                 syncState: "syncing",
               },
             }
@@ -325,6 +381,8 @@ export function useSignalFrame() {
     ;(async () => {
       let busOk = false
       let busAck = "Relay queued (offline)."
+      let relayEvidence: RelayEvidence = { kind: "network-error" }
+      const t0 = typeof performance !== "undefined" ? performance.now() : Date.now()
       try {
         const res = await fetch("/api/signalframe/messages", {
           method: "POST",
@@ -332,11 +390,14 @@ export function useSignalFrame() {
           body: JSON.stringify({
             channel: "whisper",
             body: trimmed,
-            from: "operator",
+            // Cosmetic label only — the server assigns identity from the operator session.
+            displayName: "operator",
           }),
         })
+        const rttMs = (typeof performance !== "undefined" ? performance.now() : Date.now()) - t0
         const data = await res.json().catch(() => ({}))
         busOk = Boolean(data?.ok)
+        relayEvidence = { kind: "response", ok: busOk, rttMs }
         busAck = busOk
           ? `**Whisper relayed** · id \`${String(data.id || "").slice(0, 8)}\` · channel ${data.channel || "whisper"} · lattice_sync: false · LOCAL MULTI-TAB`
           : `**Relay failed** · ${data?.error || res.statusText || "error"}`
@@ -357,7 +418,7 @@ export function useSignalFrame() {
         busAck = "**Relay failed** · network error (message kept locally)."
       }
 
-      const busMessage = makeMessage(busAck, "ai", "system", {
+      const busMessage = makeMessage(busAck, "system", "system", {
         tokens: 12,
         processingTime: 0,
       })
@@ -386,7 +447,7 @@ export function useSignalFrame() {
 
         if (panel?.ok && replyText) {
           seatOk = true
-          aiMessage = makeMessage(replyText, "ai", "text", {
+          aiMessage = makeMessage(replyText, "assistant", "text", {
             tokens: Math.max(1, Math.round(replyText.split(/\s+/).length * 1.3)),
             model: `${seatUsed}:${modelUsed}`,
             processingTime: 0,
@@ -405,7 +466,7 @@ export function useSignalFrame() {
               : panel?.error || "no local seat reply"
           aiMessage = makeMessage(
             `**Seat offline / skipped** · preferSeat=\`${preferSeat}\` · ${detail} · lattice_sync: false · (not a fake reply)`,
-            "ai",
+            "system",
             "system",
             { tokens: 16, model: preferSeat, processingTime: 0 },
           )
@@ -413,7 +474,7 @@ export function useSignalFrame() {
       } catch {
         aiMessage = makeMessage(
           `**Seat unreachable** · preferSeat=\`${preferSeat}\` · panel network error · lattice_sync: false · (not a fake reply)`,
-          "ai",
+          "system",
           "system",
           { tokens: 12, model: preferSeat, processingTime: 0 },
         )
@@ -431,9 +492,9 @@ export function useSignalFrame() {
                 ],
                 metadata: {
                   ...frame.metadata,
-                  syncState: busOk && seatOk ? "synced" : busOk ? "syncing" : "error",
-                  lastActivity: new Date(),
-                  connectionQuality: seatOk ? "excellent" : busOk ? "good" : "poor",
+                  // Bus relay evidence only; seat reply status is reported in the message stream.
+                  ...stateFromRelay(relayEvidence),
+                  lastActivity: nowIso(),
                 },
               }
             : frame,
@@ -492,8 +553,9 @@ export function useSignalFrame() {
         metadata: {
           ...source.metadata,
           mirrorStatus: "mirrored",
-          lastActivity: new Date(),
-          syncState: "synced",
+          lastActivity: nowIso(),
+          // Local copy — has not relayed anything itself.
+          ...INITIAL_RUNTIME_STATE,
         },
       }
       console.log("⟐ mirrorFrame · src=" + frameId.slice(0, 12) + " → " + mirrorId.slice(0, 12) + " · lattice_sync: false")
@@ -506,7 +568,7 @@ export function useSignalFrame() {
                 metadata: {
                   ...f.metadata,
                   mirrorStatus: "mirroring" as const,
-                  lastActivity: new Date(),
+                  lastActivity: nowIso(),
                 },
               }
             : f,
@@ -530,10 +592,13 @@ export function useSignalFrame() {
           },
           isMuted: false,
           mirrorSourceId: undefined,
+          forkSourceId: sourceFrame.id,
           metadata: {
             ...sourceFrame.metadata,
             mirrorStatus: "none",
-            lastActivity: new Date(),
+            lastActivity: nowIso(),
+            // Fork is a new local branch — no inherited transport claims.
+            ...INITIAL_RUNTIME_STATE,
           },
           // Deep-copy messages so fork diverges independently
           messages: sourceFrame.messages.map((m) => ({ ...m })),
@@ -553,12 +618,12 @@ export function useSignalFrame() {
           ? {
               ...f,
               isMuted: true,
-              metadata: { ...f.metadata, lastActivity: new Date() },
+              metadata: { ...f.metadata, lastActivity: nowIso() },
               messages: [
                 ...f.messages,
                 makeMessage(
                   "**Frame muted** · SEND blocked until Reveal. lattice_sync: false · HOLD_VYRNA_UNSYNC.",
-                  "ai",
+                  "system",
                   "system",
                 ),
               ],
@@ -577,12 +642,12 @@ export function useSignalFrame() {
               ...f,
               isMuted: false,
               isMinimized: false,
-              metadata: { ...f.metadata, lastActivity: new Date() },
+              metadata: { ...f.metadata, lastActivity: nowIso() },
               messages: [
                 ...f.messages,
                 makeMessage(
                   "**Frame revealed** · SEND restored · unmuted. lattice_sync: false · HOLD_VYRNA_UNSYNC.",
-                  "ai",
+                  "system",
                   "system",
                 ),
               ],
@@ -609,5 +674,7 @@ export function useSignalFrame() {
     muteFrame,
     revealFrame,
     hydrated,
+    /** Where state is stored this session + any operator-visible notice. */
+    persistence,
   }
 }

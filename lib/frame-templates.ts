@@ -1,4 +1,9 @@
 import type { Message, Frame } from "@/types/signalframe"
+import { nowIso } from "@/lib/signalframe/timestamps"
+import { processContent } from "@/lib/signalframe/pipeline"
+
+/** Template seed: authored text only; rawContent/displayContent/processing are derived at frame creation. */
+export type TemplateSeedMessage = Omit<Message, "rawContent" | "displayContent" | "processing"> & { content: string }
 
 export interface FrameTemplate {
   id: string
@@ -9,7 +14,7 @@ export interface FrameTemplate {
   theme: "primary" | "success" | "warning" | "danger" | "info"
   /** Local-first S3v3n panel seat for frame SEND (twin-rag | axios | ghostlight-vault | ollama …). */
   defaultSeat: string
-  initialMessages: Message[]
+  initialMessages: TemplateSeedMessage[]
   defaultSettings: {
     inputMode: "filtered" | "raw"
     size: { width: number; height: number }
@@ -54,8 +59,8 @@ This frame is configured for comprehensive threat assessment and security analys
 - \`export\` to save analysis results
 
 **🔒 Secure analysis environment ready**`,
-        sender: "ai",
-        timestamp: new Date(),
+        sender: "assistant",
+        timestamp: nowIso(),
         type: "text",
         metadata: { tokens: 120, processingTime: 0 },
       },
@@ -105,8 +110,8 @@ Advanced intelligence gathering and open-source intelligence tools ready.
 - \`dns <domain>\` - DNS enumeration
 
 **🌐 Global intelligence network connected**`,
-        sender: "ai",
-        timestamp: new Date(),
+        sender: "assistant",
+        timestamp: nowIso(),
         type: "text",
         metadata: { tokens: 140, processingTime: 0 },
       },
@@ -157,8 +162,8 @@ Advanced intelligence gathering and open-source intelligence tools ready.
 - \`audit\` - Security audit log
 
 **🚀 Ready for secure messaging**`,
-        sender: "ai",
-        timestamp: new Date(),
+        sender: "assistant",
+        timestamp: nowIso(),
         type: "text",
         metadata: { tokens: 130, processingTime: 0 },
       },
@@ -213,8 +218,8 @@ Strategic planning and mission coordination interface ready.
 - \`alerts\` - Critical notifications
 
 **⚡ Mission control ready**`,
-        sender: "ai",
-        timestamp: new Date(),
+        sender: "assistant",
+        timestamp: nowIso(),
         type: "text",
         metadata: { tokens: 135, processingTime: 0 },
       },
@@ -263,8 +268,8 @@ Preferred seat: local Twin-RAG (falls back to Axios / Ghostlight; Ollama when on
 - lattice_sync: false · HOLD_VYRNA_UNSYNC
 
 **⚙️ Ready for review**`,
-        sender: "ai",
-        timestamp: new Date(),
+        sender: "assistant",
+        timestamp: nowIso(),
         type: "text",
         metadata: { tokens: 110, processingTime: 0 },
       },
@@ -309,8 +314,8 @@ Open the live panel at \`/signalframe/compute\`. An empty frame means no route o
 Privacy default is local-only. Remote providers require an explicit remote-ok job and a configured adapter.
 
 lattice_sync: false · HOLD_VYRNA_UNSYNC`,
-        sender: "ai",
-        timestamp: new Date(),
+        sender: "assistant",
+        timestamp: nowIso(),
         type: "text",
         metadata: { tokens: 90, processingTime: 0 },
       },
@@ -339,9 +344,10 @@ export function getTemplatesByCategory(category: FrameTemplate["category"]): Fra
 export function createFrameFromTemplate(template: FrameTemplate, customTitle?: string): Partial<Frame> {
   return {
     title: customTitle || template.name,
-    messages: template.initialMessages.map((msg) => ({
+    messages: template.initialMessages.map(({ content, ...msg }) => ({
       ...msg,
-      timestamp: new Date(),
+      ...processContent(content, template.defaultSettings.inputMode),
+      timestamp: nowIso(),
     })),
     inputMode: template.defaultSettings.inputMode,
     size: template.defaultSettings.size,
@@ -349,12 +355,12 @@ export function createFrameFromTemplate(template: FrameTemplate, customTitle?: s
     templateId: template.id,
     metadata: {
       sourcePingCount: 0,
-      syncState: "synced" as const,
+      syncState: "unknown" as const,
       mirrorStatus: "none" as const,
       timestampDrift: 0,
-      lastActivity: new Date(),
+      lastActivity: nowIso(),
       memoryUsage: 0,
-      connectionQuality: "excellent" as const,
+      connectionQuality: "unknown" as const,
     },
   }
 }

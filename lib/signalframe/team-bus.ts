@@ -14,7 +14,10 @@ export type TeamChannel = "team" | "whisper" | "system"
 export type TeamMessage = {
   id: string
   channel: TeamChannel
+  /** Identity of the poster — server-assigned principal id (API) or server component name. */
   from: string
+  /** Cosmetic, client-supplied label. Never identity. Absent on legacy rows. */
+  displayName?: string
   body: string
   createdAt: string
   lattice_sync: false
@@ -94,7 +97,9 @@ function readAllEnvelopes(): StoredEnvelope[] {
 export function postTeamMessage(input: {
   channel?: TeamChannel
   body: string
+  /** Identity. API routes pass the authenticated principal id, never client input. */
   from?: string
+  displayName?: string
 }): { ok: true; id: string; channel: TeamChannel; encrypted: boolean; bodyHash: string } | { ok: false; error: string } {
   const body = typeof input.body === "string" ? input.body.trim() : ""
   if (!body) return { ok: false, error: "body is required" }
@@ -107,6 +112,7 @@ export function postTeamMessage(input: {
     id: randomUUID(),
     channel,
     from: (input.from || "operator").slice(0, 64),
+    ...(input.displayName ? { displayName: input.displayName.slice(0, 64) } : {}),
     body,
     createdAt: new Date().toISOString(),
     lattice_sync: false,
@@ -146,7 +152,7 @@ export function teamBusStatus() {
   const count = readAllEnvelopes().length
   return {
     ok: true,
-    store: STORE_DIR,
+    store: "local-jsonl",
     count,
     encryptionAvailable: isEncryptionAvailable(),
     channels: ["team", "whisper", "system"] as TeamChannel[],
