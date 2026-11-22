@@ -227,6 +227,7 @@ export const RATE_LIMITS = {
   "presence.get": { capacity: 120, perSec: 2 },
   "session.post": { capacity: 10, perSec: 10 / 60 },
   "stream.get": { capacity: 20, perSec: 0.2 },
+  "compute-events.get": { capacity: 120, perSec: 2 },
 } as const
 export type RateBucket = keyof typeof RATE_LIMITS
 export const MAX_STREAMS_PER_PRINCIPAL = 4

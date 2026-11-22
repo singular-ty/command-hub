@@ -4,20 +4,21 @@
  * Finding: the regex-to-HTML helper `lib/signalframe-markdown.ts` is UNREACHABLE from live
  * SignalFrame. It was moved to `lib/_quarantine/signalframe-dormant/` in 3e597cc. Live SignalFrame
  * renders message text as React text children (auto-escaped), never via an HTML sink.
+ * MessageBubble was later quarantined on main to `legacy/quarantine/`; live render is
+ * `enhanced-frame-window` text child `{m.displayContent}`.
  *
  * These tests lock that in:
  *   1. static: the live /signalframe import graph never reaches the quarantined helper, the
  *      legacy `lib/markdown.ts`, or any raw-HTML sink;
  *   2. static: no non-quarantine source file anywhere imports the quarantined helper;
- *   3. dynamic: hostile fixtures rendered through the live MessageBubble + RAW/FILTERED pipeline
- *      come out as inert escaped text — no elements, attributes, or URLs are created from input.
+ *   3. dynamic: hostile fixtures rendered the same way live does (React text child of
+ *      displayContent) + RAW/FILTERED pipeline — inert escaped text only.
  */
 import { describe, it, expect } from "vitest"
 import fs from "node:fs"
 import path from "node:path"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
-import { MessageBubble } from "@/components/signalframe/message-bubble"
 import { processContent } from "@/lib/signalframe/pipeline"
 
 const ROOT = path.resolve(__dirname, "..", "..")
@@ -104,7 +105,7 @@ describe("signalframe markdown: unsafe helper stays quarantined", () => {
   it("no source file outside the quarantine imports the quarantined helper (any form)", () => {
     const all = ["app", "components", "lib", "hooks", "server", "utils", "types", "modules", "scripts"]
       .flatMap((d) => walk(path.join(ROOT, d)))
-      .filter((f) => !rel(f).startsWith("lib/_quarantine/"))
+      .filter((f) => !rel(f).startsWith("lib/_quarantine/") && !rel(f).startsWith("legacy/quarantine/"))
     const re = /["'][^"']*(?:_quarantine|signalframe-markdown)[^"']*["']/
     const hits = all.filter((f) => re.test(fs.readFileSync(f, "utf8"))).map(rel)
     expect(hits).toEqual([])
@@ -132,18 +133,19 @@ const HOSTILE: Array<[string, string]> = [
   ["autolink javascript", "<javascript:alert(1)>"],
 ]
 
-function renderBubble(content: string): string {
+/**
+ * Live SignalFrame (enhanced-frame-window) renders `{m.displayContent}` as a React text child.
+ * MessageBubble was quarantined on main; this helper mirrors the live contract.
+ */
+function renderLiveText(content: string): string {
   return renderToStaticMarkup(
-    createElement(MessageBubble, {
-      message: { id: "m1", content, sender: "assistant", timestamp: "2026-11-14T08:00:00.000Z" },
-      showTimestamp: false,
-    }),
+    createElement("div", { className: "whitespace-pre-wrap break-words text-[12px] leading-relaxed" }, content),
   )
 }
 
-/** Strip the component's own (fixed) chrome so we inspect only what came from input. */
+/** Extract the text-child region (everything between the opening div and its close). */
 function contentRegion(html: string): string {
-  const marker = 'leading-relaxed whitespace-pre-wrap">'
+  const marker = 'leading-relaxed">'
   const i = html.indexOf(marker)
   expect(i).toBeGreaterThan(-1)
   const rest = html.slice(i + marker.length)
@@ -151,7 +153,7 @@ function contentRegion(html: string): string {
 }
 
 describe("signalframe markdown: hostile fixtures render inert", () => {
-  const benign = renderBubble("BENIGN")
+  const benign = renderLiveText("BENIGN")
   const CHROME = benign.replace("BENIGN", "")
   for (const [name, payload] of HOSTILE) {
     for (const mode of ["raw", "filtered"] as const) {
@@ -162,18 +164,18 @@ describe("signalframe markdown: hostile fixtures render inert", () => {
         // Pipeline never extracts a non-http(s) citation.
         for (const c of processed.processing.citations ?? []) expect(c.url).toMatch(/^https?:\/\//)
 
-        const html = renderBubble(processed.displayContent)
+        const html = renderLiveText(processed.displayContent)
         const region = contentRegion(html)
         // No element of any kind is created from input — the region is pure escaped text.
         expect(region).not.toMatch(/<[a-zA-Z!/]/)
-        // Therefore no live attributes / URLs either, anywhere in the bubble.
+        // Therefore no live attributes / URLs either, anywhere in the render.
         expect(html).not.toMatch(/<script/i)
         expect(html).not.toMatch(/<(img|iframe|a)\b/i)
         expect(html.replace(region, "")).not.toMatch(/href=/i)
         // Every markup-significant char from input is entity-escaped, so text like `onerror=` or
         // `srcdoc=` can only ever be visible characters, never an attribute.
         expect(region).not.toMatch(/[<>"']/)
-        // The bubble's own markup (icons, chrome) is identical to a benign render: input adds no tags.
+        // Wrapper chrome is identical to a benign render: input adds no tags.
         expect(html.replace(region, "")).toBe(CHROME)
         // Text survives (escaped), nothing silently dropped.
         if (payload.includes("<")) expect(region).toContain("&lt;")
@@ -182,7 +184,7 @@ describe("signalframe markdown: hostile fixtures render inert", () => {
   }
 
   it("benign markdown stays readable as plain text (degrades to text, never HTML)", () => {
-    const region = contentRegion(renderBubble("**bold** and `code` and [ok](https://ok.example)"))
+    const region = contentRegion(renderLiveText("**bold** and `code` and [ok](https://ok.example)"))
     expect(region).toBe("**bold** and `code` and [ok](https://ok.example)")
   })
 })

@@ -314,7 +314,7 @@ Open the live panel at \`/signalframe/compute\`. An empty frame means no route o
 Privacy default is local-only. Remote providers require an explicit remote-ok job and a configured adapter.
 
 lattice_sync: false · HOLD_VYRNA_UNSYNC`,
-        sender: "ai",
+        sender: "assistant",
         timestamp: new Date(),
         type: "text",
         metadata: { tokens: 90, processingTime: 0 },
