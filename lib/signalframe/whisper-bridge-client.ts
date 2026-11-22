@@ -206,6 +206,18 @@ export function publishWhisperBridgeEvent(input: {
   return ev
 }
 
+/** Read-only registry view for the console inspection API (ids / kinds / connected only). */
+export function getWhisperRegistryInfo(): {
+  status: ReturnType<TransportRegistry["status"]>
+  transports: Array<{ id: string; kind: string; connected: boolean }>
+} {
+  const reg = ensureRegistry()
+  return {
+    status: reg.status(),
+    transports: reg.list().map((t) => ({ id: t.id, kind: t.kind, connected: t.isConnected() })),
+  }
+}
+
 export function subscribeWhisperBridge(listener: Listener): () => void {
   listeners.add(listener)
   return () => {

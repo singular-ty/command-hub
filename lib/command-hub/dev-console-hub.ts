@@ -38,7 +38,9 @@ export function helpText(): string {
     "  window.signalframe.whisper(msg)   — forward to consciousness (meta only in console)",
     "  window.signalframe.vision(msg)    — forward to consciousness (meta only in console)",
     "  window.signalframe.ghostlog.write({type,id}) — sanitized ghostlog (no bodies)",
-    "  window.signalframe._heimdall      — Heimdall recovery handle",
+    "  window.signalframe._heimdall      — Heimdall recovery handle (developer mode only)",
+    "  window.signalframe.help()         — read-only inspection API (frames / inspect / mesh / transports / events)",
+    "  Mutating calls need window.signalframe.dev.enable() (dev build or NEXT_PUBLIC_SIGNALFRAME_DEV_CONSOLE=1)",
     "HOLD_VYRNA_UNSYNC · lattice_sync: false · never log message bodies",
     "Glyph banners stay; bodies never console.logged.",
   ].join("\n")

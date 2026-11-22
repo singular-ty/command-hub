@@ -12,6 +12,7 @@ import {
 import { nowIso, toIsoTimestamp } from "@/lib/signalframe/timestamps"
 import { processContent, reconcileFrameDisplay } from "@/lib/signalframe/pipeline"
 import { glyphResultContent } from "@/lib/signalframe/glyph-frame"
+import { setConsoleSources } from "@/lib/signalframe/console-api"
 import { bootPersistence, type PersistenceStatus } from "@/lib/signalframe/persistence/boot"
 import { saveSnapshot } from "@/lib/signalframe/persistence/store"
 import type { SignalFrameDb } from "@/lib/signalframe/persistence/db"
@@ -60,6 +61,10 @@ export function useSignalFrame() {
   useEffect(() => {
     framesRef.current = frames
   }, [frames])
+  // G: window.signalframe.frames.list() / inspect() read the live frame list (metadata only).
+  useEffect(() => {
+    setConsoleSources({ frames: () => framesRef.current })
+  }, [])
 
   // ADD-ONLY: multi-tab BroadcastChannel + SSE — remote whispers appear in active/default frame
   useEffect(() => {

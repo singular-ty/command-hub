@@ -3,6 +3,7 @@
 /**
  * Loads consciousness-bridge + CommandHubDev hub + WhisperMesh multi-tab bridge on /signalframe.
  * Glyph banners only; never logs message bodies.
+ * Installs the read-only window.signalframe inspection API (lib/signalframe/console-api).
  * HOLD_VYRNA_UNSYNC · lattice_sync: false · LOCAL MULTI-TAB
  */
 import { useEffect } from "react"
@@ -11,6 +12,7 @@ export function SignalFrameConsolePipe() {
   useEffect(() => {
     let cancelled = false
     let stopBridge: (() => void) | undefined
+    let stopEvents: (() => void) | undefined
     ;(async () => {
       try {
         await import("@/lib/signalframe/consciousness-bridge")
@@ -25,6 +27,17 @@ export function SignalFrameConsolePipe() {
         if (cancelled) return
         const status = bridge.startWhisperBridge({ sse: true, channel: "whisper" })
         stopBridge = () => bridge.stopWhisperBridge()
+
+        // G: read-only inspection API on window.signalframe; mutators gated behind dev mode.
+        const consoleApi = await import("@/lib/signalframe/console-api")
+        if (cancelled) return
+        consoleApi.setConsoleSources({
+          bridgeStatus: () => bridge.getWhisperBridgeStatus(),
+          registry: () => bridge.getWhisperRegistryInfo(),
+        })
+        stopEvents = bridge.subscribeWhisperBridge((ev) => consoleApi.recordConsoleEvent(ev))
+        consoleApi.installSignalFrameConsoleApi()
+        consoleApi.gateCommandHubDev(window.CommandHubDev as unknown as Record<string, unknown> | undefined)
         console.log(
           "⟐ whisper-bridge · LOCAL MULTI-TAB · transport=" +
             status.transport +
@@ -37,6 +50,7 @@ export function SignalFrameConsolePipe() {
     return () => {
       cancelled = true
       try {
+        stopEvents?.()
         stopBridge?.()
       } catch {
         /* ignore */
