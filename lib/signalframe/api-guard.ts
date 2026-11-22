@@ -232,6 +232,7 @@ export const RATE_LIMITS = {
   "compute-events.get": { capacity: 120, perSec: 2 },
   "relay.get": { capacity: 60, perSec: 1 },
   "relay.ticket": { capacity: 10, perSec: 10 / 60 },
+  "glyph.post": { capacity: 10, perSec: 0.2 },
 } as const
 export type RateBucket = keyof typeof RATE_LIMITS
 export const MAX_STREAMS_PER_PRINCIPAL = 4
@@ -348,6 +349,7 @@ export const MAX_BODY_BYTES = {
   messages: 16 * 1024,
   presence: 8 * 1024,
   session: 2 * 1024,
+  glyph: 128 * 1024,
 } as const
 
 export async function readJsonBody(

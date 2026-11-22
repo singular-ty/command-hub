@@ -11,6 +11,7 @@ import {
 } from "@/lib/signalframe/whisper-bridge-client"
 import { nowIso, toIsoTimestamp } from "@/lib/signalframe/timestamps"
 import { processContent, reconcileFrameDisplay } from "@/lib/signalframe/pipeline"
+import { glyphResultContent } from "@/lib/signalframe/glyph-frame"
 import { bootPersistence, type PersistenceStatus } from "@/lib/signalframe/persistence/boot"
 import { saveSnapshot } from "@/lib/signalframe/persistence/store"
 import type { SignalFrameDb } from "@/lib/signalframe/persistence/db"
@@ -659,12 +660,59 @@ export function useSignalFrame() {
     console.log("⟐ revealFrame · id=" + frameId.slice(0, 12) + " · lattice_sync: false")
   }, [])
 
+  /**
+   * Glyph → GlyphSnap raster → SIGIL2VEC image identify (server). Appends an operator marker and the
+   * measured result (or the real failure). Drawing is not stored and its body never logged.
+   */
+  const sendGlyph = useCallback(
+    async (frameId: string, glyph: { canvas: { w: number; h: number }; strokes: Array<{ pointerType: string; points: number[][] }> }) => {
+      const points = glyph.strokes.reduce((n, s) => n + s.points.length, 0)
+      const marker = makeMessage(`⟐ glyph drawn · ${glyph.strokes.length} stroke(s) · ${points} pts → SIGIL2VEC-image`, "user", "text", {
+        tokens: 0,
+        processingTime: 0,
+      })
+      const append = (m: Message) =>
+        setFrames((prev) =>
+          prev.map((f) => (f.id === frameId ? { ...f, messages: [...f.messages, m], metadata: { ...f.metadata, lastActivity: nowIso() } } : f)),
+        )
+      append(marker)
+      const t0 = typeof performance !== "undefined" ? performance.now() : Date.now()
+      let content: string
+      let ok = false
+      try {
+        const res = await fetch("/api/signalframe/glyph", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ canvas: glyph.canvas, strokes: glyph.strokes }),
+        })
+        const data = await res.json().catch(() => ({}))
+        if (res.ok && data?.identify) {
+          ok = Boolean(data.identify.ok)
+          content = glyphResultContent(data.identify, {
+            strokes: data.query?.strokes ?? glyph.strokes.length,
+            points: data.query?.points ?? points,
+            sha256: data.query?.png64Sha256 ?? null,
+          })
+        } else {
+          content = `**GLYPHSNAP — request refused** · ${data?.error || res.status} · ${String(data?.detail || "").slice(0, 160)} · lattice_sync: false`
+        }
+      } catch {
+        content = "**GLYPHSNAP — network error** · glyph not identified · lattice_sync: false"
+      }
+      const ms = Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - t0)
+      append(makeMessage(content, ok ? "assistant" : "system", ok ? "text" : "system", { tokens: 0, processingTime: ms, model: ok ? "sigil2vec-image" : undefined }))
+      console.log(`⟐ sendGlyph · frame=${frameId.slice(0, 12)} · strokes=${glyph.strokes.length} · ok=${ok} · ${ms}ms`)
+    },
+    [setFrames],
+  )
+
   return {
     frames,
     activeFrameId,
     setActiveFrameId,
     createFrame,
     sendMessage,
+    sendGlyph,
     updateFrame,
     deleteFrame,
     clearAllFrames,

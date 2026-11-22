@@ -73,6 +73,7 @@ export function SignalFrameWorkspace() {
     setActiveFrameId,
     createFrame,
     sendMessage,
+    sendGlyph,
     updateFrame,
     deleteFrame,
     clearAllFrames,
@@ -404,6 +405,7 @@ export function SignalFrameWorkspace() {
             onClose={close}
             onUpdateTitle={(id, title) => updateFrame(id, { title })}
             onSendMessage={sendMessage}
+            onSendGlyph={sendGlyph}
             onToggleInputMode={(id, mode) => updateFrame(id, { inputMode: mode })}
             onTogglePiiMask={(id, enabled) => updateFrame(id, { piiMask: enabled })}
             onMirror={mirrorFrame}
