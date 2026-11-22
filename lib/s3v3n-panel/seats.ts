@@ -27,6 +27,7 @@ import { defaultPostJson } from "@/lib/compute-fabric/runpod"
 import { getTwinStatus, searchTwin } from "@/lib/ai/operator-twin"
 import { vaultSearch } from "@/lib/vault/client"
 import { readPackDigest } from "@/lib/venice/characters"
+import { resolveEnginesRoot } from "@/lib/engines/root"
 
 export type PanelSeatId = "twin-rag" | "ollama" | "axios" | "ghostlight-vault" | "venice" | "groq" | "xai" | "openai"
 
@@ -61,7 +62,7 @@ export interface SeatRunContext {
   maxTokens?: number
 }
 
-const ENGINES_ROOT_DEFAULT = "/workspace/singular-ty-engines"
+const ENGINES_ROOT_DEFAULT = resolveEnginesRoot()
 const AXIOS_PROMPT_MAX = 6000
 
 function base(seat: PanelSeatId, kind: SeatOutcome["kind"], locality: SeatOutcome["locality"]) {

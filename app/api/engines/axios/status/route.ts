@@ -5,8 +5,14 @@ import { NextRequest, NextResponse } from "next/server"
 import { spawn } from "child_process"
 import fs from "fs"
 import path from "path"
+import {
+  resolveEnginesRoot,
+  resolveEnginesPython,
+  enginesCheckoutPresent,
+  ENGINES_VENV_BOOTSTRAP,
+} from "@/lib/engines/root"
 
-const ENGINES_ROOT = "/workspace/singular-ty-engines"
+const ENGINES_ROOT = resolveEnginesRoot()
 const STATUS_PATH = path.join(ENGINES_ROOT, "STATUS.md")
 const PERSONA_YAML = path.join(ENGINES_ROOT, "personas", "axios.yaml")
 const PROMPT_PATH = path.join(ENGINES_ROOT, "prompts", "axios.system.md")
@@ -104,12 +110,7 @@ function runDemo(): Promise<{
       detail: "Missing run_axios.py",
     })
   }
-  const pyCandidates = [
-    path.join(ENGINES_ROOT, ".venv/bin/python"),
-    "/usr/bin/python3",
-    "python3",
-  ]
-  const python = pyCandidates.find((p) => (p === "python3" ? true : fs.existsSync(p))) || "python3"
+  const { python } = resolveEnginesPython(ENGINES_ROOT)
 
   return new Promise((resolve) => {
     const child = spawn(python, [scriptPath, "--demo"], {
@@ -239,12 +240,24 @@ export async function GET(req: NextRequest) {
       },
     ]
 
+    const py = resolveEnginesPython(ENGINES_ROOT)
     return NextResponse.json({
       ok: true,
       engine: "axios",
       name: "AXIOS · Eye of Truth",
       hold: "HOLD_VYRNA_UNSYNC",
       lattice_sync: false,
+      engines_root: ENGINES_ROOT,
+      engines_checkout_present: enginesCheckoutPresent(ENGINES_ROOT),
+      venv: {
+        present: py.venvPresent,
+        path: py.venvPath,
+        python_source: py.source,
+        bootstrap: py.venvPresent ? null : `cd ${ENGINES_ROOT} && ${ENGINES_VENV_BOOTSTRAP}`,
+        note: py.venvPresent
+          ? "Using engines .venv"
+          : "Engines .venv missing — smoke may fail without PyYAML; create with bootstrap command. Never treat missing venv as healthy.",
+      },
       runway: summary.runway,
       as_of: summary.as_of,
       engine_line: summary.engine_line,
