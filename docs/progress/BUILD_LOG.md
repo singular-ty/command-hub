@@ -1085,3 +1085,32 @@ Branch: `feature/truth-lens` (local only; not pushed). Credit: Christian Wilford
 ### Tests
 
 133/133 Python tests pass (`test_metrics` 47, `test_opsearch` 23, `test_method` 24, `test_topic` 6, `test_axios` 22, `test_resonance` 11 new). CI now runs `test_resonance`.
+
+---
+
+## 2026-11-23 07:45 America/New_York — Truth Lens + AXIOS as a first-class hub module
+
+Branch: `feature/truth-lens` (PR #44), built on `feature/truth-lens-hub` and fast-forwarded. Operator ask (S3v3n): "Route all our work into the hub" + "ALL AXIOS upgrades go into the hub too". Research tools and AXIOS upgrades only — the novel stays out.
+
+### Shipped
+
+- **Pages:** `/truth-lens` (hunt loop, evidence grading, AXIOS console, negative space, pattern board, memory, module maturity, ENGAGEMENT_ONLY gate, method docs) and `/axios` (all AXIOS // commands with the §29 `:: AXIOS RECON ::` output, negative space, contradiction scan, disconfirm, pattern board kanban, memory, verbatim kernel). Sidebar, app shell and command palette entries.
+- **API (hub token, fail closed):** `status`, `kernel`, `runs`, `axios`, `hunt`, `evidence`, `memory`, `patterns`, `engagement` under `/api/truth-lens/`. Python stays the rule source: `lib/truth-lens/runner.ts` spawns `axios.py`, `hunt.py` and the new `hub_bridge.py` with a fixed argv (no shell), validated targets, run dirs contained to the fixture/data roots, and timeouts.
+- **Offline by default:** graph commands render `--from-run`; a bundled real run (`scripts/truth-lens/fixtures/runs/US10144532B2`, 273 nodes, raw HTML excluded) makes every command work with no network. Live is an explicit tick; `hunt` refuses without `live:true`.
+- **Resonance pattern board:** `RESONANCE` / `PATTERN_BOARD` through the hub write the shared `$TRUTH_LENS_DATA/resonance` board; kanban columns, noise floor, top matches with their WHY question; moves are appended, CONFIRMED needs a new source.
+- **ENGAGEMENT_ONLY UA option:** the hub surfaces the gate status and runs the ladder check against a hub engagement scope (`lib/offsec/scope-ladder`). It never sends traffic with the option and never returns spoof headers; the research path stays unspoofed.
+- **Maturity labels are computed:** `/status` downgrades any module whose files are missing to `NOT_BUILT`.
+- CI: the node job installs the Truth Lens Python deps so `truth-lens-hub.test.ts` really spawns the tools; the Python job adds `test_hub_bridge`.
+
+### Tests
+
+- vitest: `truth-lens-hub` 18/18. The full suite went from 1181 passed / 2 failed to all green except `panel-seats` live Ollama: env-example coverage was fixed by adding the 5 new `TRUTH_LENS_*` vars. `panel-seats` needs a real local Ollama seat on this box and is skipped in CI.
+- Python: 140/140 (`test_metrics`, `test_opsearch`, `test_method`, `test_topic`, `test_axios`, `test_resonance`, `test_hub_bridge`).
+- `tsc --noEmit` clean; `next build` OK (pages `/truth-lens`, `/axios` + 9 API routes).
+- `next start` smoke on 127.0.0.1:3197 (not 3140/8790/8791; not hub-live-main) with a throwaway token: 401 without the token; OSINT_RECON from the fixture in 64 ms; RESONANCE gave 28 patterns, 8 RESONANT MATCH, floor 0.3673; grade CORRELATED→DOCUMENTED gave BLOCKED; recall gave NO VERIFIED MEMORY FOUND; engagement LOCKED (stage 1 off).
+
+### Not done / honest gaps
+
+- Live hunt and `--live` commands were not exercised from the hub UI (network; they are the same code paths as the CLI).
+- Schemas for person, material and money stay BUILT, because they need CV, registry and trade sources.
+- Glyph PNGs and tones are not served in the hub UI. Those files stay on disk in the resonance dir.

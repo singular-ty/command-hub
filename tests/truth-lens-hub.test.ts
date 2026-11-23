@@ -171,3 +171,26 @@ describe.skipIf(!pyOk)("live python (offline over the fixture)", () => {
   })
 })
 
+
+const resOk = pyOk && spawnSync("python3", ["-c", "import sys; sys.path.insert(0, '.'); import resonance"], { cwd: scriptsDir() }).status === 0
+
+describe.skipIf(!resOk)("resonance pattern board through the hub (offline over the fixture)", () => {
+  it("RESONANCE builds board.json in the hub resonance dir; PATTERN_BOARD move appends; CONFIRMED without a new source is refused", async () => {
+    const call = buildAxiosCall({ command: "RESONANCE", target: "US10144532B2", runDir: FIXTURE })
+    const r = await runPython(call.argv, call.timeoutMs)
+    expect(r.ok, r.stderr).toBe(true)
+    const board = JSON.parse(fs.readFileSync(path.join(resonanceDir(), "board.json"), "utf8"))
+    const cards = Object.values(board.columns as Record<string, Array<{ id: string; kind: string }>>).flat()
+    expect(cards.length).toBeGreaterThan(0)
+    expect(Object.keys(board.columns)).toEqual(["SIGNAL", "PATTERN", "RESONANT MATCH", "TESTING", "CONFIRMED", "KILLED"])
+    const id = cards[0].id
+    const mv = buildAxiosCall({ command: "PATTERN_BOARD", target: "US10144532B2", move: { patternId: id, column: "TESTING", why: "hub test move" } })
+    expect((await runPython(mv.argv, mv.timeoutMs)).ok).toBe(true)
+    const after = JSON.parse(fs.readFileSync(path.join(resonanceDir(), "board.json"), "utf8"))
+    expect((after.columns.TESTING as Array<{ id: string }>).some((c) => c.id === id)).toBe(true)
+    const bad = buildAxiosCall({ command: "PATTERN_BOARD", target: "US10144532B2", move: { patternId: id, column: "CONFIRMED", why: "score is high" } })
+    const br = await runPython(bad.argv, bad.timeoutMs)
+    expect(br.ok).toBe(false)
+    expect(br.stderr).toMatch(/SilentPromotion|NEW source/)
+  }, 180_000)
+})

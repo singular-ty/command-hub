@@ -34,6 +34,13 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      # The Truth Lens hub tests spawn scripts/truth-lens (offline, bundled fixture); give them the tool deps.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Truth Lens Python deps (for hub tests)
+        run: pip install "requests>=2.31" "beautifulsoup4>=4.12" "numpy>=1.26" "pillow>=10"
+
       - name: Unit tests
         run: npm test
 
@@ -67,4 +74,4 @@ jobs:
         run: pip install "requests>=2.31" "beautifulsoup4>=4.12" "numpy>=1.26" "pillow>=10"
       - name: Truth Lens unit tests
         working-directory: scripts/truth-lens
-        run: python -m unittest -v test_metrics test_opsearch test_method test_topic test_axios test_resonance
+        run: python -m unittest -v test_metrics test_opsearch test_method test_topic test_axios test_resonance test_hub_bridge
