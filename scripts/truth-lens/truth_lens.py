@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from classify import summarize as classify_results
 from engines import DEFAULT_ENGINES, fan_out
-from metrics import canonicalize_url, domain_diversity, pairwise_metrics
+from metrics import canonicalize_url, domain_diversity, pairwise_metrics, registrable_host
 from report import render
 from steering import compare_cells
 from motive import attach_motives, title_parroting
@@ -28,6 +28,7 @@ from drift import compare_to_baseline, load_baseline, save_baseline
 from graph import load as graph_load, merge as graph_merge, save as graph_save
 from operators import expand as expand_operators, format_recipes
 from llm import research_expand, resolve_backend
+from manual_ingest import load_manual_dir, merge_into_run
 
 from session import DEFAULT_UA, EgressBlockedError, resolve_egress, resolve_profile
 
@@ -87,6 +88,34 @@ def analyze_query(payload: dict) -> dict:
     payload["engines"] = engines
     payload["metrics"] = pairwise_metrics(ok_lists) if len(ok_lists) >= 2 else {"pairs": []}
     payload["compared_engines"] = list(ok_lists.keys())
+    # Host-level comparison: needed when a manual capture only has display domains
+    # (Google hid destination URLs). Canonical article URLs will not match https://en.wikipedia.org/.
+    ok_hosts: dict[str, list[str]] = {}
+    domain_only = []
+    for rec in payload.get("engines") or []:
+        if rec.get("status") != "ok" or not rec.get("results"):
+            continue
+        hosts = []
+        precisions = set()
+        for r in rec.get("results") or []:
+            extra = r.get("extra") or {}
+            if extra.get("url_precision"):
+                precisions.add(extra["url_precision"])
+            host = registrable_host(r.get("url") or "") or (r.get("url") or "")
+            if host:
+                hosts.append(host)
+        if hosts:
+            ok_hosts[rec["engine"]] = hosts
+        if precisions & {"host", "alias", "label"}:
+            domain_only.append(rec["engine"])
+    payload["metrics"]["host_pairs"] = pairwise_metrics(ok_hosts)["pairs"] if len(ok_hosts) >= 2 else []
+    payload["metrics"]["host_level_note"] = (
+        "host_pairs compare registrable domains. Use these when a capture is domain-only; URL-level Jaccard against article links will be near zero even when the same site leads."
+        if domain_only else
+        "host_pairs compare registrable domains of the same lists as the URL-level pairs."
+    )
+    if domain_only:
+        payload["domain_only_engines"] = domain_only
     by_engine = {rec["engine"]: rec.get("results") or [] for rec in payload.get("engines") or [] if rec.get("status") == "ok"}
     payload["parroting"] = title_parroting(by_engine)
     payload["buried_gems"] = buried_gems(payload.get("engines") or [])
@@ -98,7 +127,11 @@ def collect_limits(run: dict) -> list[str]:
     limits = [
         "Without Brave / Bing / Mojeek API keys those commercial web indexes are skipped, not scraped.",
         "DuckDuckGo HTML is requested only when robots allow it; a bot challenge is recorded as blocked and is not solved.",
-        "SearXNG is used only at a self-hosted SEARXNG_URL; none was assumed.",
+        "SearXNG is used only at a self-hosted SEARXNG_URL; public shared instances are not used.",
+        "SearXNG upstream blocks/CAPTCHAs are recorded as data and are not solved; client identity is not rotated to slip a challenge.",
+        "SearXNG's mojeek adapter is not used (it solves an Altcha CAPTCHA). Official MOJEEK_API_KEY remains the Mojeek path.",
+        "Google Programmable Search (google_cse) is used only when GOOGLE_CSE_KEY and GOOGLE_CSE_CX are set; HTML is not scraped. A site-restricted CSE is not a Google web ranking.",
+        "Manual captures (JSON/CSV from an operator's real browser) can be merged; they are not live fetches.",
         "Wikipedia and OpenAlex are reference indexes (encyclopedia / academic), not general web engines. Low URL overlap with a web index is expected.",
         "Commercial and credibility tags are heuristics, not ground truth.",
         "Tor/VPN/SOCKS/residential egress is fail-closed and only live-tested when a proxy is actually configured.",
@@ -123,7 +156,7 @@ def _normalize_argv(argv: list[str] | None) -> list[str]:
     args = list(sys.argv[1:] if argv is None else argv)
     if not args or args[0] in {"-h", "--help"}:
         return args
-    if args[0] in {"query", "operators"}:
+    if args[0] in {"query", "operators", "merge"}:
         return args
     return ["query"] + args
 
@@ -148,6 +181,12 @@ def _add_query_flags(p: argparse.ArgumentParser) -> None:
     p.add_argument("--claims", type=Path, default=None, help="Optional JSON map of query -> {tag, note} for the puzzle board (never invented).")
     p.add_argument("--backend", default=None, help="LLM backend: none (default), openai, ollama, venice. Core search does not need one.")
     p.add_argument("--expand", action="store_true", help="Attach deterministic operator recipes, and if a backend is ready, AXIOS follow-ups.")
+    p.add_argument(
+        "--manual",
+        type=Path,
+        default=None,
+        help="Optional directory of operator browser captures (JSON/CSV) to merge after the live run.",
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -160,10 +199,17 @@ def main(argv: list[str] | None = None) -> int:
     _add_query_flags(q_parser)
     op = sub.add_parser("operators", help="Print OSINT / advanced-search operator recipes (no HTTP, no model required).")
     op.add_argument("query", help="The research query to build recipes for.")
+    mp = sub.add_parser("merge", help="Merge operator browser captures into an existing results.json and recompute metrics.")
+    mp.add_argument("--results", type=Path, required=True, help="Existing results.json from a live run.")
+    mp.add_argument("--manual", type=Path, required=True, help="Directory or file of JSON/CSV captures.")
+    mp.add_argument("--out", type=Path, default=None, help="Output directory (default: same as --results).")
+    mp.add_argument("--claims", type=Path, default=None, help="Optional query -> {tag, note} map for the puzzle board.")
     args = prog.parse_args(_normalize_argv(argv))
     if args.cmd == "operators":
         print(format_recipes(args.query), end="")
         return 0
+    if args.cmd == "merge":
+        return cmd_merge(args)
     if args.cmd != "query":
         prog.print_help()
         return 2
@@ -264,6 +310,10 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     run["finished_at"] = _local_now()
+    if getattr(args, "manual", None):
+        run = maybe_merge_manual(run, args.manual)
+        # Re-analyze after merge so metrics include the captured lists.
+        run["queries"] = [analyze_query(q) if "engines" in q else q for q in (run.get("queries") or [])]
     run["limits"] = collect_limits(run)
     if run.get("limits_pending"):
         run["limits"].extend(run.pop("limits_pending"))
@@ -328,6 +378,112 @@ def main(argv: list[str] | None = None) -> int:
     findings_path.write_text(render(run))
     print(f"[truth-lens] wrote {results_path}, {findings_path}, {ledger_path}, {board_path}, {written_baseline}", flush=True)
     return 0
+
+
+
+def _claim_tags(claims_path: Path | None, preset: str | None = None) -> dict:
+    if claims_path is None:
+        default_claims = Path(__file__).resolve().parent / "claims" / "dossier.json"
+        if preset == "dossier" and default_claims.exists():
+            claims_path = default_claims
+    if claims_path and claims_path.exists():
+        raw_claims = json.loads(claims_path.read_text())
+        return raw_claims.get("claims") or raw_claims
+    return {}
+
+
+def maybe_merge_manual(run: dict, manual_path: Path | None) -> dict:
+    if not manual_path:
+        return run
+    if not manual_path.exists():
+        run.setdefault("manual_ingest", {"rows": 0, "note": f"manual path not found yet: {manual_path}"})
+        print(f"[truth-lens] --manual {manual_path} not found; live results written without a capture merge.", flush=True)
+        return run
+    try:
+        rows = load_manual_dir(manual_path)
+    except Exception as exc:  # noqa: BLE001
+        run.setdefault("manual_ingest", {"rows": 0, "error": str(exc)})
+        print(f"[truth-lens] manual ingest failed: {exc}", flush=True)
+        return run
+    if not rows:
+        run.setdefault("manual_ingest", {"rows": 0, "note": f"no capturable JSON/CSV in {manual_path} (example/README files are ignored)"})
+        print(f"[truth-lens] no manual rows in {manual_path} (example/README ignored).", flush=True)
+        return run
+    merged = merge_into_run(run, rows)
+    info = merged.get("manual_ingest") or {}
+    print(
+        f"[truth-lens] merged {info.get('rows')} manual row(s); "
+        f"matched queries={info.get('matched_queries')}; unmatched={info.get('unmatched_queries')}",
+        flush=True,
+    )
+    return merged
+
+
+def write_run_outputs(run: dict, out_dir: Path, claim_tags: dict | None = None, predict: str | None = None) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    ledger_entries = []
+    for q in run.get("queries") or []:
+        statuses = {e.get("engine"): e.get("status") for e in (q.get("engines") or [])}
+        n_ok = sum(1 for e in (q.get("engines") or []) if e.get("status") == "ok" and e.get("results"))
+        ledger_entries.append(
+            ledger_entry(
+                q.get("query") or "",
+                prediction=predict,
+                test={
+                    "engines": run.get("requested_engines"),
+                    "count": run.get("count"),
+                    "profile": (run.get("profile") or {}).get("id"),
+                    "egress": run.get("egress"),
+                    "manual_capture": bool(q.get("manual_capture")),
+                },
+                result={
+                    "statuses": statuses,
+                    "compared_engines": q.get("compared_engines"),
+                    "n_engines_with_lists": n_ok,
+                    "buried_gems": len(q.get("buried_gems") or []),
+                    "parroting_flags": len(q.get("parroting") or []),
+                },
+                next_questions=q.get("followups") or [],
+                when=run.get("finished_at") or run.get("merged_at") or "",
+            )
+        )
+    ledger_path = out_dir / "ledger.jsonl"
+    ledger_append(ledger_path, ledger_entries)
+
+    board_path = out_dir / "puzzle-board.json"
+    board = graph_merge(graph_load(board_path), run, claim_tags or {})
+    graph_save(board_path, board)
+    run["puzzle_board_path"] = str(board_path)
+    run["ledger_path"] = str(ledger_path)
+
+    written_baseline = out_dir / "baselines" / "latest.json"
+    # Preserve existing baseline compare if the run already has drift from a prior --baseline.
+    if "drift" not in run:
+        run["drift"] = {"flags": [], "note": "No prior baseline provided; writing one now. Longitudinal drift is untested until a later run."}
+    save_baseline(written_baseline, run)
+    run["baseline_written"] = str(written_baseline)
+
+    results_path = out_dir / "results.json"
+    findings_path = out_dir / "FINDINGS.md"
+    results_path.write_text(json.dumps(run, indent=2, ensure_ascii=False) + "\n")
+    findings_path.write_text(render(run))
+    print(f"[truth-lens] wrote {results_path}, {findings_path}, {ledger_path}, {board_path}, {written_baseline}", flush=True)
+
+
+def cmd_merge(args) -> int:
+    results_path: Path = args.results
+    if not results_path.exists():
+        print(f"results not found: {results_path}", file=sys.stderr)
+        return 2
+    run = json.loads(results_path.read_text())
+    run = maybe_merge_manual(run, args.manual)
+    run["queries"] = [analyze_query(q) if isinstance(q, dict) and "engines" in q else q for q in (run.get("queries") or [])]
+    run["limits"] = collect_limits(run)
+    run["merged_at"] = _local_now()
+    out_dir = args.out or results_path.parent
+    write_run_outputs(run, out_dir, claim_tags=_claim_tags(args.claims), predict=None)
+    return 0
+
 
 
 if __name__ == "__main__":

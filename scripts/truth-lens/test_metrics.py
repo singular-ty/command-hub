@@ -424,5 +424,143 @@ class OperatorsAndLlmTests(unittest.TestCase):
                 os.environ["OPENAI_API_KEY"] = old
 
 
+
+class ManualIngestTests(unittest.TestCase):
+    def test_shape_a_and_csv_and_ignore_example(self):
+        import tempfile
+        from pathlib import Path
+        from manual_ingest import load_manual_dir, merge_into_run, parse_json_payload, parse_csv
+
+        shape_a = {
+            "source": "manual-capture",
+            "engine": "google",
+            "queries": [
+                {
+                    "query": "Minoan labrys meaning",
+                    "results": [
+                        {"rank": 1, "url": "https://en.wikipedia.org/wiki/Labrys", "title": "Labrys"},
+                        {"rank": 2, "url": "https://example.com/ad", "title": "Buy axes", "is_ad": True},
+                    ],
+                }
+            ],
+        }
+        rows = parse_json_payload(shape_a)
+        self.assertEqual(len(rows), 2)
+        self.assertTrue(rows[1]["is_ad"])
+        csv_rows = parse_csv(
+            "query,engine,rank,url,title\n"
+            "Project Serpo,google,1,https://en.wikipedia.org/wiki/UFO,UFO conspiracy theories\n"
+        )
+        self.assertEqual(csv_rows[0]["engine"], "google")
+        self.assertEqual(csv_rows[0]["rank"], 1)
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "google.json").write_text(__import__("json").dumps(shape_a), encoding="utf-8")
+            (root / "example.json").write_text(__import__("json").dumps(shape_a), encoding="utf-8")
+            loaded = load_manual_dir(root)
+            # example.json ignored
+            self.assertEqual(len(loaded), 2)
+            run = {
+                "queries": [
+                    {
+                        "query": "Minoan labrys meaning",
+                        "engines": [
+                            {
+                                "engine": "wikipedia",
+                                "status": "ok",
+                                "results": [{"rank": 1, "url": "https://en.wikipedia.org/wiki/Labrys", "title": "Labrys", "snippet": "", "is_ad": False}],
+                            }
+                        ],
+                    }
+                ]
+            }
+            merged = merge_into_run(run, loaded)
+            engines = [e["engine"] for e in merged["queries"][0]["engines"]]
+            self.assertIn("google", engines)
+            self.assertIn("wikipedia", engines)
+            goog = next(e for e in merged["queries"][0]["engines"] if e["engine"] == "google")
+            self.assertEqual(goog["source"], "manual-capture")
+            self.assertEqual(goog["ads_count"], 1)
+            self.assertEqual(merged["manual_ingest"]["matched_queries"], ["minoan labrys meaning"])
+
+    def test_flat_list_shape_b(self):
+        from manual_ingest import parse_json_payload
+        rows = parse_json_payload([
+            {"query": "Q", "engine": "google", "rank": 1, "url": "https://a.example/", "title": "A"},
+            {"query": "Q", "engine": "google", "rank": 2, "url": "https://b.example/", "title": "B"},
+        ])
+        self.assertEqual([r["url"] for r in rows], ["https://a.example/", "https://b.example/"])
+
+
+
+    def test_shape_c_organic_domain_only(self):
+        from manual_ingest import parse_json_payload
+        rows = parse_json_payload({
+            "captured": "test",
+            "results": [
+                {
+                    "query": "Minoan labrys meaning",
+                    "engine": "google",
+                    "status": "ok",
+                    "organic": [{"rank": 1, "domain": "en.wikipedia.org"}, {"rank": 4, "domain": "youtube(video)"}],
+                    "ads": [{"domain": "theschumann.com"}],
+                }
+            ],
+        })
+        self.assertEqual(rows[0]["url"], "https://en.wikipedia.org/")
+        self.assertEqual(rows[0]["extra"]["url_precision"], "host")
+        self.assertEqual(rows[1]["url"], "https://youtube.com/")
+        self.assertEqual(rows[1]["extra"]["url_precision"], "alias")
+        self.assertTrue(rows[2]["is_ad"])
+        self.assertEqual(rows[2]["url"], "https://theschumann.com/")
+
+class GoogleCseSkipTests(unittest.TestCase):
+    def test_skips_without_keys(self):
+        import os
+        from engines import search_google_cse
+        from session import resolve_egress
+        env = {k: os.environ.pop(k) for k in ("GOOGLE_CSE_KEY", "GOOGLE_CSE_CX") if k in os.environ}
+        try:
+            rec = search_google_cse("test", 10, resolve_egress(), "TruthLens/0.1", None)
+            self.assertEqual(rec["status"], "skipped")
+            self.assertIn("GOOGLE_CSE_KEY", rec["reason"])
+            self.assertEqual(rec["results"], [])
+        finally:
+            os.environ.update(env)
+
+
+class SearxngSplitTests(unittest.TestCase):
+    def test_parse_unresponsive_pairs_and_mojeek_skipped(self):
+        from engines import _parse_unresponsive, search_searxng_engine, SEARXNG_CAPTCHA_SKIP
+        self.assertEqual(_parse_unresponsive([["google", "access denied"], ["brave", "too many requests"]]),
+                         {"google": "access denied", "brave": "too many requests"})
+        self.assertEqual(_parse_unresponsive({"qwant": "CAPTCHA"}), {"qwant": "CAPTCHA"})
+        rec = search_searxng_engine("q", 10, {"mode": "direct"}, "TruthLens/0.1", None, "mojeek")
+        self.assertEqual(rec["status"], "skipped")
+        self.assertIn("Altcha", rec["reason"])
+        self.assertIn("mojeek", SEARXNG_CAPTCHA_SKIP)
+
+
+class FanOutListTests(unittest.TestCase):
+    def test_fan_out_flattens_list_records(self):
+        import engines as E
+        original = dict(E.ADAPTERS)
+        def fake(query, count, egress, ua, profile=None):
+            return [
+                {"engine": "searxng_bing", "status": "ok", "results": [{"rank": 1, "url": "https://a.example/", "title": "A", "snippet": "", "is_ad": False}]},
+                {"engine": "searxng_qwant", "status": "blocked", "results": [], "reason": "access denied"},
+            ]
+        try:
+            E.ADAPTERS.clear()
+            E.ADAPTERS["searxng"] = fake
+            payload = E.fan_out("q", 10, engines=["searxng"])
+            names = [r["engine"] for r in payload["engines"]]
+            self.assertEqual(names, ["searxng_bing", "searxng_qwant"])
+        finally:
+            E.ADAPTERS.clear()
+            E.ADAPTERS.update(original)
+
+
 if __name__ == "__main__":
     unittest.main()

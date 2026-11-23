@@ -85,3 +85,22 @@ python3 scripts/truth-lens/anchors.py stitch --dir /workspace/deliverables/truth
 ```
 
 Five lenses (skeptic, mystic, historian, investigator, engineer) live in `prompts/archetypes/`. They are separate system prompts and compartments over the *same* real result lists.
+
+## Commercial engines (legal paths only)
+
+Truth Lens does not scrape Google/Bing/Brave HTML and does not solve captchas.
+
+1. **Self-hosted SearXNG** — set `SEARXNG_URL` to a localhost instance (see `contrib/searxng/`). Upstream blocks are recorded as data. Mojeek is not requested through SearXNG because that adapter solves an Altcha CAPTCHA; use `MOJEEK_API_KEY` instead.
+2. **Google Programmable Search** — set `GOOGLE_CSE_KEY` and `GOOGLE_CSE_CX`. Skipped if either is absent. A site-restricted CSE is not a Google web ranking.
+3. **Manual browser capture** — drop JSON/CSV (fields: `query`, `engine`, `rank`, `url`, `title`) into a folder and merge:
+
+```bash
+truth-lens query --preset dossier --engine searxng --engine wikipedia --engine openalex --engine google_cse \
+  --out /workspace/deliverables/truth-lens/round2 --manual /workspace/deliverables/truth-lens/manual
+# or later:
+truth-lens merge --results /workspace/deliverables/truth-lens/round2/results.json \
+  --manual /workspace/deliverables/truth-lens/manual --out /workspace/deliverables/truth-lens/round2
+```
+
+Format: [`docs/manual-capture.md`](docs/manual-capture.md).
+

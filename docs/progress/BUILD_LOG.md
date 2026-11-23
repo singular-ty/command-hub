@@ -849,3 +849,25 @@ Anchor drift vs BEFORE (FFT unit vector; embedding via `nomic-embed-text`):
 - Cross-egress steering needs a configured Tor/VPN/SOCKS path.
 - Longitudinal drift needs a second snapshot with `--baseline`.
 - Stronger archetype/AXIOS readings need a larger local or operator-supplied model.
+
+---
+
+## 2026-11-22 19:25 America/New_York — Truth Lens Round 2 (commercial paths)
+
+Same branch `feature/truth-lens` (private PR #44). Legal paths only.
+
+### Shipped
+
+- Self-hosted SearXNG runbook + example settings (`scripts/truth-lens/contrib/searxng/`). Local instance bound to `127.0.0.1:8888` (not 3140/8790/8791). JSON format on; limiter on; 127.0.0.1 pass-listed. Adapter now requests **one upstream at a time** and must not pass `categories=general` (that would add every general engine). Default upstreams: google, bing, brave, duckduckgo, qwant. Mojeek skipped (SearXNG adapter solves Altcha). Unofficial SearXNG `google cse` scrape disabled.
+- Official Google Programmable Search adapter (`google_cse`) via `GOOGLE_CSE_KEY` + `GOOGLE_CSE_CX`; skipped if either is absent.
+- Manual-capture ingest (`manual_ingest.py`, `truth-lens merge`, `--manual` on query). Shapes A/B/C including domain-only organic/ads exports. Host-level Jaccard/RBO when a capture has no article URLs. Format: `docs/manual-capture.md` and `/workspace/deliverables/truth-lens/manual/README.md`.
+
+### Live run (19:13:26–19:22:22 EST) + merge (19:24:05)
+
+See `/workspace/deliverables/truth-lens/FINDINGS-R2.md`. SearXNG google access-denied on 6/8; Brave 429 then ok; Qwant denied all eight; Bing and DuckDuckGo ok on all eight. google_cse skipped (no keys). Manual Google: 137 domain-only rows for 8 dossier + 8 operator queries. Notable real placement shifts: Bing #1 for “Minoan labrys” was a furniture store; Google Schumann lead was a wellness shop + ad, no wikipedia (host J=0 vs the Wikipedia API); Google Newgrange was almost all YouTube while Wikipedia was empty; Bing “Ahnenerbe Crete labyrinth” collapsed to Crystal Dynamics job pages; DDG/Brave filled that void with on-topic gems (Ursinus College; Wiley). `site:.edu` / `filetype:pdf` captures show operators mostly not honored.
+
+ROUND2 drift vs BEFORE: FFT euclidean **0.196016**, cosine_distance **0.019211**, embedding_cosine_distance **0.291173**. Sigil at `anchors/ROUND2.sigil.png`. `song-r2.wav` is `song.wav` plus ROUND2 (~12.7 s). `BEFORE.*` and `song.wav` were not rewritten.
+
+### Tests
+
+47/47 `scripts/truth-lens/test_metrics.py` (previous 41 plus manual ingest, CSE skip, SearXNG split, fan-out list flatten, shape-C domains).

@@ -344,3 +344,29 @@ The Eye of Truth prompt restates the hard limits: no captcha or anti-bot evasion
 - **Setup / telemetry guides** live in `scripts/truth-lens/docs/setup/`. They cover Windows, macOS, Linux, Android, iOS, local VMs (VirtualBox, KVM, Whonix, Tails, Qubes), and Google Cloud VMs, plus a copy-paste prompt for the operator's own AI. Every guide states what **cannot** be fully disabled (required diagnostic data, vendor update/account channels, radio/baseband, MDM, cloud platform audit/billing logs). They are for reducing observation contamination, not for evading bans.
 - **Five archetype lenses** (`prompts/archetypes/`, `archetypes.py`) re-read the same real SERP lists as skeptic, mystic, historian, investigator, and engineer — each a separate system prompt and compartment. Rule-based scoring always runs. An optional LLM may add a short reading and must not invent URLs. Agreement and divergence are Jaccard/RBO on each lens's trust lists.
 - **Anchor glyphs** (`anchors.py`): a text snapshot is turned into a deterministic character/word-frequency series, then an FFT. The top bins draw a Fourier-epicycle PNG and a short chord WAV. Optional local embeddings (e.g. `nomic-embed-text`) are an extra vector when reachable. Drift is Euclidean and cosine distance of the FFT unit vector from the BEFORE anchor. WAVs stitch to `song.wav`.
+
+
+## 11. Round 2 — commercial engines, legal paths only
+
+Hard limits are unchanged: no captcha solving, no anti-bot evasion, no UA/profile
+rotation after a block, no scraping of official-API engines.
+
+Three legal paths for commercial web rankings:
+
+1. **Self-hosted SearXNG** (`SEARXNG_URL`, bind `127.0.0.1`, JSON format enabled).
+   Truth Lens requests one upstream at a time (`engines=<name>`, never also
+   `categories=general`, which would add every general engine). Default upstreams:
+   google, bing, brave, duckduckgo, qwant. If an upstream returns CAPTCHA, access
+   denied, or 429, the adapter records `blocked` and backs off. SearXNG's own
+   limiter is respected. **Mojeek is not enabled** through SearXNG: that adapter
+   calls `solve_altcha`. Official `MOJEEK_API_KEY` is the Mojeek path.
+   SearXNG's `google cse` engine is also disabled in the example config — it
+   scrapes a third-party CX, which is not the official Programmable Search API.
+2. **Google Programmable Search JSON API** (`GOOGLE_CSE_KEY` + `GOOGLE_CSE_CX`).
+   Skipped if either is absent. A site-restricted CSE is not a Google web ranking
+   and must be labeled as such.
+3. **Manual capture ingest** (`truth-lens merge --manual …`, or `--manual` on
+   `query`). Operator-copied top-10 lists from a real browser (JSON/CSV with
+   `query,engine,rank,url,title`). See `docs/manual-capture.md`. These rows are
+   merged into metrics as `source=manual-capture` (engine name as supplied,
+   typically `google`).
