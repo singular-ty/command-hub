@@ -637,8 +637,8 @@
       "id": "photon-qudit-gate",
       "name": "Photon-Qudit Gate",
       "plane": "experimental",
-      "maturity": "DESIGNED",
-      "maturity_note": null,
+      "maturity": "TESTED",
+      "maturity_note": "Software BUILT+TESTED (classical qudit simulator, λ/φ/τ/a codec, Spectral Check, Command Hub API + UI). Optical hardware DESIGNED. Quantum mechanism UNVERIFIED.",
       "project_status": [
         "CONFIRMED BY OPERATOR",
         "DOCUMENTED IN VAULT",
@@ -647,12 +647,12 @@
       "provenance": [
         "CO-DESIGNED (operator linked ΣC²-L/ΣC³-L to a TU Wien four-state photon gate article; assistant drafted the gate)"
       ],
-      "claim_status": "Classical photonic prototype path: HYPOTHESIS (buildable on a breadboard). True quantum qudit behaviour: UNVERIFIED MECHANISM.",
+      "claim_status": "Software: BUILT+TESTED as classical simulation (vitest + independent numpy cross-check). Classical photonic prototype path: DESIGNED (breadboard not built). True quantum qudit behaviour: UNVERIFIED MECHANISM.",
       "first_seen_et": "2026-02-28 4:23 AM ET, assistant, \"evidence of my openai account being copromised\"",
-      "repo": null,
-      "path": null,
-      "tests": null,
-      "notes": "Vault: 3 unique assistant messages in \"evidence of my openai account being copromised\" (2026-02-28).; Measured by code: no; Next: Breadboard prototype: LEDs/laser diodes plus spectrometer or photodiode; phase via interferometer."
+      "repo": "singularity-defense/command-hub",
+      "path": "lib/shdl/photonic/",
+      "tests": "tests/shdl-photon-qudit.test.ts, tests/shdl-photon-qudit-route.test.ts",
+      "notes": "Vault: 3 unique assistant messages in \"evidence of my openai account being copromised\" (2026-02-28).; Measured by code: software only (simulation); Next: Breadboard prototype: LEDs/laser diodes plus spectrometer or photodiode; phase via interferometer. Command Hub: /api/shdl/photon-qudit, /shdl/photon-qudit."
     },
     {
       "id": "rftl-resonant-focus-tuning-layer",

@@ -264,7 +264,8 @@ export class ShdlEngine {
         "Harmonic Encryption Core": "DESIGNED",
         "C³-L optical ingest (λ-tier message)": "BUILT+TESTED (fixtures only; no sensor data yet)",
         "λ-tier optical prototype / Photon-Qudit Gate hardware": "DESIGNED",
-        "Photon-Qudit Gate software (lib/shdl/photonic: qudit simulator, λ/φ/τ/a codec, Spectral Check)": "BUILT+TESTED (classical simulation; quantum mechanism UNVERIFIED)",
+        "Photon-Qudit Gate software (lib/shdl/photonic + /api/shdl/photon-qudit + /shdl/photon-qudit)": "BUILT+TESTED (classical simulation)",
+        "Photon-Qudit Gate quantum mechanism": "UNVERIFIED",
       },
     }
   }

@@ -34,7 +34,22 @@ Exported from `lib/shdl` as the `photonic` namespace. SHDL engine maturity map l
 - As designed (LED/laser rails + spectrometer) the gate is a **classical** multi-dimensional modulation scheme, not a quantum gate. The qudit simulator is maths; it shows what the gates would do, not that hardware does it.
 - Source 0.2 nm tolerance is far below LED linewidths (tens of nm); it only makes sense with narrow-line lasers and a fine spectrometer.
 
+## Command Hub wiring
+
+- **API** `GET /api/shdl/photon-qudit` — rails, phases, 16-symbol alphabet, cross-lock numbers, maturity labels. `POST /api/shdl/photon-qudit` with `action`:
+  - `encode` (`text` | `bytesHex` | `symbols`, optional `phases` 2–16) → Q-symbols with λ/φ/τ/a;
+  - `decode` / `verify` (`observations: [{lambdaNm, phaseDeg, slot?, amplitude?}]`) → per-symbol checks, bytes, UTF-8 text; `verify` returns 422 unless every symbol is inside its accept band;
+  - `spectral` (`rail`, `observedNm`) → accepted/drift + C³-L `lambda_tier` message, always `fixture: true` (operator-entered, not a sensor);
+  - `sigil_encode` (`label`, `vector`) / `sigil_decode` (`observations`) → sigil-channel packet ↔ gate symbols (no vector is invented server-side);
+  - `channel` (`sigmaNm`, `sigmaPhaseDeg`, `trials`, `seed`) → SIMULATED symbol error rate + confusion matrix;
+  - `simulate` (`d`, `n`, `init`, `ops: [{gate: X|Z|F|Fdg|PHASE|CSUM|CZ|MEASURE, q, q2?, power?, phasesDeg?}]`, `shots`, `seed?`) → amplitudes, marginals, measurements, counts (d^n ≤ 4096; CSPRNG unless seeded).
+  - Hub auth required (`shdlAuth`), every response carries `HOLD_VYRNA_UNSYNC` / `lattice_sync: false`. Bad input → 400, failed verification → 422.
+- **UI** `/shdl/photon-qudit` (sidebar → "Photon-Qudit Gate"; linked from `/shdl`): λ rails table, φ phase wheel, gate alphabet grid, encode/decode/verify, Spectral Check (FIXTURE badge), sigil ↔ symbols, SIMULATED channel SER, and a qudit simulator with a gate-program builder.
+- **Maturity registry:** SHDL engine snapshot lists software `BUILT+TESTED (classical simulation)`, hardware `DESIGNED`, mechanism `UNVERIFIED`; `docs/progress/registry/project_registry.json` entry `photon-qudit-gate` moved to `TESTED` with that split in `maturity_note`.
+- **AXIOS kernel §33:** the kernel's example label "PROJECT: IMPLEMENTED / TESTED" for the Photon-Qudit Gate should read **SOFTWARE: BUILT+TESTED / HARDWARE: DESIGNED / MECHANISM: UNVERIFIED**.
+- Tests: `tests/shdl-photon-qudit-route.test.ts`.
+
 ## Not done
 
-- No hardware rig, no measured readings, no `/api/shdl` route or UI panel for the photonic layer yet.
+- No hardware rig and no measured readings; Spectral Check input in the UI is operator-entered (fixture).
 - No real quantum backend was used.

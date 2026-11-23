@@ -351,3 +351,6 @@ Unit tests run with `vitest` on this box. "Guard" = `tests/no-fake-values.test.t
 | 2026-11-23 07:20 | Mutation check | Flip Z's phase sign → 9 tests fail; break CSUM's shift → 8 tests fail | manual | TESTED | — |
 | 2026-11-23 07:20 | Whole suite | `npx vitest run` | 1218 passed, 1 failed, 10 skipped (1229); failure `tests/panel-seats.test.ts` live Ollama seat — also fails on `origin/main` 45d7e86 on this box (environment) | Pre-existing | Box Ollama model for the panel seat |
 | 2026-11-23 07:20 | Typecheck | `tsc --noEmit -p .` | clean | — | — |
+| 2026-11-23 07:35 | /api/shdl/photon-qudit | auth fail-closed; describe labels + invariant; text round-trip; drifted symbol reported by decode, refused by verify (422); 8-phase alphabet; 400 on bad input; spectral accepted/drift always fixture:true; sigil vector → symbols → glyph; SIMULATED channel seeded + SER rises with noise; F·CSUM entangled state + correlated shots; X^d = I, F·F† = I, seeded measurement collapse; oversize/bad ops refused | `tests/shdl-photon-qudit-route.test.ts` (11) | TESTED (simulation) | Real spectrometer feed |
+| 2026-11-23 07:35 | Whole suite (after wiring) | `npx vitest run` | 1229 passed, 1 failed, 10 skipped (1240); failure is the same environment-only `tests/panel-seats.test.ts` live Ollama seat | Pre-existing | — |
+

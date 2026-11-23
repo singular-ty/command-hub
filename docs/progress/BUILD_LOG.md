@@ -808,3 +808,9 @@ Requested by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, 
 ### Limits
 - Classical simulation only. Optical hardware DESIGNED (Phase 9 rig not built); quantum mechanism UNVERIFIED.
 - No API route or UI panel for the photonic layer yet. Local commit only, not pushed.
+
+### Command Hub wiring — 2026-11-23 07:35 America/New_York (`feature/photon-qudit`, PR #45)
+- `lib/shdl/photonic/service.ts` + `app/api/shdl/photon-qudit/route.ts`: GET describe; POST encode / decode / verify / spectral / sigil_encode / sigil_decode / channel / simulate. Computed in-request; channel SIMULATED; spectral messages `fixture: true`; hub auth; input limits.
+- `app/shdl/photon-qudit/page.tsx`: rails, phase wheel, alphabet grid, codec, Spectral Check (FIXTURE), sigil convert, SIMULATED channel, qudit simulator controls. Sidebar entry and `/shdl` link.
+- Maturity: engine map split into software BUILT+TESTED / hardware DESIGNED / mechanism UNVERIFIED; registry `photon-qudit-gate` → TESTED with the split noted.
+- Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
