@@ -151,6 +151,18 @@ def parse_google_patent(html: str, url: str = "") -> dict:
     }
 
 
+def _decode(r) -> str:
+    """requests defaults text/* without a charset to ISO-8859-1, which garbles UTF-8 pages (CN/JP inventor names).
+    Prefer a declared charset; otherwise try UTF-8 strictly, then fall back to requests' guess."""
+    ct = (r.headers.get("content-type") or "").lower()
+    if "charset=" in ct:
+        return r.text
+    try:
+        return r.content.decode("utf-8")
+    except UnicodeDecodeError:
+        return r.text
+
+
 def fetch_google_patent(pub: str, egress: dict, ua: Optional[str] = None, gap: float = 6.0) -> dict:
     """Fetch + parse one patent page. Returns {status, via, record?, html?, reason, http_status}."""
     from opsources import _get, _open_session, request  # noqa: F401
@@ -167,7 +179,7 @@ def fetch_google_patent(pub: str, egress: dict, ua: Optional[str] = None, gap: f
             r = request(sess, "GET", url, gap=gap, timeout=40, retries_on_429=1)
             status = r.status_code
             if r.ok:
-                html = r.text
+                html = _decode(r)
                 out.update(status="ok", via="live (robots.txt allows /patent/)", http_status=status)
         except Exception as exc:  # noqa: BLE001
             out["reason"] = f"fetch failed: {exc}"
@@ -183,7 +195,7 @@ def fetch_google_patent(pub: str, egress: dict, ua: Optional[str] = None, gap: f
             try:
                 r = _get(sess, f"https://web.archive.org/web/{snap}id_/{url}", gap=3.0, timeout=60)  # transport-error retry only
                 if r.ok:
-                    html = r.text
+                    html = _decode(r)
                     out.update(status="ok", via=f"wayback id_ {snap} (origin HTTP {status})", archive_ts=snap)
             except Exception as exc:  # noqa: BLE001
                 out["reason"] = (out.get("reason", "") + f"; wayback failed: {exc}").strip("; ")

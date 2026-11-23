@@ -151,6 +151,9 @@ def _title_terms(t: str) -> set:
     return {w for w in re.findall(r"[a-z0-9]+", (t or "").lower()) if w not in _TITLE_STOP and len(w) > 2}
 
 
+_PLACEHOLDER_ASSIGNEE = re.compile(r"^\s*(individual|individuals|private|none|n/?a|unknown|-)\s*$", re.I)
+
+
 def terminology_shift(a: dict, b: dict, same_org=None) -> dict | None:
     """§13: same inventors / assignees / classifications / materials while the name changes.
 
@@ -161,7 +164,10 @@ def terminology_shift(a: dict, b: dict, same_org=None) -> dict | None:
     inv = set(a.get("inventors") or []) & set(b.get("inventors") or [])
     if inv:
         anchors.append(f"same inventor(s): {sorted(inv)}")
-    aa, ab = a.get("assignee_original") or [], b.get("assignee_original") or []
+    # Google Patents writes "Individual" (and similar) when there is no assignee: a placeholder, not an organisation.
+    # Two unrelated private inventors would otherwise share a "same assignee" anchor (found in the 2026-11-23 live AXIOS run).
+    aa = [x for x in a.get("assignee_original") or [] if not _PLACEHOLDER_ASSIGNEE.match(x)]
+    ab = [x for x in b.get("assignee_original") or [] if not _PLACEHOLDER_ASSIGNEE.match(x)]
     if same_org and any(same_org(x, y) for x in aa for y in ab):
         anchors.append(f"same assignee (naming variants): {aa[:1]} ~ {ab[:1]}")
     cpc = set(a.get("cpc") or []) & set(b.get("cpc") or [])

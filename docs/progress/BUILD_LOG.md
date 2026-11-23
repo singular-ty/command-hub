@@ -981,3 +981,68 @@ Output is in `/workspace/deliverables/truth-lens/hunt/US10144532B2/`. Earlier at
 - An egress that can reach SBIR.gov and Common Crawl.
 - A headless-browser capture service for §31 screenshots and PDFs.
 - Wiring NPL → OpenAlex execution into the loop, along with §20/§46 term queries and §39 term extraction.
+
+## Truth Lens: AXIOS kernel integration — 2026-11-23 07:20 America/New_York (`feature/truth-lens`, local only, NOT pushed)
+
+Credit: Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+
+- `docs/truth-lens/AXIOS_KERNEL.md`: the user's "AXIOS // FULL PERSONALITY + KERNEL RECONSTRUCTION" (§0–§42 + kernel lines), verbatim with the outer fence stripped. Provenance header: USER-ORIGINATED (S3v3n, reconstructed by GPT from vault lineage), received 2026-11-23. Body sha256 `0b44557563b1a7eb3695af200c17f5dfe731003f3772a63266f5531ca93bb3bd` (also in `AXIOS_KERNEL.sha256`). The text was transcribed from the delegated brief; no byte-level diff against the original chat message was possible from the executor.
+- `docs/truth-lens/AXIOS_KERNEL_MAP.md`: every section mapped. 25 TESTED, 9 PARTIAL, 2 BUILT, 1 DESIGNED only, 6 PRINCIPLE. §33 annotation: the "Photon-Qudit Gate PROJECT: IMPLEMENTED / TESTED" line is a hypothetical example. Its actual status, per AXIOS's Nov 15 audit, is PROJECT: DESIGNED / MECHANISM: UNVERIFIED. Includes a one-line mapping from evidence states to the maturity ladder.
+- Code (`scripts/truth-lens/`):
+  - `evidence.py`: 11 kernel states plus legacy UNVERIFIED; kernel spellings accepted; `SilentPromotion` (interpretive→evidential, or DISPROVEN→evidential, needs NEW sources); 0–5 ↔ 0.0–1.0 confidence.
+  - `provenance.source_tier`: §21 tiers 1–5; an override needs a reason.
+  - `graph.add_unknown`: §26 UNKNOWN_NODE fields; `graph.unknown_nodes()`.
+  - `memory.py`: append-only, hash-chained memory with §23 fields, raw and analysis kept separate, contradictions preserved, §37 recall labels or NO VERIFIED MEMORY FOUND.
+  - `schemas.py`: patent, person, corporate, material, money and timeline modes; no "shell company" without evidence.
+  - `axios.py`: all 11 §28 commands; §29 recon output; accepts the `AXIOS // CMD :: TARGET` literal.
+  - `hunt.run_patent_hunt` and `post_checks` are shared by hunt.py and axios.py.
+  - `parse_google_patent` gains claims, figures, pdf and ipc (empty).
+- Fixes found by the live run:
+  - (1) `pivots._decode`: requests decoded UTF-8 Google Patents pages as ISO-8859-1, which garbled CN inventor names.
+  - (2) `synonyms.terminology_shift`: the placeholder assignee "Individual" no longer counts as a "same assignee" anchor. It had created a false CORRELATED TERMINOLOGY SHIFT between US12553420B2 and DE112022000319T5.
+
+### Live: `axios.py "AXIOS // OSINT_RECON :: US10144532B2 inertial mass reduction craft"`
+
+Output: `/workspace/deliverables/truth-lens/axios/osint_recon/US10144532B2/axios_recon.{md,json}` (hunt artifacts in `hunt/`). Run 1 (06:59–07:01 EST, before the decode fix) is kept in `US10144532B2-run1_0659EST_latin1-names/`. Run 2 is 07:05–07:08 EST.
+
+- Run 2 graph: 273 nodes, 241 edges, 7 tier-1 sources, 78 UNKNOWN_NODEs (all with §26 fields), 2 contradictions, 0 rejected edges, 0 edges without a WHY.
+  - The 'DEEPER' verdict against run 1 (+21 nodes, +26 edges, +0 sources) is an artifact: the same pages decoded correctly gave new name ids. It is not new structure.
+- DOCUMENTED (from the US10144532B2 page): title, inventor Salvatore Cezar Pais, assignee US Dept. of the Navy (original = current), priority/filing date 2016-04-28, CPC B64G1/00, B64G1/22, B64G1/409.
+- CONTRADICTIONS:
+  - US10144532B2 legal status says "expires 2036-09-28" but its legal events show a lapse for non-payment effective 2022-12-04.
+  - US10135366B2 has the same pattern: expires 2037-08-15, lapsed 2022-11-20.
+  - Both stay OPEN.
+- NEGATIVE SPACE: 18 findings, e.g. no foreign family member, 0 patent citations (6 NPL instead), 0 USAspending awards, and gaps of 3 years or more between dated events.
+- HYPOTHESES:
+  - H1 same-inventor/same-assignee: NOT YET TESTED, because the inventor search went unanswered.
+  - H2 USAspending trace: UNVERIFIED (0 awards).
+  - H3 foreign filing: DISPROVEN for the fetched family table.
+  - H4 maintained rights: DISPROVEN (FP lapse).
+- DISCONFIRMATION:
+  - Run 1: kill queries answered by Wikipedia only, with 0 hits containing disconfirming language. Run 2 skipped them as REPEAT DEAD END.
+  - Coincidence test (Navy + B64G1/409) was RARE in the baseline in run 1 (baseline n=5).
+- Blocks and errors, logged as data:
+  - SearXNG returned nothing for every `site:patents.google.com` operator query and for the inventor pivot (answered=[]).
+  - SBIR returned HTTP 403.
+  - SEC FTS was skipped because `SEC_CONTACT_EMAIL` is not set.
+  - Google Patents returned 503 for CN112049693A.
+  - Nothing was retried under another identity.
+- `--from-run` renders of the live run are in `/workspace/deliverables/truth-lens/axios/from-live-run/`: NEGATIVE_SPACE, PATENT_HUNT, TIMELINE (387 events, 9 gaps), SOURCE_MAP (7 links → 6 independent chains: US10144532B2 and US20170313446A1 collapse by title), ENTITY_GRAPH (Salvatore Cezar Pais), SHADOW_DRIFT_TRACE (38 SEARCH SYNONYM vectors; 2 CORRELATED TERMINOLOGY SHIFTs after the placeholder fix), CONTRADICTION_SCAN.
+
+### Tests
+
+122/122 Python tests pass:
+- `test_metrics`: 47
+- `test_opsearch`: 23
+- `test_method`: 24
+- `test_topic`: 6
+- `test_axios`: 22 (new)
+
+CI now runs `test_axios`. In `test_method`, two assertions changed on purpose: the STATES count went from 8 to 12, and a promotion now cites a new source.
+
+The TypeScript vitest suite was not run: the worktree has no node_modules, and no TS files changed.
+
+### Untested / not run live
+
+- `--live` for CONTRADICTION_SCAN, DISCONFIRM and SHADOW_DRIFT_TRACE (built; tested offline only).
+- A live MEMORY_UPLOAD against the deliverables memory file (offline tests only; no memory.jsonl was written to deliverables).

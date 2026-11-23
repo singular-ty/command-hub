@@ -196,7 +196,7 @@ class TestMemory(unittest.TestCase):
         self.assertEqual(self.ms.recall("inertial mass reduction search")["items"][0]["label"], "UNVERIFIED MEMORY")
         near = self.ms.recall("reduction device craft inertial")
         self.assertTrue(any(i["match"] == "NEAR MATCH" for i in near["items"]))
-        self.assertEqual(self.ms.recall("photon qudit gate")["result"], NO_MEMORY)
+        self.assertEqual(self.ms.recall("zzz no such subject")["result"], NO_MEMORY)
 
     def test_tamper_detected(self):
         self.ms.upload(type="SOURCE", subject="s", raw="r", source={"kind": "web", "url": URL})
@@ -230,6 +230,26 @@ class TestSchemas(unittest.TestCase):
             schemas.corporate_label("shell company")
         self.assertEqual(schemas.corporate_label("POSSIBLE INTERMEDIARY"), "POSSIBLE INTERMEDIARY")
         self.assertEqual(schemas.corporate_label("shell company", ["src:court-filing"]), "shell company")
+
+
+class TestDriftPlaceholder(unittest.TestCase):
+    def test_individual_is_not_a_shared_assignee(self):
+        import disconfirm
+        import synonyms
+        a = {"publication_number": "A", "title": "Vehicle propulsion unit", "inventors": ["X One"], "assignee_original": ["Individual"],
+             "cpc": [], "materials": ["superconducting"], "priority_date": "2019-01-01"}
+        b = {"publication_number": "B", "title": "Inertial damper", "inventors": ["Y Two"], "assignee_original": ["Individual"],
+             "cpc": [], "materials": ["superconducting"], "priority_date": "2021-01-01"}
+        self.assertIsNone(synonyms.terminology_shift(a, b, disconfirm.same_org))
+
+
+class TestDecode(unittest.TestCase):
+    def test_utf8_without_charset_not_latin1(self):
+        class R:  # requests-like response with no charset header (live run 2026-11-23 garbled CN inventor names this way)
+            headers = {"content-type": "text/html"}
+            content = "杨泽强".encode("utf-8")
+            text = content.decode("latin-1")
+        self.assertEqual(pivots._decode(R()), "杨泽强")
 
 
 class TestAxiosCLI(unittest.TestCase):

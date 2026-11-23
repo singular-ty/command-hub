@@ -138,7 +138,7 @@ def recon(b: dict, target: str) -> dict:
     out["INFERRED"] = ([f"{h['id']} {h['text']}" for h in run.get("hypotheses") or [] if h["state"] == "INFERRED"]
                        + [f"{e['why']}" for e in g.edges if e["evidence_class"] == "INFERRED"])
     negs = (b["neg"].get("NEGATIVE_SPACE_FINDINGS") or [])
-    out["MISSING"] = [f"EXPECTED: {f['expected']} | OBSERVED: {f['observed']} | {'/'.join(f['status'])} | searched: {f.get('searched')}" for f in negs]
+    out["MISSING"] = [f"[{f.get('entity', '?')}] EXPECTED: {f['expected']} | OBSERVED: {f['observed']} | {'/'.join(f['status'])} | searched: {f.get('searched')}" for f in negs]
     unk = g.unknown_nodes()
     out["UNKNOWN_NODES"] = {"count": len(unk), "with_kernel_fields": sum(1 for u in unk if u["EXPECTED ROLE"] != "NOT RECORDED"), "sample": unk[:6]}
     out["CONTRADICTIONS"] = [f"{c['topic']}: A='{c['A']['claim']}' ({c['A'].get('evidence')}) vs B='{c['B']['claim']}' ({c['B'].get('evidence')}) — {c['status']}"
