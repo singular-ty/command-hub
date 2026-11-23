@@ -193,14 +193,21 @@ _EXT_SPECS: list[tuple] = [
     ("OVERREACH", "PRED", "action beyond its scope (treaty breach)", _E({"conflict", "spatial"}),
      {"takes": "AGENT PERSON ORG PROMPT SCOPE", "arity": (1, 2), "ordered": True}),
     ("CUE", "PRED", "mnemonic cue: keyword that points at a fuller held record", _E({"echo", "hidden"}),  # Dongba keyword narration
-     {"takes": "DOC CLAIM PROMPT DATASET ARCHIVE", "arity": (1, 1)}),
+     {"takes": "DOC CLAIM PROMPT DATASET ARCHIVE SECTION", "arity": (1, 1)}),
     ("PRIVATE", "MOD", "in-family channel only (priest-gated)", _E({"hidden", "group"}), {"group": "channel"}),
+    # Maya-inspired (SCRIPT_STUDIES §F; glyph_sections.py). Added for hierarchical section glyphs + syllabic bridges.
+    ("SECTION", "ENTITY", "a block of logoforms (glyph block / section / chapter)", _E({"group", "textual", "measure"}), {}),
+    ("CARTOUCHE", "MOD", "cartouche: this glyph stands for a stored block (expand by key)", _E({"official", "hidden"}), {}),
+    ("SUBST", "MOD", "substitution form: body written as codebook codes (Maya head-variant idea)", _E({"echo", "change"}), {}),
+    ("PHON", "MOD", "phonetic complement: body spelled out in syllables", _E({"echo", "textual"}), {}),
 ]
 
 
 def _build_radicals() -> dict[str, Radical]:
     out, ords = {}, {f: 0 for f in FAMILIES}
     for i, (rid, fam, gloss, feats, extra) in enumerate(_RADICAL_SPECS + _EXT_SPECS):
+        if rid in out:
+            raise ValueError(f"duplicate radical id {rid}")
         ords[fam] += 1
         bad = set(feats) - set(FEATURES)
         if bad:

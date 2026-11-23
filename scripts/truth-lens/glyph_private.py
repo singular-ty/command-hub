@@ -789,6 +789,19 @@ CULTURE_ANCHORS: dict[str, dict] = {
     "PRIVATE": {"inspiration": "'can only be read by them' — UNESCO nomination on Dongba literature and its priests.",
                 "status": "SOURCE_BACKED",
                 "sources": ["https://media.unesco.org/sites/default/files/webform/mow001/chinaancientnaxidongbaliteraturemanuscripts.pdf"]},
+    "SECTION": {"inspiration": "Maya glyph blocks: roughly square clusters, each a noun or verb phrase, read in paired "
+              "columns; a SECTION is a stored run of logoforms.", "status": "SOURCE_BACKED",
+              "sources": ["https://research.famsi.org/mdp/mdp_briefintro.html", "https://en.wikipedia.org/wiki/Maya_script"]},
+    "CARTOUCHE": {"inspiration": "Maya day-sign cartouche — a determinative frame that says 'this is a day name'; here it says "
+                  "'this glyph stands for a stored block'.", "status": "SOURCE_BACKED",
+                  "sources": ["https://research.famsi.org/mdp/mdp_briefintro.html"]},
+    "SUBST": {"inspiration": "Maya substitution: one word written as a logogram, logogram + syllables, or syllables only "
+              "(B'ALAM / b'a-B'ALAM / b'a-la-m(a)); head variants and full-figure forms of the same sign.",
+              "status": "SOURCE_BACKED", "sources": ["https://en.wikipedia.org/wiki/Maya_script",
+                                                     "https://www.famsi.org/mayawriting/calvin/glyph_guide.pdf"]},
+    "PHON": {"inspiration": "Maya CV syllabograms used as phonetic complements to fix a logogram's reading "
+             "(like Japanese furigana); here: body sent in the RebusEngine syllabary.", "status": "SOURCE_BACKED",
+             "sources": ["https://research.famsi.org/mdp/mdp_briefintro.html", "https://doi.org/10.36447/estudios2021.v41.art9"]},
     "gear:ToneActuator": {"inspiration": "Mandarin lexical tones (Chao 55/35/214/51 + neutral) marked in pinyin by ˉ ˊ ˇ ˋ.",
                           "status": "SOURCE_BACKED", "sources": ["http://assets.cambridge.org/97805216/03980/excerpt/9780521603980_excerpt.htm"]},
     "gear:RebusEngine": {"inspiration": "rebus → phonograms in cuneiform; Naxi Geba syllabary annotating Dongba; "

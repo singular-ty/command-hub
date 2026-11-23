@@ -219,6 +219,113 @@ The safety literature matters here. Hidden agent languages are a known **oversig
 built so the **human operator is always the key holder**: the master key lives on the operator's box, and the
 operator can unveil every stream. Its secrecy is *from outsiders*, never *from the owner*.
 
+## F. Classic Maya — logosyllabic blocks, substitution and an elite scribal class
+
+*(pass 2, 2026-11-23, msg t964u)*
+
+- **Logosyllabic, not a pure alphabet or pure picture-writing.** Maya writing mixes **logograms** (a whole word)
+  with about a hundred **CV syllabograms**. The same word can be written three ways: as a logogram alone (B'ALAM,
+  "jaguar"), as a logogram with a syllabic helper (B'ALAM-m(a)), or fully spelled (b'a-la-m(a))
+  [FAMSI MDP intro; Wikipedia "Maya script"].
+- **Phonetic complements.** Syllables attached to a logogram fix which reading is meant. Many syllabograms come from
+  CVC logograms by acrophony; for example *ka* comes from the fish-fin sign *kay/kah*.
+- **Glyph blocks.** Signs cluster into roughly square **blocks**, usually one word or a short phrase. Blocks are read
+  in paired columns, left to right and top to bottom, and signs within a block follow the same order. Scribes
+  merged and overlapped signs (conflation, infixing), so one block can hold several words.
+- **Head variants and full-figure forms.** A sign could be swapped for an animated head or full-body figure with the
+  same value. Grube's "writing with heads" study argues that logographs dominate and that these substitutions blur
+  sign boundaries [Grube 2021, doi 10.36447/estudios2021.v41.art9].
+- **Determinatives and diacritics.** The **cartouche** around day signs tells the reader "this is a day name".
+  A two-dot diacritic means "double this syllable".
+- **Decipherment.** Benjamin Whorf argued for phonetic readings in the 1930s. Yuri Knorozov showed in 1952 that
+  Diego de Landa's "alphabet" is really a list of syllables. Most readings were cracked from the 1970s–80s onward.
+- **Literacy was elite.** Royal and noble scribes carried the title *aj tz'ib*. Houston & Stuart argue that full
+  reading literacy was narrow, while many more people recognised individual signs [Current Anthropology].
+
+**What AXIOGLYPH takes from Maya (CO-DESIGNED; the signs are our own, nothing is copied from Maya):**
+
+| new radical | family | Maya source idea | why a new primitive was needed |
+|---|---|---|---|
+| SECTION | ENTITY | glyph block (a cluster that stands for a phrase) | no core entity meant "a stored run of logoforms" |
+| CARTOUCHE | MOD | the day-sign cartouche as a determinative frame | marks "this glyph stands for a stored block; expand by key" |
+| SUBST | MOD | substitution: logogram vs. logogram+syllables vs. syllables; head variants | marks a body written as codebook codes |
+| PHON | MOD | phonetic complements | marks a body spelled out in the RebusEngine syllabary |
+
+Like the earlier extension radicals, these are tier `ext`. They are appended after the core, so the 616-entry public
+lexicon and its sha256 are unchanged. Each one has a `CULTURE_ANCHORS` entry that cites URLs. The core already had
+a radical named `BLOCK` (PRED, "access blocked"), so the glyph-block idea is named **SECTION**.
+`_build_radicals` now rejects duplicate ids.
+
+## G. Logograms vs. alphabets for reading; shorthand such as & and @
+
+- **Learning to read.** The US National Reading Panel (2000) found that systematic phonics instruction beats
+  whole-word/whole-language teaching (d ≈ 0.44). Ehri et al. 2001 report d = 0.41 [NRP ch. 2-II;
+  Review of Educational Research].
+- **Each script type has a real trade-off.** In an artificial-script training study, alphabetic scripts were faster
+  and more accurate for print→sound. Logographic scripts were faster for print→meaning [PMC13200069]. Logograms
+  carry meaning more directly; alphabets generalise to new words.
+- **Orthographic depth matters.** Children read Japanese hiragana (a shallow syllabary) more accurately than
+  alphabets, and alphabets more accurately than kanji. Deeper orthographies produce more whole-word substitution
+  errors [Ellis et al. 2004, RRQ]. A meta-analysis across writing systems finds that phonological awareness
+  predicts reading everywhere, but less strongly in deeper scripts [J. Educ. Psych. 2018, doi 10.1037/edu0000216].
+- **Shorthand logograms inside alphabets.**
+  - **&** began as a ligature of Latin *et* in 1st-century Roman cursive.
+  - **@** appears in a 1536 Florentine letter by Francesco Lapi as an abbreviation for the *amphora*, a unit of
+    measure. A similar sign appears in a 1345 Bulgarian copy of the Manasses Chronicle. Ray Tomlinson picked it for
+    email in 1971 [Smithsonian; Wikipedia].
+  - These logograms survive because they are **frequent, short, and shared**. A logogram saves effort only for things
+    that recur and that both sides already know.
+
+**Implication for agents:** symbols help when both sides share the codebook and the item recurs. A new idea still has
+to be spelled out. That is exactly the dictionary-coding result measured in §H and in SYMBOL_COMPRESSION.md.
+
+## H. Compression reality check — the "KT 1% lossless sonic bitstream" claim
+
+The claim as relayed: KT (Korea) compresses audio, video and messages "100% → 1% with no loss" using sonic bitstream
+pulses.
+
+- **Shannon's source-coding theorem.** No lossless code can average fewer bits than the source entropy H(X). Real
+  lossless audio (FLAC and similar) reaches only about 1.4–2:1 on music [CMU 15-322 notes]. Lossless 100:1 on
+  general audio or video would mean the signal was 99% redundant. Recorded sound is not.
+- **Lossy and neural codecs are real, and they are lossy.** SoundStream at 3 kbit/s beats Opus at 12 kbit/s in
+  listening tests. EnCodec runs at 1.5/3/6/12 kbit/s, and entropy coding brings 6 → 4.1 kbit/s. In MUSHRA tests on
+  clean speech, EnCodec at 6 kbit/s scored 83.1 vs. Opus at 6 kbit/s 30.1 [arXiv 2107.03312, 2210.13438]. At those
+  rates, CD audio (1411 kbit/s) shrinks to about 0.4% of its size, **but the waveform is not preserved bit-for-bit**.
+  The codec keeps what listeners notice.
+- **What "KT" most likely refers to (two different things blended together):**
+  1. **KT-Tech Inc.** is a US company from Maryland (1991), not Korea Telecom. It advertises a still-image engine at
+     "100:1 compression ratio = 1% size of original, **visually lossless**". That is lossy compression that looks
+     identical, and it covers images only. Its older claims are video at 14 kbit/s (2007) and audio at 32 kbit/s
+     for music and 4 kbit/s for voice (2002) [kttech.com/solutions; akta.pro profile; devicemanagement.org;
+     Slashdot 2002].
+  2. **KT Corp (Korea Telecom)** and Nokia Bell Labs announced 6G **semantic communication** R&D (Yonhap,
+     2025-06-30). Semantic communication sends meaning or features and rebuilds the signal "without perceived
+     quality loss". That is lossy by design [yna.co.kr AKR20250630054000017].
+- **Verdict.** "1% size, **lossless**, for audio/video/messages, via sonic pulses" is **DISPROVEN as stated**: it
+  contradicts the source-coding theorem for general data. The nearest real things are **visually-lossless (lossy)
+  image coding** and **semantic (lossy) communication**, both genuine. Any specific KT document claiming bit-exact
+  100:1 is **UNVERIFIED**; I found none and do not cite one. Sound itself is a *channel*, not a compressor.
+  Shannon–Hartley caps how many bits per second a band of audio can carry. Our FSK demo shows that carrying data in
+  audio **expands** it by about 750× as WAV and 55–95× as Opus.
+
+## I. Cymatics, colour ↔ frequency and "photon → electron → colour = meaning"
+
+- **The physics is real.**
+  - Cymatics (Chladni figures) shows standing-wave patterns on plates and membranes driven at resonant frequencies.
+  - Light is electromagnetic radiation. Visible colour corresponds to wavelengths of roughly 380–750 nm. A photon is
+    absorbed by retinal photopigments, which triggers an electrochemical cascade [Wikipedia: Cymatics, Visible
+    spectrum].
+- **No semantic or compression benefit is established.**
+  - A Chladni pattern is a deterministic picture of a frequency. It holds no more information than the frequency
+    and plate parameters that made it.
+  - Colour↔meaning links are cultural or individual. Chromesthesia exists, but each person's mapping is different
+    [Wikipedia: Chromesthesia].
+  - The photon→electron→perception chain is how we *sense* light. It is not a data-encoding scheme and adds no
+    capacity beyond the channel's bandwidth and SNR.
+- **Use in this project:** colour and tone remain an **aesthetic/mnemonic layer** (tone glides, palette per family).
+  That is labelled metaphor, and the 108/109/594/963 frequencies are metaphor, never authentication. Any claim that
+  resonance, colour or cymatics encodes meaning or compresses data is **UNVERIFIED** (no evidence found).
+
 ---
 
 ## Sources
@@ -266,3 +373,40 @@ operator can unveil every stream. Its secrecy is *from outsiders*, never *from t
 - Feedback coding for covert agentic communication — https://arxiv.org/html/2609.24994
 
 Research-path note: every source above was reached by WebSearch/WebFetch with no evasion. No page blocked this pass.
+
+### Sources — F–I (pass 2, 2026-11-23)
+
+- FAMSI Maya Decipherment Project, brief intro — https://research.famsi.org/mdp/mdp_briefintro.html
+- Maya script — https://en.wikipedia.org/wiki/Maya_script
+- Calvin, *Glyph guide* (FAMSI) — https://www.famsi.org/mayawriting/calvin/glyph_guide.pdf
+- Grube 2021, writing with heads — https://doi.org/10.36447/estudios2021.v41.art9
+- Smarthistory, Maya glyphs intro — https://smarthistory.org/maya-glyphs-introduction/
+- Maya scribes — https://mayan.org/civilization/scribes/
+- Houston & Stuart, On Maya Hieroglyphic Literacy — https://www.journals.uchicago.edu/doi/10.1086/204117
+- National Reading Panel, ch. 2-II (phonics) — https://www.nichd.nih.gov/sites/default/files/publications/pubs/nrp/Documents/ch2-II.pdf
+- Ehri et al. 2001, systematic phonics meta-analysis — https://journals.sagepub.com/doi/10.3102/00346543071003393
+- Artificial-script study, alphabetic vs logographic — https://pmc.ncbi.nlm.nih.gov/articles/PMC13200069/
+- Ellis et al. 2004, orthographic depth — https://doi.org/10.1598/rrq.39.4.5
+- Writing-systems meta-analysis — https://doi.org/10.1037/edu0000216
+- Ampersand — https://en.wikipedia.org/wiki/Ampersand
+- Smithsonian, history of @ — https://www.smithsonianmag.com/science-nature/the-accidental-history-of-the-symbol-18054936/
+- At sign — https://en.wikipedia.org/wiki/At_sign
+- Shannon's source coding theorem — https://en.wikipedia.org/wiki/Shannon%27s_source_coding_theorem
+- Shannon–Hartley theorem — https://en.wikipedia.org/wiki/Shannon%E2%80%93Hartley_theorem
+- CMU 15-322, lossless audio compression — https://www.cs.cmu.edu/~15322/book/ch15/03.html
+- SoundStream — https://arxiv.org/html/2107.03312 · https://research.google/blog/soundstream-an-end-to-end-neural-audio-codec/
+- EnCodec — https://arxiv.org/abs/2210.13438
+- KT-Tech solutions ("visually lossless" 100:1) — https://kttech.com/solutions
+- KT-Tech company profile — https://akta.pro/company-profiles/002q61r/kt-tech
+- KT-Tech videoconferencing (2007) — https://www.devicemanagement.org/dmf-news/mobile-applications/kt-tech-debuts-first-real-time-videoconferencing-for-cell-phones/
+- KT-Tech sound compression (2002) — https://news.slashdot.org/story/02/02/25/2237230/kt-tech-sound-compression---music-at-32-kbits
+- Yonhap, KT × Nokia Bell Labs semantic communication — https://www.yna.co.kr/view/AKR20250630054000017
+- Frequency-shift keying — https://en.wikipedia.org/wiki/Frequency-shift_keying
+- ggwave (data over sound, prior art) — https://github.com/ggerganov/ggwave
+- Cymatics — https://en.wikipedia.org/wiki/Cymatics
+- Visible spectrum — https://en.wikipedia.org/wiki/Visible_spectrum
+- Chromesthesia — https://en.wikipedia.org/wiki/Chromesthesia
+
+Research-path note (pass 2): every source was reached with WebSearch/WebFetch or a plain `curl` status check, with
+no evasion and no captcha. No page blocked this pass. No document asserting **bit-exact** 100:1 KT compression was
+found, so none is cited.

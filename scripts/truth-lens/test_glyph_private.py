@@ -32,7 +32,8 @@ class TestExtensionRadicals(unittest.TestCase):
 
     def test_ext_radicals_typed_and_anchored(self):
         ext = [r.id for r in G.RADICALS.values() if r.tier == "ext"]
-        self.assertEqual(set(ext), {"AGENT", "PROMPT", "SCOPE", "INJECT", "ATTEST", "OVERREACH", "CUE", "PRIVATE"})
+        self.assertEqual(set(ext), {"AGENT", "PROMPT", "SCOPE", "INJECT", "ATTEST", "OVERREACH", "CUE", "PRIVATE",
+                                        "SECTION", "CARTOUCHE", "SUBST", "PHON"})
         for rid in ext:
             a = P.CULTURE_ANCHORS[rid]
             self.assertIn(a["status"], ("SOURCE_BACKED", "DESIGNED", "UNVERIFIED"))

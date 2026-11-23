@@ -1271,3 +1271,36 @@ The box listens on 0.0.0.0:2375 (conventional Docker API port). It is reported i
 
 `/workspace/deliverables/truth-lens/glyphs-private/` holds the research brief, threat model + invention catalog,
 WRAITH doc, contact sheet, insider/outsider SVGs, tone sheets, contour WAVs, trial JSON, anchors and syllabary.
+
+## 2026-11-23 11:01 ET — AXIOGLYPH-X pass t964u: Maya radicals, section glyphs, PULSE audio, compression reality check
+
+Owner vision (USER-ORIGINATED, Christian Wilford / s3v3n): Maya logograms, "a chapter as a symbol", KT "sonic
+bitstream 100%→1% with no loss", cymatics and colour. CO-DESIGNED and IMPLEMENTED by Grok Bot.
+
+- **Research** (SCRIPT_STUDIES §F–§I, 30 sources):
+  - Maya is logosyllabic, written in glyph blocks with substitution, phonetic complements and cartouches; literacy
+    was elite.
+  - Phonics beats whole-word instruction (NRP). Logograms are faster print→meaning; alphabets are faster
+    print→sound. & and @ are frequent shared shorthands.
+  - Shannon: FLAC ≈ 2:1. Neural codecs are lossy (EnCodec 6 kbit/s).
+  - **KT claim DISPROVEN as stated.** KT-Tech's 100:1 is "visually lossless" (lossy) images; KT Corp × Nokia
+    semantic comms is lossy.
+  - Cymatics and colour: real physics, no semantic or compression benefit (UNVERIFIED).
+- **glyphs.py:** 4 ext radicals SECTION/CARTOUCHE/SUBST/PHON (81 total; core 69 and pinned 616 lexicon sha
+  unchanged). CUE now takes SECTION. The duplicate-id guard caught a real collision (core BLOCK), so the radical was
+  renamed SECTION.
+- **glyph_sections.py:** codebook coding (public lexicon / attested, escape, nested refs, codebook-id check).
+  SectionStore uses HMAC handles, sha256-checked exact expansion, PriestGate, and nesting up to 8 deep. Also `measure`
+  and `write_maya_deliverables`.
+- **glyph_audio.py (PULSE):** 16-FSK at 400 bit/s with CRC32 and preamble sync; a real libopus sweep.
+- **Measured** on the 101-glyph stored corpus:
+  - text 4335 B, pack 1063, zlib 435, codebook 110 (39.4×), codebook plus model 433 (10.0×);
+  - order-0 floor 47 B; section pointer 18 B;
+  - the 73-glyph chapter expands exactly from one section glyph.
+- **Opus:** bit-exact at 16, 24 and 32 kbit/s; fails the CRC (refused) at 6 and 12 kbit/s. Expansion is 55–96× for
+  Opus and 750× for WAV.
+- **Docs:** SYMBOL_COMPRESSION.md (new), GLYPHS_PRIVATE.md (Maya radicals, catalog #9–10), SCRIPT_STUDIES.md §F–§I.
+- **Tests:** test_glyph_sections 8 and test_glyph_audio 6 added to CI. Full Python suite 218/218; hub vitest 24/24;
+  tsc clean.
+- **Deliverables:** /workspace/deliverables/truth-lens/glyphs-maya/.
+- **Blocks:** none this pass. The neural codecs were cited, not run (no model on the box).

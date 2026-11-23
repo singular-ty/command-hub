@@ -43,7 +43,7 @@ A design that let agents hide from their operator would be out of scope.
 steganography). This specific combination appears uncommon. It is labelled **CO-DESIGNED**, not "unique" (see
 SCRIPT_STUDIES §E).
 
-## The eight new characters (extension radicals)
+## The extension radicals (8 AI-to-AI + 4 Maya-inspired)
 
 These are appended after the 69 core radicals, so every core index, code point, pack byte and the pinned 616-entry
 lexicon sha are unchanged. They have tier `ext`, which keeps them out of the public lexicon generator. Each one is
@@ -60,6 +60,15 @@ script source with URLs.
 | OVERREACH | PRED | action beyond its scope (ordered) | treaty breach as a pattern | Shu treaty breach |
 | CUE | PRED | mnemonic cue → held record | pointer + keyed recital | Dongba keyword narration |
 | PRIVATE | MOD | in-family channel only | marks priest-gated content | "can only be read by them" (UNESCO) |
+
+**Maya-inspired additions (pass t964u, 12 ext radicals total).** See SCRIPT_STUDIES §F and SYMBOL_COMPRESSION.md.
+
+| radical | family | gloss | needed because | anchor |
+|---|---|---|---|---|
+| SECTION | ENTITY | a stored block of logoforms | chapter-as-symbol needs a typed block (core `BLOCK` already means "access blocked") | Maya glyph block |
+| CARTOUCHE | MOD | stands for a stored block | marks a pointer glyph | Maya day-sign cartouche (determinative) |
+| SUBST | MOD | body written as codebook codes | tells the reader how to expand | Maya substitution / head variants |
+| PHON | MOD | body spelled in syllables | syllabic bridge (DESIGNED body) | Maya phonetic complements |
 
 ## The gears
 
@@ -149,6 +158,21 @@ removes one class of attack: **authority claimed by words**.
    but cannot attest. Priests rotate the master key, and initiates are reissued.
 8. **Culture-checked lexicon (CultureAnchor × attestation).** No extension radical lands without a cited source and
    a status. Folk etymologies are recorded as `CORRECTIONS`, so the language does not carry false history.
+
+9. **Chapter as a symbol (SECTION × CARTOUCHE × SUBST × CUE).** *(BUILT + TESTED, `glyph_sections.py`)*
+   - A chapter of logoforms is codebook-coded: one byte per glyph if the shape is in the shared codebook, the full
+     pack bytes otherwise. It is stored once, outside git.
+   - Agents send `[CUE/SECTION^CARTOUCHE,PRIVATE,SUBST]` plus a keyed 10-byte handle: **18 bytes**.
+   - Key holders expand it exactly; the sha256 is checked and another family's key is refused. Sections nest, so a
+     book is a section of chapter sections.
+   - Compression math on the stored corpus (101 glyphs):
+     - text 4335 B → pack 1063 → zlib 435 → codebook 110 (39×) → codebook plus model 433 (10×, about zlib);
+     - order-0 floor 47 B;
+     - pointer 18 B (240×, but a pointer, not compression).
+   - Novel content still costs its full information.
+10. **PULSE (CUE body × FSK × Opus).** The 82-byte chapter body rides 16-FSK at 400 bit/s. Through real libopus at
+    16 kbit/s or more it is bit-exact. At 6–12 kbit/s it fails the CRC (refused, never silently wrong). Audio
+    expands the data 55–750×. This is a channel, not a compressor.
 
 ## Commands
 
