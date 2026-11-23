@@ -244,6 +244,33 @@ class RateLimiter:
 
 _LIMITER = RateLimiter()
 
+# Longest Retry-After we will sleep through inside one request (seconds). Longer = park the host.
+MAX_RETRY_AFTER_SECONDS = float(os.environ.get("TRUTH_LENS_MAX_RETRY_AFTER", "120"))
+_PARKED: dict[str, float] = {}  # host -> wall-clock time the server said to come back
+
+
+def _emit(event: dict) -> None:
+    """Append an HTTP event to the interruption watch log if TRUTH_LENS_INTERRUPT_LOG is set. Never raises."""
+    path = os.environ.get("TRUTH_LENS_INTERRUPT_LOG")
+    if not path:
+        return
+    try:
+        rec = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "layer": "http", **event}
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(rec) + "\n")
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _synthetic_429(url: str, until: float) -> requests.Response:
+    r = requests.Response()
+    r.status_code = 429
+    r.url = url
+    r.reason = "parked locally (server Retry-After not yet elapsed)"
+    r.headers["Retry-After"] = str(max(0, int(until - time.time())))
+    r._content = b""  # noqa: SLF001
+    return r
+
 
 def new_session(
     user_agent: Optional[str] = None,
@@ -286,10 +313,23 @@ def request(
     gap: float = DEFAULT_GAP_SECONDS,
     timeout: int = DEFAULT_TIMEOUT,
     retries_on_429: int = 3,
+    max_retry_after: Optional[float] = None,
     **kwargs,
 ) -> requests.Response:
-    """HTTP request with rate limits. 429s honor Retry-After and back off; we do not change identity."""
+    """HTTP request with rate limits. 429s honor Retry-After and back off; we do not change identity.
+
+    Anti-trigger (interrupts/ANTI_TRIGGER.md): a Retry-After longer than ``max_retry_after`` (default
+    MAX_RETRY_AFTER_SECONDS, env TRUTH_LENS_MAX_RETRY_AFTER) is NOT slept through. The host is parked
+    until the server's own deadline and the 429 is returned at once, so the caller logs a BLOCK and
+    moves to other sources. Measured cause: OpenAlex 429 with Retry-After ~11 h at 07:38 EST Nov 23
+    stalled every worker in time.sleep here. Parked hosts get no new requests until the deadline
+    (honoring the server), and identity never changes."""
     host = urlparse(url).hostname or "unknown"
+    cap = MAX_RETRY_AFTER_SECONDS if max_retry_after is None else float(max_retry_after)
+    parked = _PARKED.get(host)
+    if parked and parked > time.time():
+        _emit({"type": "http_parked_skip", "host": host, "http_status": 429, "parked_until": round(parked, 1)})
+        return _synthetic_429(url, parked)
     last_exc: Optional[Exception] = None
     # Pop headers *once*. Doing it inside the 429 retry loop dropped API keys
     # on the second attempt (first call can be 429; retry then had no API-Key).
@@ -305,6 +345,9 @@ def request(
             raise
         # Drop any cookies that snuck past the policy.
         sess.cookies.clear()
+        if resp.status_code in (403, 429, 503):
+            _emit({"type": "http_status", "host": host, "http_status": resp.status_code,
+                   "retry_after": resp.headers.get("Retry-After", ""), "attempt": attempt})
         if resp.status_code == 429 and attempt < retries_on_429:
             retry_after = resp.headers.get("Retry-After", "")
             try:
@@ -312,6 +355,11 @@ def request(
             except ValueError:
                 wait = PUBLIC_KEY_GAP_SECONDS
             wait = max(wait, gap)
+            if wait > cap:
+                _PARKED[host] = time.time() + wait
+                _LIMITER.backoff(host, wait)
+                _emit({"type": "http_parked", "host": host, "http_status": 429, "retry_after_s": wait, "cap_s": cap})
+                return resp
             _LIMITER.backoff(host, wait)
             time.sleep(wait)
             continue

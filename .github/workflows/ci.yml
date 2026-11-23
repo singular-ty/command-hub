@@ -76,4 +76,4 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && ffmpeg -hide_banner -encoders | grep -q libopus
       - name: Truth Lens unit tests
         working-directory: scripts/truth-lens
-        run: python -m unittest -v test_metrics test_opsearch test_method test_topic test_axios test_resonance test_song test_hub_bridge test_glyphs test_glyph_private test_wraith test_glyph_sections test_glyph_audio
+        run: python -m unittest -v test_metrics test_opsearch test_method test_topic test_axios test_resonance test_song test_hub_bridge test_glyphs test_glyph_private test_wraith test_glyph_sections test_glyph_audio test_interrupt_watch
