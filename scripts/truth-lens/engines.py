@@ -397,7 +397,7 @@ def search_searxng_engine(
         rec["results"] = []
         return rec
     rec["results"] = [
-        _normalize_result(i, r.get("url") or "", r.get("title") or "", r.get("content") or "", extra={"engine": r.get("engine"), "source": "searxng"})
+        _normalize_result(i, r.get("url") or "", r.get("title") or "", r.get("content") or "", extra={"engine": r.get("engine"), "source": "searxng", **({"date": r["publishedDate"]} if r.get("publishedDate") else {})})
         for i, r in enumerate(rows[:count], start=1)
     ]
     if not rec["results"]:
