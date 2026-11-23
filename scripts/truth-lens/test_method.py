@@ -134,7 +134,7 @@ class TestGraph(unittest.TestCase):
         self.assertIsNone(self.g.try_edge(self.i, self.p, "x", why="", source_id="src:p", date="d", evidence_class="DOCUMENTED"))
 
     def test_entity_types_branches_unknown_card(self):
-        self.assertEqual(len(__import__("graph").ENTITY_TYPES), 10)
+        self.assertEqual(len(__import__("graph").ENTITY_TYPES), 12)
         with self.assertRaises(ValueError):
             self.g.add_entity("RUMOR", "x")
         u = self.g.add_unknown(self.p, "who funded this?")

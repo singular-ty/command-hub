@@ -9,6 +9,7 @@ Credit: Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import sys
@@ -40,7 +41,25 @@ def main(argv=None) -> int:
     ap.add_argument("--out", default=None)
     ap.add_argument("--patent-budget", type=int, default=8)
     ap.add_argument("--query-budget", type=int, default=14)
+    ap.add_argument("--claims", type=Path, default=None, help="topic mode: JSON spec of claims/expectations for a non-patent target (see topic.py)")
+    ap.add_argument("--fetch-top", type=int, default=3, help="topic mode: results fetched per query")
     a = ap.parse_args(argv)
+    if a.claims or not pivots.extract_patent_numbers(a.target):
+        if not a.claims:
+            print("no patent number in target and no --claims spec: the patent loop would return an empty graph. "
+                  "Pass --claims SPEC.json for topic mode (topic.py).", file=sys.stderr)
+            return 2
+        import topic
+        slug = re.sub(r"[^A-Za-z0-9]+", "_", a.target)[:40]
+        out = Path(a.out or f"/workspace/deliverables/truth-lens/hunt/{slug}")
+        spec = json.loads(a.claims.read_text())
+        spec.setdefault("target", a.target)
+        egress, ua = resolve_egress(), resolve_profile()["user_agent"]
+        th = topic.TopicHunt(spec, out, search_fn=lambda q: opsearch.run(q, ["searxng", "wikipedia", "openalex"], count=10, fetch_top=0, live_fetch=False),
+                             fetch_fn=topic.make_fetch(ua, egress), fetch_top=a.fetch_top, query_budget=max(a.query_budget, 30))
+        r = th.run()
+        print(f"\nreport: {out/'report.md'}  queries={r['queries_used']} fetches={r['fetches']} ok={r['fetch_ok']} blocks={len(r['blocks'])}")
+        return 0
     slug = re.sub(r"[^A-Za-z0-9]+", "_", a.target.split()[0])[:40]
     out = Path(a.out or f"/workspace/deliverables/truth-lens/hunt/{slug}")
     egress = resolve_egress()

@@ -90,6 +90,22 @@ def feature_vector(text: str) -> dict:
     }
 
 
+def wrap_safe_unit(text: str) -> list[float]:
+    """Drift vector without the +/-pi phase-wrap jump: log-magnitudes + (cos, sin) of the first 16 phases.
+
+    The legacy `unit` vector packs raw phase angles; a phase that crosses +/-pi between two
+    near-identical texts moves the vector by ~2*pi in one coordinate, so legacy FFT cosine jumps
+    in steps (~0.26 per wrapped bin). Journey-2 analysis found this; legacy `unit` is kept unchanged
+    so old manifests stay comparable.
+    """
+    f = feature_vector(text)
+    mag = np.log1p(np.array(f["fft_magnitude"], dtype=np.float64))
+    ph = np.array(f["fft_phase"][:16], dtype=np.float64)
+    v = np.concatenate([mag, np.cos(ph), np.sin(ph)])
+    n = np.linalg.norm(v)
+    return (v / n if n else v).tolist()
+
+
 def try_embedding(text: str, url: str = "http://127.0.0.1:11434", model: str = "nomic-embed-text") -> dict | None:
     """Optional local embedding. Returns None if the model is not reachable — never invented."""
     try:

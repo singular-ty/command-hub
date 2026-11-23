@@ -82,13 +82,14 @@ import re as _re
 
 from evidence import STATES as _STATES, now_iso as _now_iso
 
-ENTITY_TYPES = ("PERSON", "COMPANY", "PATENT", "PROGRAM", "MATERIAL", "TECHNOLOGY", "LOCATION", "AGENCY", "CONTRACT", "EVENT")
+ENTITY_TYPES = ("PERSON", "COMPANY", "PATENT", "PROGRAM", "MATERIAL", "TECHNOLOGY", "LOCATION", "AGENCY", "CONTRACT", "EVENT", "CONCEPT", "TEXT")
 # §40: domains stay separate until a real edge connects them.
 BRANCH_OF = {
     "PERSON": "PEOPLE", "COMPANY": "CORPORATE", "PATENT": "PATENT", "PROGRAM": "PROGRAM",
     "MATERIAL": "MATERIALS", "TECHNOLOGY": "TECHNOLOGY", "LOCATION": "LOCATION",
     "AGENCY": "GOVERNMENT", "CONTRACT": "FINANCE", "EVENT": "TIME", "UNKNOWN": "UNKNOWN",
     "CONTRADICTION": "CONTRADICTIONS",
+    "CONCEPT": "CONCEPTS", "TEXT": "TEXTS",  # topic mode (non-patent targets)
 }
 # §41: "they feel related" is not a reason.
 _VAGUE_WHY = _re.compile(r"^\s*(?:they\s+)?(?:feel|seem|look|might be|probably|maybe|could be)?\s*(?:related|connected|linked|similar|relevant)\s*\.?\s*$|\b(?:feels?|seems?|looks?)\s+(?:like\s+)?(?:it'?s\s+)?(?:related|connected|linked|relevant)\b|\bgut\s+feeling\b|\bvibes?\b", _re.I)

@@ -44,8 +44,12 @@ def canonicalize_url(url: str) -> str:
         kept.append((k, v))
     query = urlencode(sorted(kept), doseq=True)
     netloc = host
-    if parts.port and parts.port not in (80, 443):
-        netloc = f"{host}:{parts.port}"
+    try:
+        port = parts.port
+    except ValueError:  # malformed netloc from an engine (e.g. "host:abc-123"): not a usable URL
+        return ""
+    if port and port not in (80, 443):
+        netloc = f"{host}:{port}"
     return urlunparse((scheme, netloc, path, "", query, ""))
 
 
