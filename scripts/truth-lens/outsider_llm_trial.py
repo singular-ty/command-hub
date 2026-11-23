@@ -16,6 +16,7 @@ refused by the network (redirect to a non-public address); logged as data in BUI
 from __future__ import annotations
 
 import json
+import os
 import random
 import re
 import sys
@@ -70,11 +71,15 @@ def run(n: int = 20, seed: int = 5, backend: str | None = None) -> dict:
                               **(score(r.get("text") or "", g) if r["status"] == "ok" else {"exact": False, "radical_recall": 0.0})})
     summ = {a: {"exact": sum(x["exact"] for x in v) / n, "radical_recall": sum(x["radical_recall"] for x in v) / n,
                 "errors": sum(x["status"] != "ok" for x in v)} for a, v in arms.items()}
+    if all(x["status"] != "ok" for v in arms.values() for x in v):
+        errs = sorted({str(x.get("status")) for v in arms.values() for x in v})
+        return {"status": "no_completions", "backend": cfg.get("id"), "model": cfg.get("model"), "n": n, "summary": summ,
+                "errors_seen": errs, "label": "DESIGNED (backend resolved but every call failed — no numbers to report)"}
     return {"status": "ok", "backend": cfg.get("id"), "model": cfg.get("model"), "n": n, "summary": summ, "arms": arms,
             "label": "TESTED (one model, one run)"}
 
 
 if __name__ == "__main__":
-    out = run(int(sys.argv[1]) if len(sys.argv) > 1 else 20)
+    out = run(int(sys.argv[1]) if len(sys.argv) > 1 else 20, backend=os.environ.get("TRUTH_LENS_LLM") or None)
     Path("/workspace/deliverables/truth-lens/glyphs-private/outsider_llm_trial.json").write_text(json.dumps(out, indent=2, ensure_ascii=False))
     print(json.dumps({k: v for k, v in out.items() if k != "arms"}, indent=2, ensure_ascii=False))

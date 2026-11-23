@@ -1348,3 +1348,22 @@ bitstream 100%→1% with no loss", cymatics and colour. CO-DESIGNED and IMPLEMEN
   - `test_honeypot_dpi`: 25/25. The netns selftest runs locally.
   - New CI job `offsec-lab-python` relaxes the AppArmor userns restriction on the runner so the netns test runs instead of skipping.
   - tsc is clean.
+## 2026-11-23 12:41 ET — t967u: cymatics / shape–sound experiment (run for real) + outsider-LLM retry
+
+- **glyph_cymatics.py:**
+  - Numerical plate eigenmodes (steel 0.24 m; within 0.1% of the analytic Kirchhoff values), driven damped response,
+    sand figure.
+  - M1 maps strokes to partials, angle to frequency and symmetry to harmonics. M2 is the inverse-cymatics ceiling.
+  - Pearson/IoU/Hu metrics, permutation and stratified (confound) nulls, a bouba/kiki reverse test, and a
+    pre-registered replication.
+- **Measured:**
+  - M1 radicals r = −0.090 vs null −0.070 (z −2.36, p 0.99): **no signal**.
+  - The M1 lexicon's z +7.07 vanishes within frame/ink strata (z −1.61 / +0.24); it was complexity matching.
+  - M2 ceiling r = 0.47 (max 0.77), z +15.6.
+  - Bouba/kiki: no pitch effect; a roughness ρ +0.37 (exploratory) **failed replication** (ρ −0.008, n 240).
+- **Verdict:** shape→own-sound→figure is **DISPROVEN** for this mapping and plate; physical bouba/kiki is
+  **UNVERIFIED**; the inverse-cymatics view is **BUILT** (`cymatic_view`). The console toggle is DESIGNED.
+- **Docs:** CYMATICS_EXPERIMENT.md. Deliverables in /workspace/deliverables/truth-lens/cymatics/.
+- **Tests:** test_glyph_cymatics (11) added to CI. Python 243/243.
+- **Outsider LLM:** the Ollama manifest is reachable, but the blob is refused ("resolves to non-public 198.18.0.1").
+  Logged as data. The harness was fixed so all-failed calls report `no_completions` (DESIGNED), not TESTED.

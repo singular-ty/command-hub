@@ -114,7 +114,12 @@ the stream is 52 characters.
 **Outside-LLM trial: NOT RUN.** `outsider_llm_trial.py` gives a model the full public codebook. It has a CONTROL arm
 (public spelling) and a PRIVATE arm (keyed spelling). The box has only `nomic-embed-text`, and `ollama pull
 qwen2.5:1.5b` was refused by the network ("redirect target … resolves to non-public 198.18.0.1"). The refusal is
-logged as data. With no backend the harness returns a structured skip and never invents a completion. Run it with
+logged as data. With no backend the harness returns a structured skip and never invents a completion. **Retried 2026-11-23 (t967u):**
+the Ollama server (v0.40.17) still lists only `nomic-embed-text`. A pull of `qwen2.5:0.5b`/`qwen2.5:1.5b` now fetches the
+manifest, but the blob download is refused with "redirect target not allowed: …r2.cloudflarestorage.com resolves to
+non-public 198.18.0.1". This is logged as data and not evaded. The harness also now reports `no_completions`
+(DESIGNED), not "TESTED", when every call fails. An earlier run had mislabelled 40 failed calls; it was corrected and
+re-run. Run it with
 `TRUTH_LENS_LLM=ollama|openai|venice python3 outsider_llm_trial.py 20` once a generative model is reachable.
 
 ## Strict glyph attestation — ON by default for engagements (owner decision t967u, 2026-11-23)
