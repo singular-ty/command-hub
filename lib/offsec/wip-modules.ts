@@ -219,6 +219,28 @@ export const LAB_MODULES: LabModule[] = [
     route: "/offsec/hooks",
     routeLabel: "OS + browser hook points (real detection, installs nothing)",
   },
+  {
+    id: "honeypot-dpi",
+    title: "Honeypot + Deep Packet Inspection (defensive)",
+    kind: "local",
+    summary:
+      "BUILT + TESTED (scripts/offsec-lab): bait listener in an isolated netns, real pcap capture, stdlib DPI, sealed evidence bundles. Staged-ladder gated; OFF by default.",
+    detail: [
+      "Run: python3 scripts/offsec-lab/lab.py --operator <you> selftest --out <dir> (isolated user+net namespace, only `lo`, no route out).",
+      "Bait services: ssh / http / redis / docker-API lure / telnet / raw, with tarpit option and full JSONL session logs.",
+      "DPI: Ethernet/IPv4/IPv6/TCP/UDP, TCP reassembly, HTTP/SSH/TLS-SNI/Redis/Docker/DNS identification, ATT&CK-mapped rules, defanged IOCs.",
+      "Evidence: byte-exact originals, sha256 manifest, hash-chained custody log, HMAC seal (OFFSEC_EVIDENCE_KEY), tamper verifier.",
+      "Ladder: OFFSEC_HONEYPOT=1 → active in-window scope from /offsec/engagements → per-action attestation; every check audited.",
+      "DESIGNED, not built: veth bridge into a lab network, decoy-host fleet, RFC 3161 trusted timestamps. See docs/offsec/HONEYPOT_DPI.md.",
+    ],
+    bins: ["python3", "unshare"],
+    credit: "Singular/ty Defense (CO-DESIGNED: S3v3n spec, assistant build); MITRE ATT&CK mapping",
+    link: "https://attack.mitre.org/",
+    route: "/offsec/deception",
+    routeLabel: "Deception mesh (decoys, canaries, Heimdall IDS events)",
+    legalLimit:
+      "Passive defense only. Never pointed at third parties; no hack-back. Unauthorized access to someone else's computer — including 'counter-hacking' an attacker — is a crime (18 U.S.C. § 1030). Authorized, scoped engagements only. Not legal advice.",
+  },
 ]
 
 /** Every binary a Lab card advertises — probed by GET /api/offsec/tools so cards never show a false "not detected". */

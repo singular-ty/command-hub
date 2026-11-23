@@ -82,3 +82,19 @@ describe("presence probe covers every advertised binary", () => {
     for (const b of labBins()) expect(b).toMatch(/^[a-zA-Z0-9._-]+$/)
   })
 })
+
+describe("honeypot-dpi card", () => {
+  it("is honest, ladder-gated, defensive, and points at real code + docs", () => {
+    const m = byId.get("honeypot-dpi")!
+    expect(m.kind).toBe("local")
+    expect(m.summary).toMatch(/BUILT \+ TESTED/)
+    expect(m.summary).toMatch(/OFF by default/)
+    expect(m.legalLimit).toMatch(/no hack-back/i)
+    expect(m.legalLimit).toMatch(/1030/)
+    expect(m.detail.join(" ")).toMatch(/DESIGNED, not built/)
+    for (const f of ["scripts/offsec-lab/lab.py", "scripts/offsec-lab/honeypot.py", "scripts/offsec-lab/dpi.py",
+                     "scripts/offsec-lab/evidence.py", "docs/offsec/HONEYPOT_DPI.md"]) {
+      expect(fs.existsSync(path.join(process.cwd(), f)), f).toBe(true)
+    }
+  })
+})

@@ -61,6 +61,26 @@ jobs:
           npm audit --omit=dev --audit-level=critical || true
           npm audit --audit-level=high || echo "::warning::npm audit reported high+ issues (see docs/DEPENDENCY_NOTES.md)"
 
+  offsec-lab-python:
+    # Honeypot + DPI lab (defensive, engagement-gated). Stdlib only; the DPI fixture is a real
+    # isolated-netns loopback capture. The full netns selftest needs unprivileged user namespaces,
+    # which Ubuntu 24.04 restricts by AppArmor; relax it on the ephemeral runner so it runs, not skips.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Allow unprivileged user namespaces (runner only)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: offsec-lab unit + netns selftest
+        working-directory: scripts/offsec-lab
+        run: python -m unittest -v test_honeypot_dpi
+
   truth-lens-python:
     # Offline unit tests only (no network, no keys). Fixtures are real capture excerpts.
     runs-on: ubuntu-latest

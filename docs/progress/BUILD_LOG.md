@@ -1318,3 +1318,33 @@ bitstream 100%→1% with no loss", cymatics and colour. CO-DESIGNED and IMPLEMEN
   - The research path is unchanged.
   - `check_ladder(now=)` now also governs the scope-window check.
   - Tests: 2 new plus 1 extended Python test, and 1 new hub vitest.
+
+## 2026-11-23 12:45 ET — t969u: port-2375 finding + engagement-gated honeypot/DPI module
+
+- **Finding:** `docs/progress/FINDING-2375-docker-api.md`. Evidence is in `docs/progress/evidence/` (sha256 `82030bac…acbc`).
+  - On this sandbox the severity is **Informational.** In the generic internet-facing case it is **High/Critical (CVSS ≈ 9.8).**
+  - The listener is Docker Engine 29.1.4 owned by uid 0 outside our PID namespace. It is sandbox infrastructure, not ours.
+  - The box's only address is RFC 1918, with no global IPv6.
+  - **Correction:** the box does have outbound egress, through Cloudflare WARP (RDAP lookup: `2a09:bac1::/32` CLOUDFLAREWARP). The address rotates per request and the path is outbound-only. Earlier, ifconfig.me returned empty. This is still not an inbound path.
+  - No intrusion, no CVE. Only `/_ping` and `/version` were read.
+- **Module:** `scripts/offsec-lab/` (stdlib only), wired to the same three-stage ladder as `lib/offsec/scope-ladder.ts`:
+  - `ladder.py`: a Python mirror of the TS ladder, with the same scopes file and a byte-compatible audit hash chain. This is proven against Node `JSON.stringify`.
+  - `honeypot.py`: asyncio bait services (ssh / http / redis / docker-lure / telnet / raw) with a tarpit option and JSONL session logs.
+    - Bind guard: loopback only on the host stack. 3140/8790/8791 are refused everywhere, and 2375/2376/11434 are refused on the host stack.
+  - `pcapio.py`: real AF_PACKET capture inside `unshare -rn`, and a libpcap writer/reader.
+  - `dpi.py`: L2–L4 parse, TCP reassembly, protocol ID (HTTP/Docker/SSH/TLS-SNI/Redis/DNS/telnet), rules DPI-001…008 mapped to ATT&CK, and defanged IOCs.
+  - `evidence.py`: originals, a sha256 manifest, a hash-chained custody log, an HMAC seal, and a tamper verifier.
+  - `lab.py`: a gated CLI with `selftest` / `analyze` / `verify` / `serve`. `lab_visitor.py` is a scripted lab playbook that refuses to run outside the netns or at a non-loopback target.
+- **Build pitfall found:** inside an unprivileged netns, `/sys/class/net` still lists the *host's* interfaces. Netns detection now uses netlink `if_nameindex()` instead.
+- **Measured selftest:**
+  - 147 frames, 15 sessions;
+  - findings: 4 high, 4 medium, 3 low, 1 info, with all nine rule ids firing;
+  - the SNI and both payload URLs were extracted;
+  - the bundle and the audit chain both verified.
+- **Hub:** new Lab card `honeypot-dpi` (kind `local`, honest maturity text and legal limit, linking to `/offsec/deception`) plus a vitest case.
+- **Docs:** `docs/offsec/HONEYPOT_DPI.md`, covering architecture, legal/no-hack-back (18 U.S.C. § 1030), BUILT vs DESIGNED, evidence handling (FRE 901/902(14)), and the threat model.
+- **DESIGNED, not built:** veth attach into a lab bridge (needs root and a lab network), decoy fleet, medium-interaction SSH, RFC 3161, Ed25519 seal, a hub spawn route, and a Heimdall feed.
+- **Tests and CI:**
+  - `test_honeypot_dpi`: 25/25. The netns selftest runs locally.
+  - New CI job `offsec-lab-python` relaxes the AppArmor userns restriction on the runner so the netns test runs instead of skipping.
+  - tsc is clean.
