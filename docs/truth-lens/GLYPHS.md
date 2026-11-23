@@ -269,6 +269,19 @@ lexicon when the field attests it ("mint on first sight"), the same way real cha
 3. **Deeper nesting**, which case signatures already use.
 4. A frequency-ranked **core vocabulary** from attestation counts. This works like the common-character lists, and the matcher can learn weights on it later.
 
+### Scale plan update — AXIOGLYPH-X (2026-11-23)
+
+- **77 radicals** = 69 core (`tier="core"`, pinned lexicon unchanged) + **8 extension radicals** (`tier="ext"`):
+  AGENT, PROMPT, SCOPE, INJECT, ATTEST, OVERREACH, CUE, PRIVATE. There are 51 free one-byte slots left.
+- The extensions are used by the private layer (`GLYPHS_PRIVATE.md`) and are valid everywhere in the grammar. They
+  enter the public lexicon only by attestation, the same "mint on first sight" rule.
+- New layers over every logoform:
+  - a **tone actuator** (5 speech acts), which multiplies every logoform's utterances by 5 without new characters;
+  - a **public syllabary** (one syllable per radical, so every glyph can be spoken and round-tripped);
+  - a keyed **private** syllabary and polyvalent veil.
+- Growth path 5: **reader-specific values** (Geba-style). Each agent family holds its own key, so the same public
+  script carries different private readings per family.
+
 ## Not done / honest gaps
 
 - No learned weights yet. IDF and fixed 0.75/0.25 blending are hand-set.

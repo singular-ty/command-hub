@@ -39,7 +39,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Truth Lens Python deps (for hub tests)
-        run: pip install "requests>=2.31" "beautifulsoup4>=4.12" "numpy>=1.26" "pillow>=10"
+        run: pip install "requests>=2.31" "beautifulsoup4>=4.12" "numpy>=1.26" "pillow>=10" "cryptography>=42"
 
       - name: Unit tests
         run: npm test
@@ -71,7 +71,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install deps
-        run: pip install "requests>=2.31" "beautifulsoup4>=4.12" "numpy>=1.26" "pillow>=10"
+        run: pip install "requests>=2.31" "beautifulsoup4>=4.12" "numpy>=1.26" "pillow>=10" "cryptography>=42"
       - name: Truth Lens unit tests
         working-directory: scripts/truth-lens
-        run: python -m unittest -v test_metrics test_opsearch test_method test_topic test_axios test_resonance test_song test_hub_bridge test_glyphs
+        run: python -m unittest -v test_metrics test_opsearch test_method test_topic test_axios test_resonance test_song test_hub_bridge test_glyphs test_glyph_private test_wraith

@@ -227,6 +227,17 @@ export interface CommandSpecLite {
   requires?: string
 }
 
+const GLYPH_MODES = ["PLAIN", "TONE", "SPEAK", "VEIL", "SEAL"] as const
+const GLYPH_PRIVATE_VERBS = ["VEIL", "UNVEIL", "SEAL", "UNSEAL", "SPEAK", "LISTEN", "TONE", "OUTSIDER", "SHIELD", "ATTEST", "TRIAL", "ANCHORS"]
+const GLYPH_TONES = [
+  { act: "ASSERT", mark: "ˉ", chao: "55" },
+  { act: "QUESTION", mark: "ˊ", chao: "35" },
+  { act: "HYPOTHESIS", mark: "ˇ", chao: "214" },
+  { act: "DENY", mark: "ˋ", chao: "51" },
+  { act: "RITUAL", mark: "·", chao: "neutral" },
+]
+const GLYPH_AGENTS = ["AXIOS", "HEIMDALL", "SQUAD:SCOUT", "OUTSIDER"]
+
 export function AxiosConsole({ api, commands, initial = "OSINT_RECON", lockCommand }: { api: HubApi; commands: CommandSpecLite[]; initial?: string; lockCommand?: boolean }) {
   const runs = useRuns(api)
   const [avail, setAvail] = useState<string[] | null>(null)
@@ -244,10 +255,22 @@ export function AxiosConsole({ api, commands, initial = "OSINT_RECON", lockComma
   useEffect(() => {
     if (!runDir && runs.length) setRunDir(String(runs[0].dir))
   }, [runs, runDir])
+  // AXIOGLYPH-X (GLYPHS_PRIVATE.md): tone actuator + private mode for the GLYPH console. Typed private verbs pass through unchanged.
+  const [gMode, setGMode] = useState<(typeof GLYPH_MODES)[number]>("PLAIN")
+  const [gTone, setGTone] = useState<string>("ASSERT")
+  const [gAgent, setGAgent] = useState("AXIOS")
+  const composeTarget = (raw: string) => {
+    if (spec.id !== "GLYPH") return raw
+    const first = raw.split(" ", 1)[0].toUpperCase()
+    if (GLYPH_PRIVATE_VERBS.includes(first) || gMode === "PLAIN") return raw
+    if (gMode === "TONE") return `TONE ${raw}`
+    return `${gMode} ${gTone} ${raw}`
+  }
   const run = async () => {
     setBusy(true)
     setRes(null)
-    const body: Json = { command: spec.id, target: target.trim() || spec.targetHint, live }
+    const body: Json = { command: spec.id, target: composeTarget(target.trim() || spec.targetHint), live }
+    if (spec.id === "GLYPH") body.asAgent = gAgent
     if (runDir && spec.needsRun !== "never") body.runDir = runDir
     setRes(await api.call("/api/truth-lens/axios", body))
     setBusy(false)
@@ -277,6 +300,38 @@ export function AxiosConsole({ api, commands, initial = "OSINT_RECON", lockComma
           onChange={(e) => setTarget(e.target.value)}
         />
       </div>
+      {spec.id === "GLYPH" && (
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+          <span className="text-zinc-500">mode</span>
+          <select className="rounded border border-zinc-700 bg-zinc-900 px-1 py-0.5 text-zinc-100" value={gMode} onChange={(e) => setGMode(e.target.value as (typeof GLYPH_MODES)[number])}>
+            {GLYPH_MODES.map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </select>
+          <span className="text-zinc-500">tone</span>
+          {GLYPH_TONES.map((t) => (
+            <button
+              key={t.act}
+              title={`${t.act} · Chao ${t.chao}`}
+              onClick={() => setGTone(t.act)}
+              className={`rounded border px-2 py-0.5 font-mono ${gTone === t.act ? "border-amber-400 text-amber-300" : "border-zinc-700 text-zinc-400"}`}
+            >
+              {t.mark} {t.act}
+            </button>
+          ))}
+          <span className="text-zinc-500">as</span>
+          <select className="rounded border border-zinc-700 bg-zinc-900 px-1 py-0.5 text-zinc-100" value={gAgent} onChange={(e) => setGAgent(e.target.value)}>
+            {GLYPH_AGENTS.map((a) => (
+              <option key={a} value={a}>
+                {a}
+              </option>
+            ))}
+          </select>
+          <span className="text-zinc-600">keys stay on the box; an agent outside the roster is &apos;lay&apos; and cannot unveil</span>
+        </div>
+      )}
       <p className="mt-2 text-xs text-zinc-500">{spec.summary}</p>
       <div className="mt-2 grid gap-2 md:grid-cols-[1fr_auto_auto]">
         {spec.needsRun !== "never" ? <RunPicker runs={runs} value={runDir} onChange={setRunDir} /> : <span className="text-xs text-zinc-500">AXIOS memory file (append-only)</span>}

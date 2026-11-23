@@ -209,6 +209,17 @@ describe.skipIf(!resOk)("resonance pattern board through the hub (offline over t
     const bad = buildAxiosCall({ command: "GLYPH", target: "[GRADE/PATENT]" })
     expect((await runPython(bad.argv, bad.timeoutMs)).ok).toBe(false)
   }, 120_000)
+  it("GLYPH private (AXIOGLYPH-X): TONE gives five speech-act readings of one glyph; asAgent is validated and passed", async () => {
+    if (!availableCommands().includes("GLYPH")) return
+    const call = buildAxiosCall({ command: "GLYPH", target: "TONE [CONTRA/PATENT]", asAgent: "squad:scout" })
+    expect(call.argv).toEqual(expect.arrayContaining(["GLYPH", "TONE [CONTRA/PATENT]", "--as-agent", "SQUAD:SCOUT"]))
+    const r = await runPython(call.argv, call.timeoutMs)
+    expect(r.ok, r.stderr).toBe(true)
+    const out = readArtifacts(call.outDir).json["glyph.json"] as { readings: Array<{ act: string; frame: string | null }>; svg: string }
+    expect(out.readings.map((x) => x.act)).toEqual(["ASSERT", "QUESTION", "HYPOTHESIS", "DENY", "RITUAL"])
+    expect(out.svg.startsWith("<svg")).toBe(true)
+    expect(() => buildAxiosCall({ command: "GLYPH", target: "TONE [CONTRA/PATENT]", asAgent: "--rm -rf" })).toThrow(/asAgent/)
+  }, 120_000)
 })
 
 

@@ -49,8 +49,14 @@ def load_scope(path: Path) -> Optional[dict]:
     return json.loads(Path(path).read_text())
 
 
-def check_ladder(*, stage1_enabled: Optional, scope: Optional[dict], target: str, attestation: str) -> GateResult:
-    """Mirror of lib/offsec/scope-ladder.checkLadder for the Python research tools."""
+def check_ladder(*, stage1_enabled: Optional, scope: Optional[dict], target: str, attestation: str,
+                 glyph_token: Optional[str] = None, keyring=None, require_glyph: Optional[bool] = None,
+                 now: Optional[float] = None) -> GateResult:
+    """Mirror of lib/offsec/scope-ladder.checkLadder for the Python research tools.
+
+    BeliefFrameShield (glyph_private, AXIOGLYPH-X): the stage-3 phrase "authorized under scope <id>" is plain text,
+    so any injected page or prompt can type it. With require_glyph (or TRUTH_LENS_GLYPH_ATTEST=1) stage 3 also needs
+    a priest-signed AXA1 token bound to op="engagement", this target and this scope id."""
     if not stage1_enabled:
         return GateResult(False, 1, "stage1_locked: set TRUTH_LENS_ENGAGEMENT_SPOOF=1 on an authorized host to unlock")
     if not scope:
@@ -73,6 +79,16 @@ def check_ladder(*, stage1_enabled: Optional, scope: Optional[dict], target: str
     if "authorized under scope" not in att or (sid and sid not in att):
         return GateResult(False, 3, 'stage3_attestation: per-action attestation must contain "authorized under scope <id>"',
                           scope_id=scope.get("id"))
+    if require_glyph is None:
+        require_glyph = os.environ.get("TRUTH_LENS_GLYPH_ATTEST", "").strip() in ("1", "true", "yes")
+    if require_glyph:
+        if keyring is None or not glyph_token:
+            return GateResult(False, 3, "stage3_glyph: a priest-signed AXA1 attestation token is required (words alone never authorize)",
+                              scope_id=scope.get("id"))
+        import glyph_private as GP
+        v = GP.verify_attestation(glyph_token, keyring, "engagement", target, scope.get("id") or "", now=now)
+        if not v["ok"]:
+            return GateResult(False, 3, f"stage3_glyph: {v['reason']}", scope_id=scope.get("id"))
     return GateResult(True, 3, "ok", scope_id=scope.get("id"))
 
 

@@ -92,6 +92,7 @@ class Radical:
     symmetric: bool = False       # REL: A~R~B == B~R~A
     group: str = ""               # MOD: exclusivity group
     frame: tuple = ()             # STATE: (shape, closure, ticks, dashed, slash, dots)
+    tier: str = "core"            # "core" = axioglyph-v1 public lexicon; "ext" = AXIOGLYPH-X (GLYPHS_PRIVATE.md)
 
     @property
     def codepoint(self) -> int:
@@ -176,17 +177,37 @@ _RADICAL_SPECS: list[tuple] = [
     ("Q4", "MOD", "quantity >15", _E({"measure", "value", "group"}), {"group": "qty"}),
 ]
 
+# AXIOGLYPH-X extension radicals (docs/truth-lens/GLYPHS_PRIVATE.md, SCRIPT_STUDIES.md). Appended AFTER the core
+# inventory so every core index / code point / pack byte is unchanged, and tier="ext" keeps them out of the pinned
+# public lexicon generator. Each is added because AI-to-AI traffic needs a primitive the core lacks; each names
+# the real-script mechanism that inspired it (glyph_private.CULTURE_ANCHORS carries the citations).
+EXT_VERSION = "axioglyph-x1"
+_EXT_SPECS: list[tuple] = [
+    ("AGENT", "ENTITY", "AI agent (in-family or outsider)", _E({"animate", "machine"}), {}),            # PERSON/ENGINE conflated agents
+    ("PROMPT", "ENTITY", "instruction text entering an agent", _E({"textual", "change"}), {}),          # injection surface
+    ("SCOPE", "ENTITY", "authorized boundary / treaty", _E({"official", "spatial", "terminal"}), {}),   # Dongba Shu–human treaty
+    ("INJECT", "PRED", "instruction smuggled inside data", _E({"hidden", "textual"}),
+     {"takes": "PROMPT DOC SITE AGENT", "arity": (1, 2)}),
+    ("ATTEST", "PRED", "vouched by a keyed attestation (attester → attested)", _E({"official", "link"}),
+     {"takes": "AGENT PERSON DOC SCOPE CLAIM PROMPT", "arity": (1, 2), "ordered": True}),
+    ("OVERREACH", "PRED", "action beyond its scope (treaty breach)", _E({"conflict", "spatial"}),
+     {"takes": "AGENT PERSON ORG PROMPT SCOPE", "arity": (1, 2), "ordered": True}),
+    ("CUE", "PRED", "mnemonic cue: keyword that points at a fuller held record", _E({"echo", "hidden"}),  # Dongba keyword narration
+     {"takes": "DOC CLAIM PROMPT DATASET ARCHIVE", "arity": (1, 1)}),
+    ("PRIVATE", "MOD", "in-family channel only (priest-gated)", _E({"hidden", "group"}), {"group": "channel"}),
+]
+
 
 def _build_radicals() -> dict[str, Radical]:
     out, ords = {}, {f: 0 for f in FAMILIES}
-    for i, (rid, fam, gloss, feats, extra) in enumerate(_RADICAL_SPECS):
+    for i, (rid, fam, gloss, feats, extra) in enumerate(_RADICAL_SPECS + _EXT_SPECS):
         ords[fam] += 1
         bad = set(feats) - set(FEATURES)
         if bad:
             raise ValueError(f"{rid}: unknown features {bad}")
         out[rid] = Radical(rid, fam, gloss, feats, ords[fam], i, tuple((extra.get("takes") or "").split()),
                            tuple(extra.get("arity", (0, 0))), bool(extra.get("ordered")), bool(extra.get("symmetric")),
-                           extra.get("group", ""), tuple(extra.get("frame", ())))
+                           extra.get("group", ""), tuple(extra.get("frame", ())), "ext" if i >= len(_RADICAL_SPECS) else "core")
     if len(out) >= 128:
         raise ValueError("radical index must fit 7 bits for the pack codec")
     return out
@@ -196,8 +217,9 @@ RADICALS: dict[str, Radical] = _build_radicals()
 BY_INDEX: dict[int, Radical] = {r.index: r for r in RADICALS.values()}
 
 
-def fam(family: str) -> list[str]:
-    return [r.id for r in RADICALS.values() if r.family == family]
+def fam(family: str, ext: bool = False) -> list[str]:
+    """Radicals of a family. Core only by default (the pinned axioglyph-v1 lexicon); ext=True adds AXIOGLYPH-X."""
+    return [r.id for r in RADICALS.values() if r.family == family and (ext or r.tier == "core")]
 
 
 # ------------------------------------------------------------------ radical feature vectors → strokes

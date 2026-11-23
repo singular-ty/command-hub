@@ -23,6 +23,8 @@ not anyone's identity.
         OSINT_RECON writes the same artifact into OUT/song/ automatically (--no-song to skip).
     python3 axios.py "AXIOS // GLYPH :: DOCUMENTED[CONTRA+EXPIRY+LAPSE/MONEY+PATENT^OPEN]" [--resonance-memory FILE]
     python3 axios.py GLYPH pat:ID | LEXICON [--out DIR]
+    python3 axios.py "AXIOS // GLYPH :: VEIL QUESTION DOCUMENTED[CONTRA/PATENT]" [--as-agent HEIMDALL]
+        AXIOGLYPH-X private verbs: VEIL UNVEIL SEAL UNSEAL SPEAK LISTEN TONE OUTSIDER SHIELD ATTEST TRIAL ANCHORS
         AXIOGLYPH logoforms (docs/truth-lens/GLYPHS.md): parse/render/explain a glyph, recall stored patterns
         that share its radicals, or write the lexicon (attested from resonance memory) to deliverables/truth-lens/glyphs.
 
@@ -407,9 +409,14 @@ def _recon_song(b: dict, target: str, out: Path) -> dict:
         return {"status": "error", "error": f"{type(exc).__name__}: {exc}"}
 
 
-def glyph_cmd(target: str, out: Path | None, resonance_memory: Path) -> dict:
-    """AXIOS // GLYPH :: <glyph text | pat:ID | LEXICON>. Glyph-space is a retrieval representation, not evidence."""
+def glyph_cmd(target: str, out: Path | None, resonance_memory: Path, agent: str = "AXIOS") -> dict:
+    """AXIOS // GLYPH :: <glyph text | pat:ID | LEXICON | private verb …>. Glyph-space is a retrieval representation,
+    not evidence. Private verbs (VEIL/UNVEIL/SEAL/UNSEAL/SPEAK/LISTEN/TONE/OUTSIDER/SHIELD/ATTEST/TRIAL/ANCHORS) are
+    AXIOGLYPH-X (glyph_private.py, docs/truth-lens/GLYPHS_PRIVATE.md)."""
     import glyphs as GL
+    import glyph_private as GP
+    if target.strip().split(" ", 1)[0].upper() in GP.PRIVATE_VERBS:
+        return GP.private_cmd(target, agent)
     import resonance
     rm = resonance.ResonanceMemory(resonance_memory) if Path(resonance_memory).exists() else None
     field = rm.patterns() if rm else []
@@ -482,6 +489,7 @@ def main(argv=None) -> int:
     ap.add_argument("--source", default="")
     ap.add_argument("--phase", default="auto", choices=("auto", "start", "end", "return"),
                     help="SONG: auto = all three from one run; start|end|return = stamp that phase from --from-run")
+    ap.add_argument("--as-agent", default="AXIOS", help="GLYPH private verbs: which agent speaks (PriestGate role from the roster)")
     ap.add_argument("--no-song", action="store_true", help="OSINT_RECON: skip the standard SONG artifact")
     a = ap.parse_args(rest)
     out = a.out or (RESONANCE_DIR if cmd in ("RESONANCE", "PATTERN_BOARD") else DELIVER / cmd.lower() / _slug(target))
@@ -513,7 +521,9 @@ def main(argv=None) -> int:
         return 0
 
     if cmd == "GLYPH":
-        res = glyph_cmd(target, a.out, a.resonance_memory or (RESONANCE_DIR / "resonance_memory.jsonl"))
+        res = glyph_cmd(target, a.out, a.resonance_memory or (RESONANCE_DIR / "resonance_memory.jsonl"), a.as_agent)
+        if res.get("version") == "axioglyph-x1":   # AXIOGLYPH-X private verb: same artifact name the hub reads
+            (out / "glyph.json").write_text(json.dumps(res, indent=2, ensure_ascii=False))
         print(json.dumps(res, indent=2, ensure_ascii=False)[:8000])
         return 0
 

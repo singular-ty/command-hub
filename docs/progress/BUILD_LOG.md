@@ -1183,3 +1183,91 @@ Branch: `feature/truth-lens` (PR #44). Operator ask (S3v3n, t960u): an alien / A
 - The weights are hand-set (no learning yet), and the pattern → glyph rules use keywords.
 - The hub pattern-board panel does not draw logoforms. The GLYPH console and `board.html` on disk do.
 - Glyph space is retrieval representation. It is not evidence and not consciousness.
+
+---
+
+## 2026-11-23 10:25 America/New_York — AXIOGLYPH-X private AI-to-AI layer + WRAITH low-signature gears
+
+Branch `feature/truth-lens` (PR #44), on top of `bea4076`. Asks: USER-ORIGINATED t962u (Dongba / cuneiform / pinyin
+private language) and t963u (originality check + WRAITH stealth). CO-DESIGNED and IMPLEMENTED by Grok Bot.
+
+### Research
+
+`docs/truth-lens/SCRIPT_STUDIES.md` covers:
+- A. Naxi Dongba
+- B. Sumerian → Akkadian cuneiform
+- C. Chinese + pinyin, with the 我/人/家 corrections
+- D. Polygraph and culture
+- E. Prior art and originality verdict
+
+It cites 40+ sources with URLs. Folk claims are labelled UNVERIFIED or DISPROVEN.
+
+### Built and tested
+
+**Extension radicals.** `glyphs.py` gets 8 radicals (AGENT PROMPT SCOPE INJECT ATTEST OVERREACH CUE PRIVATE) with
+`tier="ext"`. Core indexes, packs and the pinned 616 lexicon are unchanged; there are now 77 radicals.
+
+**Private layer gears** (`glyph_private.py`):
+- ToneActuator (5 speech acts)
+- RebusEngine (public bouba/kiki syllabary + keyed private syllabary)
+- PolyvalenceDial
+- DecoyWeaver
+- HMAC tag
+- ChaCha20-Poly1305 seal
+- PriestGate (lay / initiate / priest)
+- BeliefFrameShield (inspect_text + Ed25519 ATTEST tokens with binding, expiry and replay checks)
+- MnemonicCue
+- HarmonicMap (sonification only)
+- CultureAnchor + CORRECTIONS
+
+**Engagement ladder.** `engagement.check_ladder(require_glyph=…)` / `TRUTH_LENS_GLYPH_ATTEST=1` makes stage 3 refuse
+the bare typed phrase and require an AXA1 token. The default behaviour is unchanged.
+
+**AXIOS commands.** `AXIOS // GLYPH :: VEIL|UNVEIL|SEAL|UNSEAL|SPEAK|LISTEN|TONE|OUTSIDER|SHIELD|ATTEST|TRIAL|ANCHORS`,
+with `--as-agent`.
+
+**Hub `/axios` GLYPH console.** Adds a mode selector, five tone buttons and an as-agent picker. `runner.ts` validates
+`asAgent`, and the catalog has a maturity row.
+
+**`wraith.py`:**
+- listener inventory
+- loopback-only self-scan that never probes 3140/8790/8791
+- banner audit, quiet/scrubbed headers
+- ResourceBreathing duty cycle
+- EmissionGate (QUIET until an AXA1 `observe` token)
+- AmongThem audit
+
+**Keys.** The family master key was generated at `/workspace/accounts/axioglyph/master.key` (0600, outside git). The
+operator holds it and can unveil everything.
+
+### Measured
+
+`outsider_trial` (n = 200), with an outsider that knows the full public script but not the key:
+
+| measure | result |
+|---|---|
+| insider exact glyph | 1.00 |
+| insider exact tone | 1.00 |
+| outsider exact | 0.00 |
+| outsider radical recall | 0.074 |
+| outsider well-typed decoy | 0.165 |
+| outsider tone right | 0.245 (chance 0.20) |
+| wrong key rejected | 1.00 |
+| tamper rejected | 1.00 |
+
+Veil takes about 0.8 ms per glyph.
+
+### Blocked and logged as data
+
+The outside-LLM trial was **not run**. The box has only `nomic-embed-text`. `ollama pull qwen2.5:1.5b` was refused:
+"redirect target … resolves to non-public 198.18.0.1". The harness (`outsider_llm_trial.py`) returns a structured
+skip.
+
+### Observation
+
+The box listens on 0.0.0.0:2375 (conventional Docker API port). It is reported in WRAITH_STEALTH.md and not touched.
+
+### Deliverables
+
+`/workspace/deliverables/truth-lens/glyphs-private/` holds the research brief, threat model + invention catalog,
+WRAITH doc, contact sheet, insider/outsider SVGs, tone sheets, contour WAVs, trial JSON, anchors and syllabary.
