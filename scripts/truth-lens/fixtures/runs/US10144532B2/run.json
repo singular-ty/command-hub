@@ -1,0 +1,960 @@
+{
+  "result": {
+    "target": "US10144532B2 inertial mass reduction craft",
+    "started_at": "2026-11-23T07:05:20-0500",
+    "finished_at": "2026-11-23T07:07:25-0500",
+    "iterations": [
+      {
+        "iteration": 1,
+        "growth": {
+          "nodes": 18,
+          "edges": 17,
+          "sources": 1,
+          "unknown_nodes": 14
+        },
+        "deeper": true,
+        "new": {
+          "nodes": [
+            "agency:department of the navy, maryland",
+            "agency:the united states of america as represented by the secretary of the navy",
+            "agency:united states department of the navy",
+            "material:niobium",
+            "material:superconducting",
+            "patent:de112022000319t5",
+            "patent:us10135366b2",
+            "patent:us10144532b2",
+            "patent:us10669973b2",
+            "patent:us12553420b2",
+            "patent:us20170313446a1",
+            "person:alexandre tiago baptista de alves martins",
+            "person:andrew currie",
+            "person:radoslaw ordutowski",
+            "person:salvatore cezar pais",
+            "technology:cpc b64g1/00",
+            "technology:cpc b64g1/22",
+            "technology:cpc b64g1/409"
+          ],
+          "edges": [
+            "('patent:de112022000319t5', 'patent:us10144532b2', 'cites')",
+            "('patent:de112022000319t5', 'person:alexandre tiago baptista de alves martins', 'original_assignee')",
+            "('patent:us10135366b2', 'agency:the united states of america as represented by the secretary of the navy', 'original_assignee')",
+            "('patent:us10135366b2', 'patent:us10144532b2', 'family_cites')",
+            "('patent:us10144532b2', 'agency:department of the navy, maryland', 'assignment_recorded')",
+            "('patent:us10144532b2', 'agency:united states department of the navy', 'original_assignee')",
+            "('patent:us10144532b2', 'material:niobium', 'names_material')",
+            "('patent:us10144532b2', 'material:superconducting', 'names_material')",
+            "('patent:us10144532b2', 'patent:us20170313446a1', 'family_member')",
+            "('patent:us10144532b2', 'technology:cpc b64g1/00', 'classified_as')",
+            "('patent:us10144532b2', 'technology:cpc b64g1/22', 'classified_as')",
+            "('patent:us10144532b2', 'technology:cpc b64g1/409', 'classified_as')",
+            "('patent:us10669973b2', 'patent:us10144532b2', 'cites')",
+            "('patent:us10669973b2', 'person:andrew currie', 'original_assignee')",
+            "('patent:us12553420b2', 'patent:us10144532b2', 'cites')",
+            "('patent:us12553420b2', 'person:radoslaw ordutowski', 'original_assignee')",
+            "('person:salvatore cezar pais', 'patent:us10144532b2', 'inventor_of')"
+          ],
+          "sources": [
+            "https://patents.google.com/patent/US10144532B2/en"
+          ],
+          "unknown_nodes": [
+            "unknown:038b952194",
+            "unknown:05346f058c",
+            "unknown:0e91babe04",
+            "unknown:25f019099b",
+            "unknown:2d132a76e5",
+            "unknown:556b3a9465",
+            "unknown:89bd52225e",
+            "unknown:9b678fcf8e",
+            "unknown:a94ea95810",
+            "unknown:af3bf9d12f",
+            "unknown:d9d437c7b0",
+            "unknown:e7a810caea",
+            "unknown:f6833756fd",
+            "unknown:f6bf1f7b8a"
+          ]
+        }
+      },
+      {
+        "iteration": 2,
+        "growth": {
+          "nodes": 177,
+          "edges": 216,
+          "sources": 6,
+          "unknown_nodes": 64
+        },
+        "deeper": true,
+        "new": {
+          "nodes": [
+            "agency:united states of america as represented by the secretary of the navy",
+            "company:electric power research institute of guangdong power grid co ltd",
+            "company:electrokinetics inc",
+            "company:elwing llc",
+            "company:fortune ventures inc.",
+            "company:individual",
+            "company:new england space works, inc.",
+            "company:northrop grumman corporation",
+            "company:research support instruments, inc.",
+            "company:scalpel drive innovations, llc",
+            "company:university of florida research foundation, inc.",
+            "material:ceramic",
+            "material:coating",
+            "material:graphene",
+            "material:metamaterial",
+            "patent:br102021001266a2",
+            "patent:cn102030113b",
+            "patent:cn102777336a",
+            "patent:cn103956779a",
+            "patent:cn105356518a",
+            "patent:cn105781921b",
+            "patent:cn105947224b",
+            "patent:cn108038581a",
+            "patent:cn109636046a",
+            "patent:cn109657898a",
+            "patent:cn109657898b",
+            "patent:cn112049693a",
+            "patent:cn112158362b",
+            "patent:cn112785079a",
+            "patent:cn113700739b",
+            "patent:cn113988399a",
+            "patent:cn114399155a",
+            "patent:cn114399155b",
+            "patent:cn116544934a",
+            "patent:cn116544934b",
+            "patent:gb202311583d0",
+            "patent:gb2493361b",
+            "patent:gb2537119a",
+            "patent:gb2617522a",
+            "patent:gb300311a"
+          ],
+          "edges": [
+            "('patent:br102021001266a2', 'patent:us20170313446a1', 'family_cites')",
+            "('patent:br102021001266a2', 'person:alexandre tiago baptista de alves martins', 'original_assignee')",
+            "('patent:cn102030113b', 'person:徐跃', 'original_assignee')",
+            "('patent:cn102777336a', 'person:项富宏', 'original_assignee')",
+            "('patent:cn103956779a', 'person:大唐七台河发电有限责任公司', 'original_assignee')",
+            "('patent:cn105356518a', 'person:华中科技大学', 'original_assignee')",
+            "('patent:cn105781921b', 'person:中国空间技术研究院', 'original_assignee')",
+            "('patent:cn105947224b', 'person:中国空间技术研究院', 'original_assignee')",
+            "('patent:cn108038581a', 'company:electric power research institute of guangdong power grid co ltd', 'original_assignee')",
+            "('patent:cn108038581a', 'patent:cn103956779a', 'cites')",
+            "('patent:cn108038581a', 'patent:cn105356518a', 'cites')",
+            "('patent:cn108038581a', 'patent:us10669973b2', 'family_cites')",
+            "('patent:cn108038581a', 'patent:us20170114757a1', 'cites')",
+            "('patent:cn108038581a', 'person:广东电网有限责任公司电力科学研究院', 'original_assignee')",
+            "('patent:cn108038581a', 'technology:cpc g06q10/00', 'classified_as')",
+            "('patent:cn108038581a', 'technology:cpc g06q10/04', 'classified_as')",
+            "('patent:cn108038581a', 'technology:cpc g06q50/00', 'classified_as')",
+            "('patent:cn108038581a', 'technology:cpc g06q50/06', 'classified_as')",
+            "('patent:cn108038581a', 'technology:cpc h02j2103/00', 'classified_as')",
+            "('patent:cn108038581a', 'technology:cpc h02j2103/30', 'classified_as')",
+            "('patent:cn108038581a', 'technology:cpc h02j3/003', 'classified_as')",
+            "('patent:cn108038581a', 'technology:cpc h02j3/38', 'classified_as')",
+            "('patent:cn108038581a', 'technology:cpc h02j3/46', 'classified_as')",
+            "('patent:cn108038581a', 'technology:cpc y02e10/00', 'classified_as')",
+            "('patent:cn108038581a', 'technology:cpc y02e10/70', 'classified_as')",
+            "('patent:cn108038581a', 'technology:cpc y02e10/76', 'classified_as')",
+            "('patent:cn108038581a', 'technology:cpc y02e40/00', 'classified_as')",
+            "('patent:cn108038581a', 'technology:cpc y02e40/70', 'classified_as')",
+            "('patent:cn108038581a', 'technology:cpc y04s10/00', 'classified_as')",
+            "('patent:cn108038581a', 'technology:cpc y04s10/50', 'classified_as')",
+            "('patent:cn109636046a', 'patent:cn108038581a', 'cites')",
+            "('patent:cn109636046a', 'person:广东电网有限责任公司', 'original_assignee')",
+            "('patent:cn109657898a', 'patent:cn108038581a', 'cites')",
+            "('patent:cn109657898a', 'person:云南电网有限责任公司', 'original_assignee')",
+            "('patent:cn109657898b', 'patent:cn108038581a', 'cites')",
+            "('patent:cn109657898b', 'person:云南电网有限责任公司', 'original_assignee')",
+            "('patent:cn112049693a', 'patent:us10669973b2', 'family_cites')",
+            "('patent:cn112049693a', 'person:西北工业大学', 'original_assignee')",
+            "('patent:cn112158362b', 'patent:us10135366b2', 'family_cites')",
+            "('patent:cn112158362b', 'person:中国空气动力研究与发展中心超高速空气动力研究所', 'original_assignee')"
+          ],
+          "sources": [
+            "https://patents.google.com/patent/CN108038581A/en",
+            "https://patents.google.com/patent/DE112022000319T5/en",
+            "https://patents.google.com/patent/US10135366B2/en",
+            "https://patents.google.com/patent/US10669973B2/en",
+            "https://patents.google.com/patent/US12553420B2/en",
+            "https://patents.google.com/patent/US20170313446A1/en"
+          ],
+          "unknown_nodes": [
+            "unknown:02c2654eec",
+            "unknown:0b75cf2bb5",
+            "unknown:0c3133a80f",
+            "unknown:0fb7cff9b4",
+            "unknown:1086055cee",
+            "unknown:1415670f75",
+            "unknown:152a13370e",
+            "unknown:18d7a2193c",
+            "unknown:1fbd785833",
+            "unknown:2acbaf0d89",
+            "unknown:2f4c3f43f7",
+            "unknown:32c9a9728d",
+            "unknown:35cb51adcb",
+            "unknown:37d1bcd6cc",
+            "unknown:3847f67acb",
+            "unknown:3913a7ab52",
+            "unknown:3ce2fcb717",
+            "unknown:3d62b51e8c",
+            "unknown:3e64f1f3fc",
+            "unknown:40d48285f8",
+            "unknown:422b568148",
+            "unknown:48399784fd",
+            "unknown:492de3f1df",
+            "unknown:4b251cd3ea",
+            "unknown:4d63ae2b00",
+            "unknown:51932345d0",
+            "unknown:53cf32a845",
+            "unknown:57f065cc5d",
+            "unknown:711b28f0fd",
+            "unknown:7496715f86",
+            "unknown:7c314fedad",
+            "unknown:7cf536e3a4",
+            "unknown:7e0abdb8bf",
+            "unknown:851a8218a8",
+            "unknown:88ab0e12dd",
+            "unknown:8e373e8eab",
+            "unknown:91943934ce",
+            "unknown:92b8f0f889",
+            "unknown:9357888e9f",
+            "unknown:9648be4046"
+          ]
+        }
+      }
+    ],
+    "deeper_vs_previous_run": {
+      "growth": {
+        "nodes": 21,
+        "edges": 26,
+        "sources": 0,
+        "unknown_nodes": 0
+      },
+      "verdict": "DEEPER"
+    },
+    "full_scan": {
+      "HIGH SIGNAL": [],
+      "RELATED": [],
+      "POSSIBLE": [],
+      "NOISE": [],
+      "FALSE POSITIVES": [],
+      "counts": {
+        "HIGH SIGNAL": 0,
+        "RELATED": 0,
+        "POSSIBLE": 0,
+        "NOISE": 0,
+        "FALSE POSITIVES": 0
+      }
+    }
+  },
+  "stages": [
+    {
+      "iteration": 1,
+      "stage": "DEFINE THE TARGET",
+      "detail": "patent ids=['US10144532B2']; descriptive terms='inertial mass reduction craft'",
+      "ts": "2026-11-23T07:05:20-0500"
+    },
+    {
+      "iteration": 1,
+      "stage": "STRIP ASSUMPTIONS",
+      "detail": "the descriptive terms are treated as UNVERIFIED claims until a primary source states them",
+      "ts": "2026-11-23T07:05:20-0500"
+    },
+    {
+      "iteration": 1,
+      "stage": "LIST KNOWN FACTS",
+      "detail": "1 primary record(s) fetched",
+      "ts": "2026-11-23T07:05:24-0500"
+    },
+    {
+      "iteration": 1,
+      "stage": "BUILD SYNONYM TREE",
+      "detail": "clusters=['gravity_propulsion']",
+      "ts": "2026-11-23T07:05:24-0500"
+    },
+    {
+      "iteration": 1,
+      "stage": "RUN BROAD SEARCH",
+      "detail": "query='inertial mass reduction craft'",
+      "ts": "2026-11-23T07:05:24-0500"
+    },
+    {
+      "iteration": 1,
+      "stage": "RUN OPERATOR SEARCH",
+      "detail": "['site:patents.google.com intext:\"inertial mass reduction craft\"', 'site:patents.google.com intext:\"gravity control\"'] → patent ids seen: []",
+      "ts": "2026-11-23T07:05:24-0500"
+    },
+    {
+      "iteration": 1,
+      "stage": "EXTRACT PEOPLE",
+      "detail": "['Salvatore Cezar Pais', 'Andrew Currie', 'Alexandre Tiago Baptista De Alves Martins', 'Radoslaw ORDUTOWSKI']",
+      "ts": "2026-11-23T07:05:24-0500"
+    },
+    {
+      "iteration": 1,
+      "stage": "EXTRACT COMPANIES",
+      "detail": "['United States Department of the Navy', 'DEPARTMENT OF THE NAVY, MARYLAND', 'The United States Of America As Represented By The Secretary Of The Navy']",
+      "ts": "2026-11-23T07:05:24-0500"
+    },
+    {
+      "iteration": 1,
+      "stage": "EXTRACT PATENTS",
+      "detail": "6 patent nodes",
+      "ts": "2026-11-23T07:05:24-0500"
+    },
+    {
+      "iteration": 1,
+      "stage": "EXTRACT MATERIALS",
+      "detail": "['niobium', 'superconducting']",
+      "ts": "2026-11-23T07:05:24-0500"
+    },
+    {
+      "iteration": 1,
+      "stage": "EXTRACT PROGRAMS",
+      "detail": "[] (no program name stated by a fetched source → none created)",
+      "ts": "2026-11-23T07:05:24-0500"
+    },
+    {
+      "iteration": 1,
+      "stage": "FOLLOW CITATIONS",
+      "detail": "queued for iteration 2 (graph first)",
+      "ts": "2026-11-23T07:05:24-0500"
+    },
+    {
+      "iteration": 1,
+      "stage": "FOLLOW OWNERSHIP",
+      "detail": "US10144532B2: original=['United States Department of the Navy'] current=['United States Department of the Navy'] (unchanged)",
+      "ts": "2026-11-23T07:05:24-0500"
+    },
+    {
+      "iteration": 1,
+      "stage": "FOLLOW FUNDING",
+      "detail": "usaspending:ok:0; usaspending:ok:0; sbir:blocked:0; sec_edgar_fts:skipped:0",
+      "ts": "2026-11-23T07:05:27-0500"
+    },
+    {
+      "iteration": 1,
+      "stage": "FOLLOW TIME",
+      "detail": "30 dated items",
+      "ts": "2026-11-23T07:05:27-0500"
+    },
+    {
+      "iteration": 1,
+      "stage": "MAP CONTRADICTIONS",
+      "detail": "1 open",
+      "ts": "2026-11-23T07:05:27-0500"
+    },
+    {
+      "iteration": 1,
+      "stage": "MAP NEGATIVE SPACE",
+      "detail": "4 absences, 2 present",
+      "ts": "2026-11-23T07:05:27-0500"
+    },
+    {
+      "iteration": 1,
+      "stage": "GENERATE HYPOTHESES",
+      "detail": "4",
+      "ts": "2026-11-23T07:05:27-0500"
+    },
+    {
+      "iteration": 1,
+      "stage": "SEARCH FOR DISPROOF",
+      "detail": "0 kill queries run",
+      "ts": "2026-11-23T07:05:27-0500"
+    },
+    {
+      "iteration": 1,
+      "stage": "GRADE EVIDENCE",
+      "detail": "1 claims graded",
+      "ts": "2026-11-23T07:05:27-0500"
+    },
+    {
+      "iteration": 1,
+      "stage": "REPEAT",
+      "detail": "graph growth this pass: {'nodes': 18, 'edges': 17, 'sources': 1, 'unknown_nodes': 14} → DEEPER",
+      "ts": "2026-11-23T07:05:27-0500"
+    },
+    {
+      "iteration": 2,
+      "stage": "RUN OPERATOR SEARCH",
+      "detail": "['site:patents.google.com intext:\"gravitational manipulation\"', 'site:patents.google.com intext:\"gravity modification\"'] → patent ids seen: []",
+      "ts": "2026-11-23T07:05:27-0500"
+    },
+    {
+      "iteration": 2,
+      "stage": "EXTRACT PEOPLE",
+      "detail": "['Salvatore Cezar Pais', 'Andrew Currie', 'Alexandre Tiago Baptista De Alves Martins', 'Radoslaw ORDUTOWSKI']",
+      "ts": "2026-11-23T07:05:27-0500"
+    },
+    {
+      "iteration": 2,
+      "stage": "EXTRACT COMPANIES",
+      "detail": "['United States Department of the Navy', 'DEPARTMENT OF THE NAVY, MARYLAND', 'The United States Of America As Represented By The Secretary Of The Navy']",
+      "ts": "2026-11-23T07:05:27-0500"
+    },
+    {
+      "iteration": 2,
+      "stage": "EXTRACT PATENTS",
+      "detail": "6 patent nodes",
+      "ts": "2026-11-23T07:05:27-0500"
+    },
+    {
+      "iteration": 2,
+      "stage": "EXTRACT MATERIALS",
+      "detail": "['niobium', 'superconducting']",
+      "ts": "2026-11-23T07:05:27-0500"
+    },
+    {
+      "iteration": 2,
+      "stage": "EXTRACT PROGRAMS",
+      "detail": "[] (no program name stated by a fetched source → none created)",
+      "ts": "2026-11-23T07:05:27-0500"
+    },
+    {
+      "iteration": 2,
+      "stage": "FOLLOW CITATIONS",
+      "detail": "patent pages fetched so far: ['CN108038581A', 'DE112022000319T5', 'US10135366B2', 'US10144532B2', 'US10669973B2', 'US12553420B2', 'US20170313446A1']",
+      "ts": "2026-11-23T07:07:25-0500"
+    },
+    {
+      "iteration": 2,
+      "stage": "FOLLOW OWNERSHIP",
+      "detail": "US10144532B2: original=['United States Department of the Navy'] current=['United States Department of the Navy'] (unchanged); US10669973B2: original=['Individual'] current=['Individual'] (unchanged); DE112022000319T5: original=['Individual'] current=['Individual'] (unchanged); US12553420B2: original=['Individual'] current=['Individual'] (unchanged); US20170313446A1: original=['United States Department of the Navy'] current=['United States Department of the Navy'] (unchanged); US10135366B2: original=['United States Department of the Navy'] current=['United States Department of the Navy'] (unchanged); CN108038581A: original=['Electric Power Research Institute of Guangdong Power Grid Co Ltd'] current=['Electric Power Research Institute of Guangdong Power Grid Co Ltd'] (unchanged)",
+      "ts": "2026-11-23T07:07:25-0500"
+    },
+    {
+      "iteration": 2,
+      "stage": "FOLLOW FUNDING",
+      "detail": "usaspending:ok:0; usaspending:ok:0; sbir:blocked:0; sec_edgar_fts:skipped:0",
+      "ts": "2026-11-23T07:07:25-0500"
+    },
+    {
+      "iteration": 2,
+      "stage": "FOLLOW TIME",
+      "detail": "387 dated items",
+      "ts": "2026-11-23T07:07:25-0500"
+    },
+    {
+      "iteration": 2,
+      "stage": "MAP CONTRADICTIONS",
+      "detail": "2 open",
+      "ts": "2026-11-23T07:07:25-0500"
+    },
+    {
+      "iteration": 2,
+      "stage": "MAP NEGATIVE SPACE",
+      "detail": "18 absences, 18 present",
+      "ts": "2026-11-23T07:07:25-0500"
+    },
+    {
+      "iteration": 2,
+      "stage": "GENERATE HYPOTHESES",
+      "detail": "4",
+      "ts": "2026-11-23T07:07:25-0500"
+    },
+    {
+      "iteration": 2,
+      "stage": "SEARCH FOR DISPROOF",
+      "detail": "0 kill queries run",
+      "ts": "2026-11-23T07:07:25-0500"
+    },
+    {
+      "iteration": 2,
+      "stage": "GRADE EVIDENCE",
+      "detail": "1 claims graded",
+      "ts": "2026-11-23T07:07:25-0500"
+    },
+    {
+      "iteration": 2,
+      "stage": "REPEAT",
+      "detail": "graph growth this pass: {'nodes': 177, 'edges': 216, 'sources': 6, 'unknown_nodes': 64} → DEEPER",
+      "ts": "2026-11-23T07:07:25-0500"
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim:1",
+      "text": "'inertial mass reduction craft' describes US10144532B2",
+      "state": "DOCUMENTED",
+      "confidence": 5,
+      "source_ids": [
+        "src:ca26cddd4603"
+      ],
+      "history": [
+        {
+          "ts": "2026-11-23T07:05:20-0500",
+          "from": null,
+          "to": "UNVERIFIED",
+          "confidence": 0,
+          "reason": "created"
+        },
+        {
+          "ts": "2026-11-23T07:05:24-0500",
+          "from": "UNVERIFIED",
+          "to": "DOCUMENTED",
+          "confidence": 5,
+          "reason": "US10144532B2 title/abstract/text contains every term of 'inertial mass reduction craft'",
+          "promotion": true,
+          "new_sources": [
+            "src:ca26cddd4603"
+          ]
+        }
+      ],
+      "notes": ""
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "text": "US10144532B2 is one of several related filings by Salvatore Cezar Pais at the same assignee.",
+      "test": "inventor pivot → other patents with same inventor AND same assignee",
+      "result": "NOT YET TESTED (inventor search not answered)",
+      "state": "HYPOTHESIS"
+    },
+    {
+      "id": "H2",
+      "text": "Work behind US10144532B2 left a contract/grant trace matching its terms.",
+      "test": "USAspending keyword search (FY2008+)",
+      "result": "0 awards matched",
+      "state": "UNVERIFIED"
+    },
+    {
+      "id": "H3",
+      "text": "US10144532B2 was extended to foreign jurisdictions.",
+      "test": "family / countryStatus table",
+      "result": "countries=['US']",
+      "state": "DISPROVEN",
+      "note": "DISPROVEN only for the family table as published on the fetched page (accessed this run)."
+    },
+    {
+      "id": "H4",
+      "text": "Rights in US10144532B2 are still maintained.",
+      "test": "legal events",
+      "result": "lapse event FP present",
+      "state": "DISPROVEN"
+    }
+  ],
+  "disconfirmation": [],
+  "money": [
+    {
+      "source": "usaspending",
+      "status": "ok",
+      "http_status": 200,
+      "query": [
+        "inertial mass reduction craft"
+      ],
+      "endpoint": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
+      "fetched_at": "2026-11-23T07:05:24-0500",
+      "results": [],
+      "messages": [
+        "For searches, time period start and end dates are currently limited to an earliest date of 2007-10-01.  For data going back to 2000-10-01, use either the Custom Award Download feature on the website or one of our download or bulk_download API endpoints as listed on https://api.usaspending.gov/docs/endpoints. "
+      ]
+    },
+    {
+      "source": "usaspending",
+      "status": "ok",
+      "http_status": 200,
+      "query": [
+        "Craft using an inertial mass reduction device"
+      ],
+      "endpoint": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
+      "fetched_at": "2026-11-23T07:05:26-0500",
+      "results": [],
+      "messages": [
+        "For searches, time period start and end dates are currently limited to an earliest date of 2007-10-01.  For data going back to 2000-10-01, use either the Custom Award Download feature on the website or one of our download or bulk_download API endpoints as listed on https://api.usaspending.gov/docs/endpoints. "
+      ]
+    },
+    {
+      "source": "sbir",
+      "status": "blocked",
+      "http_status": 403,
+      "query": "inertial mass reduction craft",
+      "endpoint": "https://api.www.sbir.gov/public/api/awards",
+      "fetched_at": "2026-11-23T07:05:27-0500",
+      "reason": "HTTP 403: {\"message\":\"Forbidden\"} (recorded; not retried under another identity)",
+      "results": []
+    },
+    {
+      "source": "sec_edgar_fts",
+      "status": "skipped",
+      "reason": "SEC_CONTACT_EMAIL not set (SEC fair-access policy wants a contact in the UA)",
+      "query": "\"inertial mass reduction craft\"",
+      "results": []
+    }
+  ],
+  "pending_pivots": [
+    {
+      "kind": "inventor",
+      "query": "\"Salvatore Cezar Pais\" patent",
+      "reason": "§22 inventor pivot",
+      "from": "US10144532B2",
+      "via": "opsearch"
+    },
+    {
+      "kind": "inventor",
+      "query": "\"Salvatore Cezar Pais\" site:patents.google.com",
+      "reason": "§22 other patents",
+      "from": "US10144532B2",
+      "via": "opsearch"
+    },
+    {
+      "kind": "inventor",
+      "query": "\"Salvatore Cezar Pais\" aerospace",
+      "reason": "§22",
+      "from": "US10144532B2",
+      "via": "opsearch"
+    },
+    {
+      "kind": "inventor",
+      "query": "\"Salvatore Cezar Pais\" university",
+      "reason": "§08 education/affiliation",
+      "from": "US10144532B2",
+      "via": "opsearch"
+    },
+    {
+      "kind": "inventor",
+      "query": "\"Salvatore Cezar Pais\" DARPA",
+      "reason": "§22 funding",
+      "from": "US10144532B2",
+      "via": "opsearch"
+    },
+    {
+      "kind": "inventor",
+      "query": "\"Salvatore Cezar Pais\" publication",
+      "reason": "§08 publications",
+      "from": "US10144532B2",
+      "via": "opsearch"
+    },
+    {
+      "kind": "agency",
+      "query": "\"United States Department of the Navy\" \"Craft using an inertial mass reduction device\"",
+      "reason": "§07 assignee is a government agency → program pivot",
+      "from": "US10144532B2",
+      "via": "opsearch"
+    },
+    {
+      "kind": "funding",
+      "query": "United States Department of the Navy",
+      "reason": "§11 USAspending awarding-agency keyword",
+      "from": "US10144532B2",
+      "via": "usaspending"
+    },
+    {
+      "kind": "classification",
+      "query": "site:patents.google.com \"B64G1/00\"",
+      "reason": "§38 search the classification",
+      "from": "US10144532B2",
+      "via": "opsearch"
+    },
+    {
+      "kind": "classification",
+      "query": "site:patents.google.com \"B64G1/22\"",
+      "reason": "§38 search the classification",
+      "from": "US10144532B2",
+      "via": "opsearch"
+    },
+    {
+      "kind": "classification",
+      "query": "site:patents.google.com \"B64G1/409\"",
+      "reason": "§38 search the classification",
+      "from": "US10144532B2",
+      "via": "opsearch"
+    },
+    {
+      "kind": "npl_citation",
+      "query": "Froning, H. David, Quantum Vacuum Engineering for Power and Propulsion from the Energetics of Space, Third International",
+      "reason": "§23 non-patent citation → paper",
+      "from": "US10144532B2",
+      "via": "openalex"
+    },
+    {
+      "kind": "npl_citation",
+      "query": "Hayasaka, Hideo and Takeuchi, Sakae, Anomalous Weight Reduction on a Gyroscope's Right Rotations around the Vertical Axi",
+      "reason": "§23 non-patent citation → paper",
+      "from": "US10144532B2",
+      "via": "openalex"
+    },
+    {
+      "kind": "npl_citation",
+      "query": "Pais, Salvatore, Conditional Possibility of Spacecraft Propulsion at Superluminal Speeds, Intl. J. Space Science and Eng",
+      "reason": "§23 non-patent citation → paper",
+      "from": "US10144532B2",
+      "via": "openalex"
+    },
+    {
+      "kind": "npl_citation",
+      "query": "Pais, Salvatore, The High Energy Electromagnetic Field Generator, Int. J. Space Science and Engineering, 2015, vol. 3, N",
+      "reason": "§23 non-patent citation → paper",
+      "from": "US10144532B2",
+      "via": "openalex"
+    },
+    {
+      "kind": "npl_citation",
+      "query": "Prigogine, Ilya, Time, Structure and Fluctuations, Nobel Lecture, Dec. 8, 1977, Brussels, Belgium and Austin, Texas.",
+      "reason": "§23 non-patent citation → paper",
+      "from": "US10144532B2",
+      "via": "openalex"
+    },
+    {
+      "kind": "npl_citation",
+      "query": "Puthoff, H.E., Polarizable-Vacuum (PV) Approach to General Relativity, Foundations of Physics, Jun. 2002, vol. 32, No. 6",
+      "reason": "§23 non-patent citation → paper",
+      "from": "US10144532B2",
+      "via": "openalex"
+    },
+    {
+      "kind": "material",
+      "query": "\"niobium\" \"Craft using an inertial mass reduction device\"",
+      "reason": "§10 material in text (1 mentions)",
+      "from": "US10144532B2",
+      "via": "opsearch"
+    },
+    {
+      "kind": "material",
+      "query": "\"superconducting\" \"Craft using an inertial mass reduction device\"",
+      "reason": "§10 material in text (1 mentions)",
+      "from": "US10144532B2",
+      "via": "opsearch"
+    },
+    {
+      "kind": "patent_fetch",
+      "query": "CN113700739B",
+      "reason": "§23 family-to-family citing patent (budget reached)"
+    },
+    {
+      "kind": "patent_fetch",
+      "query": "WO2023130165A1",
+      "reason": "§23 family-to-family citing patent (budget reached)"
+    },
+    {
+      "kind": "patent_fetch",
+      "query": "BR102021001266A2",
+      "reason": "§23 family-to-family citing patent (budget reached)"
+    },
+    {
+      "kind": "patent_fetch",
+      "query": "PL245304B1",
+      "reason": "§23 family-to-family citing patent (budget reached)"
+    }
+  ],
+  "synonym_tree": {
+    "gravity_propulsion": {
+      "user_terms": [
+        "gravity control",
+        "gravitational manipulation",
+        "gravity modification",
+        "inertial modification",
+        "inertial mass reduction",
+        "field propulsion",
+        "electromagnetic propulsion",
+        "propellantless propulsion",
+        "vacuum propulsion",
+        "metric engineering",
+        "spacetime modification",
+        "field effect propulsion"
+      ],
+      "naming_gap": {
+        "engineer": [
+          "resonant cavity",
+          "high frequency vibration",
+          "electromagnetic field generator",
+          "microwave cavity thruster"
+        ],
+        "patent_attorney": [
+          "craft comprising a resonant cavity",
+          "inertial mass reduction device",
+          "B64G1/409"
+        ],
+        "procurement": [
+          "advanced propulsion concepts",
+          "propulsion technology demonstration"
+        ],
+        "physicist": [
+          "quantum vacuum polarization",
+          "polarizable vacuum",
+          "vacuum energy",
+          "zero-point energy"
+        ],
+        "materials_scientist": [
+          "high-temperature superconductor coating",
+          "refractory metal resonator"
+        ],
+        "marketing": [
+          "revolutionary propulsion",
+          "breakthrough propulsion"
+        ],
+        "military_program_manager": [
+          "breakthrough propulsion physics",
+          "advanced aerospace threat"
+        ]
+      },
+      "boring": [
+        "power supply",
+        "cooling system",
+        "control system",
+        "sensor",
+        "rotating",
+        "vibration",
+        "capacitor"
+      ],
+      "origin": {
+        "user_terms": "USER (§06 verbatim)",
+        "naming_gap": "AUTHORED (§42 expansion; search vectors only)",
+        "boring": "AUTHORED (§20)"
+      }
+    }
+  },
+  "same_name": {
+    "代仕勇": {
+      "name": "代仕勇",
+      "records": 1,
+      "affiliations": {
+        "electric power research institute of guangdong power grid co ltd": 1
+      },
+      "affiliation_groups": [
+        [
+          "electric power research institute of guangdong power grid co ltd"
+        ]
+      ],
+      "verdict": "CONSISTENT AFFILIATION — same person is CORRELATED, not established"
+    },
+    "唐升卫": {
+      "name": "唐升卫",
+      "records": 1,
+      "affiliations": {
+        "electric power research institute of guangdong power grid co ltd": 1
+      },
+      "affiliation_groups": [
+        [
+          "electric power research institute of guangdong power grid co ltd"
+        ]
+      ],
+      "verdict": "CONSISTENT AFFILIATION — same person is CORRELATED, not established"
+    },
+    "郑培文": {
+      "name": "郑培文",
+      "records": 1,
+      "affiliations": {
+        "electric power research institute of guangdong power grid co ltd": 1
+      },
+      "affiliation_groups": [
+        [
+          "electric power research institute of guangdong power grid co ltd"
+        ]
+      ],
+      "verdict": "CONSISTENT AFFILIATION — same person is CORRELATED, not established"
+    },
+    "Radoslaw ORDUTOWSKI": {
+      "name": "Radoslaw ORDUTOWSKI",
+      "records": 1,
+      "affiliations": {
+        "individual": 1
+      },
+      "affiliation_groups": [
+        [
+          "individual"
+        ]
+      ],
+      "verdict": "CONSISTENT AFFILIATION — same person is CORRELATED, not established"
+    },
+    "Salvatore Pais": {
+      "name": "Salvatore Pais",
+      "records": 2,
+      "affiliations": {
+        "united states department of the navy": 2
+      },
+      "affiliation_groups": [
+        [
+          "united states department of the navy"
+        ]
+      ],
+      "verdict": "CONSISTENT AFFILIATION — same person is CORRELATED, not established"
+    },
+    "崔明建": {
+      "name": "崔明建",
+      "records": 1,
+      "affiliations": {
+        "electric power research institute of guangdong power grid co ltd": 1
+      },
+      "affiliation_groups": [
+        [
+          "electric power research institute of guangdong power grid co ltd"
+        ]
+      ],
+      "verdict": "CONSISTENT AFFILIATION — same person is CORRELATED, not established"
+    },
+    "Andrew Currie": {
+      "name": "Andrew Currie",
+      "records": 1,
+      "affiliations": {
+        "individual": 1
+      },
+      "affiliation_groups": [
+        [
+          "individual"
+        ]
+      ],
+      "verdict": "CONSISTENT AFFILIATION — same person is CORRELATED, not established"
+    },
+    "Salvatore Cezar Pais": {
+      "name": "Salvatore Cezar Pais",
+      "records": 1,
+      "affiliations": {
+        "united states department of the navy": 1
+      },
+      "affiliation_groups": [
+        [
+          "united states department of the navy"
+        ]
+      ],
+      "verdict": "CONSISTENT AFFILIATION — same person is CORRELATED, not established"
+    },
+    "刘菲": {
+      "name": "刘菲",
+      "records": 1,
+      "affiliations": {
+        "electric power research institute of guangdong power grid co ltd": 1
+      },
+      "affiliation_groups": [
+        [
+          "electric power research institute of guangdong power grid co ltd"
+        ]
+      ],
+      "verdict": "CONSISTENT AFFILIATION — same person is CORRELATED, not established"
+    },
+    "黄缙华": {
+      "name": "黄缙华",
+      "records": 1,
+      "affiliations": {
+        "electric power research institute of guangdong power grid co ltd": 1
+      },
+      "affiliation_groups": [
+        [
+          "electric power research institute of guangdong power grid co ltd"
+        ]
+      ],
+      "verdict": "CONSISTENT AFFILIATION — same person is CORRELATED, not established"
+    }
+  },
+  "coincidence": {
+    "feature": [
+      "assignee:united states department of the navy",
+      "cpc:B64G1/409"
+    ],
+    "baseline_n": 4,
+    "baseline_sharing": 0,
+    "rarity": 1.0,
+    "verdict": "RARE in this baseline",
+    "caveat": "baseline size 4; rarity in a small/hand-picked baseline is weak evidence"
+  },
+  "openalex_inventor": {},
+  "inventor_other": {},
+  "budgets": {
+    "queries": [
+      5,
+      14
+    ],
+    "patent_pages": [
+      8,
+      8
+    ]
+  }
+}

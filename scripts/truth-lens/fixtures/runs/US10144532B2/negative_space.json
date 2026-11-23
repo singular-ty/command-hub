@@ -1,0 +1,450 @@
+{
+  "NEGATIVE_SPACE_FINDINGS": [
+    {
+      "expected": "Patent family should contain foreign equivalents.",
+      "observed": "Family on the patent page lists only ['US']: ['US20170313446A1'].",
+      "status": [
+        "ABSENCE_OBSERVED",
+        "SIGNIFICANCE_UNKNOWN"
+      ],
+      "location_status": "NOT_LOCATED_IN_CURRENT_SEARCH",
+      "searched": [
+        "patents.google.com family / countryStatus table"
+      ],
+      "established_by": null,
+      "entity": "US10144532B2",
+      "why_expected": "Inventions with commercial or strategic value are often filed in several jurisdictions (heuristic)."
+    },
+    {
+      "expected": "Patent should cite earlier patents (prior art).",
+      "observed": "0 patent citations on the page; 6 non-patent citations instead.",
+      "status": [
+        "ABSENCE_OBSERVED",
+        "SIGNIFICANCE_UNKNOWN"
+      ],
+      "location_status": "NOT_LOCATED_IN_CURRENT_SEARCH",
+      "searched": [
+        "patents.google.com citations table"
+      ],
+      "established_by": null,
+      "entity": "US10144532B2",
+      "why_expected": "Most granted US patents cite at least one earlier patent (heuristic; examiners add them)."
+    },
+    {
+      "expected": "If the work was externally funded, a contract/grant trace should match its terms.",
+      "observed": "0 USAspending awards for [['inertial mass reduction craft'], ['Craft using an inertial mass reduction device']].",
+      "status": [
+        "ABSENCE_OBSERVED",
+        "SIGNIFICANCE_UNKNOWN"
+      ],
+      "location_status": "NOT_LOCATED_IN_CURRENT_SEARCH",
+      "searched": [
+        "USAspending spending_by_award (FY2008+ only)"
+      ],
+      "established_by": null,
+      "entity": "US10144532B2",
+      "why_expected": "§11 money leaves traces; in-house agency work may not."
+    },
+    {
+      "expected": "Continuous activity between dated events (temporal gap check §44).",
+      "observed": "No recorded event on the patent page between 2018-12-04 and 2022-07-25 (4 years).",
+      "status": [
+        "ABSENCE_OBSERVED",
+        "SIGNIFICANCE_UNKNOWN"
+      ],
+      "location_status": "NOT_LOCATED_IN_CURRENT_SEARCH",
+      "searched": [
+        "patents.google.com legal events"
+      ],
+      "entity": "US10144532B2",
+      "why_expected": "time gaps are negative space (§44)"
+    },
+    {
+      "expected": "Patent family should contain foreign equivalents.",
+      "observed": "Family on the patent page lists only ['US']: ['US20170114757A1'].",
+      "status": [
+        "ABSENCE_OBSERVED",
+        "SIGNIFICANCE_UNKNOWN"
+      ],
+      "location_status": "NOT_LOCATED_IN_CURRENT_SEARCH",
+      "searched": [
+        "patents.google.com family / countryStatus table"
+      ],
+      "established_by": null,
+      "entity": "US10669973B2",
+      "why_expected": "Inventions with commercial or strategic value are often filed in several jurisdictions (heuristic)."
+    },
+    {
+      "expected": "Continuous activity between dated events (temporal gap check §44).",
+      "observed": "No recorded event on the patent page between 2016-10-11 and 2019-03-21 (3 years).",
+      "status": [
+        "ABSENCE_OBSERVED",
+        "SIGNIFICANCE_UNKNOWN"
+      ],
+      "location_status": "NOT_LOCATED_IN_CURRENT_SEARCH",
+      "searched": [
+        "patents.google.com legal events"
+      ],
+      "entity": "US10669973B2",
+      "why_expected": "time gaps are negative space (§44)"
+    },
+    {
+      "expected": "Continuous activity between dated events (temporal gap check §44).",
+      "observed": "No recorded event on the patent page between 2020-06-02 and 2023-11-06 (3 years).",
+      "status": [
+        "ABSENCE_OBSERVED",
+        "SIGNIFICANCE_UNKNOWN"
+      ],
+      "location_status": "NOT_LOCATED_IN_CURRENT_SEARCH",
+      "searched": [
+        "patents.google.com legal events"
+      ],
+      "entity": "US10669973B2",
+      "why_expected": "time gaps are negative space (§44)"
+    },
+    {
+      "expected": "Later patents should cite it if the field built on it.",
+      "observed": "No citing patents listed.",
+      "status": [
+        "ABSENCE_OBSERVED",
+        "SIGNIFICANCE_UNKNOWN"
+      ],
+      "location_status": "NOT_LOCATED_IN_CURRENT_SEARCH",
+      "searched": [
+        "patents.google.com cited-by"
+      ],
+      "established_by": null,
+      "entity": "US12553420B2",
+      "why_expected": "§45 citation gap"
+    },
+    {
+      "expected": "The patent page should have been archived.",
+      "observed": "No Wayback capture returned.",
+      "status": [
+        "ABSENCE_OBSERVED",
+        "SIGNIFICANCE_UNKNOWN"
+      ],
+      "location_status": "NOT_LOCATED_IN_CURRENT_SEARCH",
+      "searched": [
+        "web.archive.org available + CDX"
+      ],
+      "established_by": null,
+      "entity": "US12553420B2",
+      "why_expected": "§47 old internet"
+    },
+    {
+      "expected": "Patent family should contain foreign equivalents.",
+      "observed": "Family on the patent page lists only ['US']: ['US10144532B2'].",
+      "status": [
+        "ABSENCE_OBSERVED",
+        "SIGNIFICANCE_UNKNOWN"
+      ],
+      "location_status": "NOT_LOCATED_IN_CURRENT_SEARCH",
+      "searched": [
+        "patents.google.com family / countryStatus table"
+      ],
+      "established_by": null,
+      "entity": "US20170313446A1",
+      "why_expected": "Inventions with commercial or strategic value are often filed in several jurisdictions (heuristic)."
+    },
+    {
+      "expected": "Patent should cite earlier patents (prior art).",
+      "observed": "0 patent citations on the page; 0 non-patent citations instead.",
+      "status": [
+        "ABSENCE_OBSERVED",
+        "SIGNIFICANCE_UNKNOWN"
+      ],
+      "location_status": "NOT_LOCATED_IN_CURRENT_SEARCH",
+      "searched": [
+        "patents.google.com citations table"
+      ],
+      "established_by": null,
+      "entity": "US20170313446A1",
+      "why_expected": "Most granted US patents cite at least one earlier patent (heuristic; examiners add them)."
+    },
+    {
+      "expected": "Continuous activity between dated events (temporal gap check §44).",
+      "observed": "No recorded event on the patent page between 2018-11-14 and 2022-07-25 (4 years).",
+      "status": [
+        "ABSENCE_OBSERVED",
+        "SIGNIFICANCE_UNKNOWN"
+      ],
+      "location_status": "NOT_LOCATED_IN_CURRENT_SEARCH",
+      "searched": [
+        "patents.google.com legal events"
+      ],
+      "entity": "US20170313446A1",
+      "why_expected": "time gaps are negative space (§44)"
+    },
+    {
+      "expected": "Patent family should contain foreign equivalents.",
+      "observed": "Family on the patent page lists only ['US']: ['US20170025935A1'].",
+      "status": [
+        "ABSENCE_OBSERVED",
+        "SIGNIFICANCE_UNKNOWN"
+      ],
+      "location_status": "NOT_LOCATED_IN_CURRENT_SEARCH",
+      "searched": [
+        "patents.google.com family / countryStatus table"
+      ],
+      "established_by": null,
+      "entity": "US10135366B2",
+      "why_expected": "Inventions with commercial or strategic value are often filed in several jurisdictions (heuristic)."
+    },
+    {
+      "expected": "Continuous activity between dated events (temporal gap check §44).",
+      "observed": "No recorded event on the patent page between 2015-07-24 and 2018-10-31 (3 years).",
+      "status": [
+        "ABSENCE_OBSERVED",
+        "SIGNIFICANCE_UNKNOWN"
+      ],
+      "location_status": "NOT_LOCATED_IN_CURRENT_SEARCH",
+      "searched": [
+        "patents.google.com legal events"
+      ],
+      "entity": "US10135366B2",
+      "why_expected": "time gaps are negative space (§44)"
+    },
+    {
+      "expected": "Continuous activity between dated events (temporal gap check §44).",
+      "observed": "No recorded event on the patent page between 2018-11-20 and 2022-07-11 (4 years).",
+      "status": [
+        "ABSENCE_OBSERVED",
+        "SIGNIFICANCE_UNKNOWN"
+      ],
+      "location_status": "NOT_LOCATED_IN_CURRENT_SEARCH",
+      "searched": [
+        "patents.google.com legal events"
+      ],
+      "entity": "US10135366B2",
+      "why_expected": "time gaps are negative space (§44)"
+    },
+    {
+      "expected": "Patent family should contain foreign equivalents.",
+      "observed": "Family on the patent page lists only ['CN']: no other members.",
+      "status": [
+        "ABSENCE_OBSERVED",
+        "SIGNIFICANCE_UNKNOWN"
+      ],
+      "location_status": "NOT_LOCATED_IN_CURRENT_SEARCH",
+      "searched": [
+        "patents.google.com family / countryStatus table"
+      ],
+      "established_by": null,
+      "entity": "CN108038581A",
+      "why_expected": "Inventions with commercial or strategic value are often filed in several jurisdictions (heuristic)."
+    },
+    {
+      "expected": "The patent page should have been archived.",
+      "observed": "No Wayback capture returned.",
+      "status": [
+        "ABSENCE_OBSERVED",
+        "SIGNIFICANCE_UNKNOWN"
+      ],
+      "location_status": "NOT_LOCATED_IN_CURRENT_SEARCH",
+      "searched": [
+        "web.archive.org available + CDX"
+      ],
+      "established_by": null,
+      "entity": "CN108038581A",
+      "why_expected": "§47 old internet"
+    },
+    {
+      "expected": "Continuous activity between dated events (temporal gap check §44).",
+      "observed": "No recorded event on the patent page between 2018-06-08 and 2021-05-28 (3 years).",
+      "status": [
+        "ABSENCE_OBSERVED",
+        "SIGNIFICANCE_UNKNOWN"
+      ],
+      "location_status": "NOT_LOCATED_IN_CURRENT_SEARCH",
+      "searched": [
+        "patents.google.com legal events"
+      ],
+      "entity": "CN108038581A",
+      "why_expected": "time gaps are negative space (§44)"
+    }
+  ],
+  "PRESENT_AS_EXPECTED": [
+    {
+      "expected": "Later work cites the patent.",
+      "observed": "3 citing + 1 family-to-family",
+      "status": [
+        "PRESENT"
+      ],
+      "location_status": "LOCATED",
+      "evidence": "forwardReferences",
+      "entity": "US10144532B2"
+    },
+    {
+      "expected": "An archived copy of the patent page exists.",
+      "observed": "closest 20260712214227; 5 listed captures",
+      "status": [
+        "PRESENT"
+      ],
+      "location_status": "LOCATED",
+      "evidence": "wayback",
+      "entity": "US10144532B2"
+    },
+    {
+      "expected": "Patent cites prior patents.",
+      "observed": "11 patent citations",
+      "status": [
+        "PRESENT"
+      ],
+      "location_status": "LOCATED",
+      "evidence": "backwardReferences",
+      "entity": "US10669973B2"
+    },
+    {
+      "expected": "Later work cites the patent.",
+      "observed": "0 citing + 3 family-to-family",
+      "status": [
+        "PRESENT"
+      ],
+      "location_status": "LOCATED",
+      "evidence": "forwardReferences",
+      "entity": "US10669973B2"
+    },
+    {
+      "expected": "An archived copy of the patent page exists.",
+      "observed": "closest 20251005065017; 5 listed captures",
+      "status": [
+        "PRESENT"
+      ],
+      "location_status": "LOCATED",
+      "evidence": "wayback",
+      "entity": "US10669973B2"
+    },
+    {
+      "expected": "Patent family contains foreign equivalents.",
+      "observed": "Countries: ['BR', 'DE', 'GB', 'US', 'WO']",
+      "status": [
+        "PRESENT"
+      ],
+      "location_status": "LOCATED",
+      "evidence": "country_status",
+      "entity": "DE112022000319T5"
+    },
+    {
+      "expected": "Patent cites prior patents.",
+      "observed": "3 patent citations",
+      "status": [
+        "PRESENT"
+      ],
+      "location_status": "LOCATED",
+      "evidence": "backwardReferences",
+      "entity": "DE112022000319T5"
+    },
+    {
+      "expected": "Later work cites the patent.",
+      "observed": "0 citing + 1 family-to-family",
+      "status": [
+        "PRESENT"
+      ],
+      "location_status": "LOCATED",
+      "evidence": "forwardReferences",
+      "entity": "DE112022000319T5"
+    },
+    {
+      "expected": "An archived copy of the patent page exists.",
+      "observed": "closest 20251005064858; 0 listed captures",
+      "status": [
+        "PRESENT"
+      ],
+      "location_status": "LOCATED",
+      "evidence": "wayback",
+      "entity": "DE112022000319T5"
+    },
+    {
+      "expected": "Patent family contains foreign equivalents.",
+      "observed": "Countries: ['PL', 'US', 'WO']",
+      "status": [
+        "PRESENT"
+      ],
+      "location_status": "LOCATED",
+      "evidence": "country_status",
+      "entity": "US12553420B2"
+    },
+    {
+      "expected": "Patent cites prior patents.",
+      "observed": "22 patent citations",
+      "status": [
+        "PRESENT"
+      ],
+      "location_status": "LOCATED",
+      "evidence": "backwardReferences",
+      "entity": "US12553420B2"
+    },
+    {
+      "expected": "Later work cites the patent.",
+      "observed": "2 citing + 3 family-to-family",
+      "status": [
+        "PRESENT"
+      ],
+      "location_status": "LOCATED",
+      "evidence": "forwardReferences",
+      "entity": "US20170313446A1"
+    },
+    {
+      "expected": "An archived copy of the patent page exists.",
+      "observed": "closest 20261101235842; 5 listed captures",
+      "status": [
+        "PRESENT"
+      ],
+      "location_status": "LOCATED",
+      "evidence": "wayback",
+      "entity": "US20170313446A1"
+    },
+    {
+      "expected": "Patent cites prior patents.",
+      "observed": "3 patent citations",
+      "status": [
+        "PRESENT"
+      ],
+      "location_status": "LOCATED",
+      "evidence": "backwardReferences",
+      "entity": "US10135366B2"
+    },
+    {
+      "expected": "Later work cites the patent.",
+      "observed": "0 citing + 1 family-to-family",
+      "status": [
+        "PRESENT"
+      ],
+      "location_status": "LOCATED",
+      "evidence": "forwardReferences",
+      "entity": "US10135366B2"
+    },
+    {
+      "expected": "An archived copy of the patent page exists.",
+      "observed": "closest 20251121181833; 5 listed captures",
+      "status": [
+        "PRESENT"
+      ],
+      "location_status": "LOCATED",
+      "evidence": "wayback",
+      "entity": "US10135366B2"
+    },
+    {
+      "expected": "Patent cites prior patents.",
+      "observed": "3 patent citations",
+      "status": [
+        "PRESENT"
+      ],
+      "location_status": "LOCATED",
+      "evidence": "backwardReferences",
+      "entity": "CN108038581A"
+    },
+    {
+      "expected": "Later work cites the patent.",
+      "observed": "9 citing + 0 family-to-family",
+      "status": [
+        "PRESENT"
+      ],
+      "location_status": "LOCATED",
+      "evidence": "forwardReferences",
+      "entity": "CN108038581A"
+    }
+  ],
+  "mode": "absence (§24)"
+}
