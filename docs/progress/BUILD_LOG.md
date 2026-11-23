@@ -1046,3 +1046,42 @@ The TypeScript vitest suite was not run: the worktree has no node_modules, and n
 
 - `--live` for CONTRADICTION_SCAN, DISCONFIRM and SHADOW_DRIFT_TRACE (built; tested offline only).
 - A live MEMORY_UPLOAD against the deliverables memory file (offline tests only; no memory.jsonl was written to deliverables).
+
+---
+
+## 2026-11-23 ~07:32 America/New_York — Resonance pattern engine + ENGAGEMENT_ONLY spoof option
+
+Branch: `feature/truth-lens` (local only; not pushed). Credit: Christian Wilford (s3v3n).
+
+### What landed
+
+1. **`scripts/truth-lens/resonance.py`** — AXIOS resonance pattern engine.
+   - Extractors: `CONTRADICTION_SHAPE`, `NEGATIVE_SPACE_SIGNATURE`, `TIMELINE_GAP`, `TERMINOLOGY_DRIFT`, `COOCCURRENCE_MOTIF` (inventor×assignee + per-subject case signatures), `CLAIM_GRADE` (Journey-2).
+   - Encoding: structural feature series → rFFT spiral → wrap-safe spectral vector (magnitude-weighted cos/sin of non-DC bins). Glyph PNG+SVG and tone WAV reuse `anchors.render_*`. Optional local nomic embedding averaged 0.7/0.3, labelled.
+   - Noise floor: q99 of 1000 seeded pairwise similarities of independently permuted series.
+   - Match: score, margin, shared features, auto `WHY ARE THESE CONNECTED?`, base-rate note, `HYPOTHESIS` proposal (never promoted).
+   - Memory: append-only via `memory.py` (`PATTERN` class + optional `payload`); board moves appended; `CONFIRMED` raises `SilentPromotion` without a new source url/ref.
+   - Whole field: average-linkage clustering, constellation PNG (2-D SVD), case-song WAV.
+   - Kanban: SIGNAL → PATTERN → RESONANT MATCH → TESTING → CONFIRMED / KILLED (JSON + `board.html`). RESONANT MATCH only when above floor AND uncommon in the field (or rare structural kind).
+
+2. **`axios.py`** — commands `RESONANCE` and `PATTERN_BOARD` (kernel literal form accepted).
+
+3. **`engagement.py`** — ENGAGEMENT_ONLY UA / client-hints / session-UUID helper.
+   - Off by default. Three-stage ladder (env `TRUTH_LENS_ENGAGEMENT_SPOOF=1` → active in-window scope json → per-action attestation containing `authorized under scope <id>`), same pattern as `lib/offsec/scope-ladder.ts`.
+   - **Grok Bot's research / canary / OSINT_RECON path never calls `build_headers(engagement=True)`.** Blocks stay logged as data; nothing is retried under another identity from this bot.
+
+4. **`memory.py`** — added `PATTERN` to `MEMORY_CLASSES`; optional `payload` field (hash-chained).
+
+5. **Docs** — `docs/truth-lens/RESONANCE.md` states honestly that this is similarity matching over encoded structural features; the "pull" is a measured score; frequencies are a representation.
+
+### Real run (US10144532B2 recon + Journey-2 claims)
+
+- 101 patterns encoded (2 contradiction, 11 negative-space, 7 timeline-gap, 8 co-occurrence/case-signature, 73 claim-grade).
+- Noise floor **0.3928** (q99, 1000 shuffles); cross-kind max 0.3999.
+- Sister fee-lapse contradiction **US10144532B2 ↔ US10135366B2** score **0.9959** (margin +0.60), shared features include `Expired - Fee Related` status + FP lapse event + OPEN; board column **TESTING**; proposal labelled **HYPOTHESIS**, not promoted.
+- Embedding basis: `structural + nomic embedding (cosine averaged 0.7/0.3)` (local Ollama reachable).
+- Outputs: `/workspace/deliverables/truth-lens/resonance/{board.html,board.json,field.json,constellation.png,case_song.wav,glyphs/,tones/,resonance.json,resonance_memory.jsonl}`.
+
+### Tests
+
+133/133 Python tests pass (`test_metrics` 47, `test_opsearch` 23, `test_method` 24, `test_topic` 6, `test_axios` 22, `test_resonance` 11 new). CI now runs `test_resonance`.

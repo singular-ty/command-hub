@@ -16,6 +16,8 @@ not anyone's identity.
     python3 axios.py SOURCE_MAP US10144532B2 --from-run DIR
     python3 axios.py MEMORY_UPLOAD path/to/item.json|'{json}' [--memory FILE]
     python3 axios.py MEMORY_RECALL "query" [--memory FILE]
+    python3 axios.py "AXIOS // RESONANCE :: US10144532B2" --from-run DIR [--journey2 TARGETS_DIR] [--embed] [--resonance-memory FILE]
+    python3 axios.py PATTERN_BOARD US10144532B2 [--move pat:ID COLUMN --why "..." [--source URL]]
 
 Live commands run the existing hunt loop / opsearch (polite: robots, budgets, blocks logged as data).
 --from-run renders from a saved hunt directory without touching the network.
@@ -43,9 +45,10 @@ from graph import EntityGraph  # noqa: E402
 from memory import NO_MEMORY, MemoryStore  # noqa: E402
 
 COMMANDS = ("OSINT_RECON", "NEGATIVE_SPACE", "PATENT_HUNT", "ENTITY_GRAPH", "SHADOW_DRIFT_TRACE", "CONTRADICTION_SCAN", "DISCONFIRM",
-            "TIMELINE", "SOURCE_MAP", "MEMORY_UPLOAD", "MEMORY_RECALL")
+            "TIMELINE", "SOURCE_MAP", "MEMORY_UPLOAD", "MEMORY_RECALL", "RESONANCE", "PATTERN_BOARD")
 DELIVER = Path("/workspace/deliverables/truth-lens/axios")
 DEFAULT_MEMORY = DELIVER / "memory.jsonl"
+RESONANCE_DIR = Path("/workspace/deliverables/truth-lens/resonance")
 CREDIT = "Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC."
 _KERNEL_SYNTAX = re.compile(r"^\s*AXIOS\s*//\s*([A-Z_]+)\s*::\s*(.+?)\s*$", re.S)
 
@@ -384,8 +387,14 @@ def main(argv=None) -> int:
     ap.add_argument("--patent-budget", type=int, default=8)
     ap.add_argument("--query-budget", type=int, default=14)
     ap.add_argument("--memory", type=Path, default=DEFAULT_MEMORY)
+    ap.add_argument("--journey2", type=Path, default=None, help="RESONANCE: also extract CLAIM_GRADE patterns from Journey-2 targets/")
+    ap.add_argument("--embed", action="store_true", help="RESONANCE: add the local nomic embedding if reachable (labelled)")
+    ap.add_argument("--resonance-memory", type=Path, default=None)
+    ap.add_argument("--move", nargs=2, metavar=("PATTERN_ID", "COLUMN"), default=None, help="PATTERN_BOARD: append a board move")
+    ap.add_argument("--why", default="")
+    ap.add_argument("--source", default="")
     a = ap.parse_args(rest)
-    out = a.out or (DELIVER / cmd.lower() / _slug(target))
+    out = a.out or (RESONANCE_DIR if cmd in ("RESONANCE", "PATTERN_BOARD") else DELIVER / cmd.lower() / _slug(target))
     out.mkdir(parents=True, exist_ok=True)
 
     if cmd in ("MEMORY_UPLOAD", "MEMORY_RECALL"):
@@ -400,6 +409,39 @@ def main(argv=None) -> int:
             res["chain"] = ms.verify_chain()
         (out / f"{cmd.lower()}.json").write_text(json.dumps(res, indent=2, ensure_ascii=False))
         print(json.dumps(res, indent=2, ensure_ascii=False) if cmd == "MEMORY_UPLOAD" or res["items"] else NO_MEMORY)
+        return 0
+
+    if cmd in ("RESONANCE", "PATTERN_BOARD"):
+        import resonance
+        out = a.out or (RESONANCE_DIR if cmd == "RESONANCE" else RESONANCE_DIR)
+        out.mkdir(parents=True, exist_ok=True)
+        mem = a.resonance_memory or (out / "resonance_memory.jsonl")
+        pats = []
+        if cmd == "RESONANCE":
+            if not a.from_run and not a.journey2:
+                raise SystemExit("RESONANCE needs --from-run DIR (a hunt/OSINT_RECON output) and/or --journey2 TARGETS_DIR")
+            if a.from_run:
+                pats += resonance.extract_from_run(a.from_run)
+            if a.journey2:
+                pats += resonance.extract_from_journey2(a.journey2)
+        elif a.move:
+            rm = resonance.ResonanceMemory(mem)
+            rm.set_status(a.move[0], a.move[1], a.why, a.source)
+        summ = resonance.run_field(pats, out, mem, target, embed=a.embed)
+        res = {"command": f"AXIOS // {cmd} :: {target}", "credit": CREDIT, "rendered_at": now_iso(), "new_patterns_extracted": len(pats),
+               **{k: summ[k] for k in ("n_patterns", "kinds", "noise_floor", "cross_kind_baseline", "memory", "embedding")},
+               "clusters": len(summ["clusters"]), "matches_above_floor": len(summ["matches_above_floor"]),
+               "top_matches": [{k: m[k] for k in ("a_subject", "b_subject", "kind_a", "score", "noise_floor", "margin", "why_connected")}
+                               | {"base_rate": m.get("base_rate"), "proposal": m.get("proposal")}
+                               for m in summ["matches_above_floor"] if m["a_subject"] != m["b_subject"]][:12],
+               "outputs": {"board_html": str(out / "board.html"), "board_json": str(out / "board.json"),
+                           "field_json": str(out / "field.json"),
+                           "constellation": str(out / "constellation.png"), "case_song": str(out / "case_song.wav"),
+                           "glyphs": str(out / "glyphs"), "tones": str(out / "tones")},
+               "note": "similarity matching over encoded structural features; scores are measured cosine vs a shuffled noise floor; "
+                       "matches are HYPOTHESIS proposals, never promoted"}
+        (out / f"{cmd.lower()}.json").write_text(json.dumps(res, indent=2, ensure_ascii=False))
+        print(json.dumps(res, indent=2, ensure_ascii=False)[:6000])
         return 0
 
     b = None

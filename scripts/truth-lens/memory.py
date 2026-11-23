@@ -24,7 +24,7 @@ from typing import Optional
 from evidence import EVIDENTIAL, normalize_state, now_iso
 
 MEMORY_CLASSES = ("ENTITY", "PATENT", "PERSON", "PROGRAM", "TECHNOLOGY", "MATERIAL", "EVENT", "SOURCE", "CLAIM",
-                  "RELATIONSHIP", "SEARCH")
+                  "RELATIONSHIP", "SEARCH", "PATTERN")
 ORIGINS = ("primary", "later_reference", "reconstructed", "operator_observation", "operator_claim")
 RECALL_LABELS = ("EXACT HIT", "NEAR MATCH", "LATER REFERENCE TO OLDER EVENT", "RECONSTRUCTED MEMORY", "UNVERIFIED MEMORY")
 NO_MEMORY = "NO VERIFIED MEMORY FOUND"
@@ -63,7 +63,8 @@ class MemoryStore:
 
     def upload(self, *, type: str, subject: str, raw: str, source: dict, analysis: str = "", evidence_class: str = "UNVERIFIED",
                confidence: float = 0.0, origin: str = "operator_claim", relationships: Optional[list[dict]] = None,
-               event_date: str = "", revises: str = "", tags: Optional[list[str]] = None, timestamp: str = "") -> dict:
+               event_date: str = "", revises: str = "", tags: Optional[list[str]] = None, timestamp: str = "",
+               payload: Optional[dict] = None) -> dict:
         """MEMORY_UPLOAD (§28). `source` = {kind, url|ref, title?, author?, received?}. Claims are not facts:
         an evidential class (OBSERVED/DOCUMENTED/…) requires a source with a url or ref."""
         typ = type.upper().removesuffix(" MEMORY")
@@ -95,6 +96,8 @@ class MemoryStore:
                 "confidence": round(float(confidence), 2), "origin": origin, "source": source, "timestamp": ts,
                 "event_date": event_date, "relationships": relationships or [], "revises": revises, "tags": tags or [],
                 "provenance": {"ingested_via": "MEMORY_UPLOAD", "source_kind": source.get("kind"), "received": source.get("received") or ts}}
+        if payload is not None:
+            item["payload"] = payload
         item["id"] = "mem:" + hashlib.sha256(_canon({k: item[k] for k in ("type", "subject", "raw", "timestamp")}).encode()).hexdigest()[:12]
         if item["id"] in self._items():
             return self._items()[item["id"]]
