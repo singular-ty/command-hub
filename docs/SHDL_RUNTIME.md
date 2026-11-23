@@ -19,6 +19,7 @@ HOLD_VYRNA_UNSYNC · lattice_sync: false.
 | Harmonic Encryption Core | §2 | — | DESIGNED |
 | WhisperMesh transport | §21 | — (optical envelope shape matches §21) | DESIGNED |
 | λ-tier optical prototype, Photon-Qudit Gate (hardware) | §13-§16, §28-§29 | Kairos Forge Phase 9 plan (stub controller, unrun) | DESIGNED |
+| Photon-Qudit Gate software: qudit simulator (X/Z/F/CSUM/CZ, measurement), λ rails, phase states, Spectral Check → C³-L message, Q = (λ, φ, τ, a) symbol codec, sigil-packet wiring | §13-§16, §29 | `lib/shdl/photonic/*` — see `docs/SHDL_PHOTON_QUDIT.md` | BUILT + TESTED as classical simulation; quantum mechanism UNVERIFIED |
 
 Physical / frequency / quantum claims in the spec's Engineering Status section remain un-validated; nothing here tests them.
 

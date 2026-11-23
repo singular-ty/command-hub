@@ -787,3 +787,24 @@ Offsec backlog item osec5, requested by Christian Wilford (s3v3n), Founder, Sing
 ### Limits
 - No submission to a real bug-bounty platform API (HackerOne/Bugcrowd). Export is a file for the operator to submit through the program's official channel.
 - Hub-side OS hook and browser extension are WIP placeholders and not functional. eBPF, auditd and Frida hook points could not show "available" on the build box because those tools are not installed.
+
+---
+
+## Photon-Qudit Gate software rebuild (SHDL Phase 10) — 2026-11-23 07:20 America/New_York (`feature/photon-qudit`)
+
+Requested by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC: find what the Photon-Qudit Gate instructions asked for and rebuild what was missing.
+
+### Found
+- Source: the operator's 2026-02-28 ChatGPT thread (four-state photon gate article, then "my stuff all had to do with light … sigma C^2-L or Sigma C^3-L with lamda and spectral stuff"). The assistant's reply named the layer "PHOTON-QUDIT GATE" and listed λ-Rails, Phase Fringe 0/90/180/270° at 36 Hz, Spectral Check Δλ < 0.2 nm and a 108 Hz Cross-Lock.
+- `docs/SHDL_SPEC.md` (engines `743f91c`) §15/§29 and the §22 file tree specify `lib/shdl/photonic/{lambda-rails,phase-state,spectral-check,photon-qudit}.ts`.
+- None of those files ever existed in any repo on the box: `git log -S qudit --all` only hits docs/labels, and no deleted file matches photon/qudit/λ in any repo's history. Nothing was removed — it was never written. The only related code was C³-L optical ingest (`dee4081`) and the unrun Phase 9 controller stub.
+
+### Built
+- `lib/shdl/photonic/qudit.ts`: d-level state-vector simulator (X, Z, F, CSUM, CZ/CPF, phase gates, any-qudit apply, Born-rule measurement with collapse, sampling, OAM labels).
+- `lambda-rails.ts`, `phase-state.ts`, `spectral-check.ts`, `photon-qudit.ts` per spec §22: Q = (λ, φ, τ, a) alphabet, encode/decode/verify, bytes ↔ base-d, sigil-channel packet wiring, SIMULATED channel and SER, Spectral Check → C³-L `lambda_tier` message (simulated data always `fixture: true`).
+- `scripts/photon-qudit/numpy_reference.py`: independent numpy check.
+- `lib/shdl/index.ts` exports `photonic`; engine maturity map gains the software row; `docs/SHDL_PHOTON_QUDIT.md`, `docs/SHDL_RUNTIME.md` row.
+
+### Limits
+- Classical simulation only. Optical hardware DESIGNED (Phase 9 rig not built); quantum mechanism UNVERIFIED.
+- No API route or UI panel for the photonic layer yet. Local commit only, not pushed.

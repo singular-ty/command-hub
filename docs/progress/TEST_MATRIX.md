@@ -335,3 +335,19 @@ Unit tests run with `vitest` on this box. "Guard" = `tests/no-fake-values.test.t
 | 2026-11-22 13:20 | Bounty export | md/json from real data; related findings only for matching assets; unlinked says "not linked" / "NO"; steps marked not recorded; pipe/newline escaping; safe filename | `tests/bounty-engagement-export.test.ts` (9 total) | TESTED (+ live: 401 without token, real md with token) | Operator submission via a real program channel |
 | 2026-11-22 13:20 | OS/browser hooks | none installed → never available; detection flips to available with evidence; BTF alone ≠ eBPF; hub hooks always wip; BeEF reference-only with no command; WIP has no command; CDP loopback; fixed bin list; missing cache safe; route gated, no client input | `tests/offsec-hooks.test.ts` (8) | TESTED (+ live: chrome + playwright available, rest not_installed) | Host with bpftrace/auditd/Frida installed |
 | 2026-11-22 13:20 | Lab links | os-hook / browser-hook route to /offsec/hooks (page exists) | `tests/offsec-lab-modules.test.ts` | TESTED | — |
+
+---
+
+## Photon-Qudit Gate software (SHDL Phase 10) — 2026-11-23 07:20 America/New_York (`feature/photon-qudit`)
+
+| Date (America/New_York) | Surface | Case | Result | Real vs designed | Further validation needs |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-23 07:20 | Qudit gates | Unitarity of X, Z, F, CSUM, CZ, phase gate; X^d = Z^d = I with no smaller power; ZX = ωXZ; FXF† = Z; F² parity, F⁴ = I; F maps Z eigenbasis → X eigenbasis; CSUM = (I⊗F†)CZ(I⊗F); CSUM^d = CZ^d = I — for d = 2, 3, 4, 5, 7 | `tests/shdl-photon-qudit.test.ts` | TESTED (classical simulation) | — |
+| 2026-11-23 07:20 | numpy cross-check | TS matrices equal `scripts/photon-qudit/numpy_reference.py` (numpy 2.5.5) to 1e-12; numpy confirms every identity | `tests/shdl-photon-qudit.test.ts` | TESTED | — |
+| 2026-11-23 07:20 | Register + measurement | apply1/apply2 (non-adjacent) match kron; norm kept over a 40-gate random circuit; F\|0⟩ uniform by χ² (d = 3, 4, 5, 40 000 shots); Born rule within 4σ; (F⊗I)·CSUM gives perfectly correlated outcomes and collapse; CZ phase-kickback in the F basis; CSPRNG default | `tests/shdl-photon-qudit.test.ts` | TESTED (seeded) | — |
+| 2026-11-23 07:20 | λ rails / phase / Spectral Check | source rails 405/520/630/850 nm, 0.2 nm tol; overlap refused; nearest rail and signed Δλ; phase wrap-around and I/Q; spec §16 520→521 nm = drift | `tests/shdl-photon-qudit.test.ts` | TESTED (software) | Phase 9 rig readings |
+| 2026-11-23 07:20 | Spectral Check → C³-L | simulated reading builds a valid hashed message, always `fixture: true`; default C³-L rejects it; test C³-L labels it `fixture` (not `measured`) and flags `lambda_tier` drifting | `tests/shdl-photon-qudit.test.ts` | TESTED with simulated data only | Real non-fixture message from a spectrometer |
+| 2026-11-23 07:20 | Q = (λ, φ, τ, a) codec | 4×4 = 16 default; τ/a multiply d; every symbol round-trips verified; out-of-band refused; 36 Hz / 108 Hz → 3 PWM cycles; bytes ↔ base-d for d = 2, 3, 4, 16, 64; real sigil packet round-trips through a SIMULATED channel and a corrupted symbol is refused; SIMULATED SER rises with noise and with 8 phase levels | `tests/shdl-photon-qudit.test.ts` (53 total) | TESTED (simulation) | Measured SER vs d on the rig |
+| 2026-11-23 07:20 | Mutation check | Flip Z's phase sign → 9 tests fail; break CSUM's shift → 8 tests fail | manual | TESTED | — |
+| 2026-11-23 07:20 | Whole suite | `npx vitest run` | 1218 passed, 1 failed, 10 skipped (1229); failure `tests/panel-seats.test.ts` live Ollama seat — also fails on `origin/main` 45d7e86 on this box (environment) | Pre-existing | Box Ollama model for the panel seat |
+| 2026-11-23 07:20 | Typecheck | `tsc --noEmit -p .` | clean | — | — |
