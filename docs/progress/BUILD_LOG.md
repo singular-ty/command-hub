@@ -900,3 +900,84 @@ See `/workspace/deliverables/truth-lens/opsearch/FINDINGS.md`. Canary log has 10
 - Google CSE keys: note the API is closed to new customers and is discontinued 2027-01-01. Brave API key for an official operator-capable index.
 - A second egress (VPN/Tor exit declared in the exits map) run at the same time to separate per-IP from engine-wide behaviour, and repeated runs for longitudinal change points.
 - A local egress that can reach Common Crawl.
+
+---
+
+## 2026-11-23 03:05 America/New_York: S3v3n Method research loop (hunt)
+
+Branch `feature/truth-lens` (private PR #44). Credit: Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+Method text: `docs/truth-lens/S3V3N_METHOD.md`. It is USER-ORIGINATED (reconstructed via GPT from the AXIOS teaching history) and kept verbatim; the body sha256 is 59e25ce0…0b64. The section-by-section map to code is in `docs/truth-lens/METHOD_MAP.md`.
+
+### Shipped (`scripts/truth-lens/`)
+
+- `evidence.py`:
+  - the 8 §17 states, plus ABSENCE_OBSERVED / SIGNIFICANCE_UNKNOWN;
+  - NOT_LOCATED_IN_CURRENT_SEARCH kept separate from DOES_NOT_EXIST;
+  - §18 confidence grade from 0 to 5;
+  - a claim history that rejects back-dated entries;
+  - a frozen raw layer kept separate from the analysis layer.
+- `graph.py` EntityGraph:
+  - 10 entity types and entity cards;
+  - edges must carry a why, a source from the raw layer, a date and an evidence class, otherwise they are rejected and logged;
+  - UNKNOWN NODES;
+  - branches, plus a list of the edges that cross between branches;
+  - timeline;
+  - contradiction trees;
+  - growth checks, where a re-captured page does not count as deeper.
+- `provenance.py`:
+  - copy-chain collapse (same URL, one citing the other, a shared origin, a syndicated title, or near-duplicate text);
+  - §30 quality ranking;
+  - archive copies inherit the quality of the original page.
+- `synonyms.py`:
+  - USER §06 and §46 clusters (verbatim);
+  - AUTHORED naming-gap and boring-term lists;
+  - an operator-preserving query mutator;
+  - §13 CORRELATED TERMINOLOGY SHIFT, which needs a who anchor plus a what anchor.
+- `pivots.py`:
+  - Google Patents page parser (bibliographic data, citations, family, CPC, legal events; drops the DE "gleich Anmelder" placeholder);
+  - a fetch path that checks robots.txt first, then falls back to Wayback `id_`, then to a labelled local capture;
+  - pivot planner and material chain;
+  - money adapters: USAspending, SEC EDGAR FTS, SBIR, OpenCorporates.
+- `negative_space.py`: §24 expectations for patents (foreign family, backward citations, forward citations, inventor trail, archive copy, funding trace, §44 time gaps). It only reports a check that was actually answered.
+- `disconfirm.py`:
+  - §19 kill queries plus a disconfirming-language scan;
+  - §29 overlap rarity against a baseline;
+  - same-name check;
+  - `same_org` naming-variant grouping.
+- `searchlog.py`: append-only JSONL with dead-query memory; a REPEAT DEAD END is skipped and logged.
+- `capture.py`: §31 records (URL, title, accessed, sha256, raw bytes, nearest Wayback, notes).
+- `loop.py` + `hunt.py`:
+  - all 22 §32 stages for N iterations;
+  - `--deeper` (compare against the previous graph.json; says NOT DEEPER when nothing new is found);
+  - `--full-scan` (§34 clusters, with a reason for each);
+  - `--absence`;
+  - §35 report with a separate §36 uncertainty block;
+  - §48 "currently …, not documented" tags.
+
+### Live hunt: `US10144532B2 inertial mass reduction craft` (2 iterations, --absence --deeper --full-scan)
+
+Output is in `/workspace/deliverables/truth-lens/hunt/US10144532B2/`. Earlier attempts are kept in `attempt-*` subfolders.
+
+- Final run: 02:55–03:02 EST.
+  - 11 of 14 queries and 8 of 8 patent-page fetches were used.
+  - 7 pages were captured; US20250091734A1 returned 503.
+  - Graph: 274 nodes, 228 edges, 0 rejected edges, 3 contradictions.
+  - Compared with the run at 02:48, the graph was NOT DEEPER.
+- patents.google.com alternated between 503 and 200 responses. robots.txt returning 503 was treated as a refusal, and those pages were fetched from Wayback instead.
+- USAspending returned 0 awards for both queries. SEC FTS returned 0 hits. SBIR returned HTTP 403 and was logged as blocked.
+
+### Tests
+
+94/94 pass:
+- `test_metrics`: 47
+- `test_opsearch`: 23
+- `test_method`: 24, using real fixtures for US10144532B2, US10322827B2 and DE112022000319T5 captured 2026-11-23
+
+### Needs
+
+- An OpenCorporates token (§21/§43).
+- A SAM.gov key.
+- A PatentsView key, or an egress that can reach it (§09 continuation typing).
+- An egress that can reach SBIR.gov and Common Crawl.
+- A headless-browser capture service for §31 screenshots and PDFs.
+- Wiring NPL → OpenAlex execution into the loop, along with §20/§46 term queries and §39 term extraction.
