@@ -169,6 +169,14 @@ class CanaryTests(unittest.TestCase):
         self.assertEqual(canary.make_event(can, "e", {"status": "blocked", "reason": "access denied", "results": []}, None, {}, "s", "t", "r")["class"], "BLOCKED")
         self.assertEqual(canary.make_event(can, "e", {"status": "ok", "results": []}, None, {}, "s", "t", "r")["class"], "EMPTY")
 
+    def test_worst_operator_drives_class(self):
+        import canary
+
+        # Real pattern from the live run: phrase obeyed, site: ignored, list == twin.
+        self.assertEqual(canary.classify_fields("ok", 200, "", 10, {"phrase:niobium": 1.0, "site:sec.gov": 0.0}, {"similar_to_twin": True}), "IGNORED")
+        self.assertEqual(canary.classify_fields("ok", 200, "", 10, {"site:sec.gov": 0.7}, None), "PARTIAL")
+        self.assertEqual(canary.classify_fields("ok", 200, "", 10, {"site:sec.gov": None}, None), "UNVERIFIABLE")
+
     def test_bing_tumbleweed_degraded_without_twin(self):
         import canary
 
@@ -179,9 +187,10 @@ class CanaryTests(unittest.TestCase):
     def test_change_point(self):
         import canary
 
+        base = {"engine": "e", "egress": {"route": "direct"}, "canary_id": "c", "op_status": "ok", "op_n": 10}
         evs = [
-            {"engine": "e", "egress": {"route": "direct"}, "canary_id": "c", "class": "HONORED", "ts": "2026-11-22T10:00:00-0500", "compliance_mean": 1.0},
-            {"engine": "e", "egress": {"route": "direct"}, "canary_id": "c", "class": "IGNORED", "ts": "2026-11-22T11:00:00-0500", "compliance_mean": 0.0},
+            dict(base, ts="2026-11-22T10:00:00-0500", compliance={"site:nasa.gov": 1.0}, overlap_vs_twin={"similar_to_twin": False}),
+            dict(base, ts="2026-11-22T11:00:00-0500", compliance={"site:nasa.gov": 0.0}, overlap_vs_twin={"similar_to_twin": True}),
         ]
         cps = canary.change_points(evs)
         self.assertEqual(len(cps), 1)

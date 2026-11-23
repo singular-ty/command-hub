@@ -11,10 +11,11 @@ Each canary is a pair: an operator query and its plain twin (same words, no
 operators). Per engine/egress/time we record per-operator compliance (verifier),
 Jaccard and RBO against the twin, and any block / CAPTCHA / 429. Classes:
 
-  HONORED       compliance_mean >= 0.9
-  IGNORED       compliance_mean < 0.5 and the list is ~ the plain twin (J >= 0.5 or RBO >= 0.5)
-  PARTIAL       0.5 <= compliance_mean < 0.9
-  DEGRADED      compliance_mean < 0.5 but the twin is missing or unlike the list
+  (c_min = compliance of the worst verifiable operator in the query)
+  HONORED       c_min >= 0.9
+  IGNORED       c_min < 0.5 and the list is ~ the plain twin (J >= 0.5 or RBO >= 0.5)
+  PARTIAL       0.5 <= c_min < 0.9
+  DEGRADED      c_min < 0.5 but the twin is missing or unlike the list
                 (operators disobeyed; "same as plain" not shown)
   EMPTY         engine answered with zero results (cannot judge)
   UNVERIFIABLE  results present but no operator could be checked (e.g. intext: on snippets)
@@ -96,24 +97,41 @@ def is_blocked(rec: dict) -> bool:
     return rec.get("status") == "error" and any(w in reason for w in BLOCK_WORDS)
 
 
-def classify(op_rec: dict, twin_rec: dict | None, sc: dict | None, overlap: dict | None) -> str:
-    if is_blocked(op_rec):
+def classify_fields(status, http, reason, n, compliance: dict, overlap: dict | None) -> str:
+    """Class from stored fields, so `report` can re-derive classes from the log.
+
+    Uses the *worst* verifiable operator: one ignored operator next to an obeyed
+    phrase must not average out to 'partial'.
+    """
+    if is_blocked({"status": status, "http_status": http, "reason": reason}):
         return "BLOCKED"
-    if op_rec.get("status") not in {"ok", None}:
+    if status not in {"ok", None}:
         return "ERROR"
-    if not op_rec.get("results"):
+    if not n:
         return "EMPTY"
-    cm = (sc or {}).get("compliance_mean")
-    if cm is None:
+    vals = [v for v in (compliance or {}).values() if v is not None]
+    if not vals:
         return "UNVERIFIABLE"
-    if cm >= 0.9:
+    cmin = min(vals)
+    if cmin >= 0.9:
         return "HONORED"
-    if cm < 0.5:
+    if cmin < 0.5:
         if overlap and overlap.get("similar_to_twin"):
             return "IGNORED"
         # Disobeys, but the twin is missing or the list differs from it.
         return "DEGRADED"
     return "PARTIAL"
+
+
+def classify(op_rec: dict, twin_rec: dict | None, sc: dict | None, overlap: dict | None) -> str:
+    comp = {k: v["compliance"] for k, v in (sc or {}).get("operators", {}).items()}
+    return classify_fields(op_rec.get("status"), op_rec.get("http_status"), op_rec.get("reason"), len(op_rec.get("results") or []), comp, overlap)
+
+
+def reclassify(ev: dict) -> str:
+    if ev.get("class") == "SKIPPED":
+        return "SKIPPED"
+    return classify_fields(ev.get("op_status"), ev.get("op_http"), ev.get("op_reason"), ev.get("op_n"), ev.get("compliance") or {}, ev.get("overlap_vs_twin"))
 
 
 def overlap_metrics(op_results: list[dict], twin_results: list[dict]) -> dict:
@@ -155,6 +173,7 @@ def make_event(canary: dict, engine: str, op_rec: dict, twin_rec: dict | None, e
         "overlap_vs_twin": ov,
         "blocked": cls == "BLOCKED" or is_blocked(twin_rec or {}),
         "class": cls,
+        "ignored_ops": sorted(k for k, v in (sc or {}).get("operators", {}).items() if v["compliance"] is not None and v["compliance"] < 0.5),
         "op_urls": [r.get("url") for r in rows][:10],
     }
     ev["event_id"] = hashlib.sha256(f"{source}|{engine}|{canary['q']}|{ts}".encode()).hexdigest()[:16]
@@ -285,6 +304,7 @@ def live_events(engines: list[str], canaries: list[dict], count: int = 10) -> li
 # ---------------------------------------------------------------- report
 
 def change_points(events: list[dict]) -> list[dict]:
+    events = [dict(e, **{"class": reclassify(e)}) for e in events]
     """Flag when the same (engine, egress route, canary) flips class between consecutive observations."""
     series: dict[tuple, list] = defaultdict(list)
     for e in events:
@@ -302,6 +322,7 @@ def change_points(events: list[dict]) -> list[dict]:
 
 
 def summarize(events: list[dict]) -> dict:
+    events = [dict(e, **{"class": reclassify(e)}) for e in events]
     per_engine: dict[str, dict] = {}
     for e in events:
         if e.get("class") == "SKIPPED":
@@ -310,6 +331,11 @@ def summarize(events: list[dict]) -> dict:
         slot = per_engine.setdefault(e["engine"], {"classes": defaultdict(int), "ops": defaultdict(list), "n": 0})
         slot["n"] += 1
         slot["classes"][e["class"]] += 1
+        if e["class"] == "BLOCKED":
+            # SearXNG suspends an upstream locally after one block; those repeats are
+            # not fresh answers from the engine, so count them apart.
+            origin = "searxng_local_suspension" if "suspended" in (e.get("op_reason") or "").lower() else "upstream"
+            slot.setdefault("blocks", defaultdict(int))[origin] += 1
         for k, v in (e.get("compliance") or {}).items():
             if v is not None:
                 op = k.split(":", 1)[0]
@@ -325,6 +351,7 @@ def summarize(events: list[dict]) -> dict:
             "per_operator_mean_compliance": {op: round(sum(v) / len(v), 4) for op, v in s["ops"].items()},
             "per_operator_observations": {op: len(v) for op, v in s["ops"].items()},
             "majority_class": verdict,
+            "blocks_by_origin": dict(s.get("blocks") or {}),
         }
     # Sibling evidence: different operator queries on the same engine returning identical lists.
     siblings = []
@@ -345,11 +372,12 @@ def write_report(events: list[dict]) -> dict:
     s["log"] = str(LOG)
     outdir = LOG.parent
     (outdir / "canary-summary.json").write_text(json.dumps(s, indent=2))
-    lines = ["# Canary detector summary", "", f"Generated {s['generated']} from `{LOG.name}` ({s['n_events']} events).", "", "| engine | obs | majority | classes | per-operator compliance (mean) |", "|---|---|---|---|---|"]
+    lines = ["# Canary detector summary", "", f"Generated {s['generated']} from `{LOG.name}` ({s['n_events']} events).", "", "| engine | obs | majority | classes | blocks (upstream / SearXNG suspension) | per-operator compliance (mean) |", "|---|---|---|---|---|---|"]
     for eng_name, v in sorted(s["engines"].items()):
         cls = ", ".join(f"{k} {n}" for k, n in sorted(v["classes"].items()))
         ops = ", ".join(f"{k} {c} (n={v['per_operator_observations'][k]})" for k, c in sorted(v["per_operator_mean_compliance"].items())) or "—"
-        lines.append(f"| {eng_name} | {v['observations']} | {v['majority_class']} | {cls} | {ops} |")
+        b = v.get("blocks_by_origin") or {}
+        lines.append(f"| {eng_name} | {v['observations']} | {v['majority_class']} | {cls} | {b.get('upstream', 0)} / {b.get('searxng_local_suspension', 0)} | {ops} |")
     lines += ["", "## Change points", ""]
     if s["change_points"]:
         for c in s["change_points"]:
