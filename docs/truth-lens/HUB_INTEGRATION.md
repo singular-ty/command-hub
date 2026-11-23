@@ -12,7 +12,7 @@ Research tools and AXIOS upgrades only — novel / book deliverables are not par
 | Page | What it shows |
 |---|---|
 | `/truth-lens` | Hunt loop (§32), evidence grading, AXIOS console, negative space, pattern board, memory, module maturity, ENGAGEMENT_ONLY gate, method docs |
-| `/axios` | AXIOS // command deck: every kernel §28 command with the §29 `:: AXIOS RECON ::` output, negative space, contradiction scan, disconfirm, pattern board, memory, verbatim kernel |
+| `/axios` | AXIOS // command deck: every kernel §28 command with the §29 `:: AXIOS RECON ::` output, negative space, contradiction scan, disconfirm, pattern board, case song + drift (`SONG`: start/end/return players, glyphs, drift vs noise floor, residue), memory, verbatim kernel |
 
 | API (hub token, fail closed) | Method | Calls |
 |---|---|---|
@@ -23,6 +23,7 @@ Research tools and AXIOS upgrades only — novel / book deliverables are not par
 | `/api/truth-lens/hunt` | POST `{target,live:true,iterations?,absence?,deeper?}` | `hunt.py` (always live, explicit confirm) |
 | `/api/truth-lens/evidence` | GET / POST | `hub_bridge.py taxonomy` / `grade` (no silent promotion, 0.0–1.0 confidence, §21 tier) |
 | `/api/truth-lens/memory?q=` | GET | `hub_bridge.py recall` (append-only, hash-chained; `NO VERIFIED MEMORY FOUND`) |
+| `/api/truth-lens/song?file=` | GET | case-song WAV / glyph PNG from a `SONG` or `OSINT_RECON` result (`.wav`/`.png` only, contained to the data roots) |
 | `/api/truth-lens/patterns` | GET | resonance `board.json` / `field.json` (kanban columns, noise floor, top matches) |
 | `/api/truth-lens/engagement` | GET / POST | ENGAGEMENT_ONLY gate status / ladder check against a hub engagement scope |
 
@@ -32,6 +33,7 @@ Research tools and AXIOS upgrades only — novel / book deliverables are not par
 - Live runs stay polite: robots.txt, budgets, blocks logged as data, never retried under another identity.
 - `MEMORY_UPLOAD` takes inline JSON only (never a server path). Run dirs must resolve inside the run roots.
 - ENGAGEMENT_ONLY UA / client-hint option (`engagement.py`): off by default; three stages (env `TRUTH_LENS_ENGAGEMENT_SPOOF=1` → active, in-window hub scope naming the target → attestation `authorized under scope <id>`). The hub only *checks* the gate; it never sends traffic with it, and the research path always uses the research UA.
+- `SONG` keeps one case dir per target (`$TRUTH_LENS_DATA/hub-runs/song/<case>`) so start/end/return stamps accumulate; drift counts only above a seeded bootstrap noise floor.
 - Pattern-board scores are measured cosine similarity vs a shuffled noise floor; matches are HYPOTHESIS proposals; CONFIRMED needs a new source.
 
 ## Environment

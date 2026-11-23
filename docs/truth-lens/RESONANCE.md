@@ -78,3 +78,29 @@ Outputs land under `/workspace/deliverables/truth-lens/resonance/`: `board.html`
 
 **Grok Bot's research / canary / OSINT_RECON path never calls it.** Blocks stay logged as data;
 nothing is retried under another identity from this bot.
+
+## AXIOS // SONG :: case — start / end / return songs + drift (`song.py`)
+
+```text
+python3 axios.py "AXIOS // SONG :: US10144532B2" --from-run DIR                 # auto: all three phases from one run
+python3 axios.py SONG US10144532B2 --from-run RUN_A --phase start --out CASE   # stamp START now…
+python3 axios.py SONG US10144532B2 --from-run RUN_B --phase end   --out CASE   # …END in a later session
+python3 axios.py OSINT_RECON US10144532B2 --from-run DIR                      # writes the same artifact to OUT/song/ (--no-song skips)
+```
+
+- **start** = seed state (hunt iteration-1 log, or an explicit stamp). **end** = full state at the end of the recon.
+  **return** = the seed scope looked at again afterwards (seed nodes + every link among them now + contradictions touching them).
+- **Song** per phase = chord of the state's structural spectrum (`anchors.render_wav`) + one tone per pivot pattern
+  extracted from that state (`resonance.extract_from_run` / `encode`), stitched (`anchors.stitch_wavs`). `arc.wav` = start → end → return.
+  Deterministic: same state, same bytes.
+- **Drift** = cosine distance of wrap-safe spectral vectors (`resonance.wrap_safe`; text channel `anchors.wrap_safe_unit`) — no raw
+  phase angles, so no ±π jumps. It counts only above a **noise floor**: q99 of distances between a state and bootstrap resamples of
+  its own elements (seeded, 200 trials). An **unrelated level** (shuffled-structure baseline, same method as the resonance floor) marks
+  where two states look like different cases.
+- `drift.json`: `drift_score` (start→end), `residue_score` (start→return), verdicts (`MOVED` / `BELOW_FLOOR` / `BEYOND_UNRELATED`;
+  `SNAPPED_BACK` / `RESIDUE`) and the residue items (links later work attached to the seed). Residue is not automatically contamination; check each item.
+- Hub: `/axios` → *Case song + drift* panel; `POST /api/truth-lens/axios {command:"SONG", target, runDir, phase?}`; media through
+  `GET /api/truth-lens/song?file=` (hub token, `.wav`/`.png` only, contained to the data roots).
+
+US10144532B2 (bundled run): start 18 nodes → end 273; drift 0.1846 vs floor 0.0438 → MOVED (unrelated ≥ 0.7965);
+residue 0.0277 → SNAPPED_BACK structurally, with 21 seed links added later listed for review.

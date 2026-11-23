@@ -19,6 +19,7 @@ export type AxiosCommand =
   | "MEMORY_RECALL"
   | "RESONANCE"
   | "PATTERN_BOARD"
+  | "SONG"
 
 export interface CommandSpec {
   id: AxiosCommand
@@ -30,8 +31,8 @@ export interface CommandSpec {
   canLive: boolean
   targetHint: string
   summary: string
-  /** lands with the resonance engine; hidden until axios.py lists it */
-  requires?: "resonance"
+  /** lands with an engine beyond the 11 kernel commands; hidden until axios.py lists it */
+  requires?: "resonance" | "song"
 }
 
 export const AXIOS_COMMANDS: CommandSpec[] = [
@@ -48,7 +49,11 @@ export const AXIOS_COMMANDS: CommandSpec[] = [
   { id: "MEMORY_RECALL", label: "Memory Recall", kernel: "§37", needsRun: "never", canLive: false, targetHint: "Pais lapse", summary: "EXACT HIT / NEAR MATCH / … or NO VERIFIED MEMORY FOUND. Never invents recall." },
   { id: "RESONANCE", label: "Resonance", kernel: "pattern engine", needsRun: "required", canLive: false, requires: "resonance", targetHint: "US10144532B2", summary: "Extract pivot patterns from a run, encode their structural spectrum, match against every stored pattern vs a shuffled noise floor. Matches are HYPOTHESIS proposals, never promoted." },
   { id: "PATTERN_BOARD", label: "Pattern Board", kernel: "pattern engine", needsRun: "never", canLive: false, requires: "resonance", targetHint: "US10144532B2", summary: "Kanban of patterns: SIGNAL → PATTERN → RESONANT MATCH → TESTING → CONFIRMED / KILLED. Moves are appended; CONFIRMED needs a new source." },
+  { id: "SONG", label: "Case Song", kernel: "pattern engine · drift", needsRun: "required", canLive: false, requires: "song", targetHint: "US10144532B2", summary: "Start / end / return case songs (WAV) + drift.json: wrap-safe spectral drift of the case vs a bootstrap noise floor, and the residue the recon left on the seed. Also written by OSINT_RECON as a standard artifact. Songs represent features; they prove nothing." },
 ]
+
+export const SONG_PHASES = ["auto", "start", "end", "return"] as const
+export type SongPhase = (typeof SONG_PHASES)[number]
 
 export const BOARD_COLUMNS = ["SIGNAL", "PATTERN", "RESONANT MATCH", "TESTING", "CONFIRMED", "KILLED"] as const
 
@@ -81,6 +86,7 @@ export const TRUTH_LENS_MODULES: ModuleSpec[] = [
   { id: "provenance", name: "Source tiers + provenance chains", files: ["provenance.py"], maturity: "TESTED", note: "Kernel §21 tiers 1–5; overrides need a reason." },
   { id: "disconfirm", name: "Disconfirmation", files: ["disconfirm.py"], maturity: "TESTED", note: "Hypotheses are tested against the run before any promotion." },
   { id: "resonance", name: "Resonance pattern engine / pattern board", files: ["resonance.py"], maturity: "TESTED", note: "Structural-feature spectra, cosine similarity vs a shuffled noise floor, append-only board. Glyphs/tones are representations of the feature spectrum, not physics. Matches are HYPOTHESIS proposals." },
+  { id: "song", name: "Case song + drift (AXIOS // SONG)", files: ["song.py"], maturity: "TESTED", note: "test_song offline: start/end/return WAVs, arc, wrap-safe drift vs a seeded bootstrap noise floor, residue items, explicit stamps across sessions. OSINT_RECON writes it to OUT/song/. Frequencies represent features, not physics." },
   { id: "ua_option", name: "Engagement-gated UA / client-hint option (ENGAGEMENT_ONLY)", files: ["engagement.py"], maturity: "TESTED", note: "Off by default. 3-stage ladder: TRUTH_LENS_ENGAGEMENT_SPOOF=1 → active in-window scope naming the target → per-action attestation. The hub only checks the gate; its own research path never uses it." },
 ]
 

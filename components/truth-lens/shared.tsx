@@ -291,7 +291,8 @@ export function AxiosConsole({ api, commands, initial = "OSINT_RECON", lockComma
             {String(res.command)} · {String(res.ms)} ms · {res.live ? "LIVE" : "offline"} · exit {String(res.exitCode)}
           </div>
           {md["axios_recon.md"] ? <Pre>{md["axios_recon.md"]}</Pre> : null}
-          {mainJson ? <ResultSections data={mainJson} /> : null}
+          {js["axios_recon.json"]?.ARTIFACTS ? <ReconSong api={api} artifacts={js["axios_recon.json"].ARTIFACTS as Json} /> : null}
+          {js["song.json"] ? <SongResult api={api} song={js["song.json"]} /> : mainJson ? <ResultSections data={mainJson} /> : null}
           {!md["axios_recon.md"] && !mainJson && res.stdout ? <Pre>{String(res.stdout)}</Pre> : null}
         </div>
       )}
@@ -602,6 +603,184 @@ export function PatternBoard({ api }: { api: HubApi }) {
         </>
       )}
       <p className="mt-2 text-[11px] text-zinc-600">Scores are measured similarity with the evidence behind them — never an invented resonance number. Matches are HYPOTHESIS proposals.</p>
+    </Panel>
+  )
+}
+
+// ---------------------------------------------------------------- case song (AXIOS // SONG)
+/** Media needs the hub token, so it is fetched with the Authorization header and played from a blob URL. */
+function useMediaUrl(api: HubApi, file: string | undefined) {
+  const [url, setUrl] = useState<string | null>(null)
+  const [err, setErr] = useState<string | null>(null)
+  useEffect(() => {
+    if (!file) return
+    let revoke: string | null = null
+    let cancelled = false
+    const headers: Record<string, string> = api.token ? { Authorization: `Bearer ${api.token}` } : {}
+    fetch(`/api/truth-lens/song?file=${encodeURIComponent(file)}`, { headers, cache: "no-store" })
+      .then(async (r) => {
+        if (!r.ok) throw new Error(((await r.json().catch(() => ({}))) as Json).error as string || `HTTP ${r.status}`)
+        return r.blob()
+      })
+      .then((b) => {
+        if (cancelled) return
+        revoke = URL.createObjectURL(b)
+        setUrl(revoke)
+      })
+      .catch((e: unknown) => !cancelled && setErr(String(e instanceof Error ? e.message : e)))
+    return () => {
+      cancelled = true
+      if (revoke) URL.revokeObjectURL(revoke)
+    }
+  }, [api.token, file])
+  return { url, err }
+}
+
+function SongTrack({ api, label, wav, glyph, sub }: { api: HubApi; label: string; wav?: string; glyph?: string; sub?: string }) {
+  const a = useMediaUrl(api, wav)
+  const g = useMediaUrl(api, glyph)
+  return (
+    <div className="rounded border border-zinc-800 bg-black/30 p-2">
+      <div className="mb-1 flex items-center justify-between text-[11px]">
+        <span className="font-semibold tracking-wide text-amber-200">{label}</span>
+        {sub ? <span className="text-zinc-500">{sub}</span> : null}
+      </div>
+      {g.url ? <img src={g.url} alt={`${label} glyph`} className="mb-1 aspect-square w-full rounded border border-zinc-900" /> : null}
+      {a.url ? <audio controls src={a.url} className="w-full" /> : <div className="text-[11px] text-zinc-600">{a.err ? `audio: ${a.err}` : wav ? "loading…" : "no audio"}</div>}
+      {wav ? <div className="mt-1 break-all font-mono text-[10px] text-zinc-600">{wav}</div> : null}
+    </div>
+  )
+}
+
+function DriftLine({ name, row, floor }: { name: string; row?: Json; floor?: unknown }) {
+  if (!row) return null
+  return (
+    <div className="text-xs text-zinc-300">
+      <span className="font-mono text-emerald-400">{name}</span> structural {String(row.structural)} · text {String(row.text)}
+      {floor !== undefined ? <> · floor {String(floor)}</> : null}
+      {row.margin !== undefined ? <> · margin {String(row.margin)}</> : null}
+      {row.verdict ? <div className="text-amber-300">{String(row.verdict)}</div> : null}
+    </div>
+  )
+}
+
+export function SongResult({ api, song }: { api: HubApi; song: Json }) {
+  const songs = (song.songs as Record<string, Json>) || {}
+  const d = (song.drift as Json) || {}
+  const nf = (d.noise_floor as Json) || {}
+  const res = (d.residue as Json) || {}
+  const un = (d.unrelated_level as Json) || {}
+  const added = (res.edges_added_among_seed as Array<Json>) || []
+  return (
+    <div className="space-y-2">
+      <div className="font-mono text-[11px] text-zinc-500">
+        {String(song.command)} · seed: {String(song.seed_basis)} · mode {String(song.phase_mode)}
+      </div>
+      <div className="grid gap-2 md:grid-cols-3">
+        {(["start", "end", "return"] as const).map((p) => {
+          const s = songs[p] || {}
+          const c = (s.counts as Json) || {}
+          return (
+            <SongTrack
+              key={p}
+              api={api}
+              label={`${p.toUpperCase()} [${String(s.source ?? "?")}]`}
+              wav={s.wav as string | undefined}
+              glyph={s.glyph as string | undefined}
+              sub={`${String(c.nodes ?? "?")} nodes · ${String(c.edges ?? "?")} edges · ${((s.patterns as unknown[]) || []).length} tones`}
+            />
+          )
+        })}
+      </div>
+      <SongTrack api={api} label="ARC (start → end → return)" wav={song.arc_wav as string | undefined} />
+      <div className="rounded border border-zinc-800 bg-black/30 p-2">
+        <div className="text-xs text-zinc-400">
+          drift score <span className="font-mono text-emerald-300">{String(d.drift_score)}</span> · residue score <span className="font-mono text-emerald-300">{String(d.residue_score)}</span> · noise floor{" "}
+          {String(nf.structural)} (bootstrap q99) · unrelated ≥ {String(un.structural_q01)}
+        </div>
+        <DriftLine name="start → end" row={d.start_to_end as Json} floor={nf.structural} />
+        <DriftLine name="start → return" row={d.start_to_return as Json} floor={(d.start_to_return as Json)?.floor} />
+        <DriftLine name="end → return" row={d.end_to_return as Json} />
+        {added.length > 0 && (
+          <details className="mt-1">
+            <summary className="cursor-pointer text-[11px] text-zinc-400">Residue: {added.length} links later work attached to the seed (check each)</summary>
+            <ul className="mt-1 space-y-0.5">
+              {added.slice(0, 80).map((e, i) => (
+                <li key={i} className="font-mono text-[10px] text-zinc-400">
+                  {String(e.from)} —{String(e.relation)}→ {String(e.to)} {e.why ? <span className="text-zinc-600">· {String(e.why)}</span> : null}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+        <p className="mt-1 text-[11px] text-zinc-600">{String(d.metric || "")}</p>
+        <p className="text-[11px] text-zinc-600">{String(song.note || "")}</p>
+      </div>
+    </div>
+  )
+}
+
+function ReconSong({ api, artifacts }: { api: HubApi; artifacts: Json }) {
+  const s = (artifacts.song as Json) || {}
+  if (s.status !== "ok") return <div className="text-xs text-zinc-500">SONG artifact: {String(s.error || "not rendered")}</div>
+  return (
+    <div className="space-y-1">
+      <div className="text-xs text-zinc-400">
+        SONG artifact · drift {String(s.drift_score)} vs floor {String(s.noise_floor)} → <span className="text-amber-300">{String(s.start_to_end)}</span> · residue {String(s.residue_score)} →{" "}
+        <span className="text-amber-300">{String(s.start_to_return)}</span>
+      </div>
+      <div className="grid gap-2 md:grid-cols-4">
+        <SongTrack api={api} label="START" wav={s.start_wav as string} />
+        <SongTrack api={api} label="END" wav={s.end_wav as string} />
+        <SongTrack api={api} label="RETURN" wav={s.return_wav as string} />
+        <SongTrack api={api} label="ARC" wav={s.arc_wav as string} />
+      </div>
+    </div>
+  )
+}
+
+export function SongPanel({ api }: { api: HubApi }) {
+  const runs = useRuns(api)
+  const [runDir, setRunDir] = useState("")
+  const [target, setTarget] = useState("")
+  const [phase, setPhase] = useState("auto")
+  const [busy, setBusy] = useState(false)
+  const [res, setRes] = useState<Json | null>(null)
+  useEffect(() => {
+    if (!runDir && runs.length) setRunDir(String(runs[0].dir))
+  }, [runs, runDir])
+  const run = async () => {
+    setBusy(true)
+    setRes(null)
+    const label = String(runs.find((r) => r.dir === runDir)?.label || "case")
+    setRes(await api.call("/api/truth-lens/axios", { command: "SONG", target: target.trim() || label, runDir, phase }))
+    setBusy(false)
+  }
+  const js = (res?.json as Record<string, Json>) || {}
+  return (
+    <Panel title="Case song + drift" kicker="AXIOS // SONG :: case">
+      <p className="text-xs text-zinc-500">
+        Start / end / return songs of a case and a drift score. <b>auto</b> builds all three from one saved run (start = the hunt&apos;s iteration-1 seed). <b>start / end / return</b> stamp that
+        phase from the picked run into the case dir, so a later session can stamp the next one. Drift only counts above the noise floor.
+      </p>
+      <div className="mt-2 grid gap-2 md:grid-cols-[1fr_10rem_7rem_auto]">
+        <RunPicker runs={runs} value={runDir} onChange={setRunDir} />
+        <input className="rounded border border-zinc-700 bg-zinc-900 px-2 py-1 font-mono text-xs text-zinc-100" placeholder="case (e.g. US10144532B2)" value={target} onChange={(e) => setTarget(e.target.value)} />
+        <select className="rounded border border-zinc-700 bg-zinc-900 px-2 py-1 text-xs text-zinc-100" value={phase} onChange={(e) => setPhase(e.target.value)}>
+          {["auto", "start", "end", "return"].map((p) => (
+            <option key={p}>{p}</option>
+          ))}
+        </select>
+        <button disabled={busy || !runDir} onClick={run} className="rounded bg-emerald-700 px-3 py-1 text-xs font-semibold text-white disabled:opacity-50">
+          {busy ? "rendering…" : "AXIOS // SONG"}
+        </button>
+      </div>
+      <ErrorLine j={res} />
+      {js["song.json"] ? (
+        <div className="mt-3">
+          <SongResult api={api} song={js["song.json"]} />
+        </div>
+      ) : null}
     </Panel>
   )
 }

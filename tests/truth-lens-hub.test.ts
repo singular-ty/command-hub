@@ -8,7 +8,7 @@ import fs from "fs"
 import os from "os"
 import path from "path"
 import { AXIOS_COMMANDS, COMMAND_IDS, KERNEL_DOCS, TRUTH_LENS_MODULES } from "@/lib/truth-lens/catalog"
-import { InputError, availableCommands, resonanceDir, buildAxiosCall, buildHuntCall, fixtureRunsDir, listRuns, resolveRunDir, scriptsDir, validateTarget, readArtifacts, runPython, bridge } from "@/lib/truth-lens/runner"
+import { InputError, availableCommands, resonanceDir, outRoot, resolveMediaFile, buildAxiosCall, buildHuntCall, fixtureRunsDir, listRuns, resolveRunDir, scriptsDir, validateTarget, readArtifacts, runPython, bridge } from "@/lib/truth-lens/runner"
 import { kernelIntegrity, kernelSections, kernelStatus } from "@/lib/truth-lens/kernel"
 
 const FIXTURE = path.join(fixtureRunsDir(), "US10144532B2")
@@ -193,4 +193,70 @@ describe.skipIf(!resOk)("resonance pattern board through the hub (offline over t
     expect(br.ok).toBe(false)
     expect(br.stderr).toMatch(/SilentPromotion|NEW source/)
   }, 180_000)
+})
+
+
+describe("AXIOS // SONG through the hub", () => {
+  it("argv: one case dir per target (stamps accumulate), --phase validated, needs a saved run", () => {
+    if (!availableCommands().includes("SONG")) {
+      expect(() => buildAxiosCall({ command: "SONG", target: "US10144532B2", runDir: FIXTURE })).toThrow(/not in this checkout/)
+      return
+    }
+    const c = buildAxiosCall({ command: "SONG", target: "US10144532B2", runDir: FIXTURE })
+    expect(c.outDir).toBe(path.join(outRoot(), "song", "US10144532B2"))
+    expect(c.argv).toEqual(expect.arrayContaining(["SONG", "US10144532B2", "--phase", "auto", "--from-run"]))
+    expect(c.argv).not.toContain("--live")
+    expect(c.live).toBe(false)
+    const st = buildAxiosCall({ command: "SONG", target: "US10144532B2", runDir: FIXTURE, phase: "start" })
+    expect(st.argv).toEqual(expect.arrayContaining(["--phase", "start"]))
+    expect(st.outDir).toBe(c.outDir)
+    expect(() => buildAxiosCall({ command: "SONG", target: "US10144532B2", runDir: FIXTURE, phase: "middle" })).toThrow(/phase/)
+    expect(() => buildAxiosCall({ command: "SONG", target: "US10144532B2" })).toThrow(/saved run/)
+    expect(() => buildAxiosCall({ command: "SONG", target: "US10144532B2", runDir: FIXTURE, live: true })).toThrow(/no live mode/)
+  })
+  it("media resolver serves only .wav/.png inside the data roots", () => {
+    expect(() => resolveMediaFile("relative/start.wav")).toThrow(/absolute/)
+    expect(() => resolveMediaFile(path.join(tmpData, "x.json"))).toThrow(/only .wav and .png/)
+    expect(() => resolveMediaFile(path.join(tmpData, "missing.wav"))).toThrow(/not found/)
+    const outside = fs.mkdtempSync(path.join(os.tmpdir(), "tl-outside-"))
+    fs.writeFileSync(path.join(outside, "a.wav"), "RIFF")
+    expect(() => resolveMediaFile(path.join(outside, "a.wav"))).toThrow(/outside/)
+    fs.symlinkSync(path.join(outside, "a.wav"), path.join(tmpData, "link.wav"))
+    expect(() => resolveMediaFile(path.join(tmpData, "link.wav"))).toThrow(/outside/)
+    expect(() => resolveMediaFile(path.join(tmpData, "..", path.basename(outside), "a.wav"))).toThrow(/outside/)
+  })
+})
+
+const songOk = pyOk && spawnSync("python3", ["-c", "import sys; sys.path.insert(0, '.'); import song"], { cwd: scriptsDir() }).status === 0
+
+describe.skipIf(!songOk)("case song through the hub (offline over the fixture)", () => {
+  it("SONG writes start/end/return/arc WAVs + drift.json; drift beats the noise floor; media is servable", async () => {
+    const call = buildAxiosCall({ command: "SONG", target: "US10144532B2", runDir: FIXTURE })
+    const r = await runPython(call.argv, call.timeoutMs)
+    expect(r.ok, r.stderr).toBe(true)
+    const art = readArtifacts(call.outDir)
+    const song = art.json["song.json"] as { songs: Record<string, { wav: string; glyph: string; counts: { nodes: number } }>; arc_wav: string }
+    const drift = art.json["drift.json"] as { drift_score: number; noise_floor: { structural: number }; start_to_end: { verdict: string }; metric: string }
+    expect(song.songs.start.counts.nodes).toBe(18)
+    expect(song.songs.end.counts.nodes).toBe(273)
+    for (const p of ["start", "end", "return"]) {
+      const m = resolveMediaFile(song.songs[p].wav)
+      expect(m.contentType).toBe("audio/wav")
+      expect(fs.readFileSync(m.file).subarray(0, 4).toString()).toBe("RIFF")
+      expect(resolveMediaFile(song.songs[p].glyph).contentType).toBe("image/png")
+    }
+    expect(resolveMediaFile(song.arc_wav).size).toBeGreaterThan(44)
+    expect(drift.drift_score).toBeGreaterThan(drift.noise_floor.structural)
+    expect(drift.start_to_end.verdict).toMatch(/^MOVED/)
+    expect(drift.metric).toMatch(/wrap-safe/)
+  }, 120_000)
+  it("OSINT_RECON carries the SONG artifact", async () => {
+    const call = buildAxiosCall({ command: "OSINT_RECON", target: "US10144532B2", runDir: FIXTURE })
+    const r = await runPython(call.argv, call.timeoutMs)
+    expect(r.ok, r.stderr).toBe(true)
+    const recon = readArtifacts(call.outDir).json["axios_recon.json"] as { ARTIFACTS: { song: { status: string; arc_wav: string } } }
+    expect(recon.ARTIFACTS.song.status).toBe("ok")
+    expect(resolveMediaFile(recon.ARTIFACTS.song.arc_wav).contentType).toBe("audio/wav")
+    expect(readArtifacts(call.outDir).markdown["axios_recon.md"]).toContain("SONG: start/end/return")
+  }, 120_000)
 })

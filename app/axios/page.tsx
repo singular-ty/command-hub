@@ -7,7 +7,7 @@
  */
 import Link from "next/link"
 import { AXIOS_COMMANDS, KERNEL_DOCS } from "@/lib/truth-lens/catalog"
-import { AxiosConsole, KernelDocs, MemoryPanel, PatternBoard, StatusPanel, EngagementPanel, TokenBar, useHubApi } from "@/components/truth-lens/shared"
+import { AxiosConsole, KernelDocs, MemoryPanel, PatternBoard, SongPanel, StatusPanel, EngagementPanel, TokenBar, useHubApi } from "@/components/truth-lens/shared"
 
 export default function AxiosPage() {
   const api = useHubApi()
@@ -41,6 +41,7 @@ export default function AxiosPage() {
         <AxiosConsole api={api} commands={AXIOS_COMMANDS} initial="DISCONFIRM" lockCommand />
         <PatternBoard api={api} />
       </div>
+      <SongPanel api={api} />
       <div className="grid gap-4 xl:grid-cols-2">
         <MemoryPanel api={api} />
         <StatusPanel api={api} />

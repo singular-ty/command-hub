@@ -18,6 +18,9 @@ not anyone's identity.
     python3 axios.py MEMORY_RECALL "query" [--memory FILE]
     python3 axios.py "AXIOS // RESONANCE :: US10144532B2" --from-run DIR [--journey2 TARGETS_DIR] [--embed] [--resonance-memory FILE]
     python3 axios.py PATTERN_BOARD US10144532B2 [--move pat:ID COLUMN --why "..." [--source URL]]
+    python3 axios.py "AXIOS // SONG :: US10144532B2" --from-run DIR [--phase auto|start|end|return] [--out DIR]
+        start/end/return case songs (WAV) + drift.json (wrap-safe drift vs a bootstrap noise floor).
+        OSINT_RECON writes the same artifact into OUT/song/ automatically (--no-song to skip).
 
 Live commands run the existing hunt loop / opsearch (polite: robots, budgets, blocks logged as data).
 --from-run renders from a saved hunt directory without touching the network.
@@ -45,7 +48,7 @@ from graph import EntityGraph  # noqa: E402
 from memory import NO_MEMORY, MemoryStore  # noqa: E402
 
 COMMANDS = ("OSINT_RECON", "NEGATIVE_SPACE", "PATENT_HUNT", "ENTITY_GRAPH", "SHADOW_DRIFT_TRACE", "CONTRADICTION_SCAN", "DISCONFIRM",
-            "TIMELINE", "SOURCE_MAP", "MEMORY_UPLOAD", "MEMORY_RECALL", "RESONANCE", "PATTERN_BOARD")
+            "TIMELINE", "SOURCE_MAP", "MEMORY_UPLOAD", "MEMORY_RECALL", "RESONANCE", "PATTERN_BOARD", "SONG")
 DELIVER = Path("/workspace/deliverables/truth-lens/axios")
 DEFAULT_MEMORY = DELIVER / "memory.jsonl"
 RESONANCE_DIR = Path("/workspace/deliverables/truth-lens/resonance")
@@ -223,6 +226,13 @@ def render_recon(r: dict) -> str:
     block("NEXT MOVE", r["NEXT MOVE"])
     L.append(f"GRAPH: {r['GRAPH']}")
     L.append(f"RESPONSE FILTER (§39): {json.dumps(r['RESPONSE FILTER (§39)'], ensure_ascii=False)}")
+    sg = (r.get("ARTIFACTS") or {}).get("song")
+    if sg:
+        if sg.get("status") == "ok":
+            L.append(f"SONG: start/end/return {sg['start_wav']} | {sg['end_wav']} | {sg['return_wav']} · arc {sg['arc_wav']}")
+            L.append(f"  drift {sg['drift_score']} vs floor {sg['noise_floor']} → {sg['start_to_end']}; residue {sg['residue_score']} → {sg['start_to_return']} ({sg['drift_json']})")
+        else:
+            L.append(f"SONG: not rendered ({sg.get('error')})")
     return "\n".join(L) + "\n"
 
 
@@ -375,6 +385,20 @@ def source_map(b: dict) -> dict:
             "rule": "Count chains, not links. Weak sources may generate leads; they do not become proof (§21)."}
 
 
+def _recon_song(b: dict, target: str, out: Path) -> dict:
+    """Standard recon artifact: AXIOS // SONG over the run just rendered. Never fails the recon."""
+    try:
+        import song
+        doc = song.song_case(target, Path(b["dir"]), out, phase="auto")
+        (out / "song.md").write_text(song.render_song_md(doc))
+        d = doc["drift"]
+        return {"status": "ok", **doc["outputs"], "drift_score": d["drift_score"], "residue_score": d["residue_score"],
+                "noise_floor": d["noise_floor"]["structural"], "start_to_end": d["start_to_end"]["verdict"],
+                "start_to_return": d["start_to_return"]["verdict"]}
+    except Exception as exc:  # noqa: BLE001 — recorded, not hidden
+        return {"status": "error", "error": f"{type(exc).__name__}: {exc}"}
+
+
 # ------------------------------------------------------------------ main
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
@@ -393,6 +417,9 @@ def main(argv=None) -> int:
     ap.add_argument("--move", nargs=2, metavar=("PATTERN_ID", "COLUMN"), default=None, help="PATTERN_BOARD: append a board move")
     ap.add_argument("--why", default="")
     ap.add_argument("--source", default="")
+    ap.add_argument("--phase", default="auto", choices=("auto", "start", "end", "return"),
+                    help="SONG: auto = all three from one run; start|end|return = stamp that phase from --from-run")
+    ap.add_argument("--no-song", action="store_true", help="OSINT_RECON: skip the standard SONG artifact")
     a = ap.parse_args(rest)
     out = a.out or (RESONANCE_DIR if cmd in ("RESONANCE", "PATTERN_BOARD") else DELIVER / cmd.lower() / _slug(target))
     out.mkdir(parents=True, exist_ok=True)
@@ -409,6 +436,17 @@ def main(argv=None) -> int:
             res["chain"] = ms.verify_chain()
         (out / f"{cmd.lower()}.json").write_text(json.dumps(res, indent=2, ensure_ascii=False))
         print(json.dumps(res, indent=2, ensure_ascii=False) if cmd == "MEMORY_UPLOAD" or res["items"] else NO_MEMORY)
+        return 0
+
+    if cmd == "SONG":
+        import song
+        if not a.from_run:
+            raise SystemExit("SONG needs --from-run DIR (a hunt / OSINT_RECON output); stamp phases with --phase start|end|return")
+        doc = song.song_case(target, a.from_run, out, phase=a.phase)
+        md = song.render_song_md(doc)
+        (out / "song.md").write_text(md)
+        print(md)
+        print(f"saved: {out/'song.json'}  {out/'drift.json'}  {doc['arc_wav']}")
         return 0
 
     if cmd in ("RESONANCE", "PATTERN_BOARD"):
@@ -454,6 +492,8 @@ def main(argv=None) -> int:
 
     if cmd == "OSINT_RECON":
         r = recon(b, target)
+        if not a.no_song:
+            r["ARTIFACTS"] = {"song": _recon_song(b, target, out / "song")}
         (out / "axios_recon.json").write_text(json.dumps(r, indent=2, ensure_ascii=False, default=str))
         txt = render_recon(r)
         (out / "axios_recon.md").write_text(txt)

@@ -1114,3 +1114,31 @@ Branch: `feature/truth-lens` (PR #44), built on `feature/truth-lens-hub` and fas
 - Live hunt and `--live` commands were not exercised from the hub UI (network; they are the same code paths as the CLI).
 - Schemas for person, material and money stay BUILT, because they need CV, registry and trade sources.
 - Glyph PNGs and tones are not served in the hub UI. Those files stay on disk in the resonance dir.
+
+---
+
+## 2026-11-23 08:10 America/New_York — AXIOS // SONG :: case (start / end / return songs + drift)
+
+Branch: `feature/truth-lens` (PR #44). Operator ask (S3v3n): "Want me to wire a `axios SONG :: case` command … — Yes, absolutely."
+
+### Shipped
+
+- `scripts/truth-lens/song.py` + `SONG` in `axios.py` COMMANDS (`--phase auto|start|end|return`). Reuses `resonance.spiral/wrap_safe/extract_from_run/encode` and `anchors.render_wav/stitch_wavs/render_glyph/wrap_safe_unit`.
+- Outputs: `start.wav`, `end.wav`, `return.wav`, `arc.wav`, glyph PNGs, `drift.json`, `song.json`, `song.md`, `states/<phase>/graph.json`, `tones/<phase>/`.
+- `OSINT_RECON` now writes the song as a standard artifact in `OUT/song/` and lists it under `ARTIFACTS.song` in `axios_recon.json` and as a `SONG:` line in `axios_recon.md` (`--no-song` skips; a song failure is recorded, never fails the recon).
+- Hub: catalog `SONG` (+ `song` module), runner `--phase` validation + stable case dir, `resolveMediaFile`, `GET /api/truth-lens/song?file=`, `/axios` *Case song + drift* panel (blob-URL audio + glyphs with the hub token), recon console shows the song players.
+- Deliverables: `/workspace/deliverables/truth-lens/axios/song/US10144532B2/` and `/workspace/deliverables/truth-lens/axios/osint_recon/US10144532B2/song/`.
+
+### Measured (US10144532B2)
+
+start 18 nodes / end 273 / return 18 (+21 links). drift 0.1846 vs noise floor 0.0438 → MOVED; unrelated level 0.7965. residue 0.0277 → SNAPPED_BACK (structural), 21 residue items listed.
+
+### Tests
+
+- Python: `test_song` 14 new; full suite 154/154. CI python job runs `test_song`.
+- vitest `truth-lens-hub` 22/22 (4 new: SONG argv/phase/case dir, media containment incl. symlink escape, SONG run through the hub, OSINT_RECON song artifact). `tsc --noEmit` clean.
+
+### Honest gaps
+
+- Start is reconstructed from the iteration-1 log using the final node records (node attributes as captured at the end). Use `--phase start` before a live recon for a true time-of-start stamp.
+- Pattern glyphs/tones from the resonance board are still files only; the hub draws the song glyphs, not the per-pattern board glyphs.

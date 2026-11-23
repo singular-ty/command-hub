@@ -8,7 +8,7 @@ import { spawn } from "child_process"
 import fs from "fs"
 import os from "os"
 import path from "path"
-import { AXIOS_COMMANDS, BOARD_COLUMNS, type AxiosCommand, isAxiosCommand } from "./catalog"
+import { AXIOS_COMMANDS, BOARD_COLUMNS, SONG_PHASES, type AxiosCommand, isAxiosCommand } from "./catalog"
 
 export const OFFLINE_TIMEOUT_MS = 60_000
 export const LIVE_TIMEOUT_MS = 12 * 60_000
@@ -199,8 +199,17 @@ export function buildAxiosCall(body: unknown, now = new Date()): BuiltCall {
   if (!runDir && ["OSINT_RECON", "NEGATIVE_SPACE", "PATENT_HUNT"].includes(spec.id) && !live)
     throw new InputError(`${spec.id} without a saved run starts a live hunt: pick a run or set live:true`)
   const stamp = now.toISOString().replace(/[:.]/g, "-")
-  const outDir = spec.requires === "resonance" ? resonanceDir() : path.join(outRoot(), spec.id.toLowerCase(), `${slug(target)}-${stamp}`)
+  if (spec.id === "SONG" && b.phase !== undefined && !(SONG_PHASES as readonly string[]).includes(String(b.phase)))
+    throw new InputError(`phase must be one of ${SONG_PHASES.join(", ")}`)
+  // SONG keeps one case dir per target so start / end / return stamps accumulate across sessions.
+  const outDir =
+    spec.requires === "resonance"
+      ? resonanceDir()
+      : spec.id === "SONG"
+        ? path.join(outRoot(), "song", slug(target))
+        : path.join(outRoot(), spec.id.toLowerCase(), `${slug(target)}-${stamp}`)
   const argv = [path.join(scriptsDir(), "axios.py"), spec.id, target, "--out", outDir]
+  if (spec.id === "SONG") argv.push("--phase", b.phase === undefined ? "auto" : String(b.phase))
   if (spec.requires === "resonance") argv.push("--resonance-memory", path.join(resonanceDir(), "resonance_memory.jsonl"))
   if (spec.id === "PATTERN_BOARD" && b.move) {
     const mv = b.move as Record<string, unknown>
@@ -307,6 +316,25 @@ export function readArtifacts(outDir: string): { json: Record<string, unknown>; 
     } else if (n.endsWith(".md")) markdown[n] = sanitize(fs.readFileSync(p, "utf8"))
   }
   return { json, markdown }
+}
+
+const MEDIA_TYPES: Record<string, string> = { ".wav": "audio/wav", ".png": "image/png" }
+const MAX_MEDIA = 40_000_000
+
+/** Song / glyph media a run wrote: .wav / .png only, resolved (after symlinks) inside the data / hub-run roots. */
+export function resolveMediaFile(p: unknown): { file: string; contentType: string; size: number } {
+  if (typeof p !== "string" || !p.trim()) throw new InputError("file must be a path string")
+  if (!path.isAbsolute(p)) throw new InputError("file must be an absolute path from a run result")
+  const ext = path.extname(p).toLowerCase()
+  const contentType = MEDIA_TYPES[ext]
+  if (!contentType) throw new InputError("only .wav and .png artifacts are served")
+  const real = realOrNull(p)
+  if (!real) throw new InputError("file not found")
+  const roots = [dataRoot(), outRoot(), resonanceDir()].map(realOrNull).filter((x): x is string => Boolean(x))
+  if (!roots.some((root) => real.startsWith(root + path.sep))) throw new InputError("file is outside the Truth Lens data roots")
+  const st = fs.statSync(real)
+  if (!st.isFile() || st.size > MAX_MEDIA) throw new InputError("not a servable file")
+  return { file: real, contentType, size: st.size }
 }
 
 export async function bridge(op: "taxonomy" | "grade" | "tier" | "recall" | "engagement", arg: Record<string, unknown> = {}) {
