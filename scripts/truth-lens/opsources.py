@@ -46,6 +46,19 @@ WAYBACK_CDX = "https://web.archive.org/cdx/search/cdx"
 WAYBACK_AVAILABLE = "https://archive.org/wayback/available"
 
 
+def _get(sess, url: str, attempts: int = 3, **kw):
+    """GET with a short retry on *transport* errors only (TLS EOF / reset seen from this box
+    to archive.org). Same session, same identity; HTTP 4xx/5xx are returned, not retried here."""
+    last = None
+    for i in range(attempts):
+        try:
+            return request(sess, "GET", url, **kw)
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            time.sleep(5 * (i + 1))
+    raise last
+
+
 def _single_keys(p: ParsedQuery, op: str, negate: bool = False) -> list[tuple[str, str]]:
     return [(g[0].value, group_key(g)) for g in p.groups if len(g) == 1 and g[0].op == op and g[0].negate == negate]
 
@@ -338,6 +351,8 @@ def fetch_commoncrawl_text(warc: dict, ua: str, egress: dict) -> Optional[str]:
     sess, _ = _open_session(ua, egress, None)
     try:
         resp = request(sess, "GET", f"{CC_DATA}/{warc['filename']}", headers={"Range": f"bytes={off}-{off + ln - 1}"}, gap=2.0, timeout=60)
+    except Exception:  # noqa: BLE001 — network failure = no archive text; caller falls back
+        return None
     finally:
         sess.close()
     if resp.status_code not in {200, 206}:
@@ -374,7 +389,7 @@ def wayback(p: ParsedQuery, count: int, egress: dict, ua: str, profile=None):
     sess, comp = _open_session(ua, egress, profile)
     t0 = time.monotonic()
     try:
-        resp = request(sess, "GET", WAYBACK_CDX, params=params, gap=3.0, timeout=90)
+        resp = _get(sess, WAYBACK_CDX, params=params, gap=3.0, timeout=90)
     except Exception as exc:  # noqa: BLE001
         sess.close()
         return _empty_record("wayback", "archive_index", "error", f"request failed: {exc}", endpoint=WAYBACK_CDX), native
@@ -406,7 +421,9 @@ def wayback_text(snapshot_ts: str, url: str, ua: str, egress: dict) -> Optional[
     """Raw archived bytes via the id_ replay flag (archive.org, not the origin)."""
     sess, _ = _open_session(ua, egress, None)
     try:
-        resp = request(sess, "GET", f"https://web.archive.org/web/{snapshot_ts}id_/{url}", gap=3.0, timeout=60)
+        resp = _get(sess, f"https://web.archive.org/web/{snapshot_ts}id_/{url}", gap=3.0, timeout=60)
+    except Exception:  # noqa: BLE001 — network failure = no archive text; caller falls back
+        return None
     finally:
         sess.close()
     if not resp.ok:
@@ -418,7 +435,7 @@ def earliest_snapshot(url: str, ua: str, egress: dict) -> Optional[str]:
     """YYYYMMDD of the earliest 200 Wayback capture of this exact URL, or None."""
     sess, _ = _open_session(ua, egress, None)
     try:
-        resp = request(sess, "GET", WAYBACK_CDX, params={"url": url, "output": "json", "limit": "1", "fl": "timestamp", "filter": "statuscode:200"}, gap=3.0, timeout=45)
+        resp = _get(sess, WAYBACK_CDX, params={"url": url, "output": "json", "limit": "1", "fl": "timestamp", "filter": "statuscode:200"}, gap=3.0, timeout=45)
     except Exception:  # noqa: BLE001
         return None
     finally:
@@ -440,12 +457,14 @@ def cache_lookup(target: str, timestamp: Optional[str], ua: str, egress: dict) -
         params = {"url": target}
         if timestamp:
             params["timestamp"] = timestamp
-        a = request(sess, "GET", WAYBACK_AVAILABLE, params=params, gap=2.0)
+        a = _get(sess, WAYBACK_AVAILABLE, params=params, gap=2.0)
         out["available_http"] = a.status_code
         if a.ok:
             snap = ((a.json().get("archived_snapshots") or {}).get("closest")) or None
-            out["closest"] = snap
-        c = request(sess, "GET", WAYBACK_CDX, params={"url": target, "output": "json", "limit": "-5" if not timestamp else "5", "fl": "timestamp,statuscode,mimetype,digest", **({"from": timestamp} if timestamp else {})}, gap=3.0)
+            out["closest"] = snap  # nearest on either side of the timestamp (Wayback semantics)
+        # With a before: bound, list the last 5 captures at or before it (what the page
+        # looked like then); without one, the 5 most recent captures.
+        c = _get(sess, WAYBACK_CDX, params={"url": target, "output": "json", "limit": "-5", "fl": "timestamp,statuscode,mimetype,digest", **({"to": timestamp} if timestamp else {})}, gap=3.0)
         out["cdx_http"] = c.status_code
         if c.ok and c.text.strip():
             rows = c.json()
