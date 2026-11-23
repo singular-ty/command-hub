@@ -7,6 +7,7 @@ synthesises two sister-lapse patterns with the same shape tokens the extractor w
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import tempfile
@@ -183,16 +184,31 @@ class TestEngagementGate(unittest.TestCase):
                 h, g = engagement.build_headers(engagement=True, scope_path=path, target="other.example",
                                                 attestation="authorized under scope eng-1")
                 self.assertFalse(g.allowed); self.assertEqual(g.stage, 2)
-                # ok
+                # strict default (t967u): the typed phrase alone is refused
+                os.environ.pop("TRUTH_LENS_GLYPH_ATTEST", None)
                 h, g = engagement.build_headers(engagement=True, scope_path=path, target="lab.example",
-                                                attestation="authorized under scope eng-1",
+                                                attestation="authorized under scope eng-1")
+                self.assertFalse(g.allowed); self.assertEqual(g.stage, 3); self.assertIn("stage3_glyph", g.reason)
+                self.assertEqual(h["User-Agent"], engagement.RESEARCH_UA)
+                # ok with a priest-signed token (throwaway test master via env, never the family key)
+                import glyph_private as GP
+                os.environ["AXIOGLYPH_MASTER_KEY"] = hashlib.sha256(b"test-resonance master").hexdigest()
+                tok = GP.attest(GP.PriestGate(GP.load_master()).issue("AXIOS"), "engagement", "lab.example", "eng-1")
+                h, g = engagement.build_headers(engagement=True, scope_path=path, target="lab.example",
+                                                attestation="authorized under scope eng-1", glyph_token=tok,
                                                 config={"mint_uuid": True})
-                self.assertTrue(g.allowed)
+                self.assertTrue(g.allowed, g.reason)
                 self.assertEqual(h["X-Truth-Lens-Mode"], "ENGAGEMENT_ONLY")
                 self.assertNotEqual(h["User-Agent"], engagement.RESEARCH_UA)
                 self.assertIn("X-Engagement-Session", h)
+                # explicit legacy opt-out keeps the old phrase-only behaviour, and says so
+                os.environ["TRUTH_LENS_GLYPH_ATTEST"] = "0"
+                h, g = engagement.build_headers(engagement=True, scope_path=path, target="lab.example",
+                                                attestation="authorized under scope eng-1")
+                self.assertTrue(g.allowed); self.assertIn("legacy_phrase_mode", g.reason)
             finally:
-                os.environ.pop("TRUTH_LENS_ENGAGEMENT_SPOOF", None)
+                for k in ("TRUTH_LENS_ENGAGEMENT_SPOOF", "TRUTH_LENS_GLYPH_ATTEST", "AXIOGLYPH_MASTER_KEY"):
+                    os.environ.pop(k, None)
 
 
 if __name__ == "__main__":

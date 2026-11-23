@@ -80,11 +80,14 @@ def engagement(a: dict) -> dict:
     out = {"present": True, "label": eng.LABEL, "stage1_enabled": eng.env_stage1(), "research_ua": eng.RESEARCH_UA,
            "ladder": ["stage 1: TRUTH_LENS_ENGAGEMENT_SPOOF=1 on an authorized host",
                       "stage 2: active, in-window engagement scope that names the target",
-                      'stage 3: per-action attestation containing "authorized under scope <id>"'],
+                      'stage 3: per-action attestation containing "authorized under scope <id>"',
+                      "stage 3 (strict, default): priest-signed AXA1 glyph token bound to engagement/target/scope"],
+           "strict_glyph_attest": eng.strict_default(),
            "research_path": "never uses the engagement option (build_headers(engagement=False))"}
     if a.get("check"):
         g = eng.check_ladder(stage1_enabled=eng.env_stage1(), scope=a.get("scope"), target=a.get("target", ""),
-                             attestation=a.get("attestation", ""))
+                             attestation=a.get("attestation", ""), glyph_token=a.get("glyph_token") or None,
+                             keyring=eng.verify_ring() if a.get("glyph_token") else None)
         out["gate"] = {"allowed": g.allowed, "stage": g.stage, "reason": g.reason, "scope_id": g.scope_id}
     return out
 

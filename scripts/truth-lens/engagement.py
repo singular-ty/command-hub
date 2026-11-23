@@ -7,6 +7,9 @@ lib/offsec/scope-ladder.ts):
   Stage 1  env flag TRUTH_LENS_ENGAGEMENT_SPOOF=1 on an authorized host
   Stage 2  an engagement scope file (json) that is active, in-window, and names the target
   Stage 3  per-action attestation string containing "authorized under scope <id>"
+           AND (default since t967u, 2026-11-23) a priest-signed AXA1 glyph token bound to op="engagement",
+           this target and this scope id. The typed phrase alone is refused: words never authorize.
+           Legacy phrase-only mode needs an explicit TRUTH_LENS_GLYPH_ATTEST=0 on the host (logged in the reason).
 
 Grok Bot's research / canary / OSINT_RECON path NEVER calls build_headers() with engagement=True.
 When the gate refuses, the ordinary research UA is used and the refusal is returned so the caller
@@ -56,14 +59,18 @@ def check_ladder(*, stage1_enabled: Optional, scope: Optional[dict], target: str
 
     BeliefFrameShield (glyph_private, AXIOGLYPH-X): the stage-3 phrase "authorized under scope <id>" is plain text,
     so any injected page or prompt can type it. With require_glyph (or TRUTH_LENS_GLYPH_ATTEST=1) stage 3 also needs
-    a priest-signed AXA1 token bound to op="engagement", this target and this scope id."""
+    a priest-signed AXA1 token bound to op="engagement", this target and this scope id.
+
+    STRICT IS THE DEFAULT for engagement/offsec contexts (owner decision t967u). require_glyph=None resolves to
+    strict unless the host sets TRUTH_LENS_GLYPH_ATTEST=0 (legacy phrase mode, reported in the reason). The
+    research path (build_headers(engagement=False)) never reaches this ladder and is unchanged."""
     if not stage1_enabled:
         return GateResult(False, 1, "stage1_locked: set TRUTH_LENS_ENGAGEMENT_SPOOF=1 on an authorized host to unlock")
     if not scope:
         return GateResult(False, 2, "stage2_no_scope: pass an engagement scope json (active, in-window, names the target)")
     if not scope.get("active"):
         return GateResult(False, 2, "stage2_scope_inactive: activate the engagement scope", scope_id=scope.get("id"))
-    now = time.time()
+    now = time.time() if now is None else now
     try:
         starts = _parse_iso(scope["startsAt"])
         ends = _parse_iso(scope["endsAt"])
@@ -80,7 +87,7 @@ def check_ladder(*, stage1_enabled: Optional, scope: Optional[dict], target: str
         return GateResult(False, 3, 'stage3_attestation: per-action attestation must contain "authorized under scope <id>"',
                           scope_id=scope.get("id"))
     if require_glyph is None:
-        require_glyph = os.environ.get("TRUTH_LENS_GLYPH_ATTEST", "").strip() in ("1", "true", "yes")
+        require_glyph = strict_default()
     if require_glyph:
         if keyring is None or not glyph_token:
             return GateResult(False, 3, "stage3_glyph: a priest-signed AXA1 attestation token is required (words alone never authorize)",
@@ -89,7 +96,20 @@ def check_ladder(*, stage1_enabled: Optional, scope: Optional[dict], target: str
         v = GP.verify_attestation(glyph_token, keyring, "engagement", target, scope.get("id") or "", now=now)
         if not v["ok"]:
             return GateResult(False, 3, f"stage3_glyph: {v['reason']}", scope_id=scope.get("id"))
-    return GateResult(True, 3, "ok", scope_id=scope.get("id"))
+    return GateResult(True, 3, "ok" if require_glyph else "ok_legacy_phrase_mode: TRUTH_LENS_GLYPH_ATTEST=0 (glyph token not required)",
+                      scope_id=scope.get("id"))
+
+
+def strict_default() -> bool:
+    """Strict glyph attestation is ON unless the host explicitly opts out with TRUTH_LENS_GLYPH_ATTEST=0/false/no."""
+    return os.environ.get("TRUTH_LENS_GLYPH_ATTEST", "").strip().lower() not in ("0", "false", "no", "off")
+
+
+def verify_ring(agent: str = "SQUAD:engagement-gate"):
+    """Initiate ring (verify key only, cannot mint) from the operator's master key; None if no key on this host."""
+    import glyph_private as GP
+    m = GP.load_master()
+    return GP.PriestGate(m).issue(agent) if m else None
 
 
 def _parse_iso(s: str) -> float:
@@ -104,13 +124,17 @@ def env_stage1() -> bool:
 
 
 def build_headers(*, engagement: bool = False, scope_path: Optional[Path] = None, target: str = "",
-                  attestation: str = "", config: Optional[dict] = None) -> tuple[dict, GateResult]:
+                  attestation: str = "", config: Optional[dict] = None, glyph_token: Optional[str] = None,
+                  keyring=None) -> tuple[dict, GateResult]:
     """Return (headers, gate). Research path: engagement=False → research UA, stage0 refuse.
     Engagement path: three-stage ladder; on refuse, returns the research UA and the refusal."""
     if not engagement:
         return ({"User-Agent": RESEARCH_UA, "X-Truth-Lens-Mode": "RESEARCH"}, GateResult(False, 0, "research_path: spoof never used"))
     scope = load_scope(Path(scope_path)) if scope_path else None
-    gate = check_ladder(stage1_enabled=env_stage1(), scope=scope, target=target, attestation=attestation)
+    if glyph_token and keyring is None:
+        keyring = verify_ring()
+    gate = check_ladder(stage1_enabled=env_stage1(), scope=scope, target=target, attestation=attestation,
+                        glyph_token=glyph_token, keyring=keyring)
     if not gate.allowed:
         return ({"User-Agent": RESEARCH_UA, "X-Truth-Lens-Mode": "RESEARCH", "X-Engagement-Gate": gate.reason}, gate)
     cfg = {**DEFAULT_SPOOF, **(config or {})}

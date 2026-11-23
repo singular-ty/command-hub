@@ -853,6 +853,7 @@ export function EngagementPanel({ api }: { api: HubApi }) {
   const [scopeId, setScopeId] = useState("")
   const [target, setTarget] = useState("")
   const [att, setAtt] = useState("")
+  const [tok, setTok] = useState("")
   const [res, setRes] = useState<Json | null>(null)
   useEffect(() => {
     api.call("/api/truth-lens/engagement").then(setSt)
@@ -885,7 +886,8 @@ export function EngagementPanel({ api }: { api: HubApi }) {
             <input className="rounded border border-zinc-700 bg-zinc-900 px-2 py-1 text-[11px] text-zinc-100" placeholder="target host / URL" value={target} onChange={(e) => setTarget(e.target.value)} />
             <input className="rounded border border-zinc-700 bg-zinc-900 px-2 py-1 text-[11px] text-zinc-100" placeholder='"authorized under scope <id>"' value={att} onChange={(e) => setAtt(e.target.value)} />
           </div>
-          <button onClick={async () => setRes(await api.call("/api/truth-lens/engagement", { scopeId, target, attestation: att }))} className="mt-1 rounded bg-zinc-700 px-3 py-1 text-xs font-semibold text-white">
+          <input className="mt-1 w-full rounded border border-zinc-700 bg-zinc-900 px-2 py-1 font-mono text-[11px] text-zinc-100" placeholder={r.strict_glyph_attest ? "AXA1·… priest-signed glyph token (required: strict mode)" : "AXA1·… glyph token (legacy phrase mode on this host)"} value={tok} onChange={(e) => setTok(e.target.value)} />
+          <button onClick={async () => setRes(await api.call("/api/truth-lens/engagement", { scopeId, target, attestation: att, glyphToken: tok }))} className="mt-1 rounded bg-zinc-700 px-3 py-1 text-xs font-semibold text-white">
             Check gate
           </button>
           {gate ? (

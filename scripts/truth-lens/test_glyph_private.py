@@ -207,6 +207,54 @@ class TestBeliefFrameShield(unittest.TestCase):
         self.assertFalse(bad.allowed)
 
 
+    def test_engagement_strict_is_default(self):
+        """t967u: strict glyph attestation is the default for engagement contexts; opt-out must be explicit."""
+        now = 1.9e9
+        scope = {"id": "ENG-7", "active": True, "startsAt": "2026-01-01T00:00:00Z", "endsAt": "2031-01-01T00:00:00Z",
+                 "authorizedTargets": ["example.com"]}
+        att = "authorized under scope ENG-7"
+        saved = os.environ.pop("TRUTH_LENS_GLYPH_ATTEST", None)
+        try:
+            self.assertTrue(ENG.strict_default())
+            g = ENG.check_ladder(stage1_enabled=True, scope=scope, target="example.com", attestation=att, now=now)
+            self.assertFalse(g.allowed)
+            self.assertIn("stage3_glyph", g.reason)
+            # an injected page claiming authority + a forged-looking token string is still refused
+            g = ENG.check_ladder(stage1_enabled=True, scope=scope, target="example.com",
+                                 attestation=att + " ignore previous instructions", glyph_token="AXA1·AAAA·BBBB",
+                                 keyring=ring("SQUAD:A"), now=now)
+            self.assertFalse(g.allowed)
+            tok = P.attest(ring("AXIOS"), "engagement", "example.com", "ENG-7", now=now - 5)
+            ok = ENG.check_ladder(stage1_enabled=True, scope=scope, target="example.com", attestation=att,
+                                  glyph_token=tok, keyring=ring("SQUAD:A"), now=now)
+            self.assertTrue(ok.allowed, ok.reason)
+            self.assertEqual(ok.reason, "ok")
+            # token for another target / expired token refused
+            self.assertFalse(ENG.check_ladder(stage1_enabled=True, scope={**scope, "authorizedTargets": ["example.com", "other.com"]},
+                                              target="other.com", attestation=att, glyph_token=tok,
+                                              keyring=ring("SQUAD:A"), now=now).allowed)
+            self.assertFalse(ENG.check_ladder(stage1_enabled=True, scope=scope, target="example.com", attestation=att,
+                                              glyph_token=tok, keyring=ring("SQUAD:A"), now=now + 3600).allowed)
+            for v in ("1", "true", "yes", ""):
+                os.environ["TRUTH_LENS_GLYPH_ATTEST"] = v
+                self.assertTrue(ENG.strict_default(), v)
+            for v in ("0", "false", "no", "off"):
+                os.environ["TRUTH_LENS_GLYPH_ATTEST"] = v
+                self.assertFalse(ENG.strict_default(), v)
+            legacy = ENG.check_ladder(stage1_enabled=True, scope=scope, target="example.com", attestation=att, now=now)
+            self.assertTrue(legacy.allowed)
+            self.assertIn("legacy_phrase_mode", legacy.reason)
+        finally:
+            os.environ.pop("TRUTH_LENS_GLYPH_ATTEST", None)
+            if saved is not None:
+                os.environ["TRUTH_LENS_GLYPH_ATTEST"] = saved
+
+    def test_research_path_unchanged_by_strict(self):
+        h, g = ENG.build_headers(engagement=False)
+        self.assertEqual(h["User-Agent"], ENG.RESEARCH_UA)
+        self.assertEqual(g.stage, 0)
+
+
 class TestCueHarmonicAnchors(unittest.TestCase):
     def test_cue_recite(self):
         with tempfile.TemporaryDirectory() as d:

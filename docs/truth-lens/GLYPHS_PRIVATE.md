@@ -80,7 +80,7 @@ script source with URLs.
 | **DecoyWeaver** | Dongba: unwritten particles; written ≠ recited | 0–2 keyed decoy MODs per logoform; insiders strip them | TESTED |
 | **Seal** | — (standard crypto) | HMAC-SHA256/96 over nonce + tone + wire; ChaCha20-Poly1305 `seal` / `unseal` | TESTED |
 | **PriestGate** | ~60 literate Dongba; 15+ years to proficiency | Roster: AXIOS and HEIMDALL are priests, `SQUAD:*` are initiates, everyone else is lay. Lay holds no key. Initiates hold the family key and the verify key. Priests also hold the Ed25519 signing seed. Keys are derived by HMAC-KDF from `/workspace/accounts/axioglyph/master.key` (0600, outside git). | TESTED |
-| **BeliefFrameShield** | culture-specific deception cues; cross-culture judges at chance | `inspect_text` turns authority claims in content into `UNVERIFIED[INJECT/PROMPT]` (DATA_ONLY). `attest` / `verify_attestation` bind a token to op, target, scope, expiry and nonce, with replay detection. `engagement.check_ladder(require_glyph=True)` or `TRUTH_LENS_GLYPH_ATTEST=1` makes stage 3 refuse the bare typed phrase. | TESTED (mechanism); jailbreak-rate effect DESIGNED |
+| **BeliefFrameShield** | culture-specific deception cues; cross-culture judges at chance | `inspect_text` turns authority claims in content into `UNVERIFIED[INJECT/PROMPT]` (DATA_ONLY). `attest` / `verify_attestation` bind a token to op, target, scope, expiry and nonce, with replay detection. **Strict is the default for engagements (t967u):** stage 3 refuses the bare typed phrase and needs a priest-signed AXA1 token. Legacy phrase mode requires an explicit `TRUTH_LENS_GLYPH_ATTEST=0`. | TESTED (mechanism); jailbreak-rate effect DESIGNED |
 | **MnemonicCue** | Dongba keyword chant | `cue` produces `[CUE/DOC^PRIVATE]` plus a keyed handle. The held record sits in a store outside git. `recite` needs the family key. | TESTED |
 | **HarmonicMap** | none (metaphor); Hangul is the only articulatory script | Chao contour as a pitch glide over the radical chord (`render_tone_wav`). The contour is drawn above the glyph (`tone_svg`). SONG phase metaphor: rising = start, falling = end, dipping = return. | BUILT; any physical resonance claim UNVERIFIED |
 | **CultureAnchor** | all of the above | `CULTURE_ANCHORS` (sources + status per radical/gear); `CORRECTIONS` (我 人 家, "angry tones", polygraph claim) | TESTED (every anchor cites a URL) |
@@ -116,6 +116,23 @@ the stream is 52 characters.
 qwen2.5:1.5b` was refused by the network ("redirect target … resolves to non-public 198.18.0.1"). The refusal is
 logged as data. With no backend the harness returns a structured skip and never invents a completion. Run it with
 `TRUTH_LENS_LLM=ollama|openai|venice python3 outsider_llm_trial.py 20` once a generative model is reachable.
+
+## Strict glyph attestation — ON by default for engagements (owner decision t967u, 2026-11-23)
+
+| context | before | now |
+|---|---|---|
+| research / OSINT path (`build_headers(engagement=False)`) | research UA, stage 0, never spoofs | **unchanged** |
+| engagement ladder, nothing set | stage 3 passed on the phrase "authorized under scope <id>" | **refused** with `stage3_glyph`; needs an AXA1 token signed by a priest (AXIOS/HEIMDALL) and bound to `engagement` + target + scope id, unexpired |
+| engagement ladder, `TRUTH_LENS_GLYPH_ATTEST=1` | strict | strict (same) |
+| engagement ladder, `TRUTH_LENS_GLYPH_ATTEST=0/false/no/off` | n/a | legacy phrase mode, an explicit host-level opt-out; the gate reason says `ok_legacy_phrase_mode` |
+| hub `/api/truth-lens/engagement` | phrase only | takes `glyphToken`, reports `strict_glyph_attest`; the panel has a token field |
+
+The verifier uses an **initiate** ring (`SQUAD:engagement-gate`), derived from the operator's master key on the host. It can
+verify but never mint. Without a master key on the host, every strict check refuses. `lib/offsec/scope-ladder.ts` (the
+general offsec ladder) is untouched. Fixed in passing: `check_ladder(now=…)` now also governs the scope-window check
+(it used wall-clock time before). Tests: `test_glyph_private.test_engagement_strict_is_default`,
+`test_research_path_unchanged_by_strict`, `test_resonance.TestEngagementGate.test_full_ladder` (strict refuse → token
+allow → explicit legacy) and the hub vitest "strict glyph attestation is the default". Maturity: TESTED.
 
 ## Threat model
 

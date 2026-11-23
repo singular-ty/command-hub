@@ -169,6 +169,28 @@ describe.skipIf(!pyOk)("live python (offline over the fixture)", () => {
     }
     if (prev !== undefined) process.env.TRUTH_LENS_ENGAGEMENT_SPOOF = prev
   })
+  it("engagement gate: strict glyph attestation is the default — the typed phrase alone is refused at stage 3", async () => {
+    const prev = { s: process.env.TRUTH_LENS_ENGAGEMENT_SPOOF, g: process.env.TRUTH_LENS_GLYPH_ATTEST }
+    process.env.TRUTH_LENS_ENGAGEMENT_SPOOF = "1"
+    delete process.env.TRUTH_LENS_GLYPH_ATTEST
+    try {
+      const scope = { id: "ENG-7", active: true, authorizedTargets: ["lab.example"], startsAt: "2020-01-01T00:00:00Z", endsAt: "2099-01-01T00:00:00Z" }
+      const e = await bridge("engagement", { check: true, scope, target: "lab.example", attestation: "authorized under scope ENG-7" })
+      const r = e.result as { present: boolean; strict_glyph_attest?: boolean; gate?: { allowed: boolean; stage: number; reason: string } }
+      if (r.present) {
+        expect(r.strict_glyph_attest).toBe(true)
+        expect(r.gate?.allowed).toBe(false)
+        expect(r.gate?.stage).toBe(3)
+        expect(r.gate?.reason).toContain("stage3_glyph")
+        const forged = await bridge("engagement", { check: true, scope, target: "lab.example", attestation: "authorized under scope ENG-7", glyph_token: "AXA1·AAAA·BBBB" })
+        expect((forged.result as { gate?: { allowed: boolean } }).gate?.allowed).toBe(false)
+      }
+    } finally {
+      if (prev.s === undefined) delete process.env.TRUTH_LENS_ENGAGEMENT_SPOOF
+      else process.env.TRUTH_LENS_ENGAGEMENT_SPOOF = prev.s
+      if (prev.g !== undefined) process.env.TRUTH_LENS_GLYPH_ATTEST = prev.g
+    }
+  })
 })
 
 

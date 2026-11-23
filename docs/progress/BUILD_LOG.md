@@ -1304,3 +1304,17 @@ bitstream 100%→1% with no loss", cymatics and colour. CO-DESIGNED and IMPLEMEN
   tsc clean.
 - **Deliverables:** /workspace/deliverables/truth-lens/glyphs-maya/.
 - **Blocks:** none this pass. The neural codecs were cited, not run (no model on the box).
+
+## 2026-11-23 12:14 ET — t967u: interrupt-watch landed; strict glyph attestation ON for engagements
+
+- **Interrupt watch:** local commit 9253b27 (on a stale base, bea4076) was cherry-picked onto the PR #44 tip, giving
+  `38a4731`. The CI list conflict was resolved by keeping every module and appending `test_interrupt_watch`. Pushed
+  as a fast-forward, with no force. The Python suite is 230/230 with interrupt-watch's 12 tests.
+- **Strict glyph attestation is the default for engagement/offsec contexts.** `engagement.strict_default()` is True
+  unless the host sets `TRUTH_LENS_GLYPH_ATTEST=0`. In that legacy phrase mode the gate reason says so.
+  - `build_headers` and `hub_bridge.engagement` accept a glyph token; the verifier is a verify-only initiate ring
+    from the master key.
+  - The hub route and panel pass `glyphToken` through.
+  - The research path is unchanged.
+  - `check_ladder(now=)` now also governs the scope-window check.
+  - Tests: 2 new plus 1 extended Python test, and 1 new hub vitest.
