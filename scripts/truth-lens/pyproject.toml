@@ -29,6 +29,8 @@ dev = []
 
 [project.scripts]
 truth-lens = "truth_lens:main"
+opsearch = "opsearch:main"
+truth-lens-canary = "canary:main"
 
 [project.urls]
 # Private for now; no public forge URL is claimed.
@@ -38,9 +40,10 @@ Documentation = "docs/DESIGN.md"
 py-modules = [
   "truth_lens", "session", "robots", "engines", "metrics", "classify",
   "report", "steering", "motive", "insights", "ledger", "drift", "graph",
-  "operators", "llm",
+  "operators", "llm", "manual_ingest", "operator_parser", "verifier",
+  "opsources", "opsearch", "canary",
 ]
 include-package-data = true
 
 [tool.setuptools.package-data]
-"*" = ["prompts/*.md", "claims/*.json", "docs/*.md"]
+"*" = ["prompts/*.md", "claims/*.json", "docs/*.md", "fixtures/*.json"]

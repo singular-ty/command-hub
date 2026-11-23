@@ -53,3 +53,18 @@ jobs:
         run: |
           npm audit --omit=dev --audit-level=critical || true
           npm audit --audit-level=high || echo "::warning::npm audit reported high+ issues (see docs/DEPENDENCY_NOTES.md)"
+
+  truth-lens-python:
+    # Offline unit tests only (no network, no keys). Fixtures are real capture excerpts.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: pip install "requests>=2.31" "beautifulsoup4>=4.12"
+      - name: Truth Lens unit tests
+        working-directory: scripts/truth-lens
+        run: python -m unittest -v test_metrics test_opsearch
