@@ -70,3 +70,208 @@ def load(path: Path) -> dict:
 def save(path: Path, board: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(board, indent=2, ensure_ascii=False) + "\n")
+
+
+# ======================================================================
+# Entity graph — S3v3n Method §02, §12, §15, §27, §28, §40, §41
+# Credit: Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+# ======================================================================
+
+import hashlib as _hashlib
+import re as _re
+
+from evidence import STATES as _STATES, now_iso as _now_iso
+
+ENTITY_TYPES = ("PERSON", "COMPANY", "PATENT", "PROGRAM", "MATERIAL", "TECHNOLOGY", "LOCATION", "AGENCY", "CONTRACT", "EVENT")
+# §40: domains stay separate until a real edge connects them.
+BRANCH_OF = {
+    "PERSON": "PEOPLE", "COMPANY": "CORPORATE", "PATENT": "PATENT", "PROGRAM": "PROGRAM",
+    "MATERIAL": "MATERIALS", "TECHNOLOGY": "TECHNOLOGY", "LOCATION": "LOCATION",
+    "AGENCY": "GOVERNMENT", "CONTRACT": "FINANCE", "EVENT": "TIME", "UNKNOWN": "UNKNOWN",
+    "CONTRADICTION": "CONTRADICTIONS",
+}
+# §41: "they feel related" is not a reason.
+_VAGUE_WHY = _re.compile(r"^\s*(?:they\s+)?(?:feel|seem|look|might be|probably|maybe|could be)?\s*(?:related|connected|linked|similar|relevant)\s*\.?\s*$|\b(?:feels?|seems?|looks?)\s+(?:like\s+)?(?:it'?s\s+)?(?:related|connected|linked|relevant)\b|\bgut\s+feeling\b|\bvibes?\b", _re.I)
+
+
+class EdgeRejected(ValueError):
+    pass
+
+
+def _eid(typ: str, name: str) -> str:
+    key = " ".join(str(name).split()).casefold()
+    return f"{typ.lower()}:{key}"
+
+
+class EntityGraph:
+    """Reality map (§41): ENTITY → RELATIONSHIP → SOURCE → DATE → EVIDENCE CLASS."""
+
+    def __init__(self) -> None:
+        self.nodes: dict[str, dict] = {}
+        self.edges: list[dict] = []
+        self.rejected: list[dict] = []
+        self.sources: dict[str, dict] = {}   # raw-layer index (id -> {url,title,quality,...})
+        self.contradictions: list[dict] = []
+
+    # ---- nodes / cards (§27)
+    def add_entity(self, typ: str, name: str, *, aliases=(), dates: dict | None = None, source_id: str | None = None,
+                   state: str = "DOCUMENTED", attrs: dict | None = None) -> str:
+        if typ not in ENTITY_TYPES:
+            raise ValueError(f"entity type {typ!r} not in {ENTITY_TYPES}")
+        if state not in _STATES:
+            raise ValueError(f"unknown evidence state {state!r}")
+        nid = _eid(typ, name)
+        n = self.nodes.get(nid)
+        if n is None:
+            n = {"id": nid, "type": typ, "name": name, "branch": BRANCH_OF[typ], "known_names": [name],
+                 "dates": {}, "sources": [], "state": state, "attrs": {}, "first_seen": _now_iso()}
+            self.nodes[nid] = n
+        for a in aliases:
+            if a and a not in n["known_names"]:
+                n["known_names"].append(a)
+        for k, v in (dates or {}).items():
+            if v:
+                n["dates"].setdefault(k, v)
+        for k, v in (attrs or {}).items():
+            if v not in (None, "", [], {}):
+                n["attrs"][k] = v
+        if source_id and source_id not in n["sources"]:
+            n["sources"].append(source_id)
+        return nid
+
+    def add_unknown(self, near: str, question: str, side: str = "between") -> str:
+        """§02: A → ? → C. Mark the hole as an UNKNOWN NODE; never invent B."""
+        nid = "unknown:" + _hashlib.sha1(f"{near}|{question}".encode()).hexdigest()[:10]
+        self.nodes.setdefault(nid, {"id": nid, "type": "UNKNOWN", "name": "UNKNOWN NODE", "branch": "UNKNOWN",
+                                    "question": question, "near": near, "side": side, "known_names": [], "dates": {},
+                                    "sources": [], "state": "HYPOTHESIS", "attrs": {}, "first_seen": _now_iso()})
+        return nid
+
+    def add_source(self, source_id: str, url: str, title: str = "", quality: str = "", kind: str = "", accessed: str = "") -> None:
+        self.sources.setdefault(source_id, {"id": source_id, "url": url, "title": title, "quality": quality, "kind": kind, "accessed": accessed})
+
+    # ---- edges (§41)
+    def add_edge(self, a: str, b: str, relation: str, *, why: str, source_id: str, date: str, evidence_class: str) -> dict:
+        problems = []
+        if a not in self.nodes or b not in self.nodes:
+            problems.append("both endpoints must exist as nodes")
+        if not why or not why.strip():
+            problems.append("missing WHY (why do we think these two things are connected?)")
+        elif _VAGUE_WHY.search(why):
+            problems.append(f"WHY is a feeling, not evidence: {why!r}")
+        if not source_id:
+            problems.append("missing source")
+        elif source_id not in self.sources:
+            problems.append(f"source {source_id!r} is not in the raw layer")
+        if not date:
+            problems.append("missing date (use the source's date; 'UNDATED' only if the source has none)")
+        if evidence_class not in _STATES:
+            problems.append(f"evidence class {evidence_class!r} not in {_STATES}")
+        if problems:
+            rec = {"from": a, "to": b, "relation": relation, "why": why, "source": source_id, "date": date,
+                   "evidence_class": evidence_class, "problems": problems, "rejected_at": _now_iso()}
+            self.rejected.append(rec)
+            raise EdgeRejected("; ".join(problems))
+        e = {"from": a, "to": b, "relation": relation, "why": why, "source": source_id, "date": date,
+             "evidence_class": evidence_class, "cross_branch": self.nodes[a]["branch"] != self.nodes[b]["branch"],
+             "added_at": _now_iso()}
+        key = (a, b, relation, source_id)
+        if not any((x["from"], x["to"], x["relation"], x["source"]) == key for x in self.edges):
+            self.edges.append(e)
+        return e
+
+    def try_edge(self, *args, **kw) -> dict | None:
+        try:
+            return self.add_edge(*args, **kw)
+        except EdgeRejected:
+            return None
+
+    # ---- views
+    def branches(self) -> dict[str, list[str]]:
+        out: dict[str, list[str]] = {}
+        for n in self.nodes.values():
+            out.setdefault(n["branch"], []).append(n["id"])
+        return out
+
+    def cross_branch_edges(self) -> list[dict]:
+        return [e for e in self.edges if e["cross_branch"]]
+
+    def card(self, nid: str) -> dict:
+        n = self.nodes[nid]
+        rel = [e for e in self.edges if nid in (e["from"], e["to"])]
+        by_type: dict[str, list[str]] = {}
+        for e in rel:
+            other = e["to"] if e["from"] == nid else e["from"]
+            ot = self.nodes[other]["type"]
+            by_type.setdefault(ot, []).append(self.nodes[other]["name"])
+        return {
+            "ENTITY": n["name"], "TYPE": n["type"], "KNOWN_NAMES": n["known_names"], "BRANCH": n["branch"],
+            "PEOPLE": by_type.get("PERSON", []), "COMPANIES": by_type.get("COMPANY", []), "AGENCIES": by_type.get("AGENCY", []),
+            "PATENTS": by_type.get("PATENT", []), "CONTRACTS": by_type.get("CONTRACT", []), "MATERIALS": by_type.get("MATERIAL", []),
+            "PROGRAMS": by_type.get("PROGRAM", []), "TECHNOLOGIES": by_type.get("TECHNOLOGY", []), "DATES": n["dates"],
+            "ATTRS": n["attrs"],
+            "RELATIONSHIPS": [{"relation": e["relation"], "other": self.nodes[e["to"] if e["from"] == nid else e["from"]]["name"],
+                               "why": e["why"], "date": e["date"], "class": e["evidence_class"], "source": e["source"]} for e in rel],
+            "SOURCES": [self.sources.get(s, {"id": s}).get("url", s) for s in n["sources"]],
+            "STATUS": n["state"],
+        }
+
+    def timeline(self) -> list[dict]:
+        """§12: every dated node attribute and edge, in chronological order."""
+        ev = []
+        for n in self.nodes.values():
+            for k, v in n["dates"].items():
+                ev.append({"date": str(v), "what": f"{n['type']} {n['name']}: {k}", "node": n["id"], "sources": n["sources"][:3]})
+        for e in self.edges:
+            if e["date"] and e["date"] != "UNDATED":
+                ev.append({"date": e["date"], "what": f"{self.nodes[e['from']]['name']} —{e['relation']}→ {self.nodes[e['to']]['name']}", "edge": True, "sources": [e["source"]]})
+        ev.sort(key=lambda x: x["date"])
+        return ev
+
+    # ---- contradictions (§15)
+    def add_contradiction(self, claim_a: dict, claim_b: dict, topic: str) -> dict:
+        """claim_* = {claim, source, date, evidence, assumptions}. Both are kept; neither is thrown away."""
+        c = {
+            "id": "contradiction:" + _hashlib.sha1(f"{topic}|{claim_a.get('claim')}|{claim_b.get('claim')}".encode()).hexdigest()[:10],
+            "topic": topic, "A": claim_a, "B": claim_b,
+            "questions": ["Can both be true?", "Different dates?", "Different subsidiaries?", "Different definitions?",
+                          "Different ownership periods?", "Did the company rename?", "Did the technology rename?",
+                          "Did one source become outdated?", "Is one source simply wrong?"],
+            "status": "OPEN", "found_at": _now_iso(),
+        }
+        if not any(x["id"] == c["id"] for x in self.contradictions):
+            self.contradictions.append(c)
+        return c
+
+    # ---- growth (§33)
+    def stats(self) -> dict:
+        return {"nodes": len(self.nodes), "edges": len(self.edges), "sources": len(self.sources),
+                "unknown_nodes": sum(1 for n in self.nodes.values() if n["type"] == "UNKNOWN"),
+                "contradictions": len(self.contradictions), "rejected_edges": len(self.rejected)}
+
+    def snapshot_keys(self) -> dict:
+        # Identity is WHAT is known, not which capture said it: a re-fetch of the same page (new bytes → new
+        # source id) is not "deeper" (§33). Sources are keyed by URL.
+        return {"nodes": set(self.nodes), "edges": {(e["from"], e["to"], e["relation"]) for e in self.edges},
+                "sources": {s.get("url") or sid for sid, s in self.sources.items()}}
+
+    @staticmethod
+    def growth(before: dict, after: dict) -> dict:
+        g = {k: sorted(map(str, after[k] - before[k])) for k in ("nodes", "edges", "sources")}
+        g["deeper"] = any(g[k] for k in ("nodes", "edges", "sources"))
+        return g
+
+    def to_dict(self) -> dict:
+        return {"nodes": list(self.nodes.values()), "edges": self.edges, "sources": list(self.sources.values()),
+                "contradictions": self.contradictions, "rejected_edges": self.rejected, "branches": self.branches(),
+                "stats": self.stats()}
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "EntityGraph":
+        g = cls()
+        g.nodes = {n["id"]: n for n in d.get("nodes") or []}
+        g.edges = list(d.get("edges") or [])
+        g.sources = {s["id"]: s for s in d.get("sources") or []}
+        g.contradictions = list(d.get("contradictions") or [])
+        g.rejected = list(d.get("rejected_edges") or [])
+        return g
