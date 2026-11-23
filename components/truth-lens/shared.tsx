@@ -254,7 +254,10 @@ export function AxiosConsole({ api, commands, initial = "OSINT_RECON", lockComma
   }
   const md = (res?.markdown as Record<string, string>) || {}
   const js = (res?.json as Record<string, Json>) || {}
-  const mainJson = Object.entries(js).find(([k]) => k !== "axios_recon.json")?.[1]
+  const mainEntry = Object.entries(js).find(([k]) => k !== "axios_recon.json")?.[1]
+  // GLYPH returns its own deterministic SVG (generated from a parsed, type-checked glyph); shown as an <img>, never injected as HTML.
+  const glyphSvg = typeof mainEntry?.svg === "string" && mainEntry.svg.startsWith("<svg") ? mainEntry.svg : null
+  const mainJson = mainEntry && glyphSvg ? Object.fromEntries(Object.entries(mainEntry).filter(([k]) => k !== "svg")) : mainEntry
   return (
     <Panel title={lockCommand ? spec.label : "AXIOS // command console"} kicker={`kernel ${spec.kernel}`}>
       <div className="grid gap-2 md:grid-cols-[14rem_1fr]">
@@ -290,6 +293,10 @@ export function AxiosConsole({ api, commands, initial = "OSINT_RECON", lockComma
           <div className="font-mono text-[11px] text-zinc-500">
             {String(res.command)} · {String(res.ms)} ms · {res.live ? "LIVE" : "offline"} · exit {String(res.exitCode)}
           </div>
+          {glyphSvg ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img alt="AXIOGLYPH logoform" className="h-48 w-48 rounded border border-zinc-800" src={`data:image/svg+xml;utf8,${encodeURIComponent(glyphSvg)}`} />
+          ) : null}
           {md["axios_recon.md"] ? <Pre>{md["axios_recon.md"]}</Pre> : null}
           {js["axios_recon.json"]?.ARTIFACTS ? <ReconSong api={api} artifacts={js["axios_recon.json"].ARTIFACTS as Json} /> : null}
           {js["song.json"] ? <SongResult api={api} song={js["song.json"]} /> : mainJson ? <ResultSections data={mainJson} /> : null}

@@ -20,6 +20,7 @@ export type AxiosCommand =
   | "RESONANCE"
   | "PATTERN_BOARD"
   | "SONG"
+  | "GLYPH"
 
 export interface CommandSpec {
   id: AxiosCommand
@@ -32,7 +33,7 @@ export interface CommandSpec {
   targetHint: string
   summary: string
   /** lands with an engine beyond the 11 kernel commands; hidden until axios.py lists it */
-  requires?: "resonance" | "song"
+  requires?: "resonance" | "song" | "glyphs"
 }
 
 export const AXIOS_COMMANDS: CommandSpec[] = [
@@ -50,6 +51,7 @@ export const AXIOS_COMMANDS: CommandSpec[] = [
   { id: "RESONANCE", label: "Resonance", kernel: "pattern engine", needsRun: "required", canLive: false, requires: "resonance", targetHint: "US10144532B2", summary: "Extract pivot patterns from a run, encode their structural spectrum, match against every stored pattern vs a shuffled noise floor. Matches are HYPOTHESIS proposals, never promoted." },
   { id: "PATTERN_BOARD", label: "Pattern Board", kernel: "pattern engine", needsRun: "never", canLive: false, requires: "resonance", targetHint: "US10144532B2", summary: "Kanban of patterns: SIGNAL → PATTERN → RESONANT MATCH → TESTING → CONFIRMED / KILLED. Moves are appended; CONFIRMED needs a new source." },
   { id: "SONG", label: "Case Song", kernel: "pattern engine · drift", needsRun: "required", canLive: false, requires: "song", targetHint: "US10144532B2", summary: "Start / end / return case songs (WAV) + drift.json: wrap-safe spectral drift of the case vs a bootstrap noise floor, and the residue the recon left on the seed. Also written by OSINT_RECON as a standard artifact. Songs represent features; they prove nothing." },
+  { id: "GLYPH", label: "Glyph (AXIOGLYPH)", kernel: "glyph script", needsRun: "never", canLive: false, requires: "glyphs", targetHint: "DOCUMENTED[CONTRA+EXPIRY+LAPSE/MONEY+PATENT^OPEN]", summary: "Parse, draw and explain a logoform (radicals composed by a typed grammar), list the nearest lexicon entries and recall stored patterns that share its radicals. Target: glyph text, pat:ID, or LEXICON. Shapes retrieval, not truth." },
 ]
 
 export const SONG_PHASES = ["auto", "start", "end", "return"] as const
@@ -87,6 +89,7 @@ export const TRUTH_LENS_MODULES: ModuleSpec[] = [
   { id: "disconfirm", name: "Disconfirmation", files: ["disconfirm.py"], maturity: "TESTED", note: "Hypotheses are tested against the run before any promotion." },
   { id: "resonance", name: "Resonance pattern engine / pattern board", files: ["resonance.py"], maturity: "TESTED", note: "Structural-feature spectra, cosine similarity vs a shuffled noise floor, append-only board. Glyphs/tones are representations of the feature spectrum, not physics. Matches are HYPOTHESIS proposals." },
   { id: "song", name: "Case song + drift (AXIOS // SONG)", files: ["song.py"], maturity: "TESTED", note: "test_song offline: start/end/return WAVs, arc, wrap-safe drift vs a seeded bootstrap noise floor, residue items, explicit stamps across sessions. OSINT_RECON writes it to OUT/song/. Frequencies represent features, not physics." },
+  { id: "glyphs", name: "AXIOGLYPH glyph script (radicals → logoforms → glyph-space matching)", files: ["glyphs.py"], maturity: "TESTED", note: "69 radicals, typed composition grammar, text/binary/IDS spellings that round-trip, deterministic SVG/PNG, 616-entry starter lexicon, glyph-space channel in the pattern board. Representation and retrieval only — not consciousness; tones are a metaphor." },
   { id: "ua_option", name: "Engagement-gated UA / client-hint option (ENGAGEMENT_ONLY)", files: ["engagement.py"], maturity: "TESTED", note: "Off by default. 3-stage ladder: TRUTH_LENS_ENGAGEMENT_SPOOF=1 → active in-window scope naming the target → per-action attestation. The hub only checks the gate; its own research path never uses it." },
 ]
 

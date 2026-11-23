@@ -251,6 +251,9 @@ def render_phase(state: dict, out: Path, vec: dict) -> dict:
     phase = state["phase"]
     sdir = _materialize(state, out / "states" / phase)
     pats = R.extract_from_run(sdir)
+    import glyphs as GL  # AXIOGLYPH vocabulary of this phase (representation only; WAV bytes unchanged)
+    lfs = sorted({GL.serialize(GL.glyph_for_pattern(p)) for p in pats})
+    rads = sorted({r for t in lfs for r in GL.radical_set(GL.parse(t))})
     # order is path-independent (pattern ids hash the source_run path): kind, subject, summary
     pats = sorted(pats, key=lambda p: (p["kind"], str(p["subject"]), str(p["summary"])))[:MAX_TONES]
     tdir = out / "tones" / phase
@@ -270,7 +273,7 @@ def render_phase(state: dict, out: Path, vec: dict) -> dict:
     anchors.render_glyph(vec["spiral"]["magnitude"], vec["spiral"]["phase"], glyph, title=f"AXIOS SONG {phase}")
     el = _elements(state)
     return {"phase": phase, "basis": state["basis"], "wav": str(wav), "glyph": str(glyph), "state_dir": str(sdir),
-            "counts": {k: len(v) for k, v in el.items()}, "patterns": [{"id": p["id"], "kind": p["kind"], "subject": p["subject"]} for p in pats],
+            "counts": {k: len(v) for k, v in el.items()}, "logoforms": lfs, "radicals": rads, "patterns": [{"id": p["id"], "kind": p["kind"], "subject": p["subject"]} for p in pats],
             "wav_sha256": hashlib.sha256(wav.read_bytes()).hexdigest(), "series_sha256": _sha(vec["series"].round(9).tolist()),
             "seconds": round(CHORD_SECONDS + len(pats) * TONE_SECONDS + 0.1 * len(pats), 2)}
 
@@ -378,9 +381,16 @@ def song_case(case: str, run_dir: Path, out: Path, phase: str = "auto") -> dict:
     arc = out / "arc.wav"
     anchors.stitch_wavs([Path(songs[p]["wav"]) for p in PHASES], arc, gap_seconds=0.6)
     drift = compute_drift(states, vecs)
+    glyph_drift = {}
+    for a_, b_ in (("start", "end"), ("start", "return")):
+        la, lb = set(songs[a_]["logoforms"]), set(songs[b_]["logoforms"])
+        ra, rb = set(songs[a_]["radicals"]), set(songs[b_]["radicals"])
+        glyph_drift[f"{a_}_to_{b_}"] = {"logoform_jaccard": round(len(la & lb) / len(la | lb), 4) if la | lb else 1.0,
+                                        "new_logoforms": sorted(lb - la), "new_radicals": sorted(rb - ra), "lost_radicals": sorted(ra - rb)}
+    glyph_drift["note"] = "AXIOGLYPH vocabulary per phase: new radicals = new kinds of pattern entered the case. Representation, not proof."
     doc = {"command": f"AXIOS // SONG :: {case}", "version": SONG_VERSION, "credit": CREDIT, "rendered_at": now_iso(), "case": case,
            "run_dir": rec["end"]["run_dir"], "phase_mode": phase, "seed_basis": rec["seed_basis"],
-           "songs": songs, "arc_wav": str(arc), "drift": drift,
+           "songs": songs, "arc_wav": str(arc), "drift": drift, "glyph_drift": glyph_drift,
            "outputs": {"start_wav": songs["start"]["wav"], "end_wav": songs["end"]["wav"], "return_wav": songs["return"]["wav"],
                        "arc_wav": str(arc), "drift_json": str(out / "drift.json"), "song_json": str(out / "song.json")},
            "note": "Songs are a deterministic audio rendering of each state's feature spectrum (chord) and its pivot patterns (one tone each). "
@@ -403,5 +413,11 @@ def render_song_md(doc: dict) -> str:
           f"(unrelated ≥ {d['unrelated_level']['structural_q01']}) → {d['start_to_end']['verdict']}",
           f"RESIDUE start→return: {d['start_to_return']['structural']} vs floor {d['start_to_return']['floor']} → {d['start_to_return']['verdict']}",
           f"  residue items: +{len(d['residue']['edges_added_among_seed'])} links among seed, {len(d['residue']['state_changes'])} state changes, "
-          f"{len(d['residue']['contradictions_now_touching_seed'])} contradictions now touching seed", "", d["reading"], "", doc["note"]]
+          f"{len(d['residue']['contradictions_now_touching_seed'])} contradictions now touching seed", "", d["reading"]]
+    gd = doc.get("glyph_drift") or {}
+    if gd:
+        se, sr = gd["start_to_end"], gd["start_to_return"]
+        L += ["", f"GLYPHS start→end: logoform overlap {se['logoform_jaccard']}, new radicals {', '.join(se['new_radicals']) or '—'}; "
+              f"start→return: overlap {sr['logoform_jaccard']}, new radicals {', '.join(sr['new_radicals']) or '—'} (AXIOGLYPH, representation only)"]
+    L += ["", doc["note"]]
     return "\n".join(L) + "\n"

@@ -2,7 +2,7 @@
 
 /**
  * /axios — AXIOS // command deck (kernel §28): all 11 commands with the §29 AXIOS RECON output format,
- * negative space, contradiction scan, disconfirmation, pattern board, memory and the verbatim kernel.
+ * negative space, contradiction scan, disconfirmation, pattern board, AXIOGLYPH glyph console, memory and the verbatim kernel.
  * Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
  */
 import Link from "next/link"
@@ -40,6 +40,7 @@ export default function AxiosPage() {
         <AxiosConsole api={api} commands={AXIOS_COMMANDS} initial="CONTRADICTION_SCAN" lockCommand />
         <AxiosConsole api={api} commands={AXIOS_COMMANDS} initial="DISCONFIRM" lockCommand />
         <PatternBoard api={api} />
+        <AxiosConsole api={api} commands={AXIOS_COMMANDS} initial="GLYPH" lockCommand />
       </div>
       <SongPanel api={api} />
       <div className="grid gap-4 xl:grid-cols-2">

@@ -113,3 +113,4 @@ operator locally, so an upstream that ignores them can't switch them off.
 `cache:URL [before:YYYY-MM]` returns the nearest Wayback snapshot.
 `python3 canary.py ingest|run|report` detects operator degradation per engine, egress and time.
 See `docs/truth-lens/OPSEARCH.md`.
+- `glyphs.py` — AXIOGLYPH: radicals → logoforms → glyph-space matching for the pattern memory (`AXIOS // GLYPH`). See `docs/truth-lens/GLYPHS.md`. Representation and retrieval only.

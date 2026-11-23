@@ -43,6 +43,16 @@ class SongCase(unittest.TestCase):
     def tearDownClass(cls):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
+    def test_glyph_vocabulary_per_phase(self):
+        import glyphs as GL
+        for p in ("start", "end", "return"):
+            for t in self.doc["songs"][p]["logoforms"]:
+                self.assertEqual(GL.serialize(GL.parse(t)), t)  # every phase logoform is well-formed and canonical
+        gd = self.doc["glyph_drift"]
+        self.assertTrue(set(gd["start_to_end"]["new_radicals"]) <= set(self.doc["songs"]["end"]["radicals"]))
+        self.assertIn("lapse".upper(), self.doc["songs"]["end"]["radicals"])
+        self.assertIn("not proof", gd["note"])
+
     def test_artifacts_and_wav_format(self):
         out = self.tmp / "a"
         for n in ("start.wav", "end.wav", "return.wav", "arc.wav", "drift.json", "song.json", "start.png", "end.png", "return.png"):

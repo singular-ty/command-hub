@@ -210,7 +210,7 @@ export function buildAxiosCall(body: unknown, now = new Date()): BuiltCall {
         : path.join(outRoot(), spec.id.toLowerCase(), `${slug(target)}-${stamp}`)
   const argv = [path.join(scriptsDir(), "axios.py"), spec.id, target, "--out", outDir]
   if (spec.id === "SONG") argv.push("--phase", b.phase === undefined ? "auto" : String(b.phase))
-  if (spec.requires === "resonance") argv.push("--resonance-memory", path.join(resonanceDir(), "resonance_memory.jsonl"))
+  if (spec.requires === "resonance" || spec.id === "GLYPH") argv.push("--resonance-memory", path.join(resonanceDir(), "resonance_memory.jsonl"))
   if (spec.id === "PATTERN_BOARD" && b.move) {
     const mv = b.move as Record<string, unknown>
     if (typeof mv.patternId !== "string" || !/^pat:[A-Za-z0-9_-]{4,40}$/.test(mv.patternId)) throw new InputError("move.patternId must look like pat:xxxx")

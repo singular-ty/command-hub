@@ -193,6 +193,22 @@ describe.skipIf(!resOk)("resonance pattern board through the hub (offline over t
     expect(br.ok).toBe(false)
     expect(br.stderr).toMatch(/SilentPromotion|NEW source/)
   }, 180_000)
+  it("GLYPH: board cards carry logoforms; a glyph recalls stored patterns by shared radicals; bad glyph text fails cleanly", async () => {
+    if (!availableCommands().includes("GLYPH")) return
+    const board = JSON.parse(fs.readFileSync(path.join(resonanceDir(), "board.json"), "utf8"))
+    const cards = Object.values(board.columns as Record<string, Array<{ id: string; logoform?: string }>>).flat()
+    expect(cards.every((c) => typeof c.logoform === "string" && c.logoform.includes("["))).toBe(true)
+    const call = buildAxiosCall({ command: "GLYPH", target: cards[0].id })
+    expect(call.argv).toEqual(expect.arrayContaining(["GLYPH", cards[0].id, "--resonance-memory"]))
+    const r = await runPython(call.argv, call.timeoutMs)
+    expect(r.ok, r.stderr).toBe(true)
+    const out = readArtifacts(call.outDir).json["glyph.json"] as { glyph: string; svg: string; recall_glyph_space: unknown }
+    expect(out.glyph).toBe(cards[0].logoform)
+    expect(out.svg.startsWith("<svg")).toBe(true)
+    expect(Array.isArray(out.recall_glyph_space)).toBe(true)
+    const bad = buildAxiosCall({ command: "GLYPH", target: "[GRADE/PATENT]" })
+    expect((await runPython(bad.argv, bad.timeoutMs)).ok).toBe(false)
+  }, 120_000)
 })
 
 

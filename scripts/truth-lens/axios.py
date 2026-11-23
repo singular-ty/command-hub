@@ -21,6 +21,10 @@ not anyone's identity.
     python3 axios.py "AXIOS // SONG :: US10144532B2" --from-run DIR [--phase auto|start|end|return] [--out DIR]
         start/end/return case songs (WAV) + drift.json (wrap-safe drift vs a bootstrap noise floor).
         OSINT_RECON writes the same artifact into OUT/song/ automatically (--no-song to skip).
+    python3 axios.py "AXIOS // GLYPH :: DOCUMENTED[CONTRA+EXPIRY+LAPSE/MONEY+PATENT^OPEN]" [--resonance-memory FILE]
+    python3 axios.py GLYPH pat:ID | LEXICON [--out DIR]
+        AXIOGLYPH logoforms (docs/truth-lens/GLYPHS.md): parse/render/explain a glyph, recall stored patterns
+        that share its radicals, or write the lexicon (attested from resonance memory) to deliverables/truth-lens/glyphs.
 
 Live commands run the existing hunt loop / opsearch (polite: robots, budgets, blocks logged as data).
 --from-run renders from a saved hunt directory without touching the network.
@@ -48,8 +52,10 @@ from graph import EntityGraph  # noqa: E402
 from memory import NO_MEMORY, MemoryStore  # noqa: E402
 
 COMMANDS = ("OSINT_RECON", "NEGATIVE_SPACE", "PATENT_HUNT", "ENTITY_GRAPH", "SHADOW_DRIFT_TRACE", "CONTRADICTION_SCAN", "DISCONFIRM",
-            "TIMELINE", "SOURCE_MAP", "MEMORY_UPLOAD", "MEMORY_RECALL", "RESONANCE", "PATTERN_BOARD", "SONG")
+            "TIMELINE", "SOURCE_MAP", "MEMORY_UPLOAD", "MEMORY_RECALL", "RESONANCE", "PATTERN_BOARD", "SONG",
+            "GLYPH")
 DELIVER = Path("/workspace/deliverables/truth-lens/axios")
+GLYPHS_DIR = Path("/workspace/deliverables/truth-lens/glyphs")
 DEFAULT_MEMORY = DELIVER / "memory.jsonl"
 RESONANCE_DIR = Path("/workspace/deliverables/truth-lens/resonance")
 CREDIT = "Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC."
@@ -61,6 +67,8 @@ def parse_command(argv: list[str]) -> tuple[str, str, list[str]]:
     if argv and _KERNEL_SYNTAX.match(argv[0]):
         m = _KERNEL_SYNTAX.match(argv[0])
         cmd, target, rest = m.group(1), m.group(2).strip("[] "), argv[1:]
+        if cmd == "GLYPH":  # glyph text uses [ ] itself; only the kernel's optional [TARGET] brackets are stripped elsewhere
+            target = m.group(2).strip()
     elif len(argv) >= 2:
         cmd, target, rest = argv[0].upper(), argv[1], argv[2:]
     else:
@@ -399,6 +407,61 @@ def _recon_song(b: dict, target: str, out: Path) -> dict:
         return {"status": "error", "error": f"{type(exc).__name__}: {exc}"}
 
 
+def glyph_cmd(target: str, out: Path | None, resonance_memory: Path) -> dict:
+    """AXIOS // GLYPH :: <glyph text | pat:ID | LEXICON>. Glyph-space is a retrieval representation, not evidence."""
+    import glyphs as GL
+    import resonance
+    rm = resonance.ResonanceMemory(resonance_memory) if Path(resonance_memory).exists() else None
+    field = rm.patterns() if rm else []
+    if target.strip().upper() == "LEXICON":
+        att = [(GL.glyph_for_pattern(x["pattern"]), x["pattern"]["id"]) for x in sorted(field, key=lambda x: x["pattern"]["id"])]
+        # compounds minted from stored resonance HYPOTHESIS proposals (a~b): ⟨A⟩ ~KIN|ECHO~ ⟨B⟩
+        by = {x["pattern"]["id"]: x["pattern"] for x in field}
+        pats = list(by.values())
+        for it in sorted(rm.store._items().values(), key=lambda i: i["subject"]) if rm else []:
+            ref = (it.get("source") or {}).get("ref", "")
+            if it.get("type") == "CLAIM" and (it.get("source") or {}).get("kind") == "resonance-match" and "~" in ref:
+                a_, b_ = ref.split("~", 1)
+                if a_ in by and b_ in by:
+                    att.append((GL.compound_for_match(by[a_], by[b_], pats), ref))
+        info = GL.write_deliverables(out or GLYPHS_DIR, att)
+        return {"command": "AXIOS // GLYPH :: LEXICON", "credit": CREDIT, **info, "resonance_memory": str(resonance_memory),
+                "note": "Generated entries are well-typed compositions of real primitives; 'attested' ones are used by stored patterns."}
+    t = target.strip()
+    if t.startswith("pat:"):
+        hit = next((x for x in field if x["pattern"]["id"] == t), None)
+        if not hit:
+            return {"command": f"AXIOS // GLYPH :: {t}", "result": "NO VERIFIED MEMORY FOUND", "resonance_memory": str(resonance_memory)}
+        g, src = GL.glyph_for_pattern(hit["pattern"]), {"pattern": t, "kind": hit["pattern"]["kind"], "subject": hit["pattern"]["subject"]}
+    else:
+        g, src = GL.parse(t), {"text": t}
+    text = GL.serialize(g)
+    out = out or (DELIVER / "glyph" / _slug(text)[:60])
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "glyph.svg").write_text(GL.to_svg(g, size=256))
+    GL.to_png(g, out / "glyph.png")
+    GL.render_wav(g, out / "glyph.wav")
+    lex = GL.generate_lexicon()
+    idx = GL.GlyphIndex()
+    for e in lex:
+        idx.add(e["code"], GL.parse(e["text"]))
+    near_lex = [{"code": r["key"], "glyph": r["glyph_text"], "score": r["glyph"], "shared_radicals": r["shared_radicals"]}
+                for r in idx.query(g, k=6)]
+    recall = rm.recall_by_glyph(t if t.startswith("pat:") else g, k=8) if field else []
+    res = {"command": f"AXIOS // GLYPH :: {target}", "credit": CREDIT, "source": src, "glyph": text, "gloss": GL.gloss(g),
+           "ids": GL.ids(g), "pack_hex": GL.pack(g).hex(), "pack_bytes": len(GL.pack(g)), "radicals": sorted(GL.radical_set(g)),
+           "strokes": sorted(GL.stroke_keys(g)), "chord_hz": [[r, hz] for r, hz, _ in GL.chord(g)],
+           "nearest_lexicon": near_lex,
+           "recall_glyph_space": [{k: r[k] for k in ("key", "subject", "kind", "glyph_text", "glyph", "above_floor", "floor", "shared_radicals", "label")}
+                                  for r in recall] or "NO VERIFIED MEMORY FOUND",
+           "outputs": {"svg": str(out / "glyph.svg"), "png": str(out / "glyph.png"), "wav": str(out / "glyph.wav")},
+           "svg": GL.to_svg(g, size=192),
+           "note": "Glyph-space shapes representation and retrieval (shared radicals = related patterns). It is not evidence; "
+                   "nothing is promoted by a glyph match. Tones are a sonification metaphor."}
+    (out / "glyph.json").write_text(json.dumps(res, indent=2, ensure_ascii=False))
+    return res
+
+
 # ------------------------------------------------------------------ main
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
@@ -449,6 +512,11 @@ def main(argv=None) -> int:
         print(f"saved: {out/'song.json'}  {out/'drift.json'}  {doc['arc_wav']}")
         return 0
 
+    if cmd == "GLYPH":
+        res = glyph_cmd(target, a.out, a.resonance_memory or (RESONANCE_DIR / "resonance_memory.jsonl"))
+        print(json.dumps(res, indent=2, ensure_ascii=False)[:8000])
+        return 0
+
     if cmd in ("RESONANCE", "PATTERN_BOARD"):
         import resonance
         out = a.out or (RESONANCE_DIR if cmd == "RESONANCE" else RESONANCE_DIR)
@@ -475,7 +543,10 @@ def main(argv=None) -> int:
                "outputs": {"board_html": str(out / "board.html"), "board_json": str(out / "board.json"),
                            "field_json": str(out / "field.json"),
                            "constellation": str(out / "constellation.png"), "case_song": str(out / "case_song.wav"),
-                           "glyphs": str(out / "glyphs"), "tones": str(out / "tones")},
+                           "glyphs": str(out / "glyphs"), "tones": str(out / "tones"), "logoforms": str(out / "logoforms"),
+                           "glyph_space": str(out / "glyph_space.json")},
+               "glyph_space": {k: summ["glyph_space"][k] for k in ("floor", "n_logoforms", "n_glyph_echoes")}
+                              | {"compounds": summ["glyph_space"]["compounds"][:6], "top_echoes": summ["glyph_space"]["glyph_echoes"][:5]},
                "note": "similarity matching over encoded structural features; scores are measured cosine vs a shuffled noise floor; "
                        "matches are HYPOTHESIS proposals, never promoted"}
         (out / f"{cmd.lower()}.json").write_text(json.dumps(res, indent=2, ensure_ascii=False))

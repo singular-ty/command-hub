@@ -30,6 +30,7 @@ import numpy as np
 
 import anchors
 import evidence as ev
+import glyphs as GL
 from evidence import now_iso
 from memory import MemoryStore
 
@@ -462,10 +463,47 @@ class ResonanceMemory:
     def board_events(self) -> list[dict]:
         return [l for l in self.store._lines if l.get("record") == "board"]
 
+    def recall_by_glyph(self, query, k: int = 8) -> list[dict]:
+        """Glyph-space recall: candidates come from the inverted radical index (shared radicals),
+        ranked by IDF-weighted radical/stroke overlap. `query` = glyph text, a Glyph, or a pattern id."""
+        field = self.patterns()
+        if not field:
+            return []
+        ctx = glyph_context(field)
+        if isinstance(query, str) and query.startswith("pat:"):
+            g, excl = ctx["glyphs"].get(query), query
+            if g is None:
+                return []
+        else:
+            g, excl = (GL.parse(query) if isinstance(query, str) else query), None
+        rows = ctx["index"].query(g, k=k, exclude=excl, weights=ctx["idf"])
+        by = {x["pattern"]["id"]: x["pattern"] for x in field}
+        for r in rows:
+            pt = by[r["key"]]
+            r.update(subject=pt["subject"], kind=pt["kind"], summary=pt["summary"][:200], above_floor=r["glyph"] > ctx["floor"]["floor"],
+                     floor=ctx["floor"]["floor"], label="NEAR MATCH (glyph-space)" if r["glyph"] < 1.0 else "EXACT SHAPE (glyph-space)")
+        return rows
+
 
 # ------------------------------------------------------------------ matching
-def match(target: dict, field: list[dict], floor: float, top: int = 8) -> list[dict]:
-    """Rank stored patterns against one pattern. Returns measured score, shared features, WHY question."""
+def glyph_context(field: list[dict]) -> dict:
+    """Glyph-space view of a field: one logoform per pattern, IDF weights, shuffled-radical floor, inverted index."""
+    gmap = {x["pattern"]["id"]: GL.glyph_for_pattern(x["pattern"]) for x in field}
+    ordered = [gmap[k] for k in sorted(gmap)]
+    weights = GL.idf(ordered)
+    idx = GL.GlyphIndex()
+    for k in sorted(gmap):
+        idx.add(k, gmap[k])
+    return {"glyphs": gmap, "idf": weights, "floor": GL.glyph_noise_floor(ordered), "index": idx,
+            "patterns": [x["pattern"] for x in field]}
+
+
+def match(target: dict, field: list[dict], floor: float, top: int = 8, gctx: Optional[dict] = None) -> list[dict]:
+    """Rank stored patterns against one pattern. Returns measured score, shared features, WHY question.
+
+    With gctx (glyph_context) each row also carries the glyph-space channel: IDF-weighted shared
+    radicals + shared strokes vs a shuffled-radical floor. The structural score still decides
+    above_floor/proposals; glyph-space adds SHARED RADICALS (why they look related) and `channels`."""
     p, e = target["pattern"], target["encoding"]
     rows = []
     for other in field:
@@ -477,6 +515,14 @@ def match(target: dict, field: list[dict], floor: float, top: int = 8) -> list[d
         row = {"a": p["id"], "b": q["id"], "a_subject": p["subject"], "b_subject": q["subject"], "kind_a": p["kind"], "kind_b": q["kind"],
                **sim, "noise_floor": floor, "margin": round(sim["score"] - floor, 4), "above_floor": sim["score"] > floor,
                "shared_features": sh, "why_connected": why_question(p, q, sh)}
+        if gctx:
+            ga, gb = gctx["glyphs"][p["id"]], gctx["glyphs"][q["id"]]
+            gs = GL.similarity(ga, gb, gctx["idf"])
+            gf = gctx["floor"]["floor"]
+            row["glyph"] = {"score": gs["glyph"], "floor": gf, "above_floor": gs["glyph"] > gf, "a": GL.serialize(ga), "b": GL.serialize(gb),
+                            "shared_radicals": gs["shared_radicals"], "shared_strokes": gs["shared_strokes"]}
+            row["channels"] = ("BOTH" if row["above_floor"] and gs["glyph"] > gf else "STRUCTURAL_ONLY" if row["above_floor"]
+                               else "GLYPH_ONLY" if gs["glyph"] > gf else "NONE")
         if row["above_floor"] and p["subject"] != q["subject"]:
             same = {o["pattern"]["subject"] for o in field if similarity(e, o["encoding"])["score"] > floor}
             subjects = {o["pattern"]["subject"] for o in field}
@@ -487,6 +533,10 @@ def match(target: dict, field: list[dict], floor: float, top: int = 8) -> list[d
                                "hypothesis": f"The {p['kind'].lower().replace('_', ' ')} at {p['subject']} and at {q['subject']} have one shared cause.",
                                "pivot": f"Pull the primary record for both ({p['subject']}, {q['subject']}) and compare dates, actors, office/fee events.",
                                "disconfirm": "Find a third comparable record WITHOUT the shape; if the shape is common, the match is base-rate, not signal."}
+            if gctx:
+                cg = GL.compound_for_match(p, q, gctx["patterns"])
+                row["proposal"]["compound_glyph"] = GL.serialize(cg)
+                row["proposal"]["compound_gloss"] = GL.gloss(cg)
         rows.append(row)
     rows.sort(key=lambda r: (-r["score"], r["b"]))
     return rows[:top]
@@ -622,8 +672,17 @@ def render_board_html(board: dict) -> str:
                      f"{' · <b>HYPOTHESIS</b>' if m.get('proposal') else ''}</div>") if m else ""
             q = f"<div class='q'>{H.escape(m.get('why_connected', ''))}</div>" if m.get("above_floor") else ""
             g = f"<img src='{H.escape(card['glyph_rel'])}' alt='glyph'>" if card.get("glyph_rel") else ""
+            if card.get("logoform_rel"):
+                g += f"<img class='lf' src='{H.escape(card['logoform_rel'])}' alt='logoform' title='{H.escape(card.get('logoform', ''))}'>"
+            lf = (f"<div class='lg'>⟦{H.escape(card['logoform'])}⟧</div>" if card.get("logoform") else "")
+            gm = m.get("glyph") or {}
+            if gm:
+                mline += (f"<div class='lg'>glyph {gm.get('score')} vs floor {gm.get('floor')} · {H.escape(m.get('channels', ''))} · shared radicals "
+                          f"{H.escape(', '.join(gm.get('shared_radicals') or []) or '—')}</div>")
+            if (m.get("proposal") or {}).get("compound_glyph"):
+                mline += f"<div class='lg'>compound ⟦{H.escape(m['proposal']['compound_glyph'])}⟧</div>"
             cards.append(f"<div class='card k-{card['kind']}'>{g}<div class='t'>{H.escape(card['kind'])}</div>"
-                         f"<div class='s'>{H.escape(card['summary'][:220])}</div><div class='r'>{H.escape(card['reason'])}</div>{mline}{q}"
+                         f"<div class='s'>{H.escape(card['summary'][:220])}</div>{lf}<div class='r'>{H.escape(card['reason'])}</div>{mline}{q}"
                          f"<div class='p'>{H.escape(card['id'])} · {H.escape(card['evidence_class'])} evidence · {len(card['provenance'])} prov</div></div>")
         cols.append(f"<section><h2>{c} <span>{len(board['columns'][c])}</span></h2>{''.join(cards)}</section>")
     nf = board["noise_floor"]
@@ -633,12 +692,57 @@ h1{{font-size:16px}}.note{{color:#8a95a8;max-width:1100px}}main{{display:grid;gr
 section{{background:#0d111b;border:1px solid #1c2333;border-radius:6px;padding:8px}}h2{{font-size:12px;letter-spacing:.08em;color:#e4c98a}}
 h2 span{{color:#7d8799}}.card{{background:#121827;border:1px solid #232c40;border-radius:5px;padding:7px;margin:7px 0}}
 .card img{{width:64px;height:64px;float:right;margin-left:6px}}.t{{color:#9fc6ff;font-size:11px}}.r{{color:#9aa3b5;font-size:11px;margin-top:3px}}
-.m{{color:#e6d08f;font-size:11px;margin-top:3px}}.q{{color:#c7a6ff;font-size:11px;margin-top:3px}}.p{{color:#5f6a7f;font-size:10px;margin-top:4px;clear:both}}</style>
+.m{{color:#e6d08f;font-size:11px;margin-top:3px}}.lg{{color:#8fe3b0;font-size:10px;margin-top:3px;word-break:break-all}}
+.card img.lf{{background:#080a10;border:1px solid #1f283a}}.q{{color:#c7a6ff;font-size:11px;margin-top:3px}}.p{{color:#5f6a7f;font-size:10px;margin-top:4px;clear:both}}</style>
 </head><body><h1>AXIOS // PATTERN_BOARD :: {H.escape(board['target'])}</h1>
 <p class="note">Similarity matching over encoded structural features. Scores are cosine similarity of wrap-safe spectral vectors; noise floor
 {nf['floor']} = q{nf.get('quantile')} of {nf.get('trials')} shuffled baselines. Matches above the floor are proposals labelled HYPOTHESIS — never promoted.
-Glyphs and tones are representations of the feature spectrum, not physics. Generated {H.escape(board['generated_at'])}. Credit: {H.escape(CREDIT)}</p>
+Glyphs and tones are representations of the feature spectrum, not physics. Logoforms (AXIOGLYPH, docs/truth-lens/GLYPHS.md) are
+compositions of evidence/pattern radicals; glyph-space scores are IDF-weighted shared radicals vs a shuffled-radical floor
+{H.escape(str((board.get('glyph_space') or {}).get('floor', {}).get('floor', '—')))} — they shape retrieval, not truth. Generated {H.escape(board['generated_at'])}. Credit: {H.escape(CREDIT)}</p>
 <main>{''.join(cols)}</main></body></html>"""
+
+
+# ------------------------------------------------------------------ glyph-space summary
+def glyph_summary(field: list[dict], gctx: dict, matches: list[dict], top: int = 20, structural_floor: Optional[float] = None) -> dict:
+    """What glyph-space adds: logoform vocabulary of the field, attested lexemes, minted compounds for
+    structural matches, and GLYPH-ONLY echoes (shared radicals, structural score below its floor) as questions."""
+    gmap, gf = gctx["glyphs"], gctx["floor"]["floor"]
+    vocab: dict[str, list[str]] = {}
+    for pid in sorted(gmap):
+        vocab.setdefault(GL.serialize(gmap[pid]), []).append(pid)
+    ids_ = sorted(gmap)
+    by = {x["pattern"]["id"]: x for x in field}
+    echoes = []
+    seen_shapes = set()
+    for i, a in enumerate(ids_):
+        for b in ids_[i + 1:]:
+            ga, gb = gmap[a], gmap[b]
+            if GL.serialize(ga) == GL.serialize(gb):
+                continue  # identical logoform = same thought shape, already grouped in vocab
+            gs = GL.similarity(ga, gb, gctx["idf"])
+            if gs["glyph"] <= gf:
+                continue
+            st = similarity(by[a]["encoding"], by[b]["encoding"])["score"]
+            key = (GL.serialize(ga), GL.serialize(gb))
+            if key in seen_shapes:
+                continue
+            seen_shapes.add(key)
+            echoes.append({"a": a, "b": b, "a_subject": by[a]["pattern"]["subject"], "b_subject": by[b]["pattern"]["subject"],
+                           "glyph": gs["glyph"], "structural": st, "a_glyph": key[0], "b_glyph": key[1],
+                           "shared_radicals": gs["shared_radicals"], "label": "QUESTION (glyph echo, not a proposal)",
+                           "channel": "GLYPH_ONLY" if structural_floor is not None and st <= structural_floor else "BOTH",
+                           "why": f"Both are built from {', '.join(gs['shared_radicals'])}. Same mechanism, or the same kind of record?"})
+    echoes.sort(key=lambda r: (-r["glyph"], r["a"], r["b"]))
+    compounds = [{"a": m["a"], "b": m["b"], "compound": m["proposal"]["compound_glyph"], "gloss": m["proposal"]["compound_gloss"],
+                  "score": m["score"], "label": "HYPOTHESIS"} for m in matches if (m.get("proposal") or {}).get("compound_glyph")]
+    return {"version": GL.SCRIPT_VERSION, "floor": gctx["floor"], "n_patterns": len(gmap), "n_logoforms": len(vocab),
+            "vocabulary": [{"glyph": k, "gloss": GL.gloss(GL.parse(k)), "patterns": v, "count": len(v)}
+                           for k, v in sorted(vocab.items(), key=lambda kv: (-len(kv[1]), kv[0]))],
+            "compounds": compounds, "glyph_echoes": echoes[:top], "n_glyph_echoes": len(echoes),
+            "n_glyph_only_echoes": sum(1 for e in echoes if e["channel"] == "GLYPH_ONLY"),
+            "attested": [[GL.serialize(gmap[pid]), pid] for pid in ids_] + [[c["compound"], f"{c['a']}~{c['b']}"] for c in compounds],
+            "note": "Glyph-space shapes representation and retrieval. Echoes are questions; only structural matches make HYPOTHESIS proposals."}
 
 
 # ------------------------------------------------------------------ full pipeline
@@ -655,9 +759,10 @@ def run_field(patterns: list[dict], out: Path, memory_path: Path, target: str, e
     nf = noise_floor(encs, pats)
     pf = perturbation_floor(encs, pats)
     floor = nf["floor"]
+    gctx = glyph_context(field)
     matches, best = [], {}
     for x in field:
-        ms = match(x, field, floor)
+        ms = match(x, field, floor, gctx=gctx)
         for m in ms:
             if m["above_floor"] and m["a"] < m["b"]:
                 matches.append(m)
@@ -666,7 +771,9 @@ def run_field(patterns: list[dict], out: Path, memory_path: Path, target: str, e
     labels = cluster(encs, floor)
     events = rm.board_events()
     board = {"target": target, "generated_at": now_iso(), "credit": CREDIT, "noise_floor": nf, "cross_kind_baseline": pf,
-             "columns": {c: [] for c in COLUMNS}, "n_patterns": len(field)}
+             "columns": {c: [] for c in COLUMNS}, "n_patterns": len(field), "glyph_space": {"floor": gctx["floor"]}}
+    if render:
+        (out / "logoforms").mkdir(parents=True, exist_ok=True)
     for x, lab in zip(field, labels):
         p, e = x["pattern"], x["encoding"]
         stem = p["id"].replace(":", "_")
@@ -674,11 +781,14 @@ def run_field(patterns: list[dict], out: Path, memory_path: Path, target: str, e
             anchors.render_glyph(e["spiral"]["magnitude"], e["spiral"]["phase"], out / "glyphs" / f"{stem}.png", title=f"{p['kind'][:12]} {p['subject'][:30]}")
             (out / "glyphs" / f"{stem}.svg").write_text(glyph_svg(e, f"{p['kind']} {p['subject']}"))
             anchors.render_wav(e["spiral"]["magnitude"], out / "tones" / f"{stem}.wav", seconds=1.2)
+            (out / "logoforms" / f"{stem}.svg").write_text(GL.to_svg(gctx["glyphs"][p["id"]], title=f"{p['kind']} {GL.serialize(gctx['glyphs'][p['id']])}"))
         col, why = board_column(x, best.get(p["id"]), events)
         board["columns"][col].append({"id": p["id"], "kind": p["kind"], "subject": p["subject"], "summary": p["summary"], "reason": why,
                                       "cluster": lab, "evidence_class": p["evidence_class"], "provenance": p["provenance"],
                                       "best_match": best.get(p["id"]), "glyph_rel": f"glyphs/{stem}.png", "tone_rel": f"tones/{stem}.wav",
-                                      "embedding_basis": e["embedding"]["basis"]})
+                                      "embedding_basis": e["embedding"]["basis"], "logoform": GL.serialize(gctx["glyphs"][p["id"]]),
+                                      "logoform_gloss": GL.gloss(gctx["glyphs"][p["id"]]), "logoform_rel": f"logoforms/{stem}.svg",
+                                      "radicals": sorted(GL.radical_set(gctx["glyphs"][p["id"]]))})
     clusters = {}
     for x, lab in zip(field, labels):
         clusters.setdefault(lab, []).append(x["pattern"]["id"])
@@ -686,8 +796,11 @@ def run_field(patterns: list[dict], out: Path, memory_path: Path, target: str, e
                "kinds": {k: sum(1 for p in pats if p["kind"] == k) for k in PATTERN_KINDS}, "noise_floor": nf, "cross_kind_baseline": pf,
                "matches_above_floor": sorted(matches, key=lambda m: -m["score"]), "clusters": clusters,
                "memory": {"file": str(memory_path), "chain": rm.store.verify_chain()},
-               "embedding": sorted({x["encoding"]["embedding"]["basis"] for x in field})}
+               "embedding": sorted({x["encoding"]["embedding"]["basis"] for x in field}),
+               "glyph_space": glyph_summary(field, gctx, matches, structural_floor=floor)}
+    board["glyph_space"] = summary["glyph_space"]
     (out / "board.json").write_text(json.dumps(board, indent=2, ensure_ascii=False))
+    (out / "glyph_space.json").write_text(json.dumps(summary["glyph_space"], indent=2, ensure_ascii=False))
     (out / "board.html").write_text(render_board_html(board))
     (out / "field.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False))
     if render:

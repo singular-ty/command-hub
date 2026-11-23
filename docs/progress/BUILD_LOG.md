@@ -1142,3 +1142,44 @@ start 18 nodes / end 273 / return 18 (+21 links). drift 0.1846 vs noise floor 0.
 
 - Start is reconstructed from the iteration-1 log using the final node records (node attributes as captured at the end). Use `--phase start` before a live recon for a true time-of-start stamp.
 - Pattern glyphs/tones from the resonance board are still files only; the hub draws the song glyphs, not the per-pattern board glyphs.
+
+---
+
+## 2026-11-23 09:30 America/New_York — AXIOGLYPH glyph script (radicals → logoforms → glyph-space matching)
+
+Branch: `feature/truth-lens` (PR #44). Operator ask (S3v3n, t960u): an alien / AI hieroglyphic alphabet, Chinese-scale composition from morphemes and logoforms, built for speed, where the shape of the language shapes how the AI stores and matches patterns. The novel stays out.
+
+### Shipped
+
+- `scripts/truth-lens/glyphs.py`:
+  - 69 radicals in 5 families. Each has a named feature vector, and its strokes are a pure function of that vector, so a shared feature is a shared stroke and absence is drawn dashed.
+  - A typed composition grammar: frame / heads / args (nested) / mods, plus compounds joined by a relation.
+  - Three spellings that round-trip: canonical text, a binary pack (mean 6.4 B) and an IDS string.
+  - Deterministic SVG and PNG output, plus a chord WAV used as a metaphor.
+- Glyph space:
+  - IDF-weighted role-tagged radical and stroke similarity;
+  - a role-preserving shuffle floor;
+  - a bitmask fast path and an inverted radical index.
+- `resonance.py`:
+  - every match row carries a glyph channel plus `channels`;
+  - proposals carry a `compound_glyph` (lapse ~KIN~ sister lapse);
+  - the board shows logoforms;
+  - `glyph_space.json` holds the vocabulary, compounds and glyph echoes (questions only);
+  - `ResonanceMemory.recall_by_glyph`.
+- `axios.py`: `AXIOS // GLYPH :: <glyph | pat:ID | LEXICON>`.
+- `song.py`: each SONG phase now lists its logoforms and radicals, and `song.json` / `song.md` carry `glyph_drift` (logoform overlap, new and lost radicals for start→end and start→return). WAV bytes are unchanged.
+- Hub: a GLYPH catalog entry (requires `glyphs`), a `/axios` Glyph console with an inline SVG preview (rendered as `<img>`), and a glyphs module in `/status`.
+- Starter lexicon: 616 generated entries (pinned). It grows by attestation on stable code points. `capacity()` counts 745,290 well-typed depth-1 logoforms.
+- Docs: `docs/truth-lens/GLYPHS.md`, which covers the grammar, the radical tables, the scale plan and honest labels.
+
+### Tests
+
+- Python: 159/159. The new `test_glyphs` has 19 tests covering determinism, round-trip, the grammar, composition, pattern mapping, the glyph floor, resonance integration, the GLYPH command and speed. CI runs `test_glyphs`.
+- vitest `truth-lens-hub`: 19/19, including the new GLYPH case through the hub. `tsc --noEmit` is clean for the touched files.
+- Real field (101 patterns): 26 logoforms. The sister fee-lapse glyph score is 1.0 (structural 0.9959), and the pair is minted as the KIN compound. The glyph floor is 0.6363. There are 31 echoes, 12 of them GLYPH_ONLY.
+
+### Not done / honest gaps
+
+- The weights are hand-set (no learning yet), and the pattern → glyph rules use keywords.
+- The hub pattern-board panel does not draw logoforms. The GLYPH console and `board.html` on disk do.
+- Glyph space is retrieval representation. It is not evidence and not consciousness.
