@@ -67,4 +67,4 @@ jobs:
         run: pip install "requests>=2.31" "beautifulsoup4>=4.12"
       - name: Truth Lens unit tests
         working-directory: scripts/truth-lens
-        run: python -m unittest -v test_metrics test_opsearch
+        run: python -m unittest -v test_metrics test_opsearch test_method
