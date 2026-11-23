@@ -104,3 +104,12 @@ truth-lens merge --results /workspace/deliverables/truth-lens/round2/results.jso
 
 Format: [`docs/manual-capture.md`](docs/manual-capture.md).
 
+
+## opsearch and the operator canary
+
+`python3 opsearch.py "site:patents.google.com intext:niobium superalloy" [--sources …] [--json]` is
+an operator engine. It pushes operators to sources that support them, then re-applies every
+operator locally, so an upstream that ignores them can't switch them off.
+`cache:URL [before:YYYY-MM]` returns the nearest Wayback snapshot.
+`python3 canary.py ingest|run|report` detects operator degradation per engine, egress and time.
+See `docs/truth-lens/OPSEARCH.md`.

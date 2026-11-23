@@ -871,3 +871,32 @@ ROUND2 drift vs BEFORE: FFT euclidean **0.196016**, cosine_distance **0.019211**
 ### Tests
 
 47/47 `scripts/truth-lens/test_metrics.py` (previous 41 plus manual ingest, CSE skip, SearXNG split, fan-out list flatten, shape-C domains).
+
+---
+
+## 2026-11-22 21:50 America/New_York: Truth Lens opsearch + operator canary
+
+Branch `feature/truth-lens` (private PR #44). Credit: Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+
+### Shipped (`scripts/truth-lens/`)
+
+- `operator_parser.py`: Google-style operators → conjunction of OR-groups + plain core (site/-site/inurl/allinurl/intitle/allintitle/intext/allintext/inbody/filetype/ext/before/after/phrase/-term/OR/|/AROUND(n)/related/cache). Literal AND dropped (warned); lowercase `or` kept as a word; bare `site` flagged.
+- `verifier.py`: pass/fail/unknown per operator; compliance = pass/(pass+fail); snippets never prove absence; earliest-Wayback-snapshot can prove `before:`.
+- `canary.py`: paired operator vs plain-twin queries; HONORED/IGNORED/DEGRADED/PARTIAL/EMPTY/UNVERIFIABLE/BLOCKED on worst-operator compliance; append-only JSONL; change points; identical-sibling-list evidence; blocks split upstream vs SearXNG local suspension; historical ingest (manual Google, round2, tumbleweed rerun).
+- `opsources.py` + `opsearch.py`: own operator engine. CSE native params (siteSearch/fileType/exactTerms/excludeTerms/sort=date:r), SearXNG upstreams, Brave API, Marginalia, Wikipedia (intitle native), OpenAlex (pub year as date), Common Crawl CDX + WARC range text, Wayback CDX + id_ text. RRF k=60, canonical dedupe, archive-first text fetch then robots-checked live fetch (honest UA, 4 s/host), local hard filter, per-result provenance (`found_by`, `asked_natively_at`, `local_state`). `cache:` → nearest Wayback snapshot + up to 5 captures at/before `before:`.
+- `docs/truth-lens/OPSEARCH.md`; CI job `truth-lens-python` (offline unit tests).
+- SearXNG adapter keeps `publishedDate` as `extra.date`.
+
+### Live run (21:29–21:45 EST, direct egress)
+
+See `/workspace/deliverables/truth-lens/opsearch/FINDINGS.md`. Canary log has 104 events (28 historical + 76 live). Google manual: `site:` 0.0 on 3 queries, `site:.edu` IGNORED (J=0.70 to the plain twin), filetype:pdf and site:.edu lists identical. SearXNG→Bing: `site:` mean 0.08 (n=12), `inurl:` 0.0, `filetype:` 0.0. Change point on TW-Q07 DEGRADED→IGNORED→HONORED within 14 min (21:30→21:44), no block involved. SearXNG→DDG obeyed when it answered (site 1.0 n=4), then CAPTCHA from 21:37. SearXNG Google/Brave/Qwant were mostly blocked or suspended. CSE/Brave API skipped (no keys). opsearch: US10144532B2 surfaced and was verified (DDG) on the inertial-mass query. Wayback captures for it: 2024-02-15, 03-07, 04-14, 05-09, 05-20. Common Crawl was unreachable (box network TLS reset). Marginalia QPM limit. patents.google.com 503 after 4 live fetches, so the fetcher failed closed.
+
+### Tests
+
+70/70: `test_metrics` 47 (unchanged, green) + `test_opsearch` 23 (parser 6, verifier 10, canary 5, RRF 2). Fixtures are real capture excerpts.
+
+### Needs (untested here)
+
+- Google CSE keys: note the API is closed to new customers and is discontinued 2027-01-01. Brave API key for an official operator-capable index.
+- A second egress (VPN/Tor exit declared in the exits map) run at the same time to separate per-IP from engine-wide behaviour, and repeated runs for longitudinal change points.
+- A local egress that can reach Common Crawl.
