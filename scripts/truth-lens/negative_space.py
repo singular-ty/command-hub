@@ -100,3 +100,48 @@ def split(findings: list[dict]) -> dict:
         "NEGATIVE_SPACE_FINDINGS": [f for f in findings if "PRESENT" not in f["status"]],
         "PRESENT_AS_EXPECTED": [f for f in findings if "PRESENT" in f["status"]],
     }
+
+
+# ---- AXIOS kernel §5 / §26: make absence actionable. These are generic, source-type explanations
+# from the kernel itself — not claims about what happened to this target.
+GENERIC_EXPLANATIONS = ["search/indexing limitation", "abandoned filing", "jurisdiction difference",
+                        "no foreign filing", "inaccessible record"]
+_NEXT = [
+    ("foreign", ["Espacenet family search (worldwide.espacenet.com) for the publication number",
+                 "WIPO PATENTSCOPE national-phase search"]),
+    ("cite", ["USPTO Patent Public Search (ppubs.uspto.gov) cited-reference field", "Lens.org citation graph"]),
+    ("funding", ["SAM.gov / FPDS contract search (needs SAM key)", "Grants.gov / agency SBIR award search"]),
+    ("contract", ["SAM.gov / FPDS contract search (needs SAM key)", "agency FOIA reading room"]),
+    ("inventor", ["ORCID / OpenAlex author search with affiliation", "DTIC author search"]),
+    ("publication", ["OpenAlex / Google Scholar author search", "DTIC technical reports"]),
+    ("archiv", ["Wayback CDX for the canonical URL and the PDF URL", "archive.today lookup"]),
+    ("gap", ["USPTO Patent Center file wrapper (transaction history) for the gap years", "assignment database (assignment.uspto.gov)"]),
+]
+
+
+def explanations_for(f: dict) -> list[str]:
+    e = (f.get("expected") or "").lower()
+    out = list(GENERIC_EXPLANATIONS[:1])  # indexing limitation always applies
+    if "foreign" in e or "family" in e:
+        out += ["abandoned filing", "jurisdiction difference", "no foreign filing"]
+    if "archiv" in e or "record" in e or "funding" in e or "contract" in e:
+        out += ["inaccessible record"]
+    if "funded" in e or "funding" in e:
+        out += ["in-house / classified funding not in public award data"]
+    return out
+
+
+def next_searches_for(f: dict) -> list[str]:
+    e = ((f.get("expected") or "") + " " + (f.get("why_expected") or "")).lower()
+    out = []
+    for key, qs in _NEXT:
+        if key in e:
+            out += [q for q in qs if q not in out]
+    return out or ["widen scope: a source type not yet checked (kernel §5)"]
+
+
+def unknown_fields(f: dict) -> dict:
+    """Kernel §26 fields for a negative-space finding (no speculation: everything comes from the finding)."""
+    return {"expected_role": f.get("expected", ""), "why_expected": f.get("why_expected", ""),
+            "what_missing": f.get("observed", ""), "searches_run": list(f.get("searched") or []),
+            "possible_explanations": explanations_for(f), "next_searches": next_searches_for(f)}

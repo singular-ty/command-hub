@@ -30,7 +30,8 @@ REC = pivots.parse_google_patent(HTML, PATENT_URL)
 
 class TestEvidence(unittest.TestCase):
     def test_states_and_absence(self):
-        self.assertEqual(len(ev.STATES), 8)
+        self.assertEqual(len(ev.STATES), 12)  # kernel §7's 11 + legacy UNVERIFIED (Method §17)
+        self.assertEqual(len(ev.KERNEL_STATES), 11)
         self.assertIn("DISPROVEN", ev.STATES)
         f = ev.absence_finding("x should exist", "", ["q1"])
         self.assertEqual(f["status"], [ev.ABSENCE_OBSERVED, ev.SIGNIFICANCE_UNKNOWN])
@@ -41,7 +42,7 @@ class TestEvidence(unittest.TestCase):
 
     def test_no_backdating(self):
         c = ev.Claim(id="c1", text="t", state="UNVERIFIED")
-        c.set_state("DOCUMENTED", "primary page states it", confidence=5)
+        c.set_state("DOCUMENTED", "primary page states it", confidence=5, new_source_ids=["src:page"])  # promotion needs new evidence (kernel §7)
         with self.assertRaises(ev.BackdateError):
             c.set_state("DISPROVEN", "late", ts="2000-01-01T00:00:00+0000")
         self.assertEqual([h["to"] for h in c.history], ["UNVERIFIED", "DOCUMENTED"])

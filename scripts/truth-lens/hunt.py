@@ -31,6 +31,46 @@ def _shares_person(a: list, b: list) -> bool:
     return bool({key(x) for x in a} & {key(y) for y in b})
 
 
+def run_patent_hunt(target: str, out: Path, *, iterations: int = 2, full_scan: bool = False, absence: bool = False, deeper: bool = False,
+                    patent_budget: int = 8, query_budget: int = 14):
+    """Live §32 loop on a patent target (shared by hunt.py and axios.py). Returns (Hunt, result)."""
+    egress = resolve_egress()
+    ua = resolve_profile()["user_agent"]
+
+    def search_fn(q, sources):
+        return opsearch.run(q, sources, count=10, fetch_top=0, live_fetch=False)
+
+    h = Hunt(
+        target, out, egress=egress, search_fn=search_fn,
+        patent_fn=lambda pub: pivots.fetch_google_patent(pub, egress),
+        cache_fn=lambda url: opsources.cache_lookup(url.replace("https://", ""), None, ua, egress),
+        money_fns={"usaspending": lambda kw: pivots.usaspending(kw, egress), "sbir": lambda k: pivots.sbir(k, egress),
+                   "sec_edgar_fts": lambda q: pivots.sec_edgar_fts(q, egress)},
+        patent_budget=patent_budget, query_budget=query_budget,
+    )
+    res = h.run(iterations, full_scan=full_scan, absence=absence, deeper=deeper)
+    post_checks(h, target)
+    h.save(absence=absence)
+    return h, res
+
+
+def post_checks(h, target: str) -> None:
+    """§29 checks on what was fetched: same-name check per inventor; overlap rarity of the target's features."""
+    h.same_name = {}
+    for inv in {i for r in h.records.values() for i in r.get("inventors") or []}:
+        recs = [{"source": p, "affiliation": (r.get("assignee_original") or ["UNKNOWN"])[0]} for p, r in h.records.items() if inv in (r.get("inventors") or [])]
+        h.same_name[inv] = disconfirm.same_name_check(inv, recs)
+    tgt = [p for p in pivots.extract_patent_numbers(target) if p in h.records]
+    if tgt:
+        t = h.records[tgt[0]]
+        tf = {f"cpc:{c}" for c in t.get("cpc") or []} | {f"assignee:{x.lower()}" for x in t.get("assignee_original") or []}
+        feat = {f for f in tf if f.startswith("cpc:") and f.endswith(max((c for c in t.get('cpc') or ['']), key=len))} | {f for f in tf if f.startswith("assignee:")}
+        base = [{f"cpc:{c}" for c in r.get("cpc") or []} | {f"assignee:{x.lower()}" for x in r.get("assignee_original") or []}
+                for p, r in h.records.items() if p != tgt[0] and not _shares_person(r.get("inventors") or [], t.get("inventors") or [])]
+        if feat:
+            h.coincidence = disconfirm.overlap_rarity(feat, tf, base)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="S3v3n Method search loop")
     ap.add_argument("target")
@@ -62,36 +102,8 @@ def main(argv=None) -> int:
         return 0
     slug = re.sub(r"[^A-Za-z0-9]+", "_", a.target.split()[0])[:40]
     out = Path(a.out or f"/workspace/deliverables/truth-lens/hunt/{slug}")
-    egress = resolve_egress()
-    ua = resolve_profile()["user_agent"]
-
-    def search_fn(q, sources):
-        return opsearch.run(q, sources, count=10, fetch_top=0, live_fetch=False)
-
-    h = Hunt(
-        a.target, out, egress=egress, search_fn=search_fn,
-        patent_fn=lambda pub: pivots.fetch_google_patent(pub, egress),
-        cache_fn=lambda url: opsources.cache_lookup(url.replace("https://", ""), None, ua, egress),
-        money_fns={"usaspending": lambda kw: pivots.usaspending(kw, egress), "sbir": lambda k: pivots.sbir(k, egress),
-                   "sec_edgar_fts": lambda q: pivots.sec_edgar_fts(q, egress)},
-        patent_budget=a.patent_budget, query_budget=a.query_budget,
-    )
-    res = h.run(a.iterations, full_scan=a.full_scan, absence=a.absence, deeper=a.deeper)
-    # §29 checks on what was fetched.
-    h.same_name = {}
-    for inv in {i for r in h.records.values() for i in r.get("inventors") or []}:
-        recs = [{"source": p, "affiliation": (r.get("assignee_original") or ["UNKNOWN"])[0]} for p, r in h.records.items() if inv in (r.get("inventors") or [])]
-        h.same_name[inv] = disconfirm.same_name_check(inv, recs)
-    tgt = [p for p in pivots.extract_patent_numbers(a.target) if p in h.records]
-    if tgt:
-        t = h.records[tgt[0]]
-        tf = {f"cpc:{c}" for c in t.get("cpc") or []} | {f"assignee:{x.lower()}" for x in t.get("assignee_original") or []}
-        feat = {f for f in tf if f.startswith("cpc:") and f.endswith(max((c for c in t.get('cpc') or ['']), key=len))} | {f for f in tf if f.startswith("assignee:")}
-        base = [{f"cpc:{c}" for c in r.get("cpc") or []} | {f"assignee:{x.lower()}" for x in r.get("assignee_original") or []}
-                for p, r in h.records.items() if p != tgt[0] and not _shares_person(r.get("inventors") or [], t.get("inventors") or [])]
-        if feat:
-            h.coincidence = disconfirm.overlap_rarity(feat, tf, base)
-    h.save(absence=a.absence)
+    h, res = run_patent_hunt(a.target, out, iterations=a.iterations, full_scan=a.full_scan, absence=a.absence, deeper=a.deeper,
+                             patent_budget=a.patent_budget, query_budget=a.query_budget)
     print(f"\nreport: {out/'report.md'}")
     for it in res["iterations"]:
         print(f"iteration {it['iteration']}: {it['growth']} {'DEEPER' if it['deeper'] else 'NOT DEEPER'}")

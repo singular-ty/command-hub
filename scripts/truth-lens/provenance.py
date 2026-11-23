@@ -64,6 +64,61 @@ def quality(url: str = "", kind: str = "") -> str:
     return WEAKER
 
 
+# ---- AXIOS kernel §21 source tiers (1 = primary record … 5 = anonymous/unsourced).
+# Derived from the §30 quality buckets above plus explicit journalism / tertiary / anonymous lists.
+TIER_LABELS = {1: "TIER 1 primary record", 2: "TIER 2 strong technical/academic secondary", 3: "TIER 3 journalism",
+               4: "TIER 4 blog/forum/social", 5: "TIER 5 anonymous/unsourced"}
+JOURNALISM_HOSTS = {
+    "reuters.com", "apnews.com", "nytimes.com", "washingtonpost.com", "thewarzone.com", "twz.com", "spectrum.ieee.org",
+    "scientificamerican.com", "newscientist.com", "aviationweek.com", "bbc.co.uk", "bbc.com", "theguardian.com",
+    "wsj.com", "bloomberg.com", "politico.com", "defensenews.com", "breakingdefense.com", "thedrive.com", "vice.com",
+    "popularmechanics.com", "wired.com", "arstechnica.com", "cnn.com", "foxnews.com", "nbcnews.com", "cbsnews.com",
+}
+TERTIARY_HOSTS = {"wikipedia.org"}   # encyclopedia: a lead to its citations, not itself primary or academic
+ANONYMOUS_KINDS = {"anonymous", "unsourced", "rumor", "paste"}
+
+
+def source_tier(url: str = "", kind: str = "", override: int | None = None, override_reason: str = "") -> dict:
+    """Kernel §21 tier, auto-assigned by record type then by host. Overridable, but an override must say why."""
+    if override is not None:
+        if override not in TIER_LABELS:
+            raise ValueError("tier override must be 1–5")
+        if not (override_reason or "").strip():
+            raise ValueError("a tier override needs a reason (kernel §22: no orphan claims)")
+        return {"tier": override, "label": TIER_LABELS[override], "basis": f"OVERRIDE: {override_reason}", "overridden": True}
+
+    def t(n, basis):
+        return {"tier": n, "label": TIER_LABELS[n], "basis": basis, "overridden": False}
+
+    if kind in ANONYMOUS_KINDS:
+        return t(5, f"record type {kind!r}")
+    if kind in PRIMARY_KINDS:
+        return t(1, f"record type {kind!r}")
+    if not (url or "").strip():
+        return t(5, "no URL and no primary record type: unsourced")
+    u = url
+    m = re.match(r"https?://web\.archive\.org/web/\d+[a-z_]*/(.+)", u)
+    if m:
+        inner = m.group(1)
+        r = source_tier(inner if "://" in inner else "https://" + inner, kind)
+        r["basis"] = "archived copy of: " + r["basis"]
+        return r
+    host = _host(u)
+    reg = registrable_host(u)
+    if host in JOURNALISM_HOSTS or reg in JOURNALISM_HOSTS - {"ieee.org"}:
+        return t(3, f"journalism host {host}")
+    if host in TERTIARY_HOSTS or reg in TERTIARY_HOSTS:
+        return t(3, f"tertiary reference {reg} (follow its citations)")
+    q = quality(u, kind)
+    if q == PRIMARY:
+        return t(1, f"primary host {host}")
+    if q == STRONG_SECONDARY:
+        return t(2, f"academic/technical host {host}")
+    if host in WEAK_HOSTS or reg in WEAK_HOSTS:
+        return t(4, f"social/blog host {reg}")
+    return t(4, f"unclassified web host {host}: defaults to tier 4 until reviewed (override with a reason)")
+
+
 def _host(url: str) -> str:
     """Exact host (www. stripped): google.com is generic, patents.google.com is not."""
     return (urlparse(url).hostname or "").lower().removeprefix("www.")

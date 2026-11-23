@@ -245,8 +245,8 @@ class Hunt:
                         hit = t in (rec.get("title", "") + " " + rec.get("abstract", "")).lower() or all(w in rec.get("_text", "").lower() for w in t.split())
                         cl = self.claims[0]
                         if hit:
-                            cl.set_state("DOCUMENTED", f"{p} title/abstract/text contains every term of '{core}'", confidence=5)
-                            cl.source_ids.append(rec["_source_id"])
+                            cl.set_state("DOCUMENTED", f"{p} title/abstract/text contains every term of '{core}'", confidence=5,
+                                         new_source_ids=[rec["_source_id"]])
                 tree = synonyms.tree(core or self.target)
                 self.synonym_tree = tree
                 self.stage(it, "BUILD SYNONYM TREE", f"clusters={list(tree)}")
@@ -321,7 +321,11 @@ class Hunt:
                             sid = "src:usaspending:" + str(a.get("generated_internal_id") or a["Award ID"])
                             self.g.add_source(sid, f"https://www.usaspending.gov/award/{a.get('generated_internal_id', '')}", a.get("Description", "")[:120], provenance.PRIMARY, "contract")
                             cn = self.g.add_entity("CONTRACT", a["Award ID"], source_id=sid, dates={"start": a.get("Start Date")}, attrs={"amount": a.get("Award Amount"), "recipient": a.get("Recipient Name"), "agency": a.get("Awarding Agency")})
-                            self.g.add_unknown(cn, f"Is award {a['Award ID']} connected to the target? (keyword match only — no edge until a source links them)")
+                            self.g.add_unknown(cn, f"Is award {a['Award ID']} connected to the target? (keyword match only — no edge until a source links them)",
+                                               expected_role="link between this award and the target", why_expected="award matched the target's keywords",
+                                               what_missing="any source naming both the award and the target", searches_run=[f"usaspending:{r.get('query')}"],
+                                               possible_explanations=["keyword coincidence", "unrelated work with shared vocabulary"],
+                                               next_searches=[f"award {a['Award ID']} description / modifications on USAspending", "FPDS record for the award"])
             self.stage(it, "FOLLOW FUNDING", "; ".join(f"{r['source']}:{r['status']}:{len(r.get('results') or [])}" for r in self.money))
             self.stage(it, "FOLLOW TIME", f"{len(self.g.timeline())} dated items")
             self.stage(it, "MAP CONTRADICTIONS", f"{len(self.g.contradictions)} open")
@@ -345,7 +349,8 @@ class Hunt:
             for f in self.negative["NEGATIVE_SPACE_FINDINGS"]:
                 ent = f.get("entity")
                 if ent and f"patent:{ent.lower()}" in self.g.nodes:
-                    self.g.add_unknown(f"patent:{ent.lower()}", f"EXPECTED: {f['expected']} OBSERVED: {f['observed']}", side="negative_space")
+                    self.g.add_unknown(f"patent:{ent.lower()}", f"EXPECTED: {f['expected']} OBSERVED: {f['observed']}", side="negative_space",
+                                       **negative_space.unknown_fields(f))
             self.stage(it, "MAP NEGATIVE SPACE", f"{len(self.negative['NEGATIVE_SPACE_FINDINGS'])} absences, {len(self.negative['PRESENT_AS_EXPECTED'])} present")
             self.hypotheses = self._hypotheses(pubs)
             self.stage(it, "GENERATE HYPOTHESES", f"{len(self.hypotheses)}")
@@ -460,9 +465,14 @@ class Hunt:
                                                                                   "cards": {nid: self.g.card(nid) for nid, n in self.g.nodes.items() if n["type"] != "UNKNOWN"}}, indent=2, ensure_ascii=False))
         (self.outdir / "negative_space.json").write_text(json.dumps(self.negative | {"mode": "absence (§24)" if absence else "computed (run with --absence to lead the report with it)"}, indent=2, ensure_ascii=False))
         (self.outdir / "captures.json").write_text(json.dumps(self.captures, indent=2))
+        # kernel §12 PATENT_HUNT reads these (parsed fields only; full text stays in raw/).
+        (self.outdir / "records.json").write_text(json.dumps({p: {k: v for k, v in r.items() if k != "_text"} for p, r in self.records.items()},
+                                                             indent=2, ensure_ascii=False, default=str))
         (self.outdir / "run.json").write_text(json.dumps({"result": self.result, "stages": self.stage_log, "claims": [c.__dict__ for c in self.claims],
                                                           "hypotheses": self.hypotheses, "disconfirmation": self.disconfirmation, "money": self.money,
                                                           "pending_pivots": self.pending_pivots, "synonym_tree": getattr(self, "synonym_tree", {}),
+                                                          "same_name": getattr(self, "same_name", {}), "coincidence": getattr(self, "coincidence", None),
+                                                          "openalex_inventor": self.openalex_inventor, "inventor_other": self.inventor_other,
                                                           "budgets": {"queries": [self.queries_used, self.query_budget], "patent_pages": [self.patents_used, self.patent_budget]}},
                                                          indent=2, ensure_ascii=False, default=str))
         (self.outdir / "report.md").write_text(self.report(absence))

@@ -139,6 +139,13 @@ def parse_google_patent(html: str, url: str = "") -> dict:
         "legal_events": events,
         "events": timeline,
         "abstract": abstract,
+        # kernel §12 extras (2026-11-23). Google Patents pages carry CPC only; IPC is not on the page → left empty, reported NOT LOCATED.
+        "ipc": [],
+        "claims_count": (re.search(r"Claims\s*\(\s*(\d+)\s*\)", claims) or [None, None])[1],
+        "claims_excerpt": claims[:600],
+        "figures": [m.get("content") or "" for li in s.select('li[itemprop="images"]') for m in li.select('meta[itemprop="full"]')]
+                   or [img.get("src") or "" for li in s.select('li[itemprop="images"]') for img in li.select('img[itemprop="thumbnail"]')],
+        "pdf": (s.select_one('a[itemprop="pdfLink"]') or {}).get("href", "") if s.select_one('a[itemprop="pdfLink"]') else "",
         "text_chars": len(desc) + len(claims),
         "_text": " ".join([abstract, desc, claims]),
     }
@@ -405,5 +412,12 @@ def material_chain(g, material: str, patent_nid: str, source_id: str, date: str,
     g.try_edge(patent_nid, mid, "names_material", why=f"patent text names '{material}' ({mentions} mentions)", source_id=source_id, date=date, evidence_class="DOCUMENTED")
     unknowns = []
     for stage in MATERIAL_CHAIN[1:6]:
-        unknowns.append(g.add_unknown(mid, f"{stage} for {material} used in {g.nodes[patent_nid]['name']}?", side=stage))
+        unknowns.append(g.add_unknown(
+            mid, f"{stage} for {material} used in {g.nodes[patent_nid]['name']}?", side=stage,
+            expected_role=f"{stage} in the {material} supply chain (kernel §15)",
+            why_expected=f"the patent text names {material}; physical material has to come from somewhere (§10/§15 chain)",
+            what_missing=f"any sourced {stage.lower()} for this material",
+            searches_run=[], possible_explanations=["no public trade/customs data", "patent is a design, never built", "search/indexing limitation"],
+            next_searches=[f'"{material}" supplier "{g.nodes[patent_nid]["attrs"].get("title") or g.nodes[patent_nid]["name"]}"',
+                           "trade/customs import records (no free API; PLANNED)"]))
     return unknowns

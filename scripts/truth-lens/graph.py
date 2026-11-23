@@ -140,16 +140,43 @@ class EntityGraph:
             n["sources"].append(source_id)
         return nid
 
-    def add_unknown(self, near: str, question: str, side: str = "between") -> str:
-        """§02: A → ? → C. Mark the hole as an UNKNOWN NODE; never invent B."""
+    def add_unknown(self, near: str, question: str, side: str = "between", *, expected_role: str = "", why_expected: str = "",
+                    what_missing: str = "", searches_run=(), possible_explanations=(), next_searches=()) -> str:
+        """§02: A → ? → C. Mark the hole as an UNKNOWN NODE; never invent B.
+        Kernel §26 UNKNOWN_NODE fields are kept under `unknown_node`; anything not supplied stays NOT RECORDED
+        (we do not fill the hole with speculation). Re-adding the same hole merges searches, never renames it."""
         nid = "unknown:" + _hashlib.sha1(f"{near}|{question}".encode()).hexdigest()[:10]
-        self.nodes.setdefault(nid, {"id": nid, "type": "UNKNOWN", "name": "UNKNOWN NODE", "branch": "UNKNOWN",
-                                    "question": question, "near": near, "side": side, "known_names": [], "dates": {},
-                                    "sources": [], "state": "HYPOTHESIS", "attrs": {}, "first_seen": _now_iso()})
+        n = self.nodes.setdefault(nid, {"id": nid, "type": "UNKNOWN", "name": "UNKNOWN NODE", "branch": "UNKNOWN",
+                                        "question": question, "near": near, "side": side, "known_names": [], "dates": {},
+                                        "sources": [], "state": "HYPOTHESIS", "attrs": {}, "first_seen": _now_iso()})
+        u = n.setdefault("unknown_node", {"EXPECTED ROLE": "NOT RECORDED", "WHY EXPECTED": "NOT RECORDED",
+                                          "WHAT IS MISSING": question, "SEARCHES RUN": [], "POSSIBLE EXPLANATIONS": [],
+                                          "NEXT SEARCHES": []})
+        for k, v in (("EXPECTED ROLE", expected_role), ("WHY EXPECTED", why_expected), ("WHAT IS MISSING", what_missing)):
+            if v and u[k] in ("NOT RECORDED", question):
+                u[k] = v
+        for k, vs in (("SEARCHES RUN", searches_run), ("POSSIBLE EXPLANATIONS", possible_explanations), ("NEXT SEARCHES", next_searches)):
+            for v in vs or ():
+                if v and v not in u[k]:
+                    u[k].append(v)
         return nid
 
-    def add_source(self, source_id: str, url: str, title: str = "", quality: str = "", kind: str = "", accessed: str = "") -> None:
-        self.sources.setdefault(source_id, {"id": source_id, "url": url, "title": title, "quality": quality, "kind": kind, "accessed": accessed})
+    def unknown_nodes(self) -> list[dict]:
+        """Kernel §26 view: one UNKNOWN_NODE card per hole."""
+        out = []
+        for n in self.nodes.values():
+            if n["type"] == "UNKNOWN":
+                u = n.get("unknown_node") or {"EXPECTED ROLE": "NOT RECORDED", "WHY EXPECTED": "NOT RECORDED", "WHAT IS MISSING": n.get("question", ""),
+                                              "SEARCHES RUN": [], "POSSIBLE EXPLANATIONS": [], "NEXT SEARCHES": []}
+                near = self.nodes.get(n.get("near"), {}).get("name", n.get("near"))
+                out.append({"UNKNOWN_NODE": n["id"], "NEAR": near, **u})
+        return out
+
+    def add_source(self, source_id: str, url: str, title: str = "", quality: str = "", kind: str = "", accessed: str = "",
+                   tier_override: int | None = None, tier_reason: str = "") -> None:
+        from provenance import source_tier  # local import: provenance imports metrics only
+        self.sources.setdefault(source_id, {"id": source_id, "url": url, "title": title, "quality": quality, "kind": kind, "accessed": accessed,
+                                            "tier": source_tier(url, kind, tier_override, tier_reason)})
 
     # ---- edges (§41)
     def add_edge(self, a: str, b: str, relation: str, *, why: str, source_id: str, date: str, evidence_class: str) -> dict:
