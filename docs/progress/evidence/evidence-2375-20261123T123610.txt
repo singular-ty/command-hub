@@ -1,0 +1,42 @@
+# evidence capture 2026-11-23 12:36:10 EST / 2026-11-23T17:36:10Z
+## ss -tln sport 2375
+State  Recv-Q Send-Q Local Address:Port Peer Address:Port
+LISTEN 0      5            0.0.0.0:2375      0.0.0.0:*   
+## sudo ss -tlnp sport 2375 (owning process)
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+LISTEN 0      5            0.0.0.0:2375      0.0.0.0:*          
+## dockerd processes
+## ip -4 addr
+1: lo    inet 127.0.0.1/8 scope host lo\       valid_lft forever preferred_lft forever
+2: enp0s3    inet 172.30.0.2/24 brd 172.30.0.255 scope global enp0s3\       valid_lft forever preferred_lft forever
+3: docker0    inet 172.17.0.1/16 brd 172.17.255.255 scope global docker0\       valid_lft forever preferred_lft forever
+## ip route
+default via 172.30.0.1 dev enp0s3 
+172.17.0.0/16 dev docker0 proto kernel scope link src 172.17.0.1 linkdown 
+172.30.0.0/24 dev enp0s3 proto kernel scope link src 172.30.0.2 
+## docker0
+3: docker0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc noqueue state DOWN mode DEFAULT group default \    link/ether 76:94:97:d2:69:6f brd ff:ff:ff:ff:ff:ff
+## public egress check (curl ifconfig.me, 5s)
+2a09:bac5:b107:26be::3dc:62 [exit=0]
+## GET /_ping
+OK
+## GET /version
+{"Platform":{"Name":"Docker Engine - Community"},"Version":"29.1.4","ApiVersion":"1.52","MinAPIVersion":"1.44","Os":"linux","Arch":"amd64","Components":[{"Name":"Engine","Version":"29.1.4","Details":{"ApiVersion":"1.52","Arch":"amd64","BuildTime":"2026-01-08T19:56:47.000000000+00:00","Experimental":"false","GitCommit":"08440b6","GoVersion":"go1.25.5","KernelVersion":"6.12.113+","MinAPIVersion":"1.44","Os":"linux"}},{"Name":"containerd","Version":"v2.2.5","Details":{"GitCommit":"e53c7c1516c3b2bff98eb76f1f4117477e6f4e66"}},{"Name":"runc","Version":"1.3.6","Details":{"GitCommit":"v1.3.6-0-g491b69ba"}},{"Name":"docker-init","Version":"0.19.0","Details":{"GitCommit":"de40ad0"}}],"GitCommit":"08440b6","GoVersion":"go1.25.5","KernelVersion":"6.12.113+","BuildTime":"2026-01-08T19:56:47.000000000+00:00"}
+
+## our shell history docker usage
+0
+
+## follow-up 12:36:28 EST
+## curl -4 ifconfig.me
+2a09:bac1:76a0:fc8::3dc:51 [exit=0]
+## curl -6 ifconfig.me
+ [exit=6]
+## ip -6 addr (global)
+(none above = no global IPv6 on any interface)
+## proxy env
+## 2375 via LAN address 172.30.0.2 (local segment reachability)
+200
+## /proc/net/tcp owner uid for :0947 (2375)
+local=00000000:0947 state=0A uid=0 inode=5349
+## RDAP 12:36:50 EST rdap.db.ripe.net/ip/2a09:bac1:76a0:fc8::3dc:51
+2a09:bac1::/32 CLOUDFLAREWARP (registrant MNT-CLOUDFLARE, US) -> outbound egress is a shared, rotating Cloudflare WARP tunnel

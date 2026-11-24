@@ -1,0 +1,53 @@
+# Example settings for a localhost-only SearXNG used by Truth Lens.
+# Copy to a private instance directory, replace the secret, and do not commit the live file.
+# Bind the process to 127.0.0.1 (see GRANIAN_HOST) on a free port other than 3140/8790/8791.
+use_default_settings: true
+
+general:
+  instance_name: "Truth Lens (localhost)"
+  enable_metrics: false
+
+search:
+  safe_search: 0
+  autocomplete: ""
+  default_lang: "en"
+  formats:
+    - html
+    - json
+
+server:
+  secret_key: "change-me"
+  limiter: true
+  public_instance: false
+  image_proxy: false
+  method: "GET"
+
+valkey:
+  url: redis://127.0.0.1:6380/0
+
+outgoing:
+  request_timeout: 8.0
+
+engines:
+  - name: google
+    disabled: false
+  - name: bing
+    disabled: false
+  - name: brave
+    disabled: false
+  - name: duckduckgo
+    disabled: false
+  - name: qwant
+    disabled: false
+  # Left inactive on purpose: SearXNG's mojeek adapter solves an Altcha CAPTCHA.
+  # Use the official Mojeek API (MOJEEK_API_KEY) instead.
+  - name: mojeek
+    inactive: true
+
+  # Not the official Programmable Search API — leave disabled. Use GOOGLE_CSE_KEY + GOOGLE_CSE_CX in Truth Lens.
+  - name: google cse
+    disabled: true
+  - name: google cse images
+    disabled: true
+  - name: startpage
+    disabled: true

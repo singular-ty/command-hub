@@ -37,6 +37,7 @@ Generated 2026-11-15 ~03:30 EST by Grok Bot for Christian Wilford (s3v3n), Found
 | 14 | Tools / providers / models / nodes | TESTED | `app/modules`, `app/api/modules`, `app/compute`, `lib/compute-fabric` | compute-fabric-* (8 files), compute-router, compute-jobs | 200 `/compute`, `/api/modules` | — |
 | 15 | OSINT and mapping modules | TESTED | `app/intelligence/osint`, `app/intelligence/map`, `app/recon`, `lib/live/osint.ts`, **`lib/kepler-engine`** | osint-enrich, kepler-engine-* | 200 `/intelligence/osint` | — |
 | 16 | Preserve provenance and audit history | TESTED | `lib/audit`, `lib/evidence`, `app/evidence-explorer`, provenance on every EchoPulse event and Kepler mention | audit-timeline, echopulse-*, kepler-engine-* | 200 `/evidence-explorer` | — |
+| 17 | Truth Lens + AXIOS research stack (2026-11-23) | TESTED | `app/truth-lens`, `app/axios`, `app/api/truth-lens/*`, `components/truth-lens`, `lib/truth-lens`, `scripts/truth-lens` | truth-lens-hub (vitest, spawns the Python tools over the bundled fixture), test_hub_bridge + 6 Python suites | not deployed on :3000; `next start` smoke on 127.0.0.1:3197 → 200 `/truth-lens`, `/axios` | — (schemas person/material/money partly empty: BUILT, not TESTED) |
 
 ## Historical modules
 

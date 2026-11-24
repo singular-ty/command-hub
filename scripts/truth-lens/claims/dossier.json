@@ -1,0 +1,37 @@
+{
+  "comment": "Operator-supplied truth tags copied from deliverables/pierce-the-t-novel/dossier.md. Used only to label claims on the puzzle board, not to score individual SERP hits.",
+  "claims": {
+    "Minoan labrys meaning": {
+      "tag": "DOCUMENTED",
+      "note": "The labrys (double axe) is a well-attested Minoan religious symbol; esoteric 'signal warfare' readings are separate and fringe."
+    },
+    "Schumann resonance frequency": {
+      "tag": "DOCUMENTED",
+      "note": "The fundamental Schumann resonance is a measured cavity resonance near 7.83 Hz. 108 Hz and spiritual- tunings are a different claim."
+    },
+    "Project Serpo": {
+      "tag": "LIKELY MISINFO",
+      "note": "Dossier: the emails existed; the exchange-program story is treated as a likely fabrication / data void."
+    },
+    "Peter crucified upside down": {
+      "tag": "DISPUTED",
+      "note": "Martyrdom in Rome is better attested than the inverted posture (Acts of Peter; Origen via Eusebius)."
+    },
+    "inverted cross Saint Peter": {
+      "tag": "DOCUMENTED",
+      "note": "In Catholic tradition the inverted cross is the Cross of St. Peter (humility). The 'satanic' reading is modern."
+    },
+    "secondary rainbow Alexander's band": {
+      "tag": "DOCUMENTED",
+      "note": "The secondary bow reverses color order; Alexander's band is the dark gap. A reflection in water is not a color-reversed copy of the sky bow."
+    },
+    "Newgrange 110 Hz acoustics": {
+      "tag": "DISPUTED",
+      "note": "110 Hz measurements at Newgrange/passage tombs are reported; ritual or consciousness interpretations are disputed."
+    },
+    "Ahnenerbe Crete labyrinth": {
+      "tag": "LIKELY MISINFO",
+      "note": "Dossier: Wehrmacht use of the Gortyn cave as an ammo dump is the documented fact; a documented Ahnenerbe expedition to Crete was not found."
+    }
+  }
+}

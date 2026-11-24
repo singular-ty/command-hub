@@ -94,6 +94,8 @@ const routes = [
       { name: 'Secure Comms', href: '/intelligence/secure', icon: Shield },
       { name: 'Heimdal Terminal', href: '/heimdal-terminal', icon: Shield },
       { name: 'Recon', href: '/recon', icon: Eye },
+      { name: 'Truth Lens', href: '/truth-lens', icon: Eye },
+      { name: 'AXIOS // Command Deck', href: '/axios', icon: Eye },
     ],
   },
   {

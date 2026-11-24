@@ -421,6 +421,8 @@ const navigationItems: NavItem[] = [
       { title: "Voice Bus STT/TTS", href: "/voice", icon: Mic, status: "new" },
       { title: "Hands-free Multiplex", href: "/handsfree", icon: Hand, status: "new" },
       { title: "Reclaim / Eye of Truth", href: "/reclaim", icon: Eye, status: "new" },
+      { title: "Truth Lens", href: "/truth-lens", icon: Search, status: "new" },
+      { title: "AXIOS // Command Deck", href: "/axios", icon: Eye, status: "new" },
       { title: "Operator Twin", href: "/operator-twin", icon: MessageCircle, status: "new" },
       { title: "Beastwagon", href: "/beastwagon", icon: Zap },
       { title: "Recon", href: "/recon", icon: Radar },

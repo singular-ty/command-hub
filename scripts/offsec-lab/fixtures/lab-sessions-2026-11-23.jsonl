@@ -1,0 +1,60 @@
+{"event":"listen","service":"ssh","host":"127.0.0.1","port":2222,"guard":"isolated lab netns","ts":1795455190.8238742}
+{"event":"listen","service":"http","host":"127.0.0.1","port":8081,"guard":"isolated lab netns","ts":1795455190.824276}
+{"event":"listen","service":"redis","host":"127.0.0.1","port":6379,"guard":"isolated lab netns","ts":1795455190.8244133}
+{"event":"listen","service":"docker","host":"127.0.0.1","port":2375,"guard":"isolated lab netns","ts":1795455190.8246405}
+{"event":"listen","service":"telnet","host":"127.0.0.1","port":2323,"guard":"isolated lab netns","ts":1795455190.824826}
+{"event":"listen","service":"raw","host":"127.0.0.1","port":3333,"guard":"isolated lab netns","ts":1795455190.8250427}
+{"event":"listen","service":"tls","host":"127.0.0.1","port":8443,"guard":"isolated lab netns","ts":1795455190.8251486}
+{"event":"open","sid":"1be0ebc7f6f6","service":"ssh","src_ip":"127.0.0.1","src_port":58454,"dst_ip":"127.0.0.1","dst_port":2222,"ts":1795455190.8290532}
+{"event":"send","sid":"1be0ebc7f6f6","len":42,"sha256":"0fe1ba00f7206497b7a5856fa6b5c90692cf86e29f7eafcf59f94d2dacee28e8","ts":1795455190.829188}
+{"event":"open","sid":"8cd97f6dcd8e","service":"http","src_ip":"127.0.0.1","src_port":51148,"dst_ip":"127.0.0.1","dst_port":8081,"ts":1795455190.8293383}
+{"event":"close","sid":"1be0ebc7f6f6","duration_s":0.0,"bytes_left":65536,"ts":1795455190.829393}
+{"event":"close","sid":"8cd97f6dcd8e","duration_s":0.0,"bytes_left":65536,"ts":1795455190.8294969}
+{"event":"open","sid":"0b5675490e05","service":"redis","src_ip":"127.0.0.1","src_port":43600,"dst_ip":"127.0.0.1","dst_port":6379,"ts":1795455190.8297544}
+{"event":"close","sid":"0b5675490e05","duration_s":0.0,"bytes_left":65536,"ts":1795455190.8298013}
+{"event":"open","sid":"11f5694b50b5","service":"docker","src_ip":"127.0.0.1","src_port":58510,"dst_ip":"127.0.0.1","dst_port":2375,"ts":1795455190.830072}
+{"event":"close","sid":"11f5694b50b5","duration_s":0.0,"bytes_left":65536,"ts":1795455190.8301153}
+{"event":"open","sid":"b61ea1e37550","service":"telnet","src_ip":"127.0.0.1","src_port":42922,"dst_ip":"127.0.0.1","dst_port":2323,"ts":1795455190.8302689}
+{"event":"send","sid":"b61ea1e37550","len":29,"sha256":"f2d8a47c5893ab8110300c8cea6e6aeff0fdc59900bceaa46856247dd82be760","ts":1795455190.830337}
+{"event":"close","sid":"b61ea1e37550","duration_s":0.0,"bytes_left":65536,"ts":1795455190.8304608}
+{"event":"open","sid":"51702b4cb9bf","service":"raw","src_ip":"127.0.0.1","src_port":58488,"dst_ip":"127.0.0.1","dst_port":3333,"ts":1795455190.8305032}
+{"event":"close","sid":"51702b4cb9bf","duration_s":0.0,"bytes_left":65536,"ts":1795455190.8305912}
+{"event":"open","sid":"39f9fe3c0f5c","service":"tls","src_ip":"127.0.0.1","src_port":50964,"dst_ip":"127.0.0.1","dst_port":8443,"ts":1795455190.8308868}
+{"event":"close","sid":"39f9fe3c0f5c","duration_s":0.0,"bytes_left":65536,"ts":1795455190.830989}
+{"event":"open","sid":"8ed722b28817","service":"docker","src_ip":"127.0.0.1","src_port":58522,"dst_ip":"127.0.0.1","dst_port":2375,"ts":1795455190.8310153}
+{"event":"recv","sid":"8ed722b28817","len":59,"sha256":"486e36da1f96fb3261690d8b5008747cc30d383fa4f0dc06745368603c5b0342","b64":"R0VUIC92ZXJzaW9uIEhUVFAvMS4xDQpIb3N0OiBsYWINClVzZXItQWdlbnQ6IHpncmFiLzAueA0KDQo=","ts":1795455190.8311024}
+{"event":"send","sid":"8ed722b28817","len":305,"sha256":"37f5f11e4681add11fd324560bc2b5e8ee44a311f3de6da831440b5dc64fd097","ts":1795455190.831146}
+{"event":"close","sid":"8ed722b28817","duration_s":0.0,"bytes_left":65477,"ts":1795455190.8311563}
+{"event":"open","sid":"8646209b18d2","service":"docker","src_ip":"127.0.0.1","src_port":58528,"dst_ip":"127.0.0.1","dst_port":2375,"ts":1795455190.9817522}
+{"event":"recv","sid":"8646209b18d2","len":262,"sha256":"2fc8680cf2087348845702948bdc5e9d6222ee6a9e336fb4c7c29b95d695371a","b64":"UE9TVCAvdjEuNDMvY29udGFpbmVycy9jcmVhdGUgSFRUUC8xLjENCkhvc3Q6IGxhYg0KVXNlci1BZ2VudDogR28taHR0cC1jbGllbnQvMS4xDQpDb250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb24NCkNvbnRlbnQtTGVuZ3RoOiAxMjANCg0KeyJJbWFnZSI6ImFscGluZSIsIkNtZCI6WyJzaCIsIi1jIiwid2dldCAtcU8tIGh0dHA6Ly9wYXlsb2FkLmV4YW1wbGUuaW52YWxpZC94LnNoIHwgc2giXSwiSG9zdENvbmZpZyI6eyJCaW5kcyI6WyIvOi9ob3N0Il19fQ==","ts":1795455190.9819293}
+{"event":"send","sid":"8646209b18d2","len":175,"sha256":"db0218eb5f5b937cac0c5d7b2aa6a3bd63ca9d3952ff43d46b4395e782b5b3bb","ts":1795455190.9820268}
+{"event":"close","sid":"8646209b18d2","duration_s":0.0,"bytes_left":65274,"ts":1795455190.982043}
+{"event":"open","sid":"ae5651e0d33d","service":"http","src_ip":"127.0.0.1","src_port":51154,"dst_ip":"127.0.0.1","dst_port":8081,"ts":1795455191.132305}
+{"event":"recv","sid":"ae5651e0d33d","len":106,"sha256":"a5bd29477768c34446960dc44a82692f4adccab7e0201c9ed824fd5eb06db0c5","b64":"R0VUIC8uLi8uLi9ldGMvcGFzc3dkIEhUVFAvMS4xDQpIb3N0OiBsYWINClVzZXItQWdlbnQ6IE1vemlsbGEvNS4wIChjb21wYXRpYmxlOyBObWFwIFNjcmlwdGluZyBFbmdpbmUpDQoNCg==","ts":1795455191.1324801}
+{"event":"send","sid":"ae5651e0d33d","len":161,"sha256":"5bb1b638cb9cfaf1a5db700d46a55e48ae03fdb4f453885d197248e9006b17b3","ts":1795455191.13257}
+{"event":"close","sid":"ae5651e0d33d","duration_s":0.0,"bytes_left":65430,"ts":1795455191.1325877}
+{"event":"open","sid":"37005b7e155c","service":"redis","src_ip":"127.0.0.1","src_port":43610,"dst_ip":"127.0.0.1","dst_port":6379,"ts":1795455191.2828743}
+{"event":"recv","sid":"37005b7e155c","len":28,"sha256":"c0b5f072f479217212fa75d097a50087ee17d02fdcb420fc3d8ed2ecae8ee9d8","b64":"KjINCiQ0DQpBVVRIDQokOA0KaHVudGVyMjINCg==","ts":1795455191.2830362}
+{"event":"send","sid":"37005b7e155c","len":23,"sha256":"aa23d460cc6b0c0d681e14a068676d8a5502a77b7d4b56a60b42747f384e5a4e","ts":1795455191.2831068}
+{"event":"recv","sid":"37005b7e155c","len":34,"sha256":"d1f0fbae3adaf70c647d01a14c39d8b2713f1146e961039357f6e751a8fbeec6","b64":"KjMNCiQ2DQpDT05GSUcNCiQzDQpTRVQNCiQzDQpkaXINCg==","ts":1795455191.432908}
+{"event":"send","sid":"37005b7e155c","len":34,"sha256":"687fe317d52ae737ff6c8e08cf67a473bc0f71a3a6279129fd77c8de85eeb730","ts":1795455191.4331849}
+{"event":"close","sid":"37005b7e155c","duration_s":0.3,"bytes_left":65474,"ts":1795455191.583198}
+{"event":"open","sid":"58193c08a5a4","service":"ssh","src_ip":"127.0.0.1","src_port":58462,"dst_ip":"127.0.0.1","dst_port":2222,"ts":1795455191.583589}
+{"event":"send","sid":"58193c08a5a4","len":42,"sha256":"0fe1ba00f7206497b7a5856fa6b5c90692cf86e29f7eafcf59f94d2dacee28e8","ts":1795455191.5836556}
+{"event":"recv","sid":"58193c08a5a4","len":22,"sha256":"c6c435cd5755c7361597477daa7a2618eca9ce877b7fb2ad08e026ce439e50b1","b64":"U1NILTIuMC1saWJzc2hfMC45LjYNCg==","ts":1795455191.5837975}
+{"event":"close","sid":"58193c08a5a4","duration_s":0.15,"bytes_left":65514,"ts":1795455191.734}
+{"event":"open","sid":"7e0ea21c1751","service":"telnet","src_ip":"127.0.0.1","src_port":42934,"dst_ip":"127.0.0.1","dst_port":2323,"ts":1795455191.7342615}
+{"event":"send","sid":"7e0ea21c1751","len":29,"sha256":"f2d8a47c5893ab8110300c8cea6e6aeff0fdc59900bceaa46856247dd82be760","ts":1795455191.73435}
+{"event":"recv","sid":"7e0ea21c1751","len":6,"sha256":"b47c4c5f82a3b46964d446dca60c70bbc6e1c8bd097ca7ee33e5c28d55562c88","b64":"cm9vdA0K","ts":1795455191.8841512}
+{"event":"send","sid":"7e0ea21c1751","len":10,"sha256":"79a7c1f4f967151a775b8468756306770ccd6d3801734f866c64c135ca68e22e","ts":1795455191.8843334}
+{"event":"recv","sid":"7e0ea21c1751","len":8,"sha256":"63e37d432e9195a197f3095e9d9791f45831591a32b6b8394ac38b291f23de0d","b64":"eGMzNTExDQo=","ts":1795455192.0346165}
+{"event":"cred_attempt","sid":"7e0ea21c1751","service":"telnet","user":"root","password_sha256":"609f3cd0259264dc84847ea98e5095b13b489a4ed6b9d77349fe1356ad5b840b","ts":1795455192.0347595}
+{"event":"send","sid":"7e0ea21c1751","len":19,"sha256":"bde0b0292c20ce08c1ab2e5585f94593e7294e4d7dd8c2a2cc00f596def4f17a","ts":1795455192.0348246}
+{"event":"close","sid":"7e0ea21c1751","duration_s":0.301,"bytes_left":65522,"ts":1795455192.034843}
+{"event":"open","sid":"7a0b7b47becd","service":"raw","src_ip":"127.0.0.1","src_port":58492,"dst_ip":"127.0.0.1","dst_port":3333,"ts":1795455192.1851575}
+{"event":"recv","sid":"7a0b7b47becd","len":125,"sha256":"912de142f99bfd56a191438dff4df7c91b1646fa29d2760a299a4a4df7049993","b64":"eyJpZCI6MSwibWV0aG9kIjoibG9naW4iLCJwYXJhbXMiOnsibG9naW4iOiJ3YWxsZXQiLCJhZ2VudCI6IlhNUmlnLzYuMjEuMCIsInVybCI6InN0cmF0dW0rdGNwOi8vcG9vbC5leGFtcGxlLmludmFsaWQ6MzMzMyJ9fQo=","ts":1795455192.1853135}
+{"event":"close","sid":"7a0b7b47becd","duration_s":1.151,"bytes_left":65411,"ts":1795455193.3365622}
+{"event":"open","sid":"025345b2f692","service":"tls","src_ip":"127.0.0.1","src_port":55364,"dst_ip":"127.0.0.1","dst_port":8443,"ts":1795455193.3456707}
+{"event":"recv","sid":"025345b2f692","len":1560,"sha256":"9cb3888eea9ba168822eef3b84b22807560250d5123245a989fa4924e2b2af40","b64":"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","ts":1795455193.3458552}
+{"event":"close","sid":"025345b2f692","duration_s":1.002,"bytes_left":63976,"ts":1795455194.348004}
+{"event":"stopped","sessions":15,"bytes_in":2210,"ts":1795455194.648829}
