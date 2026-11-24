@@ -8,6 +8,7 @@
  */
 
 import { useCallback, useEffect, useState } from "react"
+import Link from "next/link"
 import { AlertTriangle, CheckCircle2, RefreshCw, Send, ShieldCheck, XCircle } from "lucide-react"
 import { Sidebar } from "@/components/layout/sidebar"
 import { Header } from "@/components/layout/header"
@@ -148,7 +149,7 @@ export default function ShdlPage() {
               <p>
                 Live values only. C³-L lanes + measured drift, ΣC²-L policy envelope with Commander approvals, HAM-6 integrity vector from
                 real hub signals, FDCE containment. Any axis without samples reads <em>not measured</em>. RFTL, harmonic encoding and the
-                λ-tier / Photon-Qudit hardware are DESIGNED, not built. HOLD_VYRNA_UNSYNC · lattice_sync: false.
+                λ-tier / Photon-Qudit hardware are DESIGNED, not built; the Photon-Qudit software layer is BUILT+TESTED as a classical simulation (<Link href="/shdl/photon-qudit" className="underline">open console</Link>). HOLD_VYRNA_UNSYNC · lattice_sync: false.
               </p>
             </div>
           </div>

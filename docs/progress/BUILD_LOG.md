@@ -1411,3 +1411,29 @@ Branch: `feature/truth-lens` (private `singularity-defense/command-hub`, PR #44)
 
 - Host-network deployment of the exported rules: this box's host stack is shared sandbox infrastructure; applying nft there is out of scope. Needs an owned host under an active engagement scope.
 - Independent VALIDATION: needs a Mentor-Protégé / third-party exercise on an authorized range.
+
+
+## Photon-Qudit Gate software rebuild (SHDL Phase 10) — 2026-11-23 07:20 America/New_York (`feature/photon-qudit`)
+
+Requested by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC: find what the Photon-Qudit Gate instructions asked for and rebuild what was missing.
+
+### Found
+- Source: the operator's 2026-02-28 ChatGPT thread (four-state photon gate article, then "my stuff all had to do with light … sigma C^2-L or Sigma C^3-L with lamda and spectral stuff"). The assistant's reply named the layer "PHOTON-QUDIT GATE" and listed λ-Rails, Phase Fringe 0/90/180/270° at 36 Hz, Spectral Check Δλ < 0.2 nm and a 108 Hz Cross-Lock.
+- `docs/SHDL_SPEC.md` (engines `743f91c`) §15/§29 and the §22 file tree specify `lib/shdl/photonic/{lambda-rails,phase-state,spectral-check,photon-qudit}.ts`.
+- None of those files ever existed in any repo on the box: `git log -S qudit --all` only hits docs/labels, and no deleted file matches photon/qudit/λ in any repo's history. Nothing was removed — it was never written. The only related code was C³-L optical ingest (`dee4081`) and the unrun Phase 9 controller stub.
+
+### Built
+- `lib/shdl/photonic/qudit.ts`: d-level state-vector simulator (X, Z, F, CSUM, CZ/CPF, phase gates, any-qudit apply, Born-rule measurement with collapse, sampling, OAM labels).
+- `lambda-rails.ts`, `phase-state.ts`, `spectral-check.ts`, `photon-qudit.ts` per spec §22: Q = (λ, φ, τ, a) alphabet, encode/decode/verify, bytes ↔ base-d, sigil-channel packet wiring, SIMULATED channel and SER, Spectral Check → C³-L `lambda_tier` message (simulated data always `fixture: true`).
+- `scripts/photon-qudit/numpy_reference.py`: independent numpy check.
+- `lib/shdl/index.ts` exports `photonic`; engine maturity map gains the software row; `docs/SHDL_PHOTON_QUDIT.md`, `docs/SHDL_RUNTIME.md` row.
+
+### Limits
+- Classical simulation only. Optical hardware DESIGNED (Phase 9 rig not built); quantum mechanism UNVERIFIED.
+- No API route or UI panel for the photonic layer yet. Local commit only, not pushed.
+
+### Command Hub wiring — 2026-11-23 07:35 America/New_York (`feature/photon-qudit`, PR #45)
+- `lib/shdl/photonic/service.ts` + `app/api/shdl/photon-qudit/route.ts`: GET describe; POST encode / decode / verify / spectral / sigil_encode / sigil_decode / channel / simulate. Computed in-request; channel SIMULATED; spectral messages `fixture: true`; hub auth; input limits.
+- `app/shdl/photon-qudit/page.tsx`: rails, phase wheel, alphabet grid, codec, Spectral Check (FIXTURE), sigil convert, SIMULATED channel, qudit simulator controls. Sidebar entry and `/shdl` link.
+- Maturity: engine map split into software BUILT+TESTED / hardware DESIGNED / mechanism UNVERIFIED; registry `photon-qudit-gate` → TESTED with the split noted.
+- Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
