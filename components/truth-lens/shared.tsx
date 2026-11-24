@@ -6,6 +6,7 @@
  * Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
  */
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react"
+import { parseTone, toneBars, toneSummary } from "@/lib/truth-lens/pattern-tone"
 
 type Json = Record<string, unknown>
 
@@ -616,6 +617,7 @@ export function PatternBoard({ api }: { api: HubApi }) {
                         <div className="text-sky-300">{String(card.kind)}</div>
                         <div className="text-zinc-200">{String(card.summary).slice(0, 180)}</div>
                         <div className="text-zinc-500">{String(card.reason).slice(0, 160)}</div>
+                        <PatternCardMedia api={api} card={card} />
                         {m ? (
                           <div className="text-amber-300">
                             ↔ {String(m.b_subject)} · {String(m.score)} vs floor {String(m.noise_floor)}
@@ -696,6 +698,56 @@ function useMediaUrl(api: HubApi, file: string | undefined) {
     }
   }, [api.token, file])
   return { url, err }
+}
+
+/**
+ * Per-pattern glyph + tone on a board card. The tone summary/spectrum come from the partials the
+ * resonance engine recorded for this card (anchors.tone_partials) — never computed or invented here.
+ * Glyph PNG + tone WAV are the engine's own renders, fetched only when the operator opens them.
+ */
+function PatternCardMedia({ api, card }: { api: HubApi; card: Json }) {
+  const [open, setOpen] = useState(false)
+  const tone = parseTone(card)
+  const summary = toneSummary(tone)
+  const bars = toneBars(tone)
+  const glyphFile = typeof card.glyph_file === "string" ? card.glyph_file : undefined
+  const toneFile = typeof card.tone_file === "string" ? card.tone_file : undefined
+  if (!summary && !glyphFile && !toneFile) {
+    return <div className="text-[10px] text-zinc-600">glyph/tone: not rendered for this card (re-run AXIOS // RESONANCE)</div>
+  }
+  return (
+    <div className="mt-0.5">
+      <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center gap-1 text-left text-[10px] text-emerald-300/80 hover:text-emerald-300">
+        {bars.length > 0 ? (
+          <svg width="96" height="24" viewBox="0 0 96 24" aria-label="tone partials" className="shrink-0 rounded bg-black/40">
+            {bars.map((b, i) => (
+              <rect key={i} x={b.x - 1} y={24 - b.h} width="2" height={b.h} fill="currentColor">
+                <title>{`${b.hz} Hz`}</title>
+              </rect>
+            ))}
+          </svg>
+        ) : null}
+        <span className="truncate">{summary || "tone partials not recorded (older board)"}</span>
+        <span className="ml-auto text-zinc-600">{open ? "▾" : "▸"}</span>
+      </button>
+      {open ? <PatternCardMediaOpen api={api} glyph={glyphFile} wav={toneFile} /> : null}
+    </div>
+  )
+}
+
+function PatternCardMediaOpen({ api, glyph, wav }: { api: HubApi; glyph?: string; wav?: string }) {
+  const g = useMediaUrl(api, glyph)
+  const a = useMediaUrl(api, wav)
+  return (
+    <div className="mt-1 grid grid-cols-[4rem_1fr] items-center gap-1">
+      {g.url ? (
+        <img src={g.url} alt="pattern glyph" className="h-16 w-16 rounded border border-zinc-800" />
+      ) : (
+        <div className="flex h-16 w-16 items-center justify-center rounded border border-zinc-900 text-[9px] text-zinc-600">{g.err ? "glyph n/a" : glyph ? "…" : "no glyph"}</div>
+      )}
+      {a.url ? <audio controls src={a.url} className="h-8 w-full" /> : <div className="text-[10px] text-zinc-600">{a.err ? `tone: ${a.err}` : wav ? "loading…" : "no tone file"}</div>}
+    </div>
+  )
 }
 
 function SongTrack({ api, label, wav, glyph, sub }: { api: HubApi; label: string; wav?: string; glyph?: string; sub?: string }) {

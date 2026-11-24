@@ -31,6 +31,20 @@ jobs:
       - name: Install
         run: npm ci
 
+      # Anti-mock integrity tripwire: pinned SHA-256 of verified-real files + banned-mock scan.
+      # Fails the job (blocks merge) on any silent revert to mock/demo code; never auto-reverts.
+      - name: Anti-mock integrity tripwire
+        run: npm run verify:integrity
+
+      - name: Preserve tripwire evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integrity-tripwire-evidence
+          path: logs/integrity-tripwire.jsonl
+          if-no-files-found: ignore
+          retention-days: 90
+
       - name: Typecheck
         run: npm run typecheck
 

@@ -211,5 +211,24 @@ class TestEngagementGate(unittest.TestCase):
                     os.environ.pop(k, None)
 
 
+class TonePartialsTest(unittest.TestCase):
+    """The hub pattern board labels each card's tone from these partials; they must match render_wav."""
+
+    def test_partials_follow_render_wav_mapping(self):
+        import anchors
+        mag = [9.0, 0.5, 3.0, 0.1, 2.0, 0.0, 1.0, 0.25]
+        parts = anchors.tone_partials(mag)
+        self.assertEqual([p["bin"] for p in parts], [2, 4, 6, 1, 7])
+        self.assertAlmostEqual(parts[0]["hz"], round(110.0 * 2 ** (2 / 12.0), 2))
+        self.assertEqual(parts[0]["amp"], 1.0)
+        self.assertTrue(all(0 < p["amp"] <= 1.0 for p in parts))
+
+    def test_degenerate_spectrum(self):
+        import anchors
+        self.assertEqual(anchors.tone_partials([1.0]), [])
+        flat = anchors.tone_partials([0.0, 0.0, 0.0])
+        self.assertTrue(all(p["amp"] == 1.0 for p in flat))
+
+
 if __name__ == "__main__":
     unittest.main()

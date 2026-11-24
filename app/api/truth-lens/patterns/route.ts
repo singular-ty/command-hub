@@ -22,6 +22,17 @@ function readJson(p: string): Record<string, unknown> | null {
   }
 }
 
+function mediaUnder(dir: string, rel: unknown): string | null {
+  if (typeof rel !== "string" || !rel || path.isAbsolute(rel) || rel.includes("..")) return null
+  const abs = path.resolve(dir, rel)
+  if (!abs.startsWith(path.resolve(dir) + path.sep)) return null
+  try {
+    return fs.statSync(abs).isFile() ? abs : null
+  } catch {
+    return null
+  }
+}
+
 export async function GET(req: NextRequest) {
   const denied = requireHubAuth(req, { surface: "truth-lens" })
   if (denied) return denied
@@ -37,7 +48,14 @@ export async function GET(req: NextRequest) {
   for (const c of BOARD_COLUMNS)
     slim[c] = (cols[c] || []).slice(0, 300).map((card) => {
       const { provenance, ...rest } = card
-      return { ...rest, provenanceCount: Array.isArray(provenance) ? provenance.length : 0 }
+      return {
+        ...rest,
+        provenanceCount: Array.isArray(provenance) ? provenance.length : 0,
+        // Absolute paths of the glyph PNG / tone WAV the engine rendered for this card — only when the
+        // file really exists inside the resonance dir (served via /api/truth-lens/song, token-gated).
+        glyph_file: mediaUnder(dir, card.glyph_rel),
+        tone_file: mediaUnder(dir, card.tone_rel),
+      }
     })
   const top = Array.isArray(field?.matches_above_floor) ? (field!.matches_above_floor as unknown[]).slice(0, 30) : []
   return NextResponse.json({

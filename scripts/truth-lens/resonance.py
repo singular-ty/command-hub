@@ -786,6 +786,8 @@ def run_field(patterns: list[dict], out: Path, memory_path: Path, target: str, e
         board["columns"][col].append({"id": p["id"], "kind": p["kind"], "subject": p["subject"], "summary": p["summary"], "reason": why,
                                       "cluster": lab, "evidence_class": p["evidence_class"], "provenance": p["provenance"],
                                       "best_match": best.get(p["id"]), "glyph_rel": f"glyphs/{stem}.png", "tone_rel": f"tones/{stem}.wav",
+                                      "tone": {"partials": anchors.tone_partials(e["spiral"]["magnitude"]), "seconds": 1.2,
+                                               "mapping": "strongest non-DC bins -> 110*2^((bin mod 24)/12) Hz (representation, not physics)"},
                                       "embedding_basis": e["embedding"]["basis"], "logoform": GL.serialize(gctx["glyphs"][p["id"]]),
                                       "logoform_gloss": GL.gloss(gctx["glyphs"][p["id"]]), "logoform_rel": f"logoforms/{stem}.svg",
                                       "radicals": sorted(GL.radical_set(gctx["glyphs"][p["id"]]))})

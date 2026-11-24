@@ -75,6 +75,16 @@ const GUARDS: Array<{ file: string; forbidden: RegExp[] }> = [
   { file: "components/dashboard/threat-analysis.tsx", forbidden: [/T-7291/, /2023-05-07/, /4 ACTIVE/] },
   { file: "components/CommandHub/legacy/SecureMessages.tsx", forbidden: [/Agent Corvus/, /Agent Talon/, /E2E Encrypted/, /Secure message sent/] },
   { file: "app/network-security/page.tsx", forbidden: [/FIREWALL ACTIVE/, /<Badge variant="outline">ACTIVE<\/Badge>/] },
+  // 2026-11-24 phone-suite + tripwire sweep (feature/phone-suite-and-tripwire)
+  { file: "app/obsidian-vault/page.tsx", forbidden: [/Mock vault data/, /Field Theory Notes/, /Harmonic Frequencies/, /quantum substrate/, /Math\.random/, /useState<VaultNote\[\]>\(\[/] },
+  { file: "app/reports/page.tsx", forbidden: [/2023-05-0\d/, /name: "Security Audit"/, /Auto-generate Reports/] },
+  { file: "app/phone-suite/page.tsx", forbidden: [/WebUSB Connect/] },
+  { file: "components/CommandHub/modules/RealPhoneSuite.tsx", forbidden: [/ready to fuck shit up/, /Ion cannon requires WebUSB/] },
+  { file: "components/CommandHub/phone/PhoneFilesPanel.tsx", forbidden: [/Math\.random/, /mock/i] },
+  { file: "components/CommandHub/phone/PhoneLogcatPanel.tsx", forbidden: [/Math\.random/, /mock/i] },
+  { file: "components/CommandHub/phone/PhoneAppsPortsPanel.tsx", forbidden: [/Math\.random/, /mock/i] },
+  { file: "lib/truth-lens/pattern-tone.ts", forbidden: [/Math\.random/] },
+  { file: "lib/status/simulated-routes.ts", forbidden: [/"\/intelligence\/sigint":/, /"\/obsidian-vault":/, /"\/markdown-editor":/, /"\/reports":/] },
 ]
 
 describe("real-data sweep guard", () => {
@@ -216,3 +226,46 @@ describe("broad no-fake scan of user-reachable code", () => {
     expect(files).not.toContain("lib/runpod/synthetic-mesh-node.ts")
   })
 })
+
+// ---------------------------------------------------------------------------
+// 2026-11-24: Phone Suite completeness + stale-banner consistency.
+// ---------------------------------------------------------------------------
+describe("phone suite is complete and honest", () => {
+  const suite = fs.readFileSync(path.join(ROOT, "components/CommandHub/PhoneSuite.tsx"), "utf8")
+  it("every tab in the tab bar has a render panel (no blank Files tab)", () => {
+    const tabs = [...suite.matchAll(/\{ id: "([a-z]+)", label: "[^"]+", icon: \w+ \}/g)].map((m) => m[1])
+    expect(tabs).toContain("files")
+    expect(tabs).toContain("logcat")
+    expect(tabs).toContain("apps")
+    for (const t of tabs) expect(suite).toContain(`activeTab === "${t}"`)
+  })
+  it("logcat state is wired to a panel (not declared-and-unused)", () => {
+    expect(suite).toMatch(/lines=\{logcatOutput\}/)
+    expect(suite).toMatch(/onLines=\{setLogcatOutput\}/)
+  })
+  it("every new adb route exists and is auth-gated through guardAdb", () => {
+    for (const r of ["install", "push", "pull", "files", "forward", "logcat"]) {
+      const src = fs.readFileSync(path.join(ROOT, `app/api/adb/${r}/route.ts`), "utf8")
+      expect(src).toContain(`guardAdb(request, "${r}")`)
+      expect(src).not.toMatch(/exec\(|execSync|shell:\s*true/)
+    }
+  })
+  it("dead phone mocks are quarantined, not live", () => {
+    for (const f of ["BioFieldPulseScanner.ts", "ResonantCallShield.ts"]) {
+      expect(fs.existsSync(path.join(ROOT, "lib/phonesuite/core", f))).toBe(false)
+      expect(fs.existsSync(path.join(ROOT, "legacy/quarantine/lib/phonesuite/core", f))).toBe(true)
+    }
+  })
+})
+
+describe("simulated-route banners match reality", () => {
+  it("no verified-real route wears a DEMO/SIMULATED banner", async () => {
+    const { SIMULATED_ROUTES, VERIFIED_REAL_ROUTES } = await import("@/lib/status/simulated-routes")
+    for (const r of VERIFIED_REAL_ROUTES) expect(SIMULATED_ROUTES[r]).toBeUndefined()
+  })
+  it("every bannered route still exists as a page", async () => {
+    const { SIMULATED_ROUTES } = await import("@/lib/status/simulated-routes")
+    for (const r of Object.keys(SIMULATED_ROUTES)) expect(fs.existsSync(path.join(ROOT, "app", r, "page.tsx"))).toBe(true)
+  })
+})
+

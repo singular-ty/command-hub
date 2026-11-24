@@ -1437,3 +1437,37 @@ Requested by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, 
 - `app/shdl/photon-qudit/page.tsx`: rails, phase wheel, alphabet grid, codec, Spectral Check (FIXTURE), sigil convert, SIMULATED channel, qudit simulator controls. Sidebar entry and `/shdl` link.
 - Maturity: engine map split into software BUILT+TESTED / hardware DESIGNED / mechanism UNVERIFIED; registry `photon-qudit-gate` → TESTED with the split noted.
 - Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+
+## Phone suite completion + anti-mock tripwire — 2026-11-24 01:30 America/New_York (`feature/phone-suite-and-tripwire`)
+
+Requested by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC: finish the phone suite and the remaining Command Hub work, rebuild what kept being turned back into mock/demo code, and set a trap that logs evidence if it happens again. Kepler/GeoMap aesthetics kept as-is (deck.gl + maplibre-gl untouched). Blueprint: `/workspace/deliverables/findings/FORENSIC-PHONE-MOCK-AUDIT.md`.
+
+### Built — phone suite (server-side adb, no WebUSB)
+- `lib/graphene/adbTools.ts`: timeouts + output caps on every adb call; `ensureDevice()` (falls back to `adb -s <id> get-state`, fixes install/push/pull/screencap on a fresh route instance); `install -r`; `forwardPort` / `removeForward` / `listForwards`; `readLogcat` (`logcat -d -v time -t N`, tag/priority filter) / `clearLogcat`; `listDirectory` (quoted path, quotes refused). adb runs via argument arrays only.
+- New routes, hub-auth gated (fail-closed), validated (android-lab validators), Heimdall IDS + hash-chained scope audit on every privileged action: `/api/adb/install` (multipart APK with zip-header check, or a staged workspace file), `/api/adb/push`, `/api/adb/pull` (streams file; refuses dirs and >100 MB), `/api/adb/files`, `/api/adb/forward` (GET/POST/DELETE, local port ≥ 1024), `/api/adb/logcat` (GET/DELETE). Shared guard `lib/phonesuite/adb-route-guard.ts`; staging under gitignored `data/phone-suite` (`PHONE_SUITE_WORKSPACE`).
+- UI: Files panel (browse / pull / push), Logcat panel (lines, tag, priority, level filter, clear), Apps & Ports panel (APK install, port forwards, Android Lab link for AVD + scrcpy). Mirror retitled **LIVE ADB SCREENCAP** with an honest note and a 2 s live toggle that stops on the first failure. Tab labels fixed. Hub token entry on `/phone-suite`, shared with `useRealPhoneSuite` (the old PhoneSuite never sent the token, so every privileged call got 403). Unreachable "WebUSB Not Supported" copy replaced.
+- Quarantined `BioFieldPulseScanner.ts` and `ResonantCallShield.ts` → `legacy/quarantine/lib/phonesuite/core/`. WIP-by-law shells and the 5 real files (`app/page.tsx`, `hooks/useRealPhoneSuite.ts`, `app/intelligence/sigint/page.tsx`, `app/ai-autonomy-tests/page.tsx`, `components/terminal/network-map.tsx`) untouched except the token-aware fetcher in `useRealPhoneSuite`.
+
+### Built — remaining hub cleanup
+- `/obsidian-vault` rewritten on real `/api/live/vault` (list, read with token, create/edit/save, export; tags and wiki-links parsed from real note text; honest "VAULT NOT CONFIGURED / UNAVAILABLE" state). Helpers `lib/live/vault-view.ts`.
+- `/reports` rewritten on real `/api/live/reports` (was a hardcoded 2023 list missed by the inventory).
+- `lib/status/simulated-routes.ts`: 22 verified-real routes removed from the DEMO banner list; 8 genuinely static/unbuilt routes kept with accurate wording; `VERIFIED_REAL_ROUTES` exported. `MOCK_INVENTORY.md` gets a CURRENT STATUS header (history kept).
+- Truth Lens PatternBoard: each card now shows its rendered glyph and tone (lazy-loaded on click) plus a bar sketch of the recorded partials; the engine now writes `tone.partials` (`anchors.tone_partials`, same mapping as the WAV render). No tone values are invented; missing media says "not rendered / not recorded".
+- Dependencies: removed unused `kepler.gl` (zero live imports; GeoMap uses deck.gl core/layers/aggregation-layers + maplibre-gl, unchanged) and its transpile entries; `fast-xml-parser` 5.2.5 → 5.12.1. No `--force`. `npm audit` 71 (7 low / 17 moderate / 39 high / 8 critical) → 22 (5 / 8 / 6 / 3). Remaining criticals need major upgrades (maplibre-gl ≤ 6.4 kept to protect the map look; vitest/tinypool).
+
+### Built — anti-mock integrity tripwire (defensive, on-repo / CI / local only)
+- `scripts/integrity/anti-mock-tripwire.mjs`, `npm run verify:integrity` (`-- --update-baseline --reason "…"` to re-pin, `-- --verify-log` to check the evidence chain).
+- Rule A: SHA-256 pins in `docs/progress/INTEGRITY_BASELINE.json` (52 files: the 5 real files, phone suite + adb routes + android-lab, vault/reports/banners, Truth Lens board + `sentinel.py` + `engagement.py`, the guards themselves). Modified, deleted, or new-but-unpinned files fail.
+- Rule B: scans live code (quarantine, tests, fixtures excluded) for the historical mock strings, fabricated randoms in telemetry/battery/RF/topology/autonomy/phone/vault files, `TRUTH_LENS_GLYPH_ATTEST` forced off in code/env/compose/Dockerfile, verified-real routes re-added to the DEMO banner list, and the strict glyph-attest default in `engagement.py`. Re-pinning is refused while any Rule B match exists.
+- Rule C: every violation is appended to gitignored `logs/integrity-tripwire.jsonl` with ET + UTC time, rule, file/line, expected vs actual hash, git author/committer/subject of HEAD and of the last commit touching the file, a diff snippet, CI run info, and `prev_hash` → `entry_hash` SHA-256 chain. Nothing is auto-reverted; the evidence is kept and the job fails.
+- CI: `.github/workflows/ci.yml` runs the tripwire after `npm ci` and uploads the evidence log as an artifact on failure.
+
+### Stranded branches (read-only check, not merged)
+- `feature/intel-graph` 140444f (2026-11-21 13:01 ET): 1 commit, 35 files / +2973, 93 behind main.
+- `feature/connector-mesh` 897c204 (2026-11-21 13:24 ET): 1 commit, 30 files / +2063 −19, 90 behind main.
+- `feature/sigil-channel` f477af2 (2026-11-21 09:19 ET): 1 WIP commit (crypto core only, encoding layer not built), 7 files / +679, 273 behind main.
+- `docs/engines-recovery` 364e249 (2026-11-22 12:44 ET): 1 docs commit, 1 file / +25, 85 behind main.
+
+### Limits
+- Phone routes BUILT + TESTED with a mocked adb binary; not run against a physical device in this session. scrcpy stays on the Android Lab page.
+- Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.

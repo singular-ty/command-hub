@@ -202,6 +202,22 @@ def render_glyph(mag: list[float], phase: list[float], path: Path, title: str = 
     img.save(path)
 
 
+def tone_partials(mag: list[float]) -> list[dict]:
+    """The exact partials render_wav() plays for this magnitude spectrum: the strongest non-DC bins
+    mapped to 110·2^((bin mod 24)/12) Hz, amplitudes normalised to the loudest. A representation of
+    the feature spectrum, not physics — returned so the hub can label each tone honestly."""
+    mag_a = np.array(mag, dtype=np.float64)
+    if mag_a.size < 2:
+        return []
+    order = np.argsort(mag_a[1:])[::-1][:5] + 1
+    amps = mag_a[order]
+    if amps.sum() == 0:
+        amps = np.ones_like(amps)
+    amps = amps / amps.max()
+    freqs = 110.0 * (2 ** ((order % 24) / 12.0))
+    return [{"bin": int(b), "hz": round(float(f), 2), "amp": round(float(a), 4)} for b, f, a in zip(order, freqs, amps)]
+
+
 def render_wav(mag: list[float], path: Path, seconds: float = WAV_SECONDS) -> None:
     """Short chord/arpeggio: map the strongest non-DC bins to audible frequencies."""
     mag_a = np.array(mag, dtype=np.float64)

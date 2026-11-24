@@ -41,6 +41,8 @@ id_ed25519*
 *.jsonl
 
 # logs & misc
+# Anti-mock tripwire evidence (hash-chained JSONL, scripts/integrity/anti-mock-tripwire.mjs) stays local / CI artifact only.
+/logs/
 *.log
 npm-debug.log*
 yarn-debug.log*

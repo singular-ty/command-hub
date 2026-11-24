@@ -20,7 +20,8 @@
     "typecheck": "tsc --noEmit -p .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "bash scripts/test-e2e.sh"
+    "test:e2e": "bash scripts/test-e2e.sh",
+    "verify:integrity": "node scripts/integrity/anti-mock-tripwire.mjs"
   },
   "dependencies": {
     "@ai-sdk/groq": "^0.0.3",
@@ -63,10 +64,9 @@
     "bufferutil": "^4.1.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "fast-xml-parser": "5.2.5",
+    "fast-xml-parser": "5.12.1",
     "framer-motion": "^11.11.17",
     "idb": "8.0.3",
-    "kepler.gl": "^3.2.6",
     "lucide-react": "^0.460.0",
     "mapbox-gl": "^3.31.0",
     "maplibre-gl": "^3.6.2",

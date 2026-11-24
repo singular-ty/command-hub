@@ -1,3 +1,23 @@
+# CURRENT STATUS — read this first (updated 2026-11-24, America/New_York)
+
+**Live mocks remaining in user-reachable code: 0** (verified on `feature/phone-suite-and-tripwire`, branched from `main@648f52b`).
+
+| What | State |
+|---|---|
+| The "Top 5" files further down (`app/page.tsx`, `hooks/useRealPhoneSuite.ts`, `app/intelligence/sigint/page.tsx`, `app/ai-autonomy-tests/page.tsx`, `components/terminal/network-map.tsx`) | **REAL since PR #12** (`0baa71e`, commits 2026-11-15 03:26 ET). The table below is a frozen 02:49 ET snapshot taken *before* that fix. Do not quote it as current. |
+| `app/obsidian-vault/page.tsx` (missed by the original scan) | **REAL in this PR**: reads `/api/live/vault`; honest "Vault not configured / unavailable" state; no sample notes. |
+| `app/reports/page.tsx` (hardcoded 2023 report list) | **REAL in this PR**: reads/generates via `/api/live/reports`. |
+| `lib/status/simulated-routes.ts` (stale DEMO banners from 2026-11-12) | **Re-audited in this PR**: 22 verified-real routes removed (incl. `/intelligence/sigint`); 8 genuinely unbuilt/static routes keep an accurate banner. |
+| `lib/phonesuite/core/BioFieldPulseScanner.ts`, `lib/phonesuite/core/ResonantCallShield.ts` (dead, no importers) | **Quarantined in this PR** → `legacy/quarantine/lib/phonesuite/core/BioFieldPulseScanner.ts`, `legacy/quarantine/lib/phonesuite/core/ResonantCallShield.ts`. |
+| Phone Suite Files / Logcat / APK install / port-forward | **BUILT in this PR** on real adb (`/api/adb/{files,push,pull,install,forward,logcat}`). |
+| WIP-by-law shells (call intercept, IMSI catcher, IMEI spoof, live wiretap) | Remain honest NOT BUILT shells by design. |
+
+**Regression trap:** `npm run verify:integrity` (`scripts/integrity/anti-mock-tripwire.mjs`) pins SHA-256 of the real files in `docs/progress/INTEGRITY_BASELINE.json`, scans for the historical mock strings, and appends hash-chained evidence to `logs/integrity-tripwire.jsonl` on any violation. CI runs it on every PR and `main` push.
+
+Everything below this line is the historical, add-only log. It is kept intact for audit history.
+
+---
+
 # Mock / Fake / Demo Code Inventory
 
 Generated 2026-11-15 02:49 ET by Grok Bot. Private repos scanned at: `command-hub@6a65ebf`, `singular-ty-engines@f6912f0`, `soundcheck@67fa32b`, `ghostlight-vault@74eb91c`.
