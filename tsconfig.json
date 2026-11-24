@@ -56,8 +56,6 @@
       "lib/heimdal/daemon-autoloader.ts",
       "lib/networking/whisper-mesh.ts",
       "lib/nmap/parser.ts",
-      "lib/phonesuite/core/BioFieldPulseScanner.ts",
-      "lib/phonesuite/core/ResonantCallShield.ts",
       "lib/security/cors-manager.ts",
       "lib/shodan/drift-detection.ts",
       "lib/supabase/database.ts",

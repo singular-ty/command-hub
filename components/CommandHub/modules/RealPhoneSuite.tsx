@@ -162,9 +162,8 @@ export default function RealPhoneSuite() {
       >
         <div className="text-center py-8">
           <Bomb className="w-16 h-16 text-red-400 mx-auto mb-4" />
-          <div className="font-mono text-lg text-red-400 mb-2">WebUSB Not Supported</div>
-          <div className="text-sm text-dark-600">Ion cannon requires WebUSB support to obliterate suppressors</div>
-          <div className="text-xs text-green-400 mt-4">💥 Ion cannon field active - ready to fuck shit up 💥</div>
+          <div className="font-mono text-lg text-red-400 mb-2">ADB control unavailable</div>
+          <div className="text-sm text-dark-600">This view drives server-side adb via /api/adb. Check that the hub is running and adb is installed.</div>
         </div>
       </TechPanel>
     )

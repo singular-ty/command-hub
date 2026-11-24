@@ -39,26 +39,10 @@ const nextConfig = {
     ]
   },
   transpilePackages: [
-    "kepler.gl",
-    "@kepler.gl/components",
-    "@kepler.gl/reducers",
-    "@kepler.gl/actions",
-    "@kepler.gl/processors",
-    "@kepler.gl/styles",
-    "@kepler.gl/table",
-    "@kepler.gl/layers",
-    "@kepler.gl/utils",
-    "@kepler.gl/constants",
-    "@kepler.gl/schemas",
-    "@kepler.gl/tasks",
-    "@kepler.gl/common-utils",
-    "@kepler.gl/deckgl-layers",
     "mapbox-gl",
-    "react-map-gl",
     "@deck.gl/core",
     "@deck.gl/layers",
     "@deck.gl/aggregation-layers",
-    "@deck.gl/mapbox",
   ],
   webpack: (config) => {
     config.resolve.fallback = {

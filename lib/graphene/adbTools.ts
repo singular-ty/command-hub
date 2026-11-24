@@ -77,21 +77,39 @@ export class ADBTools {
     return "adb"
   }
 
-  private async executeADB(args: string[]): Promise<string> {
+  /**
+   * Runs adb with an argument array (spawn, never a shell string). Optional timeout kills the
+   * child so a hung device can never wedge an API route; output is capped to protect memory.
+   */
+  private async executeADB(args: string[], opts: { timeoutMs?: number; maxBytes?: number } = {}): Promise<string> {
+    const maxBytes = opts.maxBytes ?? 16 * 1024 * 1024
     return new Promise((resolve, reject) => {
-      const process = spawn(this.adbPath, args)
+      const child = spawn(this.adbPath, args)
       let stdout = ""
       let stderr = ""
+      let settled = false
+      const timer =
+        opts.timeoutMs && opts.timeoutMs > 0
+          ? setTimeout(() => {
+              if (settled) return
+              settled = true
+              child.kill("SIGKILL")
+              reject(new Error(`ADB command timed out after ${opts.timeoutMs}ms`))
+            }, opts.timeoutMs)
+          : null
 
-      process.stdout.on("data", (data) => {
-        stdout += data.toString()
+      child.stdout.on("data", (data) => {
+        if (stdout.length < maxBytes) stdout += data.toString()
       })
 
-      process.stderr.on("data", (data) => {
-        stderr += data.toString()
+      child.stderr.on("data", (data) => {
+        if (stderr.length < maxBytes) stderr += data.toString()
       })
 
-      process.on("close", (code) => {
+      child.on("close", (code) => {
+        if (timer) clearTimeout(timer)
+        if (settled) return
+        settled = true
         if (code === 0) {
           resolve(stdout.trim())
         } else {
@@ -99,10 +117,30 @@ export class ADBTools {
         }
       })
 
-      process.on("error", (error) => {
+      child.on("error", (error) => {
+        if (timer) clearTimeout(timer)
+        if (settled) return
+        settled = true
         reject(new Error(`Failed to execute ADB: ${error.message}`))
       })
     })
+  }
+
+  /**
+   * Confirms the serial is attached and authorized. Route handlers can run in a fresh module
+   * instance (the in-memory device map may be empty), so fall back to `adb get-state`.
+   */
+  async ensureDevice(deviceId: string): Promise<void> {
+    if (this.devices.has(deviceId)) return
+    let state = ""
+    try {
+      state = (await this.executeADB(["-s", deviceId, "get-state"], { timeoutMs: 8_000 })).trim()
+    } catch (error) {
+      throw new Error(`Device ${deviceId} not found`)
+    }
+    if (state !== "device") {
+      throw new Error(`Device ${deviceId} not ready (state: ${state || "unknown"})`)
+    }
   }
 
   private async initializeADB(): Promise<void> {
@@ -216,12 +254,10 @@ export class ADBTools {
   }
 
   async installAPK(deviceId: string, apkPath: string): Promise<boolean> {
-    if (!this.devices.has(deviceId)) {
-      throw new Error(`Device ${deviceId} not found`)
-    }
+    await this.ensureDevice(deviceId)
 
     try {
-      await this.executeADB(["-s", deviceId, "install", apkPath])
+      await this.executeADB(["-s", deviceId, "install", "-r", apkPath], { timeoutMs: 180_000 })
       return true
     } catch (error) {
       throw new Error(`Failed to install APK: ${error}`)
@@ -229,9 +265,7 @@ export class ADBTools {
   }
 
   async uninstallPackage(deviceId: string, packageName: string): Promise<boolean> {
-    if (!this.devices.has(deviceId)) {
-      throw new Error(`Device ${deviceId} not found`)
-    }
+    await this.ensureDevice(deviceId)
 
     try {
       await this.executeADB(["-s", deviceId, "uninstall", packageName])
@@ -242,9 +276,7 @@ export class ADBTools {
   }
 
   async getInstalledPackages(deviceId: string): Promise<APKInfo[]> {
-    if (!this.devices.has(deviceId)) {
-      throw new Error(`Device ${deviceId} not found`)
-    }
+    await this.ensureDevice(deviceId)
 
     try {
       const output = await this.executeADB(["-s", deviceId, "shell", "pm", "list", "packages", "-f"])
@@ -307,9 +339,7 @@ export class ADBTools {
   }
 
   async captureScreen(deviceId: string, format: "png" | "jpg" = "png"): Promise<ScreenCapture> {
-    if (!this.devices.has(deviceId)) {
-      throw new Error(`Device ${deviceId} not found`)
-    }
+    await this.ensureDevice(deviceId)
 
     try {
       const remotePath = `/sdcard/screenshot.${format}`
@@ -319,7 +349,7 @@ export class ADBTools {
       await this.executeADB(["-s", deviceId, "shell", "screencap", "-p", remotePath])
 
       // Pull screenshot to local machine
-      await this.executeADB(["-s", deviceId, "pull", remotePath, localPath])
+      await this.executeADB(["-s", deviceId, "pull", remotePath, localPath], { timeoutMs: 180_000 })
 
       // Read file and convert to base64
       const fileBuffer = await fs.readFile(localPath)
@@ -329,12 +359,12 @@ export class ADBTools {
       await this.executeADB(["-s", deviceId, "shell", "rm", remotePath])
       await fs.unlink(localPath)
 
-      const device = this.devices.get(deviceId)!
+      const device = this.devices.get(deviceId)
 
       return {
         timestamp: new Date(),
         format,
-        resolution: device.resolution || "Unknown",
+        resolution: device?.resolution || "Unknown",
         size: fileBuffer.length,
         data: base64Data,
       }
@@ -344,9 +374,7 @@ export class ADBTools {
   }
 
   async executeShellCommand(deviceId: string, command: string): Promise<string> {
-    if (!this.devices.has(deviceId)) {
-      throw new Error(`Device ${deviceId} not found`)
-    }
+    await this.ensureDevice(deviceId)
 
     try {
       return await this.executeADB(["-s", deviceId, "shell", command])
@@ -356,12 +384,10 @@ export class ADBTools {
   }
 
   async pushFile(deviceId: string, localPath: string, remotePath: string): Promise<boolean> {
-    if (!this.devices.has(deviceId)) {
-      throw new Error(`Device ${deviceId} not found`)
-    }
+    await this.ensureDevice(deviceId)
 
     try {
-      await this.executeADB(["-s", deviceId, "push", localPath, remotePath])
+      await this.executeADB(["-s", deviceId, "push", localPath, remotePath], { timeoutMs: 180_000 })
       return true
     } catch (error) {
       throw new Error(`Failed to push file: ${error}`)
@@ -369,22 +395,74 @@ export class ADBTools {
   }
 
   async pullFile(deviceId: string, remotePath: string, localPath: string): Promise<boolean> {
-    if (!this.devices.has(deviceId)) {
-      throw new Error(`Device ${deviceId} not found`)
-    }
+    await this.ensureDevice(deviceId)
 
     try {
-      await this.executeADB(["-s", deviceId, "pull", remotePath, localPath])
+      await this.executeADB(["-s", deviceId, "pull", remotePath, localPath], { timeoutMs: 180_000 })
       return true
     } catch (error) {
       throw new Error(`Failed to pull file: ${error}`)
     }
   }
 
+  /**
+   * `adb forward LOCAL REMOTE` (host-loopback listener → device socket). Specs are validated by
+   * the caller (tcp:PORT | localabstract:NAME); arguments go through spawn, never a shell.
+   */
+  async forwardPort(deviceId: string, local: string, remote: string): Promise<string> {
+    await this.ensureDevice(deviceId)
+    return this.executeADB(["-s", deviceId, "forward", local, remote], { timeoutMs: 8_000 })
+  }
+
+  async removeForward(deviceId: string, local: string): Promise<string> {
+    await this.ensureDevice(deviceId)
+    return this.executeADB(["-s", deviceId, "forward", "--remove", local], { timeoutMs: 8_000 })
+  }
+
+  /** Raw `adb forward --list` lines for one serial: "<serial> <local> <remote>". */
+  async listForwards(deviceId: string): Promise<Array<{ serial: string; local: string; remote: string }>> {
+    const out = await this.executeADB(["forward", "--list"], { timeoutMs: 8_000 })
+    return out
+      .split("\n")
+      .map((l) => l.trim().split(/\s+/))
+      .filter((p) => p.length === 3 && p[0] === deviceId)
+      .map(([serial, local, remote]) => ({ serial, local, remote }))
+  }
+
+  /**
+   * Bounded logcat dump (`-d` exits immediately; `-t N` caps lines). Filter specs are validated
+   * by the caller; adb escapes logcat args before the device runs them.
+   */
+  async readLogcat(deviceId: string, lines: number, filterSpecs: string[] = []): Promise<string> {
+    await this.ensureDevice(deviceId)
+    const n = Math.min(Math.max(Math.trunc(lines) || 200, 10), 2000)
+    return this.executeADB(["-s", deviceId, "logcat", "-d", "-v", "time", "-t", String(n), ...filterSpecs], {
+      timeoutMs: 15_000,
+      maxBytes: 4 * 1024 * 1024,
+    })
+  }
+
+  async clearLogcat(deviceId: string): Promise<void> {
+    await this.ensureDevice(deviceId)
+    await this.executeADB(["-s", deviceId, "logcat", "-c"], { timeoutMs: 8_000 })
+  }
+
+  /**
+   * `ls -la` of one on-device directory. The device path is validated by the caller (absolute,
+   * no metacharacters, no quotes, no ..) and single-quoted because `adb shell` re-joins its
+   * arguments into a device-side shell line.
+   */
+  async listDirectory(deviceId: string, devicePath: string): Promise<string> {
+    await this.ensureDevice(deviceId)
+    if (devicePath.includes("'")) throw new Error("invalid device path")
+    return this.executeADB(["-s", deviceId, "shell", "ls", "-la", `'${devicePath}'`], {
+      timeoutMs: 10_000,
+      maxBytes: 2 * 1024 * 1024,
+    })
+  }
+
   async rebootDevice(deviceId: string, mode: "system" | "recovery" | "bootloader" = "system"): Promise<void> {
-    if (!this.devices.has(deviceId)) {
-      throw new Error(`Device ${deviceId} not found`)
-    }
+    await this.ensureDevice(deviceId)
 
     try {
       const args = ["-s", deviceId, "reboot"]
@@ -398,9 +476,7 @@ export class ADBTools {
   }
 
   async getCallLog(deviceId: string): Promise<CallLog[]> {
-    if (!this.devices.has(deviceId)) {
-      throw new Error(`Device ${deviceId} not found`)
-    }
+    await this.ensureDevice(deviceId)
 
     try {
       const output = await this.executeADB([
@@ -442,9 +518,7 @@ export class ADBTools {
   }
 
   async getSMSMessages(deviceId: string): Promise<SMSMessage[]> {
-    if (!this.devices.has(deviceId)) {
-      throw new Error(`Device ${deviceId} not found`)
-    }
+    await this.ensureDevice(deviceId)
 
     try {
       const output = await this.executeADB([
@@ -487,9 +561,7 @@ export class ADBTools {
   }
 
   async getBatteryInfo(deviceId: string): Promise<{ level: number; status: string; temperature: number }> {
-    if (!this.devices.has(deviceId)) {
-      throw new Error(`Device ${deviceId} not found`)
-    }
+    await this.ensureDevice(deviceId)
 
     try {
       const output = await this.executeADB(["-s", deviceId, "shell", "dumpsys", "battery"])
@@ -522,9 +594,7 @@ export class ADBTools {
     storageUsage: number
     uptime: string
   }> {
-    if (!this.devices.has(deviceId)) {
-      throw new Error(`Device ${deviceId} not found`)
-    }
+    await this.ensureDevice(deviceId)
 
     try {
       // Get CPU usage

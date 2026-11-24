@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
+import Link from "next/link"
 import { TechPanel, TechPanelSection } from "@/components/ui/tech-panel"
 import { TechButton } from "@/components/ui/tech-button"
 import { Badge } from "@/components/ui/badge"
@@ -46,10 +47,16 @@ import {
   Globe,
   MapPin,
   Navigation,
+  Package,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useRouter } from "next/navigation"
 import type { ADBDevice, CallLog, SMSMessage, ScreenCapture } from "@/lib/graphene/adbTools"
+import { adbHeaders, describeAdbFailure, readJsonSafe } from "@/lib/phonesuite/adb-client"
+import { useHubToken } from "@/hooks/useHubToken"
+import { PhoneFilesPanel } from "@/components/CommandHub/phone/PhoneFilesPanel"
+import { PhoneLogcatPanel } from "@/components/CommandHub/phone/PhoneLogcatPanel"
+import { PhoneAppsPortsPanel } from "@/components/CommandHub/phone/PhoneAppsPortsPanel"
 
 interface ADBCommand {
   id: string
@@ -107,7 +114,7 @@ export default function PhoneSuite() {
   const [logcatOutput, setLogcatOutput] = useState<string[]>([])
   const [isLogcatRunning, setIsLogcatRunning] = useState(false)
   const [activeTab, setActiveTab] = useState<
-    "overview" | "calls" | "messages" | "mirror" | "terminal" | "files" | "voice" | "sip" | "stealth"
+    "overview" | "calls" | "messages" | "mirror" | "terminal" | "files" | "logcat" | "apps" | "voice" | "sip" | "stealth"
   >("overview")
   const [callLog, setCallLog] = useState<CallLog[]>([])
   const [messages, setMessages] = useState<SMSMessage[]>([])
@@ -121,6 +128,9 @@ export default function PhoneSuite() {
   const [screenshot, setScreenshot] = useState<ScreenCapture | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // Hub token for the privileged /api/adb/* routes (requireHubAuth). Memory only — entered on /phone-suite.
+  const [hubToken] = useHubToken()
+  const mirrorTimer = useRef<ReturnType<typeof setInterval> | null>(null)
 
   // New state for advanced features
   const [showTerminalPopup, setShowTerminalPopup] = useState(false)
@@ -154,7 +164,7 @@ export default function PhoneSuite() {
     pulse({ amplitude: 0.8, hz: 38 })
 
     try {
-      const response = await fetch("/api/adb/devices")
+      const response = await fetch("/api/adb/devices", { headers: adbHeaders(hubToken) })
       const data = await response.json()
 
       if (!response.ok) {
@@ -174,36 +184,40 @@ export default function PhoneSuite() {
     } finally {
       setIsScanning(false)
     }
-  }, [pulse, selectedDevice])
+  }, [pulse, selectedDevice, hubToken])
 
   const loadDeviceData = useCallback(async (deviceId: string) => {
     if (!deviceId) return
 
     setIsLoading(true)
     try {
-      // Load battery info
-      const batteryResponse = await fetch(`/api/adb/${deviceId}/battery`)
+      const h = { headers: adbHeaders(hubToken) }
+      // Load battery info — an auth/adb failure here is surfaced, never papered over.
+      const batteryResponse = await fetch(`/api/adb/${deviceId}/battery`, h)
       if (batteryResponse.ok) {
         const batteryData = await batteryResponse.json()
         setBatteryInfo(batteryData.battery)
+      } else {
+        setBatteryInfo(null)
+        setError(describeAdbFailure(batteryResponse.status, (await readJsonSafe(batteryResponse)) as never))
       }
 
       // Load system info
-      const systemResponse = await fetch(`/api/adb/${deviceId}/system`)
+      const systemResponse = await fetch(`/api/adb/${deviceId}/system`, h)
       if (systemResponse.ok) {
         const systemData = await systemResponse.json()
         setSystemInfo(systemData.system)
       }
 
       // Load call log
-      const callsResponse = await fetch(`/api/adb/${deviceId}/calls`)
+      const callsResponse = await fetch(`/api/adb/${deviceId}/calls`, h)
       if (callsResponse.ok) {
         const callsData = await callsResponse.json()
         setCallLog(callsData.calls)
       }
 
       // Load messages
-      const messagesResponse = await fetch(`/api/adb/${deviceId}/messages`)
+      const messagesResponse = await fetch(`/api/adb/${deviceId}/messages`, h)
       if (messagesResponse.ok) {
         const messagesData = await messagesResponse.json()
         setMessages(messagesData.messages)
@@ -213,7 +227,7 @@ export default function PhoneSuite() {
     } finally {
       setIsLoading(false)
     }
-  }, [])
+  }, [hubToken])
 
   const executeADBCommand = async () => {
     if (!currentCommand.trim() || !selectedDevice) return
@@ -224,7 +238,7 @@ export default function PhoneSuite() {
     try {
       const response = await fetch(`/api/adb/${selectedDevice.id}/shell`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: adbHeaders(hubToken, true),
         body: JSON.stringify({ command: currentCommand }),
       })
 
@@ -234,7 +248,7 @@ export default function PhoneSuite() {
         id: `cmd_${Date.now()}`,
         command: currentCommand,
         timestamp: new Date().toISOString(),
-        output: response.ok ? data.output : data.error,
+        output: response.ok ? data.output : describeAdbFailure(response.status, data),
         success: response.ok,
       }
 
@@ -254,8 +268,8 @@ export default function PhoneSuite() {
     }
   }
 
-  const captureScreenshot = async () => {
-    if (!selectedDevice) return
+  const captureScreenshot = useCallback(async (): Promise<boolean> => {
+    if (!selectedDevice) return false
 
     setIsLoading(true)
     pulse({ amplitude: 1.0, hz: 40 })
@@ -263,23 +277,45 @@ export default function PhoneSuite() {
     try {
       const response = await fetch(`/api/adb/${selectedDevice.id}/screenshot`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: adbHeaders(hubToken, true),
         body: JSON.stringify({ format: "png" }),
       })
 
-      const data = await response.json()
+      const data = await readJsonSafe(response)
 
-      if (response.ok) {
-        setScreenshot(data.screenshot)
-      } else {
-        setError(data.error || "Failed to capture screenshot")
+      if (response.ok && data?.screenshot) {
+        setScreenshot(data.screenshot as ScreenCapture)
+        return true
       }
+      setError(describeAdbFailure(response.status, data as never))
+      return false
     } catch (error) {
       setError(error instanceof Error ? error.message : "Failed to capture screenshot")
+      return false
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [selectedDevice, pulse, hubToken])
+
+  // Live ADB screencap: re-capture every 2s while LIVE is on; stops itself on the first failure.
+  useEffect(() => {
+    if (mirrorTimer.current) clearInterval(mirrorTimer.current)
+    mirrorTimer.current = null
+    if (!isMirroring || activeTab !== "mirror") return
+    let inFlight = false
+    const tick = async () => {
+      if (inFlight) return
+      inFlight = true
+      const ok = await captureScreenshot()
+      inFlight = false
+      if (!ok) setIsMirroring(false)
+    }
+    void tick()
+    mirrorTimer.current = setInterval(() => void tick(), 2000)
+    return () => {
+      if (mirrorTimer.current) clearInterval(mirrorTimer.current)
+    }
+  }, [isMirroring, activeTab, captureScreenshot])
 
   const toggleVoiceCloning = () => {
     setIsVoiceCloningActive(!isVoiceCloningActive)
@@ -381,10 +417,12 @@ export default function PhoneSuite() {
     { id: "messages", label: "Messages", icon: MessageSquare },
     { id: "mirror", label: "Mirror", icon: Monitor },
     { id: "terminal", label: "Terminal", icon: TerminalIcon },
+    { id: "files", label: "Files", icon: FolderOpen },
+    { id: "logcat", label: "Logcat", icon: Activity },
+    { id: "apps", label: "Apps & Ports", icon: Package },
     { id: "voice", label: "Voice", icon: Mic },
     { id: "sip", label: "SIP Trunks", icon: Router },
     { id: "stealth", label: "Stealth", icon: Shield },
-    { id: "files", label: "Files", icon: FolderOpen },
   ] as const
 
   return (
@@ -1250,7 +1288,7 @@ export default function PhoneSuite() {
 
           {activeTab === "mirror" && (
             <TechPanel
-              title="SCREEN MIRROR"
+              title="LIVE ADB SCREENCAP"
               cornerAccent
               borderAccent
               icon={<Monitor size={16} />}
@@ -1258,17 +1296,38 @@ export default function PhoneSuite() {
             >
               <TechPanelSection>
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <TypographyMono className="text-sm text-gray-100">Screen Capture</TypographyMono>
-                    <TechButton
-                      onClick={captureScreenshot}
-                      cornerAccent
-                      disabled={isLoading}
-                      icon={<Camera size={14} />}
-                      className="bg-gray-900 hover:bg-gray-800 border-gray-700"
-                    >
-                      {isLoading ? "CAPTURING..." : "CAPTURE"}
-                    </TechButton>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <TypographyMono className="text-sm text-gray-100">Live ADB screencap frames</TypographyMono>
+                      <TypographySmall className="text-gray-500">
+                        Real <code>adb shell screencap</code> stills from this device (~1 frame / 2 s while LIVE). For full-frame-rate mirroring
+                        with input, launch host <code>scrcpy</code> from the{" "}
+                        <Link href="/offsec/android-lab" className="text-blue-300 hover:underline">
+                          Android Lab
+                        </Link>
+                        .
+                      </TypographySmall>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <TechButton
+                        onClick={() => void captureScreenshot()}
+                        cornerAccent
+                        disabled={isLoading || isMirroring}
+                        icon={<Camera size={14} />}
+                        className="bg-gray-900 hover:bg-gray-800 border-gray-700"
+                      >
+                        {isLoading && !isMirroring ? "CAPTURING..." : "CAPTURE FRAME"}
+                      </TechButton>
+                      <TechButton
+                        onClick={() => setIsMirroring((v) => !v)}
+                        cornerAccent
+                        variant={isMirroring ? "danger" : "default"}
+                        icon={<Play size={14} />}
+                        className={isMirroring ? "" : "bg-gray-900 hover:bg-gray-800 border-gray-700"}
+                      >
+                        {isMirroring ? "STOP LIVE" : "LIVE"}
+                      </TechButton>
+                    </div>
                   </div>
 
                   {screenshot ? (
@@ -1283,7 +1342,7 @@ export default function PhoneSuite() {
                           {screenshot.resolution} • {(screenshot.size / 1024 / 1024).toFixed(2)}MB
                         </TypographySmall>
                         <TypographySmall className="text-gray-500">
-                          {screenshot.timestamp.toLocaleString()}
+                          {new Date(screenshot.timestamp).toLocaleString()}
                         </TypographySmall>
                       </div>
                     </div>
@@ -1300,6 +1359,21 @@ export default function PhoneSuite() {
               </TechPanelSection>
             </TechPanel>
           )}
+
+          {activeTab === "files" && <PhoneFilesPanel deviceId={selectedDevice.id} token={hubToken} />}
+
+          {activeTab === "logcat" && (
+            <PhoneLogcatPanel
+              deviceId={selectedDevice.id}
+              token={hubToken}
+              lines={logcatOutput}
+              onLines={setLogcatOutput}
+              running={isLogcatRunning}
+              onRunningChange={setIsLogcatRunning}
+            />
+          )}
+
+          {activeTab === "apps" && <PhoneAppsPortsPanel deviceId={selectedDevice.id} token={hubToken} />}
 
           {activeTab === "terminal" && (
             <TechPanel

@@ -410,3 +410,17 @@ Unit tests run with `vitest` on this box. "Guard" = `tests/no-fake-values.test.t
 | 2026-11-23 07:20 | Typecheck | `tsc --noEmit -p .` | clean | — | — |
 | 2026-11-23 07:35 | /api/shdl/photon-qudit | auth fail-closed; describe labels + invariant; text round-trip; drifted symbol reported by decode, refused by verify (422); 8-phase alphabet; 400 on bad input; spectral accepted/drift always fixture:true; sigil vector → symbols → glyph; SIMULATED channel seeded + SER rises with noise; F·CSUM entangled state + correlated shots; X^d = I, F·F† = I, seeded measurement collapse; oversize/bad ops refused | `tests/shdl-photon-qudit-route.test.ts` (11) | TESTED (simulation) | Real spectrometer feed |
 | 2026-11-23 07:35 | Whole suite (after wiring) | `npx vitest run` | 1229 passed, 1 failed, 10 skipped (1240); failure is the same environment-only `tests/panel-seats.test.ts` live Ollama seat | Pre-existing | — |
+
+## Phone suite completion + anti-mock tripwire — 2026-11-24 01:30 America/New_York (`feature/phone-suite-and-tripwire`)
+
+| Date (America/New_York) | Surface | Case | Result | Real vs designed | Further validation needs |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-24 01:30 | /api/adb/{install,push,pull,files,forward,logcat} | 403 without configured token / 401 wrong token; bad serial / path / forward spec → 400 + IDS + audit; adb missing → 503; device absent → 404; install multipart zip-header check; push stages + cleans up; pull streams and refuses dirs; ls -la parse; forward add/list/remove; logcat filter + clear; args passed as arrays | `tests/adb-phone-routes.test.ts` (12) | TESTED (mocked adb) | Physical device run |
+| 2026-11-24 01:30 | Phone helpers | parseLsLa (toybox + legacy), path join/parent, byte format, log level + filter, token store, failure messages | `tests/phone-suite-helpers.test.ts` (10) | TESTED | — |
+| 2026-11-24 01:30 | Obsidian vault page | real listing, tags/wiki-links from note text, filter, unconfigured state | `tests/obsidian-vault-page.test.ts` (4) | TESTED | Configured vault on host |
+| 2026-11-24 01:30 | PatternBoard tone | parseTone bounds (20–20000 Hz, 0–1 amp), summary, bars; null on missing/invalid | `tests/pattern-board-tone.test.ts` (6) | TESTED | — |
+| 2026-11-24 01:30 | Truth Lens engine | `tone_partials` matches WAV mapping; cards carry partials | `scripts/truth-lens/test_resonance.py` (13) | TESTED | — |
+| 2026-11-24 01:30 | No-fake-values / quarantine guards | new guards for vault, reports, phone page + panels, pattern-tone, simulated-routes; phone suite complete and honest; banners match reality | `tests/no-fake-values.test.ts`, `tests/quarantine-guard.test.ts` | TESTED | — |
+| 2026-11-24 01:30 | Anti-mock tripwire | repo passes A+B; tamper → expected vs actual hash; deleted / unpinned file; banned mock, fabricated random, stale banner, glyph flip (code + .env); comments / IDs / tests / quarantine ignored; hash chain + git attribution + diff; edited log breaks chain at line 1; CLI exit 1, no revert, re-pin refused while mock present; npm/CI/gitignore wiring | `tests/anti-mock-tripwire.test.ts` (9) | TESTED | — |
+| 2026-11-24 01:30 | Whole suite | `npx vitest run` | 1320 passed, 1 failed, 10 skipped (1331); 171 files passed, 1 failed, 1 skipped (173). Failure: `tests/panel-seats.test.ts` live Ollama seat — environment-only, same as prior runs on this box | Pre-existing | Box Ollama model for the panel seat |
+| 2026-11-24 01:30 | Typecheck / audit | `tsc --noEmit -p .` clean; `npm audit` 71 → 22 | — | — | Major upgrades for maplibre-gl / vitest |

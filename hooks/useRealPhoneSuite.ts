@@ -13,6 +13,7 @@ import {
   type AdbDeviceJson,
   type Fetcher,
 } from "@/lib/phonesuite/real-adb-client"
+import { fetchWithHubToken } from "@/lib/phonesuite/adb-client"
 
 /*
  * Real PhoneSuite hook. Devices, battery, shell output, screenshots, packages and
@@ -50,7 +51,8 @@ interface RealPhoneSuiteCommand {
   source: string
 }
 
-const fetcher: Fetcher = (url, init) => fetch(url, init)
+// Attaches the operator-entered hub token (memory only) — every /api/adb route is behind requireHubAuth.
+const fetcher: Fetcher = (url, init) => fetchWithHubToken(url, init)
 
 function toDevice(d: AdbDeviceJson): RealPhoneSuiteDevice {
   return {
