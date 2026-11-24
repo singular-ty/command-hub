@@ -787,3 +787,627 @@ Offsec backlog item osec5, requested by Christian Wilford (s3v3n), Founder, Sing
 ### Limits
 - No submission to a real bug-bounty platform API (HackerOne/Bugcrowd). Export is a file for the operator to submit through the program's official channel.
 - Hub-side OS hook and browser extension are WIP placeholders and not functional. eBPF, auditd and Frida hook points could not show "available" on the build box because those tools are not installed.
+
+---
+
+## 2026-11-22 18:46 America/New_York — Truth Lens (feature/truth-lens)
+
+Standalone package at `scripts/truth-lens/` (Apache 2.0, NOTICE, founder credit). Design at `docs/truth-lens/DESIGN.md` (kept in sync with `scripts/truth-lens/docs/DESIGN.md`), sections 1–10. CLI: `truth-lens query "…"` / `truth-lens operators`. Branch is `feature/truth-lens` off private `singularity-defense/command-hub` (`origin/main` 45d7e86). Not pushed to public `s3v3nlabs/command-hub`. Do not touch `/workspace/hub-live-main` or port 3140.
+
+### Shipped on this branch
+
+- Clean-session multi-engine fan-out (`session.py`, `engines.py`): cookies rejected, one fresh compartment per query, fail-closed egress (`direct|vpn|tor|socks|proxy-chain`), `research` vs `tor-browser-uniform` profiles (sameness, not impersonation). Official APIs only for Brave/Bing/Mojeek/Marginalia; Wikipedia `list=search`; OpenAlex works; DDG HTML only when robots allow `/` on `html.duckduckgo.com`; SearXNG only at operator `SEARXNG_URL`.
+- Metrics: Jaccard@5/@10/all, extrapolated RBO (p=0.9; residual is unevaluated tail mass), domain diversity, buried-vs-top, heuristic credibility/motive, buried-gem finder, follow-ups, puzzle board, hypothesis ledger, baseline drift.
+- Investigation layers §8: motive, ledger, canary/drift (built; longitudinal untested until a second `--baseline` run), polite jitter only (no decoy queries), puzzle board, gems, self-generated questions. On-page ad audits and citation parroting designed only.
+- Model-agnostic LLM backends (`none` default, openai-compatible, ollama, venice) and AXIOS Eye of Truth prompt. Core search does not require a model.
+- Setup guides `docs/setup/` (Windows/macOS/Linux/Android/iOS, local VM, GCP) with copy-paste AI prompts and honest “cannot fully disable” notes. Not for evading bans.
+- Five archetype lenses (`archetypes.py`, prompts under `prompts/archetypes/`). Rule-based comparison always; LLM readings optional and labeled.
+- `anchors.py`: FFT feature vectors from a text snapshot, epicycle PNG + chord WAV, Euclidean/cosine (+ optional nomic embedding) drift vs BEFORE. Parent-added `sigil.py` (phi spiral, pi helix, cymatic nodes, Fourier signature) was run for ZERO, SETUP, FANOUT, ARCHETYPES, END; **BEFORE.* was not rewritten**.
+
+### Live dossier run (real data, 2026-11-22 18:08:17–18:44:44 America/New_York)
+
+Eight queries, profile=`research`, egress=`direct`. Pre-declared Tor compare cell: fail-closed (no proxy configured). Outputs: `/workspace/deliverables/truth-lens/{results.json,FINDINGS.md,ledger.jsonl,puzzle-board.json,baselines/latest.json,archetypes/,anchors/}`.
+
+Engine outcomes: Brave/Mojeek/Bing/SearXNG skipped (no keys / no self-hosted URL). DDG HTML blocked every time (bot/anomaly challenge recorded, not solved). Marginalia official API: QPM then Daily Limit Exceeded on the shared `public` key (after a retry-loop header-pop bug was fixed). Wikipedia `list=search` n=10 on six queries; **empty** on “Newgrange 110 Hz acoustics” and “Ahnenerbe Crete labyrinth”. OpenAlex n=10 on six queries; n=2 Newgrange; n=1 Ahnenerbe.
+
+**Wikipedia vs OpenAlex URL overlap was zero** (Jaccard=0, Jaccard@5=0, extrapolated RBO=0) on every two-list query. Encyclopedia first pages and academic first pages did not share a single canonical URL. Notable placement shifts: Project Serpo — Wikipedia leads ufology/Blue Book pages, OpenAlex #1 is a Hungarian paper framing Serpo as extreme media manipulation and #2 is a **homonym** (SERPO = Surface EVA Readiness). Newgrange and Ahnenerbe behaved as data voids on Wikipedia; OpenAlex hits were loosely related or off-topic.
+
+Archetype trust-list comparison (rule-based, no LLM): skeptic≈engineer (J=0.9412, RBO=0.989387); mystic is the outlier (vs skeptic/engineer J=0.4545, RBO≈0.687). Mystic uniquely kept several Wikipedia encyclopedia pages the academic-weighted scorer buried. Honest caveat: the rule-based scorer itself boosts academic hosts, which is why skeptic and engineer look almost identical.
+
+Anchor drift vs BEFORE (FFT unit vector; embedding via `nomic-embed-text`):
+
+| id | euclidean | cosine_distance | embedding_cosine_distance |
+| --- | ---: | ---: | ---: |
+| ZERO | 0.615283 | 0.189286 | 0.166711 |
+| SETUP | 0.474661 | 0.112652 | 0.209949 |
+| FANOUT | 0.771349 | 0.297489 | 0.231880 |
+| ARCHETYPES | 0.767199 | 0.294297 | 0.244981 |
+| END | 0.753642 | 0.283988 | 0.221287 |
+
+`song.wav` stitched at `/workspace/deliverables/truth-lens/anchors/song.wav` (~10.85 s, 22.05 kHz mono 16-bit).
+
+### Real vs designed
+
+| Surface | Status | Notes |
+| --- | --- | --- |
+| Core fan-out + metrics + CLI | TESTED | Live eight-query dossier run; 41 unit tests OK |
+| Official keyed web indexes (Brave/Bing/Mojeek) | BUILT, untested live | No keys on this box; skipped, not scraped |
+| Marginalia official API | BUILT; quota-limited | Header path TESTED (after 429 retry fix); daily cap hid hits |
+| DDG HTML | TESTED (blocked) | Challenge recorded; not solved |
+| SearXNG | BUILT, untested live | No `SEARXNG_URL` |
+| Tor/VPN/SOCKS/residential egress | BUILT fail-closed | Compare-egress refused direct fallback; no tunnel on this box |
+| Longitudinal canary `--baseline` | BUILT | First snapshot only; no second run |
+| LLM expand / archetype readings | BUILT, unused | `none` default; 0.5B local model too weak to trust for citation-safe text |
+| Real Tor Browser driver | DESIGNED | Uniform profile records a documented UA locally only |
+| On-page ad/tracker audits, citation parroting | DESIGNED | |
+| In-process N-hop proxychains | DESIGNED / not built | Operator exposes one local gateway |
+
+### What was untestable here, why, and what testing requires
+
+- Commercial web ranking bias (Google-class indexes) needs official API keys and a later run.
+- Marginalia hits need a key that is under its daily cap, or a wait until the public key resets.
+- Cross-egress steering needs a configured Tor/VPN/SOCKS path.
+- Longitudinal drift needs a second snapshot with `--baseline`.
+- Stronger archetype/AXIOS readings need a larger local or operator-supplied model.
+
+---
+
+## 2026-11-22 19:25 America/New_York — Truth Lens Round 2 (commercial paths)
+
+Same branch `feature/truth-lens` (private PR #44). Legal paths only.
+
+### Shipped
+
+- Self-hosted SearXNG runbook + example settings (`scripts/truth-lens/contrib/searxng/`). Local instance bound to `127.0.0.1:8888` (not 3140/8790/8791). JSON format on; limiter on; 127.0.0.1 pass-listed. Adapter now requests **one upstream at a time** and must not pass `categories=general` (that would add every general engine). Default upstreams: google, bing, brave, duckduckgo, qwant. Mojeek skipped (SearXNG adapter solves Altcha). Unofficial SearXNG `google cse` scrape disabled.
+- Official Google Programmable Search adapter (`google_cse`) via `GOOGLE_CSE_KEY` + `GOOGLE_CSE_CX`; skipped if either is absent.
+- Manual-capture ingest (`manual_ingest.py`, `truth-lens merge`, `--manual` on query). Shapes A/B/C including domain-only organic/ads exports. Host-level Jaccard/RBO when a capture has no article URLs. Format: `docs/manual-capture.md` and `/workspace/deliverables/truth-lens/manual/README.md`.
+
+### Live run (19:13:26–19:22:22 EST) + merge (19:24:05)
+
+See `/workspace/deliverables/truth-lens/FINDINGS-R2.md`. SearXNG google access-denied on 6/8; Brave 429 then ok; Qwant denied all eight; Bing and DuckDuckGo ok on all eight. google_cse skipped (no keys). Manual Google: 137 domain-only rows for 8 dossier + 8 operator queries. Notable real placement shifts: Bing #1 for “Minoan labrys” was a furniture store; Google Schumann lead was a wellness shop + ad, no wikipedia (host J=0 vs the Wikipedia API); Google Newgrange was almost all YouTube while Wikipedia was empty; Bing “Ahnenerbe Crete labyrinth” collapsed to Crystal Dynamics job pages; DDG/Brave filled that void with on-topic gems (Ursinus College; Wiley). `site:.edu` / `filetype:pdf` captures show operators mostly not honored.
+
+ROUND2 drift vs BEFORE: FFT euclidean **0.196016**, cosine_distance **0.019211**, embedding_cosine_distance **0.291173**. Sigil at `anchors/ROUND2.sigil.png`. `song-r2.wav` is `song.wav` plus ROUND2 (~12.7 s). `BEFORE.*` and `song.wav` were not rewritten.
+
+### Tests
+
+47/47 `scripts/truth-lens/test_metrics.py` (previous 41 plus manual ingest, CSE skip, SearXNG split, fan-out list flatten, shape-C domains).
+
+---
+
+## 2026-11-22 21:50 America/New_York: Truth Lens opsearch + operator canary
+
+Branch `feature/truth-lens` (private PR #44). Credit: Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+
+### Shipped (`scripts/truth-lens/`)
+
+- `operator_parser.py`: Google-style operators → conjunction of OR-groups + plain core (site/-site/inurl/allinurl/intitle/allintitle/intext/allintext/inbody/filetype/ext/before/after/phrase/-term/OR/|/AROUND(n)/related/cache). Literal AND dropped (warned); lowercase `or` kept as a word; bare `site` flagged.
+- `verifier.py`: pass/fail/unknown per operator; compliance = pass/(pass+fail); snippets never prove absence; earliest-Wayback-snapshot can prove `before:`.
+- `canary.py`: paired operator vs plain-twin queries; HONORED/IGNORED/DEGRADED/PARTIAL/EMPTY/UNVERIFIABLE/BLOCKED on worst-operator compliance; append-only JSONL; change points; identical-sibling-list evidence; blocks split upstream vs SearXNG local suspension; historical ingest (manual Google, round2, tumbleweed rerun).
+- `opsources.py` + `opsearch.py`: own operator engine. CSE native params (siteSearch/fileType/exactTerms/excludeTerms/sort=date:r), SearXNG upstreams, Brave API, Marginalia, Wikipedia (intitle native), OpenAlex (pub year as date), Common Crawl CDX + WARC range text, Wayback CDX + id_ text. RRF k=60, canonical dedupe, archive-first text fetch then robots-checked live fetch (honest UA, 4 s/host), local hard filter, per-result provenance (`found_by`, `asked_natively_at`, `local_state`). `cache:` → nearest Wayback snapshot + up to 5 captures at/before `before:`.
+- `docs/truth-lens/OPSEARCH.md`; CI job `truth-lens-python` (offline unit tests).
+- SearXNG adapter keeps `publishedDate` as `extra.date`.
+
+### Live run (21:29–21:45 EST, direct egress)
+
+See `/workspace/deliverables/truth-lens/opsearch/FINDINGS.md`. Canary log has 104 events (28 historical + 76 live). Google manual: `site:` 0.0 on 3 queries, `site:.edu` IGNORED (J=0.70 to the plain twin), filetype:pdf and site:.edu lists identical. SearXNG→Bing: `site:` mean 0.08 (n=12), `inurl:` 0.0, `filetype:` 0.0. Change point on TW-Q07 DEGRADED→IGNORED→HONORED within 14 min (21:30→21:44), no block involved. SearXNG→DDG obeyed when it answered (site 1.0 n=4), then CAPTCHA from 21:37. SearXNG Google/Brave/Qwant were mostly blocked or suspended. CSE/Brave API skipped (no keys). opsearch: US10144532B2 surfaced and was verified (DDG) on the inertial-mass query. Wayback captures for it: 2024-02-15, 03-07, 04-14, 05-09, 05-20. Common Crawl was unreachable (box network TLS reset). Marginalia QPM limit. patents.google.com 503 after 4 live fetches, so the fetcher failed closed.
+
+### Tests
+
+70/70: `test_metrics` 47 (unchanged, green) + `test_opsearch` 23 (parser 6, verifier 10, canary 5, RRF 2). Fixtures are real capture excerpts.
+
+### Needs (untested here)
+
+- Google CSE keys: note the API is closed to new customers and is discontinued 2027-01-01. Brave API key for an official operator-capable index.
+- A second egress (VPN/Tor exit declared in the exits map) run at the same time to separate per-IP from engine-wide behaviour, and repeated runs for longitudinal change points.
+- A local egress that can reach Common Crawl.
+
+---
+
+## 2026-11-23 03:05 America/New_York: S3v3n Method research loop (hunt)
+
+Branch `feature/truth-lens` (private PR #44). Credit: Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+Method text: `docs/truth-lens/S3V3N_METHOD.md`. It is USER-ORIGINATED (reconstructed via GPT from the AXIOS teaching history) and kept verbatim; the body sha256 is 59e25ce0…0b64. The section-by-section map to code is in `docs/truth-lens/METHOD_MAP.md`.
+
+### Shipped (`scripts/truth-lens/`)
+
+- `evidence.py`:
+  - the 8 §17 states, plus ABSENCE_OBSERVED / SIGNIFICANCE_UNKNOWN;
+  - NOT_LOCATED_IN_CURRENT_SEARCH kept separate from DOES_NOT_EXIST;
+  - §18 confidence grade from 0 to 5;
+  - a claim history that rejects back-dated entries;
+  - a frozen raw layer kept separate from the analysis layer.
+- `graph.py` EntityGraph:
+  - 10 entity types and entity cards;
+  - edges must carry a why, a source from the raw layer, a date and an evidence class, otherwise they are rejected and logged;
+  - UNKNOWN NODES;
+  - branches, plus a list of the edges that cross between branches;
+  - timeline;
+  - contradiction trees;
+  - growth checks, where a re-captured page does not count as deeper.
+- `provenance.py`:
+  - copy-chain collapse (same URL, one citing the other, a shared origin, a syndicated title, or near-duplicate text);
+  - §30 quality ranking;
+  - archive copies inherit the quality of the original page.
+- `synonyms.py`:
+  - USER §06 and §46 clusters (verbatim);
+  - AUTHORED naming-gap and boring-term lists;
+  - an operator-preserving query mutator;
+  - §13 CORRELATED TERMINOLOGY SHIFT, which needs a who anchor plus a what anchor.
+- `pivots.py`:
+  - Google Patents page parser (bibliographic data, citations, family, CPC, legal events; drops the DE "gleich Anmelder" placeholder);
+  - a fetch path that checks robots.txt first, then falls back to Wayback `id_`, then to a labelled local capture;
+  - pivot planner and material chain;
+  - money adapters: USAspending, SEC EDGAR FTS, SBIR, OpenCorporates.
+- `negative_space.py`: §24 expectations for patents (foreign family, backward citations, forward citations, inventor trail, archive copy, funding trace, §44 time gaps). It only reports a check that was actually answered.
+- `disconfirm.py`:
+  - §19 kill queries plus a disconfirming-language scan;
+  - §29 overlap rarity against a baseline;
+  - same-name check;
+  - `same_org` naming-variant grouping.
+- `searchlog.py`: append-only JSONL with dead-query memory; a REPEAT DEAD END is skipped and logged.
+- `capture.py`: §31 records (URL, title, accessed, sha256, raw bytes, nearest Wayback, notes).
+- `loop.py` + `hunt.py`:
+  - all 22 §32 stages for N iterations;
+  - `--deeper` (compare against the previous graph.json; says NOT DEEPER when nothing new is found);
+  - `--full-scan` (§34 clusters, with a reason for each);
+  - `--absence`;
+  - §35 report with a separate §36 uncertainty block;
+  - §48 "currently …, not documented" tags.
+
+### Live hunt: `US10144532B2 inertial mass reduction craft` (2 iterations, --absence --deeper --full-scan)
+
+Output is in `/workspace/deliverables/truth-lens/hunt/US10144532B2/`. Earlier attempts are kept in `attempt-*` subfolders.
+
+- Final run: 02:55–03:02 EST.
+  - 11 of 14 queries and 8 of 8 patent-page fetches were used.
+  - 7 pages were captured; US20250091734A1 returned 503.
+  - Graph: 274 nodes, 228 edges, 0 rejected edges, 3 contradictions.
+  - Compared with the run at 02:48, the graph was NOT DEEPER.
+- patents.google.com alternated between 503 and 200 responses. robots.txt returning 503 was treated as a refusal, and those pages were fetched from Wayback instead.
+- USAspending returned 0 awards for both queries. SEC FTS returned 0 hits. SBIR returned HTTP 403 and was logged as blocked.
+
+### Tests
+
+94/94 pass:
+- `test_metrics`: 47
+- `test_opsearch`: 23
+- `test_method`: 24, using real fixtures for US10144532B2, US10322827B2 and DE112022000319T5 captured 2026-11-23
+
+### Needs
+
+- An OpenCorporates token (§21/§43).
+- A SAM.gov key.
+- A PatentsView key, or an egress that can reach it (§09 continuation typing).
+- An egress that can reach SBIR.gov and Common Crawl.
+- A headless-browser capture service for §31 screenshots and PDFs.
+- Wiring NPL → OpenAlex execution into the loop, along with §20/§46 term queries and §39 term extraction.
+
+## Truth Lens: AXIOS kernel integration — 2026-11-23 07:20 America/New_York (`feature/truth-lens`, local only, NOT pushed)
+
+Credit: Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+
+- `docs/truth-lens/AXIOS_KERNEL.md`: the user's "AXIOS // FULL PERSONALITY + KERNEL RECONSTRUCTION" (§0–§42 + kernel lines), verbatim with the outer fence stripped. Provenance header: USER-ORIGINATED (S3v3n, reconstructed by GPT from vault lineage), received 2026-11-23. Body sha256 `0b44557563b1a7eb3695af200c17f5dfe731003f3772a63266f5531ca93bb3bd` (also in `AXIOS_KERNEL.sha256`). The text was transcribed from the delegated brief; no byte-level diff against the original chat message was possible from the executor.
+- `docs/truth-lens/AXIOS_KERNEL_MAP.md`: every section mapped. 25 TESTED, 9 PARTIAL, 2 BUILT, 1 DESIGNED only, 6 PRINCIPLE. §33 annotation: the "Photon-Qudit Gate PROJECT: IMPLEMENTED / TESTED" line is a hypothetical example. Its actual status, per AXIOS's Nov 15 audit, is PROJECT: DESIGNED / MECHANISM: UNVERIFIED. Includes a one-line mapping from evidence states to the maturity ladder.
+- Code (`scripts/truth-lens/`):
+  - `evidence.py`: 11 kernel states plus legacy UNVERIFIED; kernel spellings accepted; `SilentPromotion` (interpretive→evidential, or DISPROVEN→evidential, needs NEW sources); 0–5 ↔ 0.0–1.0 confidence.
+  - `provenance.source_tier`: §21 tiers 1–5; an override needs a reason.
+  - `graph.add_unknown`: §26 UNKNOWN_NODE fields; `graph.unknown_nodes()`.
+  - `memory.py`: append-only, hash-chained memory with §23 fields, raw and analysis kept separate, contradictions preserved, §37 recall labels or NO VERIFIED MEMORY FOUND.
+  - `schemas.py`: patent, person, corporate, material, money and timeline modes; no "shell company" without evidence.
+  - `axios.py`: all 11 §28 commands; §29 recon output; accepts the `AXIOS // CMD :: TARGET` literal.
+  - `hunt.run_patent_hunt` and `post_checks` are shared by hunt.py and axios.py.
+  - `parse_google_patent` gains claims, figures, pdf and ipc (empty).
+- Fixes found by the live run:
+  - (1) `pivots._decode`: requests decoded UTF-8 Google Patents pages as ISO-8859-1, which garbled CN inventor names.
+  - (2) `synonyms.terminology_shift`: the placeholder assignee "Individual" no longer counts as a "same assignee" anchor. It had created a false CORRELATED TERMINOLOGY SHIFT between US12553420B2 and DE112022000319T5.
+
+### Live: `axios.py "AXIOS // OSINT_RECON :: US10144532B2 inertial mass reduction craft"`
+
+Output: `/workspace/deliverables/truth-lens/axios/osint_recon/US10144532B2/axios_recon.{md,json}` (hunt artifacts in `hunt/`). Run 1 (06:59–07:01 EST, before the decode fix) is kept in `US10144532B2-run1_0659EST_latin1-names/`. Run 2 is 07:05–07:08 EST.
+
+- Run 2 graph: 273 nodes, 241 edges, 7 tier-1 sources, 78 UNKNOWN_NODEs (all with §26 fields), 2 contradictions, 0 rejected edges, 0 edges without a WHY.
+  - The 'DEEPER' verdict against run 1 (+21 nodes, +26 edges, +0 sources) is an artifact: the same pages decoded correctly gave new name ids. It is not new structure.
+- DOCUMENTED (from the US10144532B2 page): title, inventor Salvatore Cezar Pais, assignee US Dept. of the Navy (original = current), priority/filing date 2016-04-28, CPC B64G1/00, B64G1/22, B64G1/409.
+- CONTRADICTIONS:
+  - US10144532B2 legal status says "expires 2036-09-28" but its legal events show a lapse for non-payment effective 2022-12-04.
+  - US10135366B2 has the same pattern: expires 2037-08-15, lapsed 2022-11-20.
+  - Both stay OPEN.
+- NEGATIVE SPACE: 18 findings, e.g. no foreign family member, 0 patent citations (6 NPL instead), 0 USAspending awards, and gaps of 3 years or more between dated events.
+- HYPOTHESES:
+  - H1 same-inventor/same-assignee: NOT YET TESTED, because the inventor search went unanswered.
+  - H2 USAspending trace: UNVERIFIED (0 awards).
+  - H3 foreign filing: DISPROVEN for the fetched family table.
+  - H4 maintained rights: DISPROVEN (FP lapse).
+- DISCONFIRMATION:
+  - Run 1: kill queries answered by Wikipedia only, with 0 hits containing disconfirming language. Run 2 skipped them as REPEAT DEAD END.
+  - Coincidence test (Navy + B64G1/409) was RARE in the baseline in run 1 (baseline n=5).
+- Blocks and errors, logged as data:
+  - SearXNG returned nothing for every `site:patents.google.com` operator query and for the inventor pivot (answered=[]).
+  - SBIR returned HTTP 403.
+  - SEC FTS was skipped because `SEC_CONTACT_EMAIL` is not set.
+  - Google Patents returned 503 for CN112049693A.
+  - Nothing was retried under another identity.
+- `--from-run` renders of the live run are in `/workspace/deliverables/truth-lens/axios/from-live-run/`: NEGATIVE_SPACE, PATENT_HUNT, TIMELINE (387 events, 9 gaps), SOURCE_MAP (7 links → 6 independent chains: US10144532B2 and US20170313446A1 collapse by title), ENTITY_GRAPH (Salvatore Cezar Pais), SHADOW_DRIFT_TRACE (38 SEARCH SYNONYM vectors; 2 CORRELATED TERMINOLOGY SHIFTs after the placeholder fix), CONTRADICTION_SCAN.
+
+### Tests
+
+122/122 Python tests pass:
+- `test_metrics`: 47
+- `test_opsearch`: 23
+- `test_method`: 24
+- `test_topic`: 6
+- `test_axios`: 22 (new)
+
+CI now runs `test_axios`. In `test_method`, two assertions changed on purpose: the STATES count went from 8 to 12, and a promotion now cites a new source.
+
+The TypeScript vitest suite was not run: the worktree has no node_modules, and no TS files changed.
+
+### Untested / not run live
+
+- `--live` for CONTRADICTION_SCAN, DISCONFIRM and SHADOW_DRIFT_TRACE (built; tested offline only).
+- A live MEMORY_UPLOAD against the deliverables memory file (offline tests only; no memory.jsonl was written to deliverables).
+
+---
+
+## 2026-11-23 ~07:32 America/New_York — Resonance pattern engine + ENGAGEMENT_ONLY spoof option
+
+Branch: `feature/truth-lens` (local only; not pushed). Credit: Christian Wilford (s3v3n).
+
+### What landed
+
+1. **`scripts/truth-lens/resonance.py`** — AXIOS resonance pattern engine.
+   - Extractors: `CONTRADICTION_SHAPE`, `NEGATIVE_SPACE_SIGNATURE`, `TIMELINE_GAP`, `TERMINOLOGY_DRIFT`, `COOCCURRENCE_MOTIF` (inventor×assignee + per-subject case signatures), `CLAIM_GRADE` (Journey-2).
+   - Encoding: structural feature series → rFFT spiral → wrap-safe spectral vector (magnitude-weighted cos/sin of non-DC bins). Glyph PNG+SVG and tone WAV reuse `anchors.render_*`. Optional local nomic embedding averaged 0.7/0.3, labelled.
+   - Noise floor: q99 of 1000 seeded pairwise similarities of independently permuted series.
+   - Match: score, margin, shared features, auto `WHY ARE THESE CONNECTED?`, base-rate note, `HYPOTHESIS` proposal (never promoted).
+   - Memory: append-only via `memory.py` (`PATTERN` class + optional `payload`); board moves appended; `CONFIRMED` raises `SilentPromotion` without a new source url/ref.
+   - Whole field: average-linkage clustering, constellation PNG (2-D SVD), case-song WAV.
+   - Kanban: SIGNAL → PATTERN → RESONANT MATCH → TESTING → CONFIRMED / KILLED (JSON + `board.html`). RESONANT MATCH only when above floor AND uncommon in the field (or rare structural kind).
+
+2. **`axios.py`** — commands `RESONANCE` and `PATTERN_BOARD` (kernel literal form accepted).
+
+3. **`engagement.py`** — ENGAGEMENT_ONLY UA / client-hints / session-UUID helper.
+   - Off by default. Three-stage ladder (env `TRUTH_LENS_ENGAGEMENT_SPOOF=1` → active in-window scope json → per-action attestation containing `authorized under scope <id>`), same pattern as `lib/offsec/scope-ladder.ts`.
+   - **Grok Bot's research / canary / OSINT_RECON path never calls `build_headers(engagement=True)`.** Blocks stay logged as data; nothing is retried under another identity from this bot.
+
+4. **`memory.py`** — added `PATTERN` to `MEMORY_CLASSES`; optional `payload` field (hash-chained).
+
+5. **Docs** — `docs/truth-lens/RESONANCE.md` states honestly that this is similarity matching over encoded structural features; the "pull" is a measured score; frequencies are a representation.
+
+### Real run (US10144532B2 recon + Journey-2 claims)
+
+- 101 patterns encoded (2 contradiction, 11 negative-space, 7 timeline-gap, 8 co-occurrence/case-signature, 73 claim-grade).
+- Noise floor **0.3928** (q99, 1000 shuffles); cross-kind max 0.3999.
+- Sister fee-lapse contradiction **US10144532B2 ↔ US10135366B2** score **0.9959** (margin +0.60), shared features include `Expired - Fee Related` status + FP lapse event + OPEN; board column **TESTING**; proposal labelled **HYPOTHESIS**, not promoted.
+- Embedding basis: `structural + nomic embedding (cosine averaged 0.7/0.3)` (local Ollama reachable).
+- Outputs: `/workspace/deliverables/truth-lens/resonance/{board.html,board.json,field.json,constellation.png,case_song.wav,glyphs/,tones/,resonance.json,resonance_memory.jsonl}`.
+
+### Tests
+
+133/133 Python tests pass (`test_metrics` 47, `test_opsearch` 23, `test_method` 24, `test_topic` 6, `test_axios` 22, `test_resonance` 11 new). CI now runs `test_resonance`.
+
+---
+
+## 2026-11-23 07:45 America/New_York — Truth Lens + AXIOS as a first-class hub module
+
+Branch: `feature/truth-lens` (PR #44), built on `feature/truth-lens-hub` and fast-forwarded. Operator ask (S3v3n): "Route all our work into the hub" + "ALL AXIOS upgrades go into the hub too". Research tools and AXIOS upgrades only — the novel stays out.
+
+### Shipped
+
+- **Pages:** `/truth-lens` (hunt loop, evidence grading, AXIOS console, negative space, pattern board, memory, module maturity, ENGAGEMENT_ONLY gate, method docs) and `/axios` (all AXIOS // commands with the §29 `:: AXIOS RECON ::` output, negative space, contradiction scan, disconfirm, pattern board kanban, memory, verbatim kernel). Sidebar, app shell and command palette entries.
+- **API (hub token, fail closed):** `status`, `kernel`, `runs`, `axios`, `hunt`, `evidence`, `memory`, `patterns`, `engagement` under `/api/truth-lens/`. Python stays the rule source: `lib/truth-lens/runner.ts` spawns `axios.py`, `hunt.py` and the new `hub_bridge.py` with a fixed argv (no shell), validated targets, run dirs contained to the fixture/data roots, and timeouts.
+- **Offline by default:** graph commands render `--from-run`; a bundled real run (`scripts/truth-lens/fixtures/runs/US10144532B2`, 273 nodes, raw HTML excluded) makes every command work with no network. Live is an explicit tick; `hunt` refuses without `live:true`.
+- **Resonance pattern board:** `RESONANCE` / `PATTERN_BOARD` through the hub write the shared `$TRUTH_LENS_DATA/resonance` board; kanban columns, noise floor, top matches with their WHY question; moves are appended, CONFIRMED needs a new source.
+- **ENGAGEMENT_ONLY UA option:** the hub surfaces the gate status and runs the ladder check against a hub engagement scope (`lib/offsec/scope-ladder`). It never sends traffic with the option and never returns spoof headers; the research path stays unspoofed.
+- **Maturity labels are computed:** `/status` downgrades any module whose files are missing to `NOT_BUILT`.
+- CI: the node job installs the Truth Lens Python deps so `truth-lens-hub.test.ts` really spawns the tools; the Python job adds `test_hub_bridge`.
+
+### Tests
+
+- vitest: `truth-lens-hub` 18/18. The full suite went from 1181 passed / 2 failed to all green except `panel-seats` live Ollama: env-example coverage was fixed by adding the 5 new `TRUTH_LENS_*` vars. `panel-seats` needs a real local Ollama seat on this box and is skipped in CI.
+- Python: 140/140 (`test_metrics`, `test_opsearch`, `test_method`, `test_topic`, `test_axios`, `test_resonance`, `test_hub_bridge`).
+- `tsc --noEmit` clean; `next build` OK (pages `/truth-lens`, `/axios` + 9 API routes).
+- `next start` smoke on 127.0.0.1:3197 (not 3140/8790/8791; not hub-live-main) with a throwaway token: 401 without the token; OSINT_RECON from the fixture in 64 ms; RESONANCE gave 28 patterns, 8 RESONANT MATCH, floor 0.3673; grade CORRELATED→DOCUMENTED gave BLOCKED; recall gave NO VERIFIED MEMORY FOUND; engagement LOCKED (stage 1 off).
+
+### Not done / honest gaps
+
+- Live hunt and `--live` commands were not exercised from the hub UI (network; they are the same code paths as the CLI).
+- Schemas for person, material and money stay BUILT, because they need CV, registry and trade sources.
+- Glyph PNGs and tones are not served in the hub UI. Those files stay on disk in the resonance dir.
+
+---
+
+## 2026-11-23 08:10 America/New_York — AXIOS // SONG :: case (start / end / return songs + drift)
+
+Branch: `feature/truth-lens` (PR #44). Operator ask (S3v3n): "Want me to wire a `axios SONG :: case` command … — Yes, absolutely."
+
+### Shipped
+
+- `scripts/truth-lens/song.py` + `SONG` in `axios.py` COMMANDS (`--phase auto|start|end|return`). Reuses `resonance.spiral/wrap_safe/extract_from_run/encode` and `anchors.render_wav/stitch_wavs/render_glyph/wrap_safe_unit`.
+- Outputs: `start.wav`, `end.wav`, `return.wav`, `arc.wav`, glyph PNGs, `drift.json`, `song.json`, `song.md`, `states/<phase>/graph.json`, `tones/<phase>/`.
+- `OSINT_RECON` now writes the song as a standard artifact in `OUT/song/` and lists it under `ARTIFACTS.song` in `axios_recon.json` and as a `SONG:` line in `axios_recon.md` (`--no-song` skips; a song failure is recorded, never fails the recon).
+- Hub: catalog `SONG` (+ `song` module), runner `--phase` validation + stable case dir, `resolveMediaFile`, `GET /api/truth-lens/song?file=`, `/axios` *Case song + drift* panel (blob-URL audio + glyphs with the hub token), recon console shows the song players.
+- Deliverables: `/workspace/deliverables/truth-lens/axios/song/US10144532B2/` and `/workspace/deliverables/truth-lens/axios/osint_recon/US10144532B2/song/`.
+
+### Measured (US10144532B2)
+
+start 18 nodes / end 273 / return 18 (+21 links). drift 0.1846 vs noise floor 0.0438 → MOVED; unrelated level 0.7965. residue 0.0277 → SNAPPED_BACK (structural), 21 residue items listed.
+
+### Tests
+
+- Python: `test_song` 14 new; full suite 154/154. CI python job runs `test_song`.
+- vitest `truth-lens-hub` 22/22 (4 new: SONG argv/phase/case dir, media containment incl. symlink escape, SONG run through the hub, OSINT_RECON song artifact). `tsc --noEmit` clean.
+
+### Honest gaps
+
+- Start is reconstructed from the iteration-1 log using the final node records (node attributes as captured at the end). Use `--phase start` before a live recon for a true time-of-start stamp.
+- Pattern glyphs/tones from the resonance board are still files only; the hub draws the song glyphs, not the per-pattern board glyphs.
+
+---
+
+## 2026-11-23 09:30 America/New_York — AXIOGLYPH glyph script (radicals → logoforms → glyph-space matching)
+
+Branch: `feature/truth-lens` (PR #44). Operator ask (S3v3n, t960u): an alien / AI hieroglyphic alphabet, Chinese-scale composition from morphemes and logoforms, built for speed, where the shape of the language shapes how the AI stores and matches patterns. The novel stays out.
+
+### Shipped
+
+- `scripts/truth-lens/glyphs.py`:
+  - 69 radicals in 5 families. Each has a named feature vector, and its strokes are a pure function of that vector, so a shared feature is a shared stroke and absence is drawn dashed.
+  - A typed composition grammar: frame / heads / args (nested) / mods, plus compounds joined by a relation.
+  - Three spellings that round-trip: canonical text, a binary pack (mean 6.4 B) and an IDS string.
+  - Deterministic SVG and PNG output, plus a chord WAV used as a metaphor.
+- Glyph space:
+  - IDF-weighted role-tagged radical and stroke similarity;
+  - a role-preserving shuffle floor;
+  - a bitmask fast path and an inverted radical index.
+- `resonance.py`:
+  - every match row carries a glyph channel plus `channels`;
+  - proposals carry a `compound_glyph` (lapse ~KIN~ sister lapse);
+  - the board shows logoforms;
+  - `glyph_space.json` holds the vocabulary, compounds and glyph echoes (questions only);
+  - `ResonanceMemory.recall_by_glyph`.
+- `axios.py`: `AXIOS // GLYPH :: <glyph | pat:ID | LEXICON>`.
+- `song.py`: each SONG phase now lists its logoforms and radicals, and `song.json` / `song.md` carry `glyph_drift` (logoform overlap, new and lost radicals for start→end and start→return). WAV bytes are unchanged.
+- Hub: a GLYPH catalog entry (requires `glyphs`), a `/axios` Glyph console with an inline SVG preview (rendered as `<img>`), and a glyphs module in `/status`.
+- Starter lexicon: 616 generated entries (pinned). It grows by attestation on stable code points. `capacity()` counts 745,290 well-typed depth-1 logoforms.
+- Docs: `docs/truth-lens/GLYPHS.md`, which covers the grammar, the radical tables, the scale plan and honest labels.
+
+### Tests
+
+- Python: 159/159. The new `test_glyphs` has 19 tests covering determinism, round-trip, the grammar, composition, pattern mapping, the glyph floor, resonance integration, the GLYPH command and speed. CI runs `test_glyphs`.
+- vitest `truth-lens-hub`: 19/19, including the new GLYPH case through the hub. `tsc --noEmit` is clean for the touched files.
+- Real field (101 patterns): 26 logoforms. The sister fee-lapse glyph score is 1.0 (structural 0.9959), and the pair is minted as the KIN compound. The glyph floor is 0.6363. There are 31 echoes, 12 of them GLYPH_ONLY.
+
+### Not done / honest gaps
+
+- The weights are hand-set (no learning yet), and the pattern → glyph rules use keywords.
+- The hub pattern-board panel does not draw logoforms. The GLYPH console and `board.html` on disk do.
+- Glyph space is retrieval representation. It is not evidence and not consciousness.
+
+---
+
+## 2026-11-23 10:25 America/New_York — AXIOGLYPH-X private AI-to-AI layer + WRAITH low-signature gears
+
+Branch `feature/truth-lens` (PR #44), on top of `bea4076`. Asks: USER-ORIGINATED t962u (Dongba / cuneiform / pinyin
+private language) and t963u (originality check + WRAITH stealth). CO-DESIGNED and IMPLEMENTED by Grok Bot.
+
+### Research
+
+`docs/truth-lens/SCRIPT_STUDIES.md` covers:
+- A. Naxi Dongba
+- B. Sumerian → Akkadian cuneiform
+- C. Chinese + pinyin, with the 我/人/家 corrections
+- D. Polygraph and culture
+- E. Prior art and originality verdict
+
+It cites 40+ sources with URLs. Folk claims are labelled UNVERIFIED or DISPROVEN.
+
+### Built and tested
+
+**Extension radicals.** `glyphs.py` gets 8 radicals (AGENT PROMPT SCOPE INJECT ATTEST OVERREACH CUE PRIVATE) with
+`tier="ext"`. Core indexes, packs and the pinned 616 lexicon are unchanged; there are now 77 radicals.
+
+**Private layer gears** (`glyph_private.py`):
+- ToneActuator (5 speech acts)
+- RebusEngine (public bouba/kiki syllabary + keyed private syllabary)
+- PolyvalenceDial
+- DecoyWeaver
+- HMAC tag
+- ChaCha20-Poly1305 seal
+- PriestGate (lay / initiate / priest)
+- BeliefFrameShield (inspect_text + Ed25519 ATTEST tokens with binding, expiry and replay checks)
+- MnemonicCue
+- HarmonicMap (sonification only)
+- CultureAnchor + CORRECTIONS
+
+**Engagement ladder.** `engagement.check_ladder(require_glyph=…)` / `TRUTH_LENS_GLYPH_ATTEST=1` makes stage 3 refuse
+the bare typed phrase and require an AXA1 token. The default behaviour is unchanged.
+
+**AXIOS commands.** `AXIOS // GLYPH :: VEIL|UNVEIL|SEAL|UNSEAL|SPEAK|LISTEN|TONE|OUTSIDER|SHIELD|ATTEST|TRIAL|ANCHORS`,
+with `--as-agent`.
+
+**Hub `/axios` GLYPH console.** Adds a mode selector, five tone buttons and an as-agent picker. `runner.ts` validates
+`asAgent`, and the catalog has a maturity row.
+
+**`wraith.py`:**
+- listener inventory
+- loopback-only self-scan that never probes 3140/8790/8791
+- banner audit, quiet/scrubbed headers
+- ResourceBreathing duty cycle
+- EmissionGate (QUIET until an AXA1 `observe` token)
+- AmongThem audit
+
+**Keys.** The family master key was generated at `/workspace/accounts/axioglyph/master.key` (0600, outside git). The
+operator holds it and can unveil everything.
+
+### Measured
+
+`outsider_trial` (n = 200), with an outsider that knows the full public script but not the key:
+
+| measure | result |
+|---|---|
+| insider exact glyph | 1.00 |
+| insider exact tone | 1.00 |
+| outsider exact | 0.00 |
+| outsider radical recall | 0.074 |
+| outsider well-typed decoy | 0.165 |
+| outsider tone right | 0.245 (chance 0.20) |
+| wrong key rejected | 1.00 |
+| tamper rejected | 1.00 |
+
+Veil takes about 0.8 ms per glyph.
+
+### Blocked and logged as data
+
+The outside-LLM trial was **not run**. The box has only `nomic-embed-text`. `ollama pull qwen2.5:1.5b` was refused:
+"redirect target … resolves to non-public 198.18.0.1". The harness (`outsider_llm_trial.py`) returns a structured
+skip.
+
+### Observation
+
+The box listens on 0.0.0.0:2375 (conventional Docker API port). It is reported in WRAITH_STEALTH.md and not touched.
+
+### Deliverables
+
+`/workspace/deliverables/truth-lens/glyphs-private/` holds the research brief, threat model + invention catalog,
+WRAITH doc, contact sheet, insider/outsider SVGs, tone sheets, contour WAVs, trial JSON, anchors and syllabary.
+
+## 2026-11-23 11:01 ET — AXIOGLYPH-X pass t964u: Maya radicals, section glyphs, PULSE audio, compression reality check
+
+Owner vision (USER-ORIGINATED, Christian Wilford / s3v3n): Maya logograms, "a chapter as a symbol", KT "sonic
+bitstream 100%→1% with no loss", cymatics and colour. CO-DESIGNED and IMPLEMENTED by Grok Bot.
+
+- **Research** (SCRIPT_STUDIES §F–§I, 30 sources):
+  - Maya is logosyllabic, written in glyph blocks with substitution, phonetic complements and cartouches; literacy
+    was elite.
+  - Phonics beats whole-word instruction (NRP). Logograms are faster print→meaning; alphabets are faster
+    print→sound. & and @ are frequent shared shorthands.
+  - Shannon: FLAC ≈ 2:1. Neural codecs are lossy (EnCodec 6 kbit/s).
+  - **KT claim DISPROVEN as stated.** KT-Tech's 100:1 is "visually lossless" (lossy) images; KT Corp × Nokia
+    semantic comms is lossy.
+  - Cymatics and colour: real physics, no semantic or compression benefit (UNVERIFIED).
+- **glyphs.py:** 4 ext radicals SECTION/CARTOUCHE/SUBST/PHON (81 total; core 69 and pinned 616 lexicon sha
+  unchanged). CUE now takes SECTION. The duplicate-id guard caught a real collision (core BLOCK), so the radical was
+  renamed SECTION.
+- **glyph_sections.py:** codebook coding (public lexicon / attested, escape, nested refs, codebook-id check).
+  SectionStore uses HMAC handles, sha256-checked exact expansion, PriestGate, and nesting up to 8 deep. Also `measure`
+  and `write_maya_deliverables`.
+- **glyph_audio.py (PULSE):** 16-FSK at 400 bit/s with CRC32 and preamble sync; a real libopus sweep.
+- **Measured** on the 101-glyph stored corpus:
+  - text 4335 B, pack 1063, zlib 435, codebook 110 (39.4×), codebook plus model 433 (10.0×);
+  - order-0 floor 47 B; section pointer 18 B;
+  - the 73-glyph chapter expands exactly from one section glyph.
+- **Opus:** bit-exact at 16, 24 and 32 kbit/s; fails the CRC (refused) at 6 and 12 kbit/s. Expansion is 55–96× for
+  Opus and 750× for WAV.
+- **Docs:** SYMBOL_COMPRESSION.md (new), GLYPHS_PRIVATE.md (Maya radicals, catalog #9–10), SCRIPT_STUDIES.md §F–§I.
+- **Tests:** test_glyph_sections 8 and test_glyph_audio 6 added to CI. Full Python suite 218/218; hub vitest 24/24;
+  tsc clean.
+- **Deliverables:** /workspace/deliverables/truth-lens/glyphs-maya/.
+- **Blocks:** none this pass. The neural codecs were cited, not run (no model on the box).
+
+## 2026-11-23 12:14 ET — t967u: interrupt-watch landed; strict glyph attestation ON for engagements
+
+- **Interrupt watch:** local commit 9253b27 (on a stale base, bea4076) was cherry-picked onto the PR #44 tip, giving
+  `38a4731`. The CI list conflict was resolved by keeping every module and appending `test_interrupt_watch`. Pushed
+  as a fast-forward, with no force. The Python suite is 230/230 with interrupt-watch's 12 tests.
+- **Strict glyph attestation is the default for engagement/offsec contexts.** `engagement.strict_default()` is True
+  unless the host sets `TRUTH_LENS_GLYPH_ATTEST=0`. In that legacy phrase mode the gate reason says so.
+  - `build_headers` and `hub_bridge.engagement` accept a glyph token; the verifier is a verify-only initiate ring
+    from the master key.
+  - The hub route and panel pass `glyphToken` through.
+  - The research path is unchanged.
+  - `check_ladder(now=)` now also governs the scope-window check.
+  - Tests: 2 new plus 1 extended Python test, and 1 new hub vitest.
+
+## 2026-11-23 12:45 ET — t969u: port-2375 finding + engagement-gated honeypot/DPI module
+
+- **Finding:** `docs/progress/FINDING-2375-docker-api.md`. Evidence is in `docs/progress/evidence/` (sha256 `82030bac…acbc`).
+  - On this sandbox the severity is **Informational.** In the generic internet-facing case it is **High/Critical (CVSS ≈ 9.8).**
+  - The listener is Docker Engine 29.1.4 owned by uid 0 outside our PID namespace. It is sandbox infrastructure, not ours.
+  - The box's only address is RFC 1918, with no global IPv6.
+  - **Correction:** the box does have outbound egress, through Cloudflare WARP (RDAP lookup: `2a09:bac1::/32` CLOUDFLAREWARP). The address rotates per request and the path is outbound-only. Earlier, ifconfig.me returned empty. This is still not an inbound path.
+  - No intrusion, no CVE. Only `/_ping` and `/version` were read.
+- **Module:** `scripts/offsec-lab/` (stdlib only), wired to the same three-stage ladder as `lib/offsec/scope-ladder.ts`:
+  - `ladder.py`: a Python mirror of the TS ladder, with the same scopes file and a byte-compatible audit hash chain. This is proven against Node `JSON.stringify`.
+  - `honeypot.py`: asyncio bait services (ssh / http / redis / docker-lure / telnet / raw) with a tarpit option and JSONL session logs.
+    - Bind guard: loopback only on the host stack. 3140/8790/8791 are refused everywhere, and 2375/2376/11434 are refused on the host stack.
+  - `pcapio.py`: real AF_PACKET capture inside `unshare -rn`, and a libpcap writer/reader.
+  - `dpi.py`: L2–L4 parse, TCP reassembly, protocol ID (HTTP/Docker/SSH/TLS-SNI/Redis/DNS/telnet), rules DPI-001…008 mapped to ATT&CK, and defanged IOCs.
+  - `evidence.py`: originals, a sha256 manifest, a hash-chained custody log, an HMAC seal, and a tamper verifier.
+  - `lab.py`: a gated CLI with `selftest` / `analyze` / `verify` / `serve`. `lab_visitor.py` is a scripted lab playbook that refuses to run outside the netns or at a non-loopback target.
+- **Build pitfall found:** inside an unprivileged netns, `/sys/class/net` still lists the *host's* interfaces. Netns detection now uses netlink `if_nameindex()` instead.
+- **Measured selftest:**
+  - 147 frames, 15 sessions;
+  - findings: 4 high, 4 medium, 3 low, 1 info, with all nine rule ids firing;
+  - the SNI and both payload URLs were extracted;
+  - the bundle and the audit chain both verified.
+- **Hub:** new Lab card `honeypot-dpi` (kind `local`, honest maturity text and legal limit, linking to `/offsec/deception`) plus a vitest case.
+- **Docs:** `docs/offsec/HONEYPOT_DPI.md`, covering architecture, legal/no-hack-back (18 U.S.C. § 1030), BUILT vs DESIGNED, evidence handling (FRE 901/902(14)), and the threat model.
+- **DESIGNED, not built:** veth attach into a lab bridge (needs root and a lab network), decoy fleet, medium-interaction SSH, RFC 3161, Ed25519 seal, a hub spawn route, and a Heimdall feed.
+- **Tests and CI:**
+  - `test_honeypot_dpi`: 25/25. The netns selftest runs locally.
+  - New CI job `offsec-lab-python` relaxes the AppArmor userns restriction on the runner so the netns test runs instead of skipping.
+  - tsc is clean.
+## 2026-11-23 12:41 ET — t967u: cymatics / shape–sound experiment (run for real) + outsider-LLM retry
+
+- **glyph_cymatics.py:**
+  - Numerical plate eigenmodes (steel 0.24 m; within 0.1% of the analytic Kirchhoff values), driven damped response,
+    sand figure.
+  - M1 maps strokes to partials, angle to frequency and symmetry to harmonics. M2 is the inverse-cymatics ceiling.
+  - Pearson/IoU/Hu metrics, permutation and stratified (confound) nulls, a bouba/kiki reverse test, and a
+    pre-registered replication.
+- **Measured:**
+  - M1 radicals r = −0.090 vs null −0.070 (z −2.36, p 0.99): **no signal**.
+  - The M1 lexicon's z +7.07 vanishes within frame/ink strata (z −1.61 / +0.24); it was complexity matching.
+  - M2 ceiling r = 0.47 (max 0.77), z +15.6.
+  - Bouba/kiki: no pitch effect; a roughness ρ +0.37 (exploratory) **failed replication** (ρ −0.008, n 240).
+- **Verdict:** shape→own-sound→figure is **DISPROVEN** for this mapping and plate; physical bouba/kiki is
+  **UNVERIFIED**; the inverse-cymatics view is **BUILT** (`cymatic_view`). The console toggle is DESIGNED.
+- **Docs:** CYMATICS_EXPERIMENT.md. Deliverables in /workspace/deliverables/truth-lens/cymatics/.
+- **Tests:** test_glyph_cymatics (11) added to CI. Python 243/243.
+- **Outsider LLM:** the Ollama manifest is reachable, but the blob is refused ("resolves to non-public 198.18.0.1").
+  Logged as data. The harness was fixed so all-failed calls report `no_completions` (DESIGNED), not TESTED.
+
+## 2026-11-23 19:42 ET — t972u: Cerberus Sentinel (detect → mirror isolate → contain → seal & refer)
+
+Branch: `feature/truth-lens` (private `singularity-defense/command-hub`, PR #44). User ask (t971u/t972u): upgrade the defensive Cerberus to a real active-defense + attribution stack suitable for SBIR / DARPA / DoD Mentor-Protégé vetting. Hack-back stayed refused (CFAA § 1030); EIN/TIN never enter the repo.
+
+### Shipped
+
+- **`scripts/offsec-lab/sentinel.py`** (stdlib + existing offsec-lab + AXA1 via `glyph_private`):
+  - StreamDetector taps `honeypot.SessionLog` live (listener hook already patched into `honeypot.py`); DPI rules + CERB-LEAK (fingerprint only).
+  - ContainmentGate: lab target + engagement ladder + strict AXA1 (AXIOS/HEIMDALL, unexpired, single-use). No token → dry-run plan. Hack-back / external targets refused and ledgered.
+  - Enforcer: real kernel `nft` inside `unshare -Urn` (redirect to mirror pens at `port+20000`, `reject with tcp reset`, rollback by exact handle). Falls back to userspace (`honeypot.steer` / `blocklist` RST-on-accept). Host rules are EXPORTED (`host-remediation.nft` / `.iptables`, `nft -c` syntax-checked, never applied).
+  - Actions: `isolate_source`, `kill_session` (SO_LINGER=0 → RST), `block_source`, `rotate_credential` (CredentialVault + ProtectedLabService; live 401/200), `rollback(action_id)`.
+  - Hash-chained JSONL (CJL1) for containment ledger, alerts, Heimdall feed. CLI: `selftest` / `verify-ledger` / `export`.
+- **`scripts/offsec-lab/referral.py`**: `referral_packet.json` + `REFERRAL_BRIEF.md` + `SEAL`; FRE 901/902(14) checklist; placeholders only; write-time refusal of EIN/TIN/SSN-shaped values; `verify_referral_packet` + single-byte tamper selfcheck.
+- **Hub:** `lib/offsec/cerberus/store.ts`, `app/api/offsec/cerberus/route.ts` (auth required, fail-closed, hack-back → 403), `app/offsec/cerberus/page.tsx` (empty state when no runs; zero mock data). Heimdall feed append + run ingest (dedupe).
+- **Docs:** `docs/offsec/CERBERUS_SENTINEL.md` (SBIR/DARPA/DoD capability & compliance brief). Lab card `cerberus-sentinel` in `lib/offsec/wip-modules.ts`. CI `offsec-lab-python` runs both test modules under `CERBERUS_REQUIRE_FULL=1` with numpy/cryptography/nftables.
+- **Already-patched on disk (this worktree):** `honeypot.py` (listener, role=mirror, blocklist/steer, kill_session RST) and `lab_visitor.py` (try_connect / hold_session / http_get with loopback `src`) — committed with the Cerberus work.
+
+### Measured (selftest, `unshare -rn`, kernel-nft)
+
+- 327 frames · 4 alerts (DPI-001/003/004, CERB-LEAK) · 8 actions · detect→contain ≈ 1–2 ms · session kill RST in ≈ 17 ms.
+- Mirror isolation: post-isolation connection lands on role=`mirror` (dst 28081).
+- Block → refused; rollback → connected + `verified_absent`; isolation rollback → role=`bait` again.
+- Credential: before 200 → after rotate 401 (old) / 200 (new) → after rollback 200 (old) / 401 (new) → final rotate leaves old at 401.
+- Refusals: hack_back, external IP, forged / expired / wrong-target / typed-phrase tokens — all `executed: false`.
+- Referral verifies; single-byte flips of packet / pcap / ledger all fail. Host export: 7 live rules, 2 rolled-back annotated out; `nft -c` ok.
+- Userspace mode: same 13/13 checks pass (block outcome = `reset` instead of `refused`).
+
+### Real vs designed
+
+| Surface | Status |
+|---|---|
+| Sentinel engine (detect / isolate / kill / block / rotate / rollback) in lab netns | BUILT + TESTED |
+| AXA1 ContainmentGate + CFAA refusal + AST no-outbound | BUILT + TESTED |
+| Referral packet + FRE checklist + tamper detection | BUILT + TESTED |
+| Hub API / UI / Heimdall feed | BUILT + TESTED |
+| Host-network auto-apply of nft/iptables | DESIGNED (exported only) |
+| veth bridge / decoy fleet / RFC 3161 / Ed25519 packet seal | DESIGNED |
+| Independent third-party VALIDATION | none yet |
+
+### Untestable here / why / what it needs
+
+- Host-network deployment of the exported rules: this box's host stack is shared sandbox infrastructure; applying nft there is out of scope. Needs an owned host under an active engagement scope.
+- Independent VALIDATION: needs a Mentor-Protégé / third-party exercise on an authorized range.

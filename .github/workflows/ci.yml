@@ -34,6 +34,13 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      # The Truth Lens hub tests spawn scripts/truth-lens (offline, bundled fixture); give them the tool deps.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Truth Lens Python deps (for hub tests)
+        run: pip install "requests>=2.31" "beautifulsoup4>=4.12" "numpy>=1.26" "pillow>=10" "cryptography>=42"
+
       - name: Unit tests
         run: npm test
 
@@ -53,3 +60,46 @@ jobs:
         run: |
           npm audit --omit=dev --audit-level=critical || true
           npm audit --audit-level=high || echo "::warning::npm audit reported high+ issues (see docs/DEPENDENCY_NOTES.md)"
+
+  offsec-lab-python:
+    # Honeypot + DPI lab (defensive, engagement-gated). Stdlib only; the DPI fixture is a real
+    # isolated-netns loopback capture. The full netns selftest needs unprivileged user namespaces,
+    # which Ubuntu 24.04 restricts by AppArmor; relax it on the ephemeral runner so it runs, not skips.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Allow unprivileged user namespaces (runner only)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: Install Cerberus deps (AXA1 verifier needs numpy + cryptography; nft for in-netns kernel enforcement)
+        run: |
+          pip install "numpy>=1.26" "cryptography>=42"
+          sudo apt-get install -y -q nftables || true
+      - name: offsec-lab unit + netns selftest (honeypot/DPI + Cerberus Sentinel)
+        working-directory: scripts/offsec-lab
+        env:
+          CERBERUS_REQUIRE_FULL: "1"
+        run: python -m unittest -v test_honeypot_dpi test_cerberus_sentinel
+
+  truth-lens-python:
+    # Offline unit tests only (no network, no keys). Fixtures are real capture excerpts.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: pip install "requests>=2.31" "beautifulsoup4>=4.12" "numpy>=1.26" "pillow>=10" "cryptography>=42"
+      - name: ffmpeg (libopus) for the PULSE codec round-trip test
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && ffmpeg -hide_banner -encoders | grep -q libopus
+      - name: Truth Lens unit tests
+        working-directory: scripts/truth-lens
+        run: python -m unittest -v test_metrics test_opsearch test_method test_topic test_axios test_resonance test_song test_hub_bridge test_glyphs test_glyph_private test_wraith test_glyph_sections test_glyph_audio test_interrupt_watch test_glyph_cymatics

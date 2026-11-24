@@ -4,6 +4,9 @@
 #  - localStorage / config key names flagged by the generic entropy heuristic.
 #  - Deliberately forged Commander tokens in tests (suffix ".forged"); they must fail verification.
 #  - Deliberately forged tokens in the Tumbleweed dump-ingest fixture and its unit test (also suffixed ".forged").
+#  - offsec-lab fixtures: real isolated-netns loopback capture of OUR OWN scripted lab visitor against OUR OWN
+#    honeypot. The "password_sha256" / b64 payloads are hashes and bytes of *fake* lab credentials
+#    (user "root", password "xc3511" — a known IoT default used as a bait probe). Not real secrets.
 # Real secrets never live in the repo (see SECURITY.md, .gitignore).
 title = "command-hub gitleaks config"
 
@@ -17,6 +20,7 @@ paths = [
   '''(^|/)node_modules/''',
   '''(^|/)tests/fixtures/tumbleweed-dumps/''',
   '''(^|/)scripts/tumbleweed/test_ingest_dumps\.py$''',
+  '''(^|/)scripts/offsec-lab/fixtures/''',
   '''(^|/)\.next/''',
 ]
 regexes = [

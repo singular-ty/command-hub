@@ -1,0 +1,1776 @@
+{
+  "US10144532B2": {
+    "url": "https://patents.google.com/patent/US10144532B2/en",
+    "publication_number": "US10144532B2",
+    "title": "Craft using an inertial mass reduction device",
+    "application_number": "US15/141,270",
+    "inventors": [
+      "Salvatore Cezar Pais"
+    ],
+    "assignee_original": [
+      "United States Department of the Navy"
+    ],
+    "assignee_current": [
+      "United States Department of the Navy"
+    ],
+    "filing_date": "2016-04-28",
+    "priority_date": "2016-04-28",
+    "publication_date": "2018-12-04",
+    "legal_status": "Expired - Fee Related , expires 2036-09-28",
+    "expiration": "2036-09-28",
+    "cpc": [
+      "B64G1/00",
+      "B64G1/22",
+      "B64G1/409"
+    ],
+    "cited_patents": [],
+    "family_to_family_cited": [],
+    "cited_by": [
+      {
+        "publication_number": "US10669973B2",
+        "priority_date": "2015-10-21",
+        "publication_date": "2020-06-02",
+        "assignee": "Andrew Currie",
+        "title": "Rotating, self-excited, asymmetric radio frequency resonant cavity turbine for energy storage and power production",
+        "examiner_cited": false
+      },
+      {
+        "publication_number": "DE112022000319T5",
+        "priority_date": "2021-01-22",
+        "publication_date": "2023-10-12",
+        "assignee": "Alexandre Tiago Baptista De Alves Martins",
+        "title": "DRIVE SYSTEM, INERTIAL DAMPER AND FORCE FIELD GENERATOR",
+        "examiner_cited": false
+      },
+      {
+        "publication_number": "US12553420B2",
+        "priority_date": "2019-12-17",
+        "publication_date": "2026-02-17",
+        "assignee": "Radoslaw ORDUTOWSKI",
+        "title": "Vehicle propulsion unit and the manner of its operation",
+        "examiner_cited": false
+      }
+    ],
+    "cited_by_family": [
+      {
+        "publication_number": "US10135366B2",
+        "priority_date": "2015-07-24",
+        "publication_date": "2018-11-20",
+        "assignee": "The United States Of America As Represented By The Secretary Of The Navy",
+        "title": "Electromagnetic field generator and method to generate an electromagnetic field",
+        "examiner_cited": true
+      }
+    ],
+    "non_patent_citations": [
+      {
+        "text": "Froning, H. David, Quantum Vacuum Engineering for Power and Propulsion from the Energetics of Space, Third International Conference on Future Energy, Oct. 9-10, 2009, Washington, DC, US."
+      },
+      {
+        "text": "Hayasaka, Hideo and Takeuchi, Sakae, Anomalous Weight Reduction on a Gyroscope's Right Rotations around the Vertical Axis on the Earth, The American Physical Society, Physical Review Letters, Dec. 18, 1989, vol. 63, No. 25, Japan."
+      },
+      {
+        "text": "Pais, Salvatore, Conditional Possibility of Spacecraft Propulsion at Superluminal Speeds, Intl. J. Space Science and Engineering, 2015, vol. 3, No. 1, Inderscience Enterprises Ltd."
+      },
+      {
+        "text": "Pais, Salvatore, The High Energy Electromagnetic Field Generator, Int. J. Space Science and Engineering, 2015, vol. 3, No. 4, Inderscience Enterprises, Ltd."
+      },
+      {
+        "text": "Prigogine, Ilya, Time, Structure and Fluctuations, Nobel Lecture, Dec. 8, 1977, Brussels, Belgium and Austin, Texas."
+      },
+      {
+        "text": "Puthoff, H.E., Polarizable-Vacuum (PV) Approach to General Relativity, Foundations of Physics, Jun. 2002, vol. 32, No. 6."
+      }
+    ],
+    "family": [
+      {
+        "publication_number": "US20170313446A1",
+        "publication_date": "2017-11-02"
+      }
+    ],
+    "country_status": [
+      {
+        "country": "US",
+        "count": "1"
+      }
+    ],
+    "also_published_as": [
+      "US20170313446A1 ( en"
+    ],
+    "legal_events": [
+      {
+        "date": "2016-04-28",
+        "code": "AS",
+        "title": "Assignment",
+        "attributes": {
+          "Owner name": "DEPARTMENT OF THE NAVY, MARYLAND",
+          "Free format text": "ASSIGNMENT OF ASSIGNORS INTEREST;ASSIGNOR:PAIS, SALVATORE;REEL/FRAME:038412/0760",
+          "Effective date": "20160427"
+        }
+      },
+      {
+        "date": "2018-11-14",
+        "code": "STCF",
+        "title": "Information on status: patent grant",
+        "attributes": {
+          "Free format text": "PATENTED CASE"
+        }
+      },
+      {
+        "date": "2022-07-25",
+        "code": "FEPP",
+        "title": "Fee payment procedure",
+        "attributes": {
+          "Free format text": "MAINTENANCE FEE REMINDER MAILED (ORIGINAL EVENT CODE: REM.); ENTITY STATUS OF PATENT OWNER: LARGE ENTITY"
+        }
+      },
+      {
+        "date": "2023-01-09",
+        "code": "LAPS",
+        "title": "Lapse for failure to pay maintenance fees",
+        "attributes": {
+          "Free format text": "PATENT EXPIRED FOR FAILURE TO PAY MAINTENANCE FEES (ORIGINAL EVENT CODE: EXP.); ENTITY STATUS OF PATENT OWNER: LARGE ENTITY"
+        }
+      },
+      {
+        "date": "2023-01-09",
+        "code": "STCH",
+        "title": "Information on status: patent discontinuation",
+        "attributes": {
+          "Free format text": "PATENT EXPIRED DUE TO NONPAYMENT OF MAINTENANCE FEES UNDER 37 CFR 1.362"
+        }
+      },
+      {
+        "date": "2023-01-31",
+        "code": "FP",
+        "title": "Lapsed due to failure to pay maintenance fee",
+        "attributes": {
+          "Effective date": "20221204"
+        }
+      }
+    ],
+    "events": [
+      {
+        "date": "2016-04-28",
+        "text": "2016-04-28 Application filed by United States Department of the Navy filed Critical United States Department of the Navy"
+      },
+      {
+        "date": "2016-04-28",
+        "text": "2016-04-28 Priority to US15/141,270 priority Critical patent/US10144532B2/en"
+      },
+      {
+        "date": "2016-04-28",
+        "text": "2016-04-28 Assigned to DEPARTMENT OF THE NAVY reassignment DEPARTMENT OF THE NAVY ASSIGNMENT OF ASSIGNORS INTEREST (SEE DOCUMENT FOR DETAILS). Assignors: PAIS, SALVATORE"
+      },
+      {
+        "date": "2017-11-02",
+        "text": "2017-11-02 Publication of US20170313446A1 publication Critical patent/US20170313446A1/en"
+      },
+      {
+        "date": "2018-12-04",
+        "text": "2018-12-04 Application granted granted Critical"
+      },
+      {
+        "date": "2018-12-04",
+        "text": "2018-12-04 Publication of US10144532B2 publication Critical patent/US10144532B2/en"
+      },
+      {
+        "date": "Status",
+        "text": "Status Expired - Fee Related legal-status Critical Current"
+      },
+      {
+        "date": "2036-09-28",
+        "text": "2036-09-28 Adjusted expiration legal-status Critical"
+      }
+    ],
+    "abstract": "Abstract A craft using an inertial mass reduction device comprises of an inner resonant cavity wall, an outer resonant cavity, and microwave emitters. The electrically charged outer resonant cavity wall and the electrically insulated inner resonant cavity wall form a resonant cavity. The microwave emitters create high frequency electromagnetic waves throughout the resonant cavity causing the resonant cavity to vibrate in an accelerated mode and create a local polarized vacuum outside the outer resonant cavity wall.",
+    "ipc": [],
+    "claims_count": "4",
+    "claims_excerpt": "Claims ( 4 ) What is claimed is: 1. A craft using an inertial mass reduction device comprising: an inner resonant cavity wall; an outer resonant cavity wall, the inner resonant cavity wall and the outer resonant cavity wall forming a resonant cavity; and, microwave emitters such that the microwave emitters create high frequency electromagnetic waves throughout the resonant cavity causing the outer resonant cavity wall to vibrate in an accelerated mode and create a local polarized vacuum outside the outer resonant cavity wall. 2. The craft of claim 1 , wherein the resonant cavity is filled with",
+    "figures": [
+      "https://patentimages.storage.googleapis.com/dd/af/0c/a91a684e9e3efc/US10144532-20181204-D00000.png",
+      "https://patentimages.storage.googleapis.com/7c/4f/d6/6309598fbc01c0/US10144532-20181204-D00001.png"
+    ],
+    "pdf": "https://patentimages.storage.googleapis.com/de/4c/43/62c585ccc936cc/US10144532.pdf",
+    "text_chars": 26525,
+    "_source_id": "src:ca26cddd4603",
+    "_via": "live (robots.txt allows /patent/)",
+    "materials": [
+      "niobium",
+      "superconducting"
+    ]
+  },
+  "US10669973B2": {
+    "url": "https://patents.google.com/patent/US10669973B2/en",
+    "publication_number": "US10669973B2",
+    "title": "Rotating, self-excited, asymmetric radio frequency resonant cavity turbine for energy storage and power production",
+    "application_number": "US15/289,967",
+    "inventors": [
+      "Andrew Currie"
+    ],
+    "assignee_original": [
+      "Individual"
+    ],
+    "assignee_current": [
+      "Individual"
+    ],
+    "filing_date": "2016-10-11",
+    "priority_date": "2015-10-21",
+    "publication_date": "2020-06-02",
+    "legal_status": "Active",
+    "expiration": "",
+    "cpc": [
+      "F02M27/00",
+      "F02M27/04",
+      "H02K7/00",
+      "H02K7/1807",
+      "H02K7/1823",
+      "H02K99/00",
+      "F16C2360/00",
+      "F16C32/00",
+      "F16C32/0406",
+      "F16C32/044",
+      "F16C32/0474",
+      "F16C32/0489",
+      "H02K99/00",
+      "H02K99/10",
+      "H02K99/00",
+      "H02K99/20",
+      "Y10S74/00",
+      "Y10S74/09"
+    ],
+    "cited_patents": [
+      {
+        "publication_number": "US201400A",
+        "priority_date": "",
+        "publication_date": "1878-03-19",
+        "assignee": "",
+        "title": "Improvement in wind-wheels",
+        "examiner_cited": false
+      },
+      {
+        "publication_number": "US4891600A",
+        "priority_date": "1982-07-26",
+        "publication_date": "1990-01-02",
+        "assignee": "Cox James E",
+        "title": "Dipole accelerating means and method",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "US5956938A",
+        "priority_date": "1995-06-07",
+        "publication_date": "1999-09-28",
+        "assignee": "Research Support Instruments, Inc.",
+        "title": "Microwave electro-thermal thruster and fuel therefor",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "US6163112A",
+        "priority_date": "1996-10-04",
+        "publication_date": "2000-12-19",
+        "assignee": "Thomson Tubes Electroniques",
+        "title": "Device for quick frequency tuning of a microwave tube using a direct sensing means",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "US6293090B1",
+        "priority_date": "1998-07-22",
+        "publication_date": "2001-09-25",
+        "assignee": "New England Space Works, Inc.",
+        "title": "More efficient RF plasma electric thruster",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "US20050007001A1",
+        "priority_date": "2003-01-24",
+        "publication_date": "2005-01-13",
+        "assignee": "Imholt Timothy James",
+        "title": "Process and apparatus for energy storage and release",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "US20050109879A1",
+        "priority_date": "2003-11-21",
+        "publication_date": "2005-05-26",
+        "assignee": "Patterson Robert A.",
+        "title": "Method and apparatus for quantum vortex implosion propulsion and species",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "US20080093506A1",
+        "priority_date": "2004-09-22",
+        "publication_date": "2008-04-24",
+        "assignee": "Elwing Llc",
+        "title": "Spacecraft Thruster",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "GB2493361B",
+        "priority_date": "2011-08-01",
+        "publication_date": "2017-09-06",
+        "assignee": "John Shawyer Roger",
+        "title": "High Q microwave radiation thruster",
+        "examiner_cited": false
+      },
+      {
+        "publication_number": "US9797309B2",
+        "priority_date": "2013-04-09",
+        "publication_date": "2017-10-24",
+        "assignee": "David J. Podrog",
+        "title": "Hafnium turbine engine and method of operation",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "US10144532B2",
+        "priority_date": "2016-04-28",
+        "publication_date": "2018-12-04",
+        "assignee": "The United States Of America As Represented By The Secretary Of The Navy",
+        "title": "Craft using an inertial mass reduction device",
+        "examiner_cited": false
+      }
+    ],
+    "family_to_family_cited": [],
+    "cited_by": [],
+    "cited_by_family": [
+      {
+        "publication_number": "CN108038581A",
+        "priority_date": "2018-01-10",
+        "publication_date": "2018-05-15",
+        "assignee": "广东电网有限责任公司电力科学研究院",
+        "title": "A kind of intellect economy dispatching method and device based on wolf pack algorithm",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "CN112049693A",
+        "priority_date": "2020-09-06",
+        "publication_date": "2020-12-08",
+        "assignee": "西北工业大学",
+        "title": "Impact turbine energy storage quick response power generation system and method",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "CN113700739B",
+        "priority_date": "2021-08-18",
+        "publication_date": "2023-02-03",
+        "assignee": "北京奇峰聚能科技有限公司",
+        "title": "Method for calculating variable modal frequency of magnetic suspension flywheel and self-adaptive notch filter set",
+        "examiner_cited": true
+      }
+    ],
+    "non_patent_citations": [
+      {
+        "text": "Anomalous Thrust Production from an RF Test Device Measured on a Low-Thrust Torsion Pendulum, David Brady, Harold White, Paul March, James Law Rence, Frank Davies, Nasa Lyndon B. Johnson Space Center,Houston,Tex.77058."
+      }
+    ],
+    "family": [
+      {
+        "publication_number": "US20170114757A1",
+        "publication_date": "2017-04-27"
+      }
+    ],
+    "country_status": [
+      {
+        "country": "US",
+        "count": "1"
+      }
+    ],
+    "also_published_as": [
+      "US20170114757A1 ( en"
+    ],
+    "legal_events": [
+      {
+        "date": "2019-03-21",
+        "code": "STPP",
+        "title": "Information on status: patent application and granting procedure in general",
+        "attributes": {
+          "Free format text": "NON FINAL ACTION MAILED"
+        }
+      },
+      {
+        "date": "2019-05-23",
+        "code": "STPP",
+        "title": "Information on status: patent application and granting procedure in general",
+        "attributes": {
+          "Free format text": "NON FINAL ACTION MAILED"
+        }
+      },
+      {
+        "date": "2019-12-22",
+        "code": "STPP",
+        "title": "Information on status: patent application and granting procedure in general",
+        "attributes": {
+          "Free format text": "NON FINAL ACTION MAILED"
+        }
+      },
+      {
+        "date": "2020-02-26",
+        "code": "STPP",
+        "title": "Information on status: patent application and granting procedure in general",
+        "attributes": {
+          "Free format text": "RESPONSE TO NON-FINAL OFFICE ACTION ENTERED AND FORWARDED TO EXAMINER"
+        }
+      },
+      {
+        "date": "2020-04-06",
+        "code": "STPP",
+        "title": "Information on status: patent application and granting procedure in general",
+        "attributes": {
+          "Free format text": "PUBLICATIONS -- ISSUE FEE PAYMENT VERIFIED"
+        }
+      },
+      {
+        "date": "2020-05-13",
+        "code": "STCF",
+        "title": "Information on status: patent grant",
+        "attributes": {
+          "Free format text": "PATENTED CASE"
+        }
+      },
+      {
+        "date": "2023-11-06",
+        "code": "MAFP",
+        "title": "Maintenance fee payment",
+        "attributes": {
+          "Free format text": "PAYMENT OF MAINTENANCE FEE, 4TH YEAR, MICRO ENTITY (ORIGINAL EVENT CODE: M3551); ENTITY STATUS OF PATENT OWNER: MICROENTITY",
+          "Year of fee payment": "4"
+        }
+      }
+    ],
+    "events": [
+      {
+        "date": "2016-10-11",
+        "text": "2016-10-11 Application filed by Individual filed Critical Individual"
+      },
+      {
+        "date": "2016-10-11",
+        "text": "2016-10-11 Priority to US15/289,967 priority Critical patent/US10669973B2/en"
+      },
+      {
+        "date": "2017-04-27",
+        "text": "2017-04-27 Publication of US20170114757A1 publication Critical patent/US20170114757A1/en"
+      },
+      {
+        "date": "2020-06-02",
+        "text": "2020-06-02 Application granted granted Critical"
+      },
+      {
+        "date": "2020-06-02",
+        "text": "2020-06-02 Publication of US10669973B2 publication Critical patent/US10669973B2/en"
+      },
+      {
+        "date": "Status",
+        "text": "Status Active legal-status Critical Current"
+      },
+      {
+        "date": "2036-10-11",
+        "text": "2036-10-11 Anticipated expiration legal-status Critical"
+      }
+    ],
+    "abstract": "Abstract Disclosed is a new classification of Turbine Prime Mover, capable of producing high magnitudes of rotational speed, potential rotating energy and power production. The invention is a rotating machine adapted to be propelled by the net force created by asymmetric radio frequency resonant cavities (7). The turbine employs thrusters (7) electrically driven by microwave signals produced from adapted Klystron Tubes (3). By optimizing microwave production, and thruster pressures via the internal radio frequency cavity resonance, power in the field of the thruster by wave tube amplification, internal reflectivity and cooling, the principles of rotor-dynamics are applied to produce a new class of energy storage machine. Low power inputs yield high energy magnitudes over time accumulated thruster operation in the rotor. The turbine rotor is capable of acting as a prime mover for energy injection into a rotor mass, or can create real work by outputting rotational energy into torque.",
+    "ipc": [],
+    "claims_count": "7",
+    "claims_excerpt": "Claims ( 7 ) I claim: 1. A rotating machine that is propelled by the net force created from a rotating shaft assembly comprising: an asymmetric electromagnetic resonant frequency cavity thruster powered by an electromagnetic microwave radio frequency generator designed for inputting high energy sympathetic resonating electromagnetic signals into said resonant cavity thruster, where the microwave generator is powered from an outside power source which also can accept to be powered during a separate mode of operation by a coupled rotating electromagnetic generator utilizing a regenerative brakin",
+    "figures": [
+      "https://patentimages.storage.googleapis.com/43/60/16/cae98f28c71af3/US10669973-20200602-D00000.png",
+      "https://patentimages.storage.googleapis.com/db/3f/86/1ff0470dabe934/US10669973-20200602-D00001.png",
+      "https://patentimages.storage.googleapis.com/50/de/18/86a4f087d19bce/US10669973-20200602-D00002.png"
+    ],
+    "pdf": "https://patentimages.storage.googleapis.com/7f/2f/c7/71129276337172/US10669973.pdf",
+    "text_chars": 36921,
+    "_source_id": "src:4f7579df531e",
+    "_via": "live (robots.txt allows /patent/)",
+    "materials": []
+  },
+  "DE112022000319T5": {
+    "url": "https://patents.google.com/patent/DE112022000319T5/en",
+    "publication_number": "DE112022000319T5",
+    "title": "DRIVE SYSTEM, INERTIAL DAMPER AND FORCE FIELD GENERATOR",
+    "application_number": "DE112022000319.7T",
+    "inventors": [],
+    "assignee_original": [
+      "Individual"
+    ],
+    "assignee_current": [
+      "Individual"
+    ],
+    "filing_date": "2022-01-18",
+    "priority_date": "2021-01-22",
+    "publication_date": "2023-10-12",
+    "legal_status": "Pending",
+    "expiration": "",
+    "cpc": [
+      "H02N11/006",
+      "B64G1/00",
+      "B64G1/22",
+      "B64G1/40",
+      "B64G1/411",
+      "B64G1/417",
+      "B64G1/00",
+      "B64G1/22",
+      "B64G1/40",
+      "F03H99/00",
+      "H05H1/00",
+      "H05H1/24"
+    ],
+    "cited_patents": [
+      {
+        "publication_number": "GB300311A",
+        "priority_date": "1927-08-15",
+        "publication_date": "1928-11-15",
+        "assignee": "Thomas Townsend Brown",
+        "title": "A method of and an apparatus or machine for producing force or motion",
+        "examiner_cited": false
+      },
+      {
+        "publication_number": "US3187206A",
+        "priority_date": "1958-05-09",
+        "publication_date": "1965-06-01",
+        "assignee": "Electrokinetics Inc",
+        "title": "Electrokinetic apparatus",
+        "examiner_cited": false
+      },
+      {
+        "publication_number": "US10144532B2",
+        "priority_date": "2016-04-28",
+        "publication_date": "2018-12-04",
+        "assignee": "The United States Of America As Represented By The Secretary Of The Navy",
+        "title": "Craft using an inertial mass reduction device",
+        "examiner_cited": false
+      }
+    ],
+    "family_to_family_cited": [
+      {
+        "publication_number": "US20060006015A1",
+        "priority_date": "2004-05-24",
+        "publication_date": "2006-01-12",
+        "assignee": "Scalpel Drive Innovations, Llc",
+        "title": "System, apparatus, and method for generating directional forces by introducing a controlled plasma environment into an asymmetric capacitor",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "US20050269996A1",
+        "priority_date": "2004-05-24",
+        "publication_date": "2005-12-08",
+        "assignee": "Brennan Robert C",
+        "title": "System, apparatus, and method for generating force by introducing a controlled plasma environment into an asymmetric capacitor",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "CN102030113B",
+        "priority_date": "2009-10-01",
+        "publication_date": "2013-04-24",
+        "assignee": "徐跃",
+        "title": "Strong electromagnetic propulsion device",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "US9712031B2",
+        "priority_date": "2013-07-17",
+        "publication_date": "2017-07-18",
+        "assignee": "Harold Ellis Ensle",
+        "title": "Electromagnetic propulsion system",
+        "examiner_cited": true
+      }
+    ],
+    "cited_by": [],
+    "cited_by_family": [
+      {
+        "publication_number": "WO2023130165A1",
+        "priority_date": "2022-01-10",
+        "publication_date": "2023-07-13",
+        "assignee": "Tiago Baptista De Alves Martins Alexandre",
+        "title": "Propulsion and manipulation system using force beams",
+        "examiner_cited": true
+      }
+    ],
+    "non_patent_citations": [
+      {
+        "text": "L.S.-P., et al., „Fluid dynamics in the warp drive spacetime geometry,\" Eur. Phys. J. C81, 133"
+      },
+      {
+        "text": "Osvaldo, L.S.-P., et al., „Fluid dynamics in the warp drive spacetime geometry,\" Eur. Phys. J. C81, 133"
+      }
+    ],
+    "family": [
+      {
+        "publication_number": "GB2617522A",
+        "publication_date": "2023-10-11"
+      },
+      {
+        "publication_number": "GB202311583D0",
+        "publication_date": "2023-09-13"
+      },
+      {
+        "publication_number": "US20240063731A1",
+        "publication_date": "2024-02-22"
+      },
+      {
+        "publication_number": "BR102021001266A2",
+        "publication_date": "2022-08-02"
+      },
+      {
+        "publication_number": "WO2022155717A1",
+        "publication_date": "2022-07-28"
+      }
+    ],
+    "country_status": [
+      {
+        "country": "US",
+        "count": "1"
+      },
+      {
+        "country": "BR",
+        "count": "1"
+      },
+      {
+        "country": "DE",
+        "count": "1"
+      },
+      {
+        "country": "GB",
+        "count": "1"
+      },
+      {
+        "country": "WO",
+        "count": "1"
+      }
+    ],
+    "also_published_as": [],
+    "legal_events": [
+      {
+        "date": "2023-07-20",
+        "code": "R012",
+        "title": "Request for examination validly filed",
+        "attributes": {}
+      },
+      {
+        "date": "2025-01-27",
+        "code": "R082",
+        "title": "Change of representative",
+        "attributes": {
+          "Representative=s name": "GRUENECKER PATENT- UND RECHTSANWAELTE PARTG MB, DE"
+        }
+      }
+    ],
+    "events": [
+      {
+        "date": "2022-01-18",
+        "text": "2022-01-18 Application filed by Individual filed Critical Individual"
+      },
+      {
+        "date": "2023-10-12",
+        "text": "2023-10-12 Publication of DE112022000319T5 publication Critical patent/DE112022000319T5/en"
+      },
+      {
+        "date": "Status",
+        "text": "Status Pending legal-status Critical Current"
+      }
+    ],
+    "abstract": "Abstract Translated from German Die vorliegende Erfindung betrifft eine neue Form des Luft-, Land-, U-Boot- oder Weltraumantriebs, die durch die Nutzung geeigneter elektromagnetischer Wechselwirkungen erreicht wird. Durch die Verwendung von Kondensatoren, die aus symmetrischen oder asymmetrischen Leitern (1) und (2) bestehen, von einem Dielektrikum (3) umgeben sind und asymmetrischen Spannungsimpulsen oder einer asymmetrischen Ableitung des elektrischen Feldes ausgesetzt sind, erhalten wir gerichtete Antriebskräfte. Dies ist durch einen neuen Mechanismus des elektromagnetischen Antriebs möglich, der die Erhaltung des Gesamtmoments nutzt, wobei die Summe des mechanischen Moments und des Moments des elektrischen Felds immer erhalten bleiben muss, was zu einer konstanten und Null-Gesamtsumme der beiden Komponenten führt, wobei die Änderung des Moments des elektrischen Feldes eine entsprechende Änderung des mechanischen Moments des Kondensators erzeugt und so Antriebskräfte erzeugt, wobei die Trägheitskräfte abgeschwächt werden, wodurch Kraftfelder erzeugt werden können. The present invention relates to a new form of air, land, submarine or space propulsion achieved through the use of appropriate electromagnetic interactions. By using capacitors consisting of symmetrical or asymmetrical conductors (1) and (2), surrounded by a dielectric (3) and subjected to asymmetrical voltage pulses or asymmetrical derivation of the electric field, we obtain directional driving forces. This is possible through a new mechanism of electromagnetic propulsion that uses the conservation of total torque, where the sum of the mechanical moment and the moment of the electric field must always be conserved, resulting in a constant and zero total sum of the two components, where the Change in the moment of the electric field produces a corresponding change in the mechanical moment of the capacitor and thus generates driving forces, whereby the inertial forces are weakened, whereby force fields can be generated.",
+    "ipc": [],
+    "claims_count": "15",
+    "claims_excerpt": "Claims ( 15 ) Translated from German Elektromagnetisches Antriebssystem, gekennzeichnet durch die Verwendung eines Kondensators, der aus einem Leiter (1) und einem Leiter (2) besteht, getrennt und vollständig vom Dielektrikum (3) umgeben ist, und Spannungsimpulsen V oder einem elektrischen Feld E mit asymmetrischer zeitlicher Ableitung ausgesetzt ist, d.h. mit dem Produkt E. ∂E/∂t oder V. ∂V/∂t asymmetrisch, zwischen den Leitern (1) und (2), wobei diese asymmetrischen Impulse an einen oder mehrere Kondensatoren oder an einen oder mehrere Antriebeeinheiten (7) angelegt werden können, und mit be",
+    "figures": [
+      "https://patentimages.storage.googleapis.com/76/69/de/0fc6247aeffc3a/DE112022000319T5_0033.png",
+      "https://patentimages.storage.googleapis.com/d5/16/0c/c9eb539a72ce8f/DE112022000319T5_0034.png",
+      "https://patentimages.storage.googleapis.com/1a/f5/a5/301ce500b37989/DE112022000319T5_0035.png",
+      "https://patentimages.storage.googleapis.com/95/41/f7/a21573d4f4f0df/DE112022000319T5_0036.png",
+      "https://patentimages.storage.googleapis.com/1c/52/ab/a029999cc0cd9f/DE112022000319T5_0037.png",
+      "https://patentimages.storage.googleapis.com/af/08/8a/6d96b1ec217bc9/DE112022000319T5_0038.png",
+      "https://patentimages.storage.googleapis.com/e7/d3/03/184458eee1e008/DE112022000319T5_0039.png",
+      "https://patentimages.storage.googleapis.com/a7/9d/6b/c4013cf53e7c94/DE112022000319T5_0040.png",
+      "https://patentimages.storage.googleapis.com/0f/3e/2d/a708c7c6300dab/DE112022000319T5_0041.png",
+      "https://patentimages.storage.googleapis.com/49/c1/36/e2acdc54b375ea/DE112022000319T5_0042.png",
+      "https://patentimages.storage.googleapis.com/0f/0c/c7/aebda1b86365c4/DE112022000319T5_0043.png",
+      "https://patentimages.storage.googleapis.com/30/fd/d6/55da39f69886f0/DE112022000319T5_0044.png"
+    ],
+    "pdf": "https://patentimages.storage.googleapis.com/2e/1a/73/a4b4b052646a9b/DE112022000319T5.pdf",
+    "text_chars": 176975,
+    "_source_id": "src:b25c50f0029d",
+    "_via": "live (robots.txt allows /patent/)",
+    "materials": [
+      "ceramic",
+      "metamaterial",
+      "superconducting",
+      "coating",
+      "graphene"
+    ]
+  },
+  "US12553420B2": {
+    "url": "https://patents.google.com/patent/US12553420B2/en",
+    "publication_number": "US12553420B2",
+    "title": "Vehicle propulsion unit and the manner of its operation",
+    "application_number": "US17/786,536",
+    "inventors": [
+      "Radoslaw ORDUTOWSKI"
+    ],
+    "assignee_original": [
+      "Individual"
+    ],
+    "assignee_current": [
+      "Individual"
+    ],
+    "filing_date": "2020-12-16",
+    "priority_date": "2019-12-17",
+    "publication_date": "2026-02-17",
+    "legal_status": "Active , expires 2041-02-01",
+    "expiration": "2041-02-01",
+    "cpc": [
+      "F03G7/00",
+      "F03G7/10",
+      "F03G7/125"
+    ],
+    "cited_patents": [
+      {
+        "publication_number": "US2886976A",
+        "priority_date": "1956-07-13",
+        "publication_date": "1959-05-19",
+        "assignee": "Norman L Dean",
+        "title": "System for converting rotary motion into unidirectional motion",
+        "examiner_cited": false
+      },
+      {
+        "publication_number": "US3266233A",
+        "priority_date": "1964-09-04",
+        "publication_date": "1966-08-16",
+        "assignee": "Arthur W Farrall",
+        "title": "Inertia propulsion device",
+        "examiner_cited": false
+      },
+      {
+        "publication_number": "US3555915A",
+        "priority_date": "1967-12-11",
+        "publication_date": "1971-01-19",
+        "assignee": "Cannon Aeronautical Center",
+        "title": "Directional force generator",
+        "examiner_cited": false
+      },
+      {
+        "publication_number": "US3625089A",
+        "priority_date": "1970-04-30",
+        "publication_date": "1971-12-07",
+        "assignee": "Edward Rutkove",
+        "title": "Gravity wheel apparatus",
+        "examiner_cited": false
+      },
+      {
+        "publication_number": "US3863510A",
+        "priority_date": "1974-01-16",
+        "publication_date": "1975-02-04",
+        "assignee": "Everett H Benson",
+        "title": "Inertia engine",
+        "examiner_cited": false
+      },
+      {
+        "publication_number": "US4631971A",
+        "priority_date": "1983-06-02",
+        "publication_date": "1986-12-30",
+        "assignee": "Fortune Ventures Inc.",
+        "title": "Apparatus for developing a propulsion force",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "WO1998004857A1",
+        "priority_date": "1996-07-30",
+        "publication_date": "1998-02-05",
+        "assignee": "Goodwin International Limited",
+        "title": "Dual plate check valve",
+        "examiner_cited": false
+      },
+      {
+        "publication_number": "US20010032522A1",
+        "priority_date": "2000-01-24",
+        "publication_date": "2001-10-25",
+        "assignee": "Ulysses Davis",
+        "title": "Vectored inertia drive wobble drive",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "US6347766B1",
+        "priority_date": "1999-01-23",
+        "publication_date": "2002-02-19",
+        "assignee": "James Woodward",
+        "title": "Method and apparatus for generating propulsive forces without the ejection of propellant",
+        "examiner_cited": false
+      },
+      {
+        "publication_number": "KR20020092863A",
+        "priority_date": "2002-10-31",
+        "publication_date": "2002-12-12",
+        "assignee": "송기성",
+        "title": "Gravitate Engine Use a Car",
+        "examiner_cited": false
+      },
+      {
+        "publication_number": "US20030209637A1",
+        "priority_date": "2002-05-09",
+        "publication_date": "2003-11-13",
+        "assignee": "St. Clair John Quincy",
+        "title": "Rotating electrostatic propulsion system",
+        "examiner_cited": false
+      },
+      {
+        "publication_number": "US20040250636A1",
+        "priority_date": "2001-08-17",
+        "publication_date": "2004-12-16",
+        "assignee": "Macphail Nicholas J.J.F.",
+        "title": "Mechanical device",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "US6960975B1",
+        "priority_date": "2003-08-04",
+        "publication_date": "2005-11-01",
+        "assignee": "Boris Volfson",
+        "title": "Space vehicle propelled by the pressure of inflationary vacuum state",
+        "examiner_cited": false
+      },
+      {
+        "publication_number": "US20090108136A1",
+        "priority_date": "2006-06-26",
+        "publication_date": "2009-04-30",
+        "assignee": "Kazuyoshi Suzuki",
+        "title": "Navigation Body, Navigation Device, and Space Navigation Device",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "US8066226B2",
+        "priority_date": "2008-01-22",
+        "publication_date": "2011-11-29",
+        "assignee": "Fiala Harvey E",
+        "title": "Inertial propulsion device to move an object up and down",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "CN102777336A",
+        "priority_date": "2011-05-10",
+        "publication_date": "2012-11-14",
+        "assignee": "项富宏",
+        "title": "Centrifugal-force-type gravity engine",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "US9199746B2",
+        "priority_date": "2009-05-19",
+        "publication_date": "2015-12-01",
+        "assignee": "University Of Florida Research Foundation, Inc.",
+        "title": "Attitude control system for small satellites",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "GB2537119A",
+        "priority_date": "2015-04-07",
+        "publication_date": "2016-10-12",
+        "assignee": "John Shawyer Roger",
+        "title": "Superconducting microwave radiation thruster",
+        "examiner_cited": false
+      },
+      {
+        "publication_number": "CN105947224B",
+        "priority_date": "2016-06-20",
+        "publication_date": "2018-02-09",
+        "assignee": "中国空间技术研究院",
+        "title": "A kind of electromagnetic propulsion system and method",
+        "examiner_cited": false
+      },
+      {
+        "publication_number": "CN105781921B",
+        "priority_date": "2016-03-16",
+        "publication_date": "2018-06-19",
+        "assignee": "中国空间技术研究院",
+        "title": "A kind of electromagnetic push device cavity based on periodic structure",
+        "examiner_cited": false
+      },
+      {
+        "publication_number": "US10144532B2",
+        "priority_date": "2016-04-28",
+        "publication_date": "2018-12-04",
+        "assignee": "The United States Of America As Represented By The Secretary Of The Navy",
+        "title": "Craft using an inertial mass reduction device",
+        "examiner_cited": false
+      },
+      {
+        "publication_number": "US20210324837A1",
+        "priority_date": "2018-04-03",
+        "publication_date": "2021-10-21",
+        "assignee": "Mark David Abers",
+        "title": "Inertial Propulsion and Attitude-Control System and Methodology",
+        "examiner_cited": true
+      }
+    ],
+    "family_to_family_cited": [],
+    "cited_by": [],
+    "cited_by_family": [],
+    "non_patent_citations": [
+      {
+        "text": "Machine translation of CN-102777336-A (Year: 2012). *"
+      },
+      {
+        "text": "Machine translation of CN-102777336-A (Year: 2012). *"
+      }
+    ],
+    "family": [
+      {
+        "publication_number": "US20230031448A1",
+        "publication_date": "2023-02-02"
+      },
+      {
+        "publication_number": "PL432266A1",
+        "publication_date": "2021-06-28"
+      },
+      {
+        "publication_number": "WO2021125985A1",
+        "publication_date": "2021-06-24"
+      },
+      {
+        "publication_number": "PL245304B1",
+        "publication_date": "2024-06-24"
+      }
+    ],
+    "country_status": [
+      {
+        "country": "US",
+        "count": "1"
+      },
+      {
+        "country": "PL",
+        "count": "1"
+      },
+      {
+        "country": "WO",
+        "count": "1"
+      }
+    ],
+    "also_published_as": [
+      "US20230031448A1 ( en"
+    ],
+    "legal_events": [
+      {
+        "date": "2022-06-17",
+        "code": "FEPP",
+        "title": "Fee payment procedure",
+        "attributes": {
+          "Free format text": "ENTITY STATUS SET TO UNDISCOUNTED (ORIGINAL EVENT CODE: BIG.); ENTITY STATUS OF PATENT OWNER: MICROENTITY"
+        }
+      },
+      {
+        "date": "2022-07-14",
+        "code": "FEPP",
+        "title": "Fee payment procedure",
+        "attributes": {
+          "Free format text": "ENTITY STATUS SET TO MICRO (ORIGINAL EVENT CODE: MICR); ENTITY STATUS OF PATENT OWNER: MICROENTITY"
+        }
+      },
+      {
+        "date": "2022-12-20",
+        "code": "STPP",
+        "title": "Information on status: patent application and granting procedure in general",
+        "attributes": {
+          "Free format text": "DOCKETED NEW CASE - READY FOR EXAMINATION"
+        }
+      },
+      {
+        "date": "2023-12-27",
+        "code": "STPP",
+        "title": "Information on status: patent application and granting procedure in general",
+        "attributes": {
+          "Free format text": "NON FINAL ACTION MAILED"
+        }
+      },
+      {
+        "date": "2024-04-01",
+        "code": "STPP",
+        "title": "Information on status: patent application and granting procedure in general",
+        "attributes": {
+          "Free format text": "RESPONSE TO NON-FINAL OFFICE ACTION ENTERED AND FORWARDED TO EXAMINER"
+        }
+      },
+      {
+        "date": "2024-06-24",
+        "code": "STPP",
+        "title": "Information on status: patent application and granting procedure in general",
+        "attributes": {
+          "Free format text": "NON FINAL ACTION MAILED"
+        }
+      },
+      {
+        "date": "2024-10-07",
+        "code": "STPP",
+        "title": "Information on status: patent application and granting procedure in general",
+        "attributes": {
+          "Free format text": "RESPONSE TO NON-FINAL OFFICE ACTION ENTERED AND FORWARDED TO EXAMINER"
+        }
+      },
+      {
+        "date": "2024-10-31",
+        "code": "STPP",
+        "title": "Information on status: patent application and granting procedure in general",
+        "attributes": {
+          "Free format text": "NON FINAL ACTION MAILED"
+        }
+      },
+      {
+        "date": "2025-04-21",
+        "code": "STPP",
+        "title": "Information on status: patent application and granting procedure in general",
+        "attributes": {
+          "Free format text": "FINAL REJECTION MAILED"
+        }
+      },
+      {
+        "date": "2025-09-23",
+        "code": "STPP",
+        "title": "Information on status: patent application and granting procedure in general",
+        "attributes": {
+          "Free format text": "DOCKETED NEW CASE - READY FOR EXAMINATION"
+        }
+      },
+      {
+        "date": "2025-10-02",
+        "code": "STPP",
+        "title": "Information on status: patent application and granting procedure in general",
+        "attributes": {
+          "Free format text": "DOCKETED NEW CASE - READY FOR EXAMINATION"
+        }
+      },
+      {
+        "date": "2025-10-16",
+        "code": "STPP",
+        "title": "Information on status: patent application and granting procedure in general",
+        "attributes": {
+          "Free format text": "NOTICE OF ALLOWANCE MAILED -- APPLICATION RECEIVED IN OFFICE OF PUBLICATIONS"
+        }
+      },
+      {
+        "date": "2026-01-19",
+        "code": "STPP",
+        "title": "Information on status: patent application and granting procedure in general",
+        "attributes": {
+          "Free format text": "PUBLICATIONS -- ISSUE FEE PAYMENT VERIFIED"
+        }
+      },
+      {
+        "date": "2026-01-20",
+        "code": "STPP",
+        "title": "Information on status: patent application and granting procedure in general",
+        "attributes": {
+          "Free format text": "PUBLICATIONS -- ISSUE FEE PAYMENT VERIFIED"
+        }
+      },
+      {
+        "date": "2026-02-04",
+        "code": "STCF",
+        "title": "Information on status: patent grant",
+        "attributes": {
+          "Free format text": "PATENTED CASE"
+        }
+      }
+    ],
+    "events": [
+      {
+        "date": "2020-12-16",
+        "text": "2020-12-16 Application filed by Individual filed Critical Individual"
+      },
+      {
+        "date": "2023-02-02",
+        "text": "2023-02-02 Publication of US20230031448A1 publication Critical patent/US20230031448A1/en"
+      },
+      {
+        "date": "2026-02-17",
+        "text": "2026-02-17 Application granted granted Critical"
+      },
+      {
+        "date": "2026-02-17",
+        "text": "2026-02-17 Publication of US12553420B2 publication Critical patent/US12553420B2/en"
+      },
+      {
+        "date": "Status",
+        "text": "Status Active legal-status Critical Current"
+      },
+      {
+        "date": "2041-02-01",
+        "text": "2041-02-01 Adjusted expiration legal-status Critical"
+      }
+    ],
+    "abstract": "Abstract A method of operation and a propulsion unit for vehicles, where the movement of the propulsion unit comprising at least two modules, each consisting of a frame ( 1 ) and fixing beams ( 3 a ) and ( 3 b ) and provided with controllers ( 9 a ), ( 9 b ) and ( 10 a ), ( 10 b ) for work motors ( 5 a ), ( 5 b ) and ( 6 a ), ( 6 b ), at the ends of which are placed load elements ( 7 a ), ( 7 b ) and ( 8 a ), ( 8 b ) preferably with a mass of more than 1% of the mass of the module, and torque generating base motors ( 2 a ) and ( 2 b ), provided with controllers ( 4 a ) and ( 4 b ) and a power source ( 11 ) preferably at least 5 V and an electronic system ( 12 ) for controlling the rotation and the sequence of starting of the base motors ( 2 a ) and ( 2 b ) and the work motors ( 5 a ), ( 5 b ) and ( 6 a ), ( 6 b ), is implemented by controlling the position and movement of the load elements.",
+    "ipc": [],
+    "claims_count": "22",
+    "claims_excerpt": "Claims ( 22 ) The invention claimed is: 1 . A vehicle propulsion unit, characterised in that the unit comprises at least two modules connected by a frame ( 1 ), where each module comprises four work motors ( 5 a ), ( 5 b ) and ( 6 a ), ( 6 b ) mounted on fixing beams ( 3 a ) and ( 3 b ) provided with primary controllers ( 9 a ), ( 9 b ) and ( 10 a ), ( 10 b ) at the ends of which load elements ( 7 a ), ( 7 b ) and ( 8 a ), ( 8 b ) are placed, wherein the load elements have a mass of more than 1% of the mass of the module, wherein each module further comprises two base motors ( 2 a ) and ( 2 b ",
+    "figures": [
+      "https://patentimages.storage.googleapis.com/US12553420B2/US12553420-20260217-D00000.png",
+      "https://patentimages.storage.googleapis.com/US12553420B2/US12553420-20260217-D00001.png",
+      "https://patentimages.storage.googleapis.com/US12553420B2/US12553420-20260217-D00002.png",
+      "https://patentimages.storage.googleapis.com/US12553420B2/US12553420-20260217-D00003.png",
+      "https://patentimages.storage.googleapis.com/US12553420B2/US12553420-20260217-D00004.png",
+      "https://patentimages.storage.googleapis.com/US12553420B2/US12553420-20260217-D00005.png",
+      "https://patentimages.storage.googleapis.com/US12553420B2/US12553420-20260217-D00006.png",
+      "https://patentimages.storage.googleapis.com/US12553420B2/US12553420-20260217-D00007.png",
+      "https://patentimages.storage.googleapis.com/US12553420B2/US12553420-20260217-D00008.png",
+      "https://patentimages.storage.googleapis.com/US12553420B2/US12553420-20260217-D00009.png",
+      "https://patentimages.storage.googleapis.com/US12553420B2/US12553420-20260217-D00010.png",
+      "https://patentimages.storage.googleapis.com/US12553420B2/US12553420-20260217-D00011.png",
+      "https://patentimages.storage.googleapis.com/US12553420B2/US12553420-20260217-D00012.png",
+      "https://patentimages.storage.googleapis.com/US12553420B2/US12553420-20260217-D00013.png",
+      "https://patentimages.storage.googleapis.com/US12553420B2/US12553420-20260217-D00014.png",
+      "https://patentimages.storage.googleapis.com/US12553420B2/US12553420-20260217-D00015.png",
+      "https://patentimages.storage.googleapis.com/US12553420B2/US12553420-20260217-D00016.png",
+      "https://patentimages.storage.googleapis.com/US12553420B2/US12553420-20260217-D00017.png",
+      "https://patentimages.storage.googleapis.com/US12553420B2/US12553420-20260217-D00018.png",
+      "https://patentimages.storage.googleapis.com/US12553420B2/US12553420-20260217-D00019.png",
+      "https://patentimages.storage.googleapis.com/US12553420B2/US12553420-20260217-D00020.png",
+      "https://patentimages.storage.googleapis.com/US12553420B2/US12553420-20260217-D00021.png",
+      "https://patentimages.storage.googleapis.com/US12553420B2/US12553420-20260217-D00022.png",
+      "https://patentimages.storage.googleapis.com/US12553420B2/US12553420-20260217-D00023.png",
+      "https://patentimages.storage.googleapis.com/US12553420B2/US12553420-20260217-D00024.png",
+      "https://patentimages.storage.googleapis.com/US12553420B2/US12553420-20260217-D00025.png",
+      "https://patentimages.storage.googleapis.com/US12553420B2/US12553420-20260217-D00026.png"
+    ],
+    "pdf": "",
+    "text_chars": 54560,
+    "_source_id": "src:46093a7db7f6",
+    "_via": "live (robots.txt allows /patent/)",
+    "materials": [
+      "superconducting",
+      "coating"
+    ]
+  },
+  "US20170313446A1": {
+    "url": "https://patents.google.com/patent/US20170313446A1/en",
+    "publication_number": "US20170313446A1",
+    "title": "Craft Using an Inertial Mass Reduction Device",
+    "application_number": "US15/141,270",
+    "inventors": [
+      "Salvatore Pais"
+    ],
+    "assignee_original": [
+      "United States Department of the Navy"
+    ],
+    "assignee_current": [
+      "United States Department of the Navy"
+    ],
+    "filing_date": "2016-04-28",
+    "priority_date": "2016-04-28",
+    "publication_date": "2017-11-02",
+    "legal_status": "Granted",
+    "expiration": "",
+    "cpc": [
+      "B64G1/00",
+      "B64G1/22",
+      "B64G1/409"
+    ],
+    "cited_patents": [],
+    "family_to_family_cited": [],
+    "cited_by": [
+      {
+        "publication_number": "US20170025935A1",
+        "priority_date": "2015-07-24",
+        "publication_date": "2017-01-26",
+        "assignee": "United States Of America As Represented By The Secretary Of The Navy",
+        "title": "Electromagnetic field generator and method to generate an electromagnetic field",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "US10135366B2",
+        "priority_date": "2015-07-24",
+        "publication_date": "2018-11-20",
+        "assignee": "The United States Of America As Represented By The Secretary Of The Navy",
+        "title": "Electromagnetic field generator and method to generate an electromagnetic field",
+        "examiner_cited": true
+      }
+    ],
+    "cited_by_family": [
+      {
+        "publication_number": "US10669973B2",
+        "priority_date": "2015-10-21",
+        "publication_date": "2020-06-02",
+        "assignee": "Andrew Currie",
+        "title": "Rotating, self-excited, asymmetric radio frequency resonant cavity turbine for energy storage and power production",
+        "examiner_cited": false
+      },
+      {
+        "publication_number": "PL245304B1",
+        "priority_date": "2019-12-17",
+        "publication_date": "2024-06-24",
+        "assignee": "Ordutowski Radoslaw",
+        "title": "Vehicle drive unit and how it works",
+        "examiner_cited": false
+      },
+      {
+        "publication_number": "BR102021001266A2",
+        "priority_date": "2021-01-22",
+        "publication_date": "2022-08-02",
+        "assignee": "Alexandre Tiago Baptista De Alves Martins",
+        "title": "PROPULSION SYSTEM, INERTIA ATTENUATOR AND FORCE FIELD GENERATOR",
+        "examiner_cited": false
+      }
+    ],
+    "non_patent_citations": [],
+    "family": [
+      {
+        "publication_number": "US10144532B2",
+        "publication_date": "2018-12-04"
+      }
+    ],
+    "country_status": [
+      {
+        "country": "US",
+        "count": "1"
+      }
+    ],
+    "also_published_as": [
+      "US10144532B2 ( en"
+    ],
+    "legal_events": [
+      {
+        "date": "2016-04-28",
+        "code": "AS",
+        "title": "Assignment",
+        "attributes": {
+          "Owner name": "DEPARTMENT OF THE NAVY, MARYLAND",
+          "Free format text": "ASSIGNMENT OF ASSIGNORS INTEREST;ASSIGNOR:PAIS, SALVATORE;REEL/FRAME:038412/0760",
+          "Effective date": "20160427"
+        }
+      },
+      {
+        "date": "2018-11-14",
+        "code": "STCF",
+        "title": "Information on status: patent grant",
+        "attributes": {
+          "Free format text": "PATENTED CASE"
+        }
+      },
+      {
+        "date": "2022-07-25",
+        "code": "FEPP",
+        "title": "Fee payment procedure",
+        "attributes": {
+          "Free format text": "MAINTENANCE FEE REMINDER MAILED (ORIGINAL EVENT CODE: REM.); ENTITY STATUS OF PATENT OWNER: LARGE ENTITY"
+        }
+      },
+      {
+        "date": "2023-01-09",
+        "code": "LAPS",
+        "title": "Lapse for failure to pay maintenance fees",
+        "attributes": {
+          "Free format text": "PATENT EXPIRED FOR FAILURE TO PAY MAINTENANCE FEES (ORIGINAL EVENT CODE: EXP.); ENTITY STATUS OF PATENT OWNER: LARGE ENTITY"
+        }
+      },
+      {
+        "date": "2023-01-09",
+        "code": "STCH",
+        "title": "Information on status: patent discontinuation",
+        "attributes": {
+          "Free format text": "PATENT EXPIRED DUE TO NONPAYMENT OF MAINTENANCE FEES UNDER 37 CFR 1.362"
+        }
+      },
+      {
+        "date": "2023-01-31",
+        "code": "FP",
+        "title": "Lapsed due to failure to pay maintenance fee",
+        "attributes": {
+          "Effective date": "20221204"
+        }
+      }
+    ],
+    "events": [
+      {
+        "date": "2016-04-28",
+        "text": "2016-04-28 Application filed by United States Department of the Navy filed Critical United States Department of the Navy"
+      },
+      {
+        "date": "2016-04-28",
+        "text": "2016-04-28 Priority to US15/141,270 priority Critical patent/US10144532B2/en"
+      },
+      {
+        "date": "2016-04-28",
+        "text": "2016-04-28 Assigned to DEPARTMENT OF THE NAVY reassignment DEPARTMENT OF THE NAVY ASSIGNMENT OF ASSIGNORS INTEREST (SEE DOCUMENT FOR DETAILS). Assignors: PAIS, SALVATORE"
+      },
+      {
+        "date": "2017-11-02",
+        "text": "2017-11-02 Publication of US20170313446A1 publication Critical patent/US20170313446A1/en"
+      },
+      {
+        "date": "2018-12-04",
+        "text": "2018-12-04 Application granted granted Critical"
+      },
+      {
+        "date": "2018-12-04",
+        "text": "2018-12-04 Publication of US10144532B2 publication Critical patent/US10144532B2/en"
+      },
+      {
+        "date": "Status",
+        "text": "Status Expired - Fee Related legal-status Critical Current"
+      },
+      {
+        "date": "2036-09-28",
+        "text": "2036-09-28 Adjusted expiration legal-status Critical"
+      }
+    ],
+    "abstract": "Abstract A craft using an inertial mass reduction device comprises of an inner resonant cavity wall, an outer resonant cavity, and microwave emitters. The electrically charged outer resonant cavity wall and the electrically insulated inner resonant cavity wall form a resonant cavity. The microwave emitters create high frequency electromagnetic waves throughout the resonant cavity causing the resonant cavity to vibrate in an accelerated mode and create a local polarized vacuum outside the outer resonant cavity all.",
+    "ipc": [],
+    "claims_count": "4",
+    "claims_excerpt": "Claims ( 4 ) What is claimed is: 1 . A craft using an inertial mass reduction device comprising: an inner resonant cavity wall; an outer resonant cavity wall, the inner resonant cavity wall and the outer resonant cavity wall forming a resonant cavity; and, microwave emitters such that the microwave emitters create high frequency electromagnetic waves throughout the resonant cavity causing the outer resonant cavity wall to vibrate in an accelerated mode and create a local polarized vacuum outside the outer resonant cavity wall. 2 . The craft of claim 1 , wherein the resonant cavity is filled wi",
+    "figures": [
+      "https://patentimages.storage.googleapis.com/75/2a/22/e1e9a284c2b08e/US20170313446A1-20171102-D00000.png",
+      "https://patentimages.storage.googleapis.com/30/c5/98/da8061c6c63606/US20170313446A1-20171102-D00001.png"
+    ],
+    "pdf": "https://patentimages.storage.googleapis.com/1b/f6/40/5712193f6a971f/US20170313446A1.pdf",
+    "text_chars": 26525,
+    "_source_id": "src:60edabf6f3ea",
+    "_via": "live (robots.txt allows /patent/)",
+    "materials": [
+      "niobium",
+      "superconducting"
+    ]
+  },
+  "US10135366B2": {
+    "url": "https://patents.google.com/patent/US10135366B2/en",
+    "publication_number": "US10135366B2",
+    "title": "Electromagnetic field generator and method to generate an electromagnetic field",
+    "application_number": "US14/807,943",
+    "inventors": [
+      "Salvatore Pais"
+    ],
+    "assignee_original": [
+      "United States Department of the Navy"
+    ],
+    "assignee_current": [
+      "United States Department of the Navy"
+    ],
+    "filing_date": "2015-07-24",
+    "priority_date": "2015-07-24",
+    "publication_date": "2018-11-20",
+    "legal_status": "Expired - Fee Related , expires 2037-08-15",
+    "expiration": "2037-08-15",
+    "cpc": [
+      "H02N11/002",
+      "B64G1/00",
+      "B64G1/22",
+      "B64G1/52",
+      "B64G1/00",
+      "B64G1/22",
+      "B64G1/66",
+      "B64G9/00",
+      "B64G99/00",
+      "H02N99/00"
+    ],
+    "cited_patents": [
+      {
+        "publication_number": "US20060017390A1",
+        "priority_date": "2004-07-26",
+        "publication_date": "2006-01-26",
+        "assignee": "Moore Leslie A",
+        "title": "Independent power bank system",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "US7080504B2",
+        "priority_date": "2004-07-23",
+        "publication_date": "2006-07-25",
+        "assignee": "Northrop Grumman Corporation",
+        "title": "Laser augmented turbojet propulsion system",
+        "examiner_cited": false
+      },
+      {
+        "publication_number": "US20170313446A1",
+        "priority_date": "2016-04-28",
+        "publication_date": "2017-11-02",
+        "assignee": "United States Of America As Represented By The Secretary Of The Navy",
+        "title": "Craft Using an Inertial Mass Reduction Device",
+        "examiner_cited": true
+      }
+    ],
+    "family_to_family_cited": [],
+    "cited_by": [],
+    "cited_by_family": [
+      {
+        "publication_number": "CN112158362B",
+        "priority_date": "2020-09-30",
+        "publication_date": "2021-04-20",
+        "assignee": "中国空气动力研究与发展中心超高速空气动力研究所",
+        "title": "Resistance-reducing and heat-reducing device and method for spacecraft",
+        "examiner_cited": true
+      }
+    ],
+    "non_patent_citations": [
+      {
+        "text": "Bergstresser, et al, Embedded Capacitance Materials and Their Application in High Speed Designs, IPC Printed Circuits Expo, Mar. 23-27, 2003, Long Beach, CA."
+      },
+      {
+        "text": "Brady, et al, Anomalous Thrust Production from an RF Test Device Measured on a Low-Thrust Torsion Pendulum, Propulsion and Energy Forum, Jul. 28-30, 2014, 1-21, Cleveland, OH."
+      },
+      {
+        "text": "Drews, et al, Electric Winds driven by the time oscillating corona discharges, Journal of Applied Physics, 2013, 114."
+      },
+      {
+        "text": "Giovanelli, et al, Zero-point Oscillations and Mossbauer Effect, University di Parma, 2001, 56-60, 131, Milano, Italy."
+      },
+      {
+        "text": "Gonzaga, Electrostatic Deflection of Asteroids, Intn'l Journal of Applied Science and Technology, Dec. 2012, 92-95, vol. 2, No. 10."
+      },
+      {
+        "text": "Hinterberger, Electrostatic accelerators, Helmholz-lnstitut fur Strahlen-und Kernphysik, University of Bonn, Germany."
+      },
+      {
+        "text": "Murdoch, et al, Electrostatic Tractor for Near Earth Object Deflection, 59th International Astronautical Congress, Paper IAC-08-A3.I.5."
+      },
+      {
+        "text": "Pais, Salvatore, The high energy electromagnetic field generator, Int. J. Space Science and Engineering, 2015, vol. 3, No. 4."
+      },
+      {
+        "text": "Pais, Salvatore, The Ultrahigh Intensity Electromagnetic Field Generator-Optimal Asteroid Deflector."
+      },
+      {
+        "text": "Pais, Salvatore, The Ultrahigh Intensity Electromagnetic Field Generator—Optimal Asteroid Deflector."
+      },
+      {
+        "text": "Sanjurjo-Rivo, et al, Asteroid Deflection by Means of Electromagnetic Forces During an Earth Flyby, ESA, Boulder, CO."
+      },
+      {
+        "text": "Shung, et al, Piezoelectric materials for high frequency medical imaging applications: A review, NIH Resource, Feb. 21, 2007, Los. Angeles, CA."
+      }
+    ],
+    "family": [
+      {
+        "publication_number": "US20170025935A1",
+        "publication_date": "2017-01-26"
+      }
+    ],
+    "country_status": [
+      {
+        "country": "US",
+        "count": "1"
+      }
+    ],
+    "also_published_as": [
+      "US20170025935A1 ( en"
+    ],
+    "legal_events": [
+      {
+        "date": "2015-07-24",
+        "code": "AS",
+        "title": "Assignment",
+        "attributes": {
+          "Owner name": "DEPARTMENT OF THE NAVY, MARYLAND",
+          "Free format text": "ASSIGNMENT OF ASSIGNORS INTEREST;ASSIGNOR:PAIS, SALVATORE;REEL/FRAME:036176/0499",
+          "Effective date": "20150723"
+        }
+      },
+      {
+        "date": "2018-10-31",
+        "code": "STCF",
+        "title": "Information on status: patent grant",
+        "attributes": {
+          "Free format text": "PATENTED CASE"
+        }
+      },
+      {
+        "date": "2022-07-11",
+        "code": "FEPP",
+        "title": "Fee payment procedure",
+        "attributes": {
+          "Free format text": "MAINTENANCE FEE REMINDER MAILED (ORIGINAL EVENT CODE: REM.); ENTITY STATUS OF PATENT OWNER: LARGE ENTITY"
+        }
+      },
+      {
+        "date": "2022-12-26",
+        "code": "LAPS",
+        "title": "Lapse for failure to pay maintenance fees",
+        "attributes": {
+          "Free format text": "PATENT EXPIRED FOR FAILURE TO PAY MAINTENANCE FEES (ORIGINAL EVENT CODE: EXP.); ENTITY STATUS OF PATENT OWNER: LARGE ENTITY"
+        }
+      },
+      {
+        "date": "2022-12-26",
+        "code": "STCH",
+        "title": "Information on status: patent discontinuation",
+        "attributes": {
+          "Free format text": "PATENT EXPIRED DUE TO NONPAYMENT OF MAINTENANCE FEES UNDER 37 CFR 1.362"
+        }
+      },
+      {
+        "date": "2023-01-17",
+        "code": "FP",
+        "title": "Lapsed due to failure to pay maintenance fee",
+        "attributes": {
+          "Effective date": "20221120"
+        }
+      }
+    ],
+    "events": [
+      {
+        "date": "2015-07-24",
+        "text": "2015-07-24 Application filed by United States Department of the Navy filed Critical United States Department of the Navy"
+      },
+      {
+        "date": "2015-07-24",
+        "text": "2015-07-24 Priority to US14/807,943 priority Critical patent/US10135366B2/en"
+      },
+      {
+        "date": "2015-07-24",
+        "text": "2015-07-24 Assigned to DEPARTMENT OF THE NAVY reassignment DEPARTMENT OF THE NAVY ASSIGNMENT OF ASSIGNORS INTEREST (SEE DOCUMENT FOR DETAILS). Assignors: PAIS, SALVATORE"
+      },
+      {
+        "date": "2017-01-26",
+        "text": "2017-01-26 Publication of US20170025935A1 publication Critical patent/US20170025935A1/en"
+      },
+      {
+        "date": "2018-11-20",
+        "text": "2018-11-20 Application granted granted Critical"
+      },
+      {
+        "date": "2018-11-20",
+        "text": "2018-11-20 Publication of US10135366B2 publication Critical patent/US10135366B2/en"
+      },
+      {
+        "date": "Status",
+        "text": "Status Expired - Fee Related legal-status Critical Current"
+      },
+      {
+        "date": "2037-08-15",
+        "text": "2037-08-15 Adjusted expiration legal-status Critical"
+      }
+    ],
+    "abstract": "Abstract The electromagnetic field generator includes a shell, an electrostatic generator, a power plant, a thermoelectric generator, and an electric motor. The shell has embedded polycrystalline ferroelectric ceramic material which is polarized such that the ceramic material exhibits strong Piezoelectric Effect properties thus inducing high frequency vibrations. The shell may be further doped with radioactive elements which under high frequency vibrations induce gamma ray emission. The electrostatic generator is for charging up the shell and is disposed within the shell. The power plant is to generate thermal power, and is disposed within the sphere. The thermoelectric generator is to convert the thermal power generated by the power plant to electrical energy. The electric motor powered by the electrical energy generated by the thermoelectric generator, and supplies input voltage such that the shell spins at high angular speeds, vibrates at high frequencies, and generates an electromagnetic field.",
+    "ipc": [],
+    "claims_count": "12",
+    "claims_excerpt": "Claims ( 12 ) What is claimed is: 1. A high energy electromagnetic field generator, comprising: a shell, the shell having embedded polycrystalline ferroelectric ceramic material, the material being polarized such that the ceramic material exhibits strong Piezoelectric Effect properties thus inducing high frequency vibrations; an electrostatic generator for charging up the shell, the electrostatic generator disposed within the shell; a power plant to generate thermal power; a thermoelectric generator to convert the thermal power generated by the power plant to electrical energy; an electric mot",
+    "figures": [
+      "https://patentimages.storage.googleapis.com/67/ea/41/f5c561f7e0daa0/US10135366-20181120-D00000.png",
+      "https://patentimages.storage.googleapis.com/28/b2/b5/143bcb8e0c4f32/US10135366-20181120-D00001.png",
+      "https://patentimages.storage.googleapis.com/cc/de/01/aa3ddbf7ab1fd3/US10135366-20181120-D00002.png"
+    ],
+    "pdf": "https://patentimages.storage.googleapis.com/5d/18/ae/8b518ca57f8b27/US10135366.pdf",
+    "text_chars": 35683,
+    "_source_id": "src:34118279f07b",
+    "_via": "live (robots.txt allows /patent/)",
+    "materials": [
+      "ceramic"
+    ]
+  },
+  "CN108038581A": {
+    "url": "https://patents.google.com/patent/CN108038581A/en",
+    "publication_number": "CN108038581A",
+    "title": "A kind of intellect economy dispatching method and device based on wolf pack algorithm",
+    "application_number": "CN201810022720.6A",
+    "inventors": [
+      "代仕勇",
+      "黄缙华",
+      "唐升卫",
+      "刘菲",
+      "郑培文",
+      "崔明建"
+    ],
+    "assignee_original": [
+      "Electric Power Research Institute of Guangdong Power Grid Co Ltd"
+    ],
+    "assignee_current": [
+      "Electric Power Research Institute of Guangdong Power Grid Co Ltd"
+    ],
+    "filing_date": "2018-01-10",
+    "priority_date": "2018-01-10",
+    "publication_date": "2018-05-15",
+    "legal_status": "Pending",
+    "expiration": "",
+    "cpc": [
+      "G06Q10/00",
+      "G06Q10/04",
+      "G06Q50/00",
+      "G06Q50/06",
+      "H02J3/38",
+      "H02J3/46",
+      "H02J2103/00",
+      "H02J2103/30",
+      "H02J3/003",
+      "Y02E10/00",
+      "Y02E10/70",
+      "Y02E10/76",
+      "Y02E40/00",
+      "Y02E40/70",
+      "Y04S10/00",
+      "Y04S10/50"
+    ],
+    "cited_patents": [
+      {
+        "publication_number": "CN103956779A",
+        "priority_date": "2014-05-19",
+        "publication_date": "2014-07-30",
+        "assignee": "大唐七台河发电有限责任公司",
+        "title": "Plant-wide load economic dispatch technology for thermal power generating units based on energy balance",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "CN105356518A",
+        "priority_date": "2015-12-04",
+        "publication_date": "2016-02-24",
+        "assignee": "华中科技大学",
+        "title": "Hybrid new energy power system set combination optimization method",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "US20170114757A1",
+        "priority_date": "2015-10-21",
+        "publication_date": "2017-04-27",
+        "assignee": "Andrew Currie",
+        "title": "Rotating, self-excited, asymmetric radio frequency resonant cavity turbine for energy storage and power production",
+        "examiner_cited": true
+      }
+    ],
+    "family_to_family_cited": [],
+    "cited_by": [
+      {
+        "publication_number": "CN109636046A",
+        "priority_date": "2018-12-17",
+        "publication_date": "2019-04-16",
+        "assignee": "广东电网有限责任公司",
+        "title": "A kind of intellect economy dispatching method and equipment based on longicorn palpus algorithm",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "CN109657898A",
+        "priority_date": "2018-10-19",
+        "publication_date": "2019-04-19",
+        "assignee": "云南电网有限责任公司",
+        "title": "A kind of renewable energy stochastic and dynamic economic load dispatching method based on convex relaxation",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "CN112785079A",
+        "priority_date": "2021-02-02",
+        "publication_date": "2021-05-11",
+        "assignee": "北京航空航天大学",
+        "title": "Equipment system guarantee scheme optimization method based on mixed heuristic algorithm",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "CN113988399A",
+        "priority_date": "2021-10-22",
+        "publication_date": "2022-01-28",
+        "assignee": "石河子大学",
+        "title": "Comprehensive energy scheduling method and device, electronic equipment and storage medium",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "CN114399155A",
+        "priority_date": "2021-12-09",
+        "publication_date": "2022-04-26",
+        "assignee": "北京航空航天大学",
+        "title": "Ground-based equipment cluster maintenance resource intelligent configuration and scheduling strategy making method based on reinforcement learning",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "CN116544934A",
+        "priority_date": "2023-07-06",
+        "publication_date": "2023-08-04",
+        "assignee": "山西中控绿源科技有限公司",
+        "title": "Power scheduling method and system based on power load prediction",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "CN109657898B",
+        "priority_date": "2018-10-19",
+        "publication_date": "2022-11-01",
+        "assignee": "云南电网有限责任公司",
+        "title": "Renewable energy random dynamic economic dispatching method based on convex relaxation",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "CN114399155B",
+        "priority_date": "2021-12-09",
+        "publication_date": "2024-11-29",
+        "assignee": "北京航空航天大学",
+        "title": "Land-based equipment cluster maintenance resource intelligent configuration and scheduling strategy formulation method based on reinforcement learning",
+        "examiner_cited": true
+      },
+      {
+        "publication_number": "CN116544934B",
+        "priority_date": "2023-07-06",
+        "publication_date": "2023-09-08",
+        "assignee": "山西中控绿源科技有限公司",
+        "title": "Power scheduling method and system based on power load prediction",
+        "examiner_cited": true
+      }
+    ],
+    "cited_by_family": [],
+    "non_patent_citations": [
+      {
+        "text": "魏政磊 等: \" 具有自适应搜索策略的灰狼优化算法 \", 《计算机科学》 *"
+      }
+    ],
+    "family": [],
+    "country_status": [
+      {
+        "country": "CN",
+        "count": "1"
+      }
+    ],
+    "also_published_as": [],
+    "legal_events": [
+      {
+        "date": "2018-05-15",
+        "code": "PB01",
+        "title": "Publication",
+        "attributes": {}
+      },
+      {
+        "date": "2018-05-15",
+        "code": "PB01",
+        "title": "Publication",
+        "attributes": {}
+      },
+      {
+        "date": "2018-06-08",
+        "code": "SE01",
+        "title": "Entry into force of request for substantive examination",
+        "attributes": {}
+      },
+      {
+        "date": "2018-06-08",
+        "code": "SE01",
+        "title": "Entry into force of request for substantive examination",
+        "attributes": {}
+      },
+      {
+        "date": "2021-05-28",
+        "code": "RJ01",
+        "title": "Rejection of invention patent application after publication",
+        "attributes": {}
+      },
+      {
+        "date": "2021-05-28",
+        "code": "RJ01",
+        "title": "Rejection of invention patent application after publication",
+        "attributes": {
+          "Application publication date": "20180515"
+        }
+      }
+    ],
+    "events": [
+      {
+        "date": "2018-01-10",
+        "text": "2018-01-10 Application filed by Electric Power Research Institute of Guangdong Power Grid Co Ltd filed Critical Electric Power Research Institute of Guangdong Power Grid Co Ltd"
+      },
+      {
+        "date": "2018-01-10",
+        "text": "2018-01-10 Priority to CN201810022720.6A priority Critical patent/CN108038581A/en"
+      },
+      {
+        "date": "2018-05-15",
+        "text": "2018-05-15 Publication of CN108038581A publication Critical patent/CN108038581A/en"
+      },
+      {
+        "date": "Status",
+        "text": "Status Pending legal-status Critical Current"
+      }
+    ],
+    "abstract": "Abstract Translated from Chinese 本发明提供的一种基于狼群算法的智能经济调度方法及装置，其中方法包括：根据火电机组的煤耗和成本建立目标函数，以新能源系统功率平衡、机组出力约束、机组上下爬坡率限制和风电系统旋转备用需求为约束条件建立约束条件方程组，形成相应的最优化数学模型；根据狼群搜索算法形成满足约束条件方程组的初始化狼群位置，并以目标函数作为狼群搜索算法的适应度指标计算公式执行狼群搜索算法，求出相应的最优解；根据相应的最优解调度火电机组和新能源系统运行。本发明通过建立以运行经济效益最优为目标，建立满足火电机组和新能源运行约束的最优化数学模型；将狼群算法应用于该模型，求得模型的优化解，实现考虑新能源的智能优化调度。 The present invention provides an intelligent economic scheduling method and device based on the wolf pack algorithm, wherein the method includes: establishing an objective function based on the coal consumption and cost of thermal power units, and using new energy system power balance, unit output constraints, and unit up-and-down ramp rate restrictions and wind power system spinning reserve requirements as constraints to establish a set of constraint equations to form a corresponding optimal mathematical model; according to the wolf pack search algorithm to form the initial wolf pack position that satisfies the constraint condition equations, and use the objective function as the wolf pack search algorithm The fitness index calculation formula executes the wolf pack search algorithm to find the corresponding optimal solution; according to the corresponding optimal solution, the thermal power unit and the new energy system are scheduled to operate. The present invention establishes an optimal mathematical model that satisfies the operation constraints of thermal power units and new energy sources by establishing the optimal operating economic benefits as the goal; applies the wolf pack algorithm to the model to obtain the optimal solution of the model, and realizes the intelligent model considering new energy sources. Optimize scheduling.",
+    "ipc": [],
+    "claims_count": "10",
+    "claims_excerpt": "Claims ( 10 ) Translated from Chinese 1.一种基于狼群算法的智能经济调度方法，其特征在于，包括： 1. An intelligent economic scheduling method based on wolf pack algorithm, characterized in that, comprising: S1：根据火电机组的煤耗和成本建立目标函数，以新能源系统功率平衡、机组出力约束、机组上下爬坡率限制和风电系统旋转备用需求为约束条件建立约束条件方程组，形成相应的最优化数学模型； S1: Establish the objective function according to the coal consumption and cost of the thermal power unit, and establish a constraint equation group with the power balance of the new energy system, the unit output constraint, the unit's up and down slope rate limit, and the wind power system's spinning reserve demand as constraints",
+    "figures": [],
+    "pdf": "https://patentimages.storage.googleapis.com/da/64/e8/aeb9b0c712b4ca/CN108038581A.pdf",
+    "text_chars": 62719,
+    "_source_id": "src:299d98057194",
+    "_via": "live (robots.txt allows /patent/)",
+    "materials": []
+  }
+}

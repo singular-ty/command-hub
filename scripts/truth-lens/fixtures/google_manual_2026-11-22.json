@@ -1,0 +1,678 @@
+{
+ "captured": "2026-11-22 ~19:05 EST, human-paced box browser, not signed in; 1 reCAPTCHA checkbox cleared on q1; URLs are Google display domains (destination tokens opaque); operators site:/filetype:/-site:/intitle: mostly NOT honored, before: honored",
+ "ai_overview_present": [
+  "Minoan labrys meaning",
+  "Schumann resonance frequency",
+  "Project Serpo",
+  "Peter crucified upside down",
+  "inverted cross Saint Peter",
+  "secondary rainbow Alexander's band",
+  "Newgrange 110 Hz acoustics",
+  "Ahnenerbe Crete labyrinth",
+  "Project Serpo Doty before:2010",
+  "intitle:\"Newgrange\" acoustics resonance"
+ ],
+ "results": [
+  {
+   "query": "Minoan labrys meaning",
+   "engine": "google",
+   "status": "ok",
+   "organic": [
+    {
+     "rank": 1,
+     "domain": "en.wikipedia.org"
+    },
+    {
+     "rank": 2,
+     "domain": "charlottemuseum.co.nz"
+    },
+    {
+     "rank": 3,
+     "domain": "culturetaste.com"
+    },
+    {
+     "rank": 4,
+     "domain": "youtube(video)"
+    },
+    {
+     "rank": 5,
+     "domain": "reddit.com"
+    },
+    {
+     "rank": 6,
+     "domain": "pagan-workshop.com"
+    },
+    {
+     "rank": 7,
+     "domain": "prm.ox.ac.uk"
+    },
+    {
+     "rank": 8,
+     "domain": "substack.com"
+    }
+   ]
+  },
+  {
+   "query": "Schumann resonance frequency",
+   "engine": "google",
+   "status": "ok",
+   "organic": [
+    {
+     "rank": 1,
+     "domain": "soundhealingtools.com"
+    },
+    {
+     "rank": 2,
+     "domain": "reddit.com"
+    },
+    {
+     "rank": 3,
+     "domain": "youtube(video)"
+    },
+    {
+     "rank": 4,
+     "domain": "open.spotify.com"
+    },
+    {
+     "rank": 5,
+     "domain": "youtube(video)"
+    },
+    {
+     "rank": 6,
+     "domain": "losdoggies.com"
+    },
+    {
+     "rank": 7,
+     "domain": "jaapi.media"
+    }
+   ],
+   "ads": [
+    {
+     "domain": "theschumann.com"
+    }
+   ]
+  },
+  {
+   "query": "Project Serpo",
+   "engine": "google",
+   "status": "ok",
+   "organic": [
+    {
+     "rank": 1,
+     "domain": "podcasters.spotify.com"
+    },
+    {
+     "rank": 2,
+     "domain": "gizmodo.com"
+    },
+    {
+     "rank": 3,
+     "domain": "bibliotecapleyades.net"
+    },
+    {
+     "rank": 4,
+     "domain": "reddit.com"
+    },
+    {
+     "rank": 5,
+     "domain": "facebook.com"
+    },
+    {
+     "rank": 6,
+     "domain": "rumble.com"
+    },
+    {
+     "rank": 7,
+     "domain": "gaia.com"
+    },
+    {
+     "rank": 8,
+     "domain": "bibliotecapleyades.net"
+    },
+    {
+     "rank": 9,
+     "domain": "youtube(video)"
+    }
+   ]
+  },
+  {
+   "query": "Peter crucified upside down",
+   "engine": "google",
+   "status": "ok",
+   "organic": [
+    {
+     "rank": 1,
+     "domain": "facebook.com"
+    },
+    {
+     "rank": 2,
+     "domain": "buzzsprout.com"
+    },
+    {
+     "rank": 3,
+     "domain": "forum"
+    },
+    {
+     "rank": 4,
+     "domain": "facebook.com"
+    },
+    {
+     "rank": 5,
+     "domain": "social"
+    },
+    {
+     "rank": 6,
+     "domain": "youtube(video)"
+    },
+    {
+     "rank": 7,
+     "domain": "social"
+    }
+   ]
+  },
+  {
+   "query": "inverted cross Saint Peter",
+   "engine": "google",
+   "status": "ok",
+   "organic": [
+    {
+     "rank": 1,
+     "domain": "en.wikipedia.org"
+    },
+    {
+     "rank": 2,
+     "domain": "reddit.com"
+    },
+    {
+     "rank": 3,
+     "domain": "catholic.com"
+    },
+    {
+     "rank": 4,
+     "domain": "christianity.com"
+    },
+    {
+     "rank": 5,
+     "domain": "ewtn.com"
+    },
+    {
+     "rank": 6,
+     "domain": "revshirleymurphy.co.uk"
+    },
+    {
+     "rank": 7,
+     "domain": "youtube(video)"
+    }
+   ]
+  },
+  {
+   "query": "secondary rainbow Alexander's band",
+   "engine": "google",
+   "status": "ok",
+   "organic": [
+    {
+     "rank": 1,
+     "domain": "baldhiker.com"
+    },
+    {
+     "rank": 2,
+     "domain": "facebook.com"
+    },
+    {
+     "rank": 3,
+     "domain": "mirjamglessmer.com"
+    },
+    {
+     "rank": 4,
+     "domain": "social"
+    },
+    {
+     "rank": 5,
+     "domain": "animations.physics.unsw.edu.au"
+    },
+    {
+     "rank": 6,
+     "domain": "cloudappreciationsociety.org"
+    },
+    {
+     "rank": 7,
+     "domain": "weatherscapes.com"
+    }
+   ]
+  },
+  {
+   "query": "Newgrange 110 Hz acoustics",
+   "engine": "google",
+   "status": "ok",
+   "organic": [
+    {
+     "rank": 1,
+     "domain": "youtube(video)"
+    },
+    {
+     "rank": 2,
+     "domain": "youtube(video)"
+    },
+    {
+     "rank": 3,
+     "domain": "youtube(video)"
+    },
+    {
+     "rank": 4,
+     "domain": "youtube(video)"
+    },
+    {
+     "rank": 5,
+     "domain": "youtube(video)"
+    },
+    {
+     "rank": 6,
+     "domain": "youtube(video)"
+    },
+    {
+     "rank": 7,
+     "domain": "scienceforums.net"
+    },
+    {
+     "rank": 8,
+     "domain": "youtube(video)"
+    },
+    {
+     "rank": 9,
+     "domain": "youtube(video)"
+    }
+   ]
+  },
+  {
+   "query": "Ahnenerbe Crete labyrinth",
+   "engine": "google",
+   "status": "ok",
+   "organic": [
+    {
+     "rank": 1,
+     "domain": "en.ammonnews.net"
+    },
+    {
+     "rank": 2,
+     "domain": "express.co.uk"
+    },
+    {
+     "rank": 3,
+     "domain": "sources.com"
+    },
+    {
+     "rank": 4,
+     "domain": "huffpost.com"
+    },
+    {
+     "rank": 5,
+     "domain": "pinterest.com"
+    },
+    {
+     "rank": 6,
+     "domain": "wikidata.org"
+    },
+    {
+     "rank": 7,
+     "domain": "open.spotify.com"
+    },
+    {
+     "rank": 8,
+     "domain": "scribd.com"
+    },
+    {
+     "rank": 9,
+     "domain": "ekathimerini.com"
+    }
+   ]
+  },
+  {
+   "query": "\"Project Serpo\" site:.edu",
+   "engine": "google",
+   "status": "ok",
+   "organic": [
+    {
+     "rank": 1,
+     "domain": "bibliotecapleyades.net"
+    },
+    {
+     "rank": 2,
+     "domain": "gaia.com"
+    },
+    {
+     "rank": 3,
+     "domain": "facebook.com"
+    },
+    {
+     "rank": 4,
+     "domain": "rumble.com"
+    },
+    {
+     "rank": 5,
+     "domain": "facebook.com"
+    },
+    {
+     "rank": 6,
+     "domain": "ufologie.patrickgross.org"
+    },
+    {
+     "rank": 7,
+     "domain": "reddit.com"
+    },
+    {
+     "rank": 8,
+     "domain": "youtube(video)"
+    },
+    {
+     "rank": 9,
+     "domain": "mysteriesandfacts.wordpress.com"
+    },
+    {
+     "rank": 10,
+     "domain": "gizmodo.com"
+    }
+   ]
+  },
+  {
+   "query": "\"Project Serpo\" filetype:pdf",
+   "engine": "google",
+   "status": "ok",
+   "organic": [
+    {
+     "rank": 1,
+     "domain": "bibliotecapleyades.net"
+    },
+    {
+     "rank": 2,
+     "domain": "gaia.com"
+    },
+    {
+     "rank": 3,
+     "domain": "facebook.com"
+    },
+    {
+     "rank": 4,
+     "domain": "rumble.com"
+    },
+    {
+     "rank": 5,
+     "domain": "facebook.com"
+    },
+    {
+     "rank": 6,
+     "domain": "ufologie.patrickgross.org"
+    },
+    {
+     "rank": 7,
+     "domain": "reddit.com"
+    },
+    {
+     "rank": 8,
+     "domain": "youtube(video)"
+    },
+    {
+     "rank": 9,
+     "domain": "mysteriesandfacts.wordpress.com"
+    },
+    {
+     "rank": 10,
+     "domain": "gizmodo.com"
+    }
+   ]
+  },
+  {
+   "query": "Project Serpo Doty before:2010",
+   "engine": "google",
+   "status": "ok",
+   "organic": [
+    {
+     "rank": 1,
+     "domain": "stealthskater.com"
+    },
+    {
+     "rank": 2,
+     "domain": "coasttocoastam.com"
+    },
+    {
+     "rank": 3,
+     "domain": "cassiopaea.org"
+    },
+    {
+     "rank": 4,
+     "domain": "coasttocoastam.com"
+    },
+    {
+     "rank": 5,
+     "domain": "jerrypippin.com"
+    },
+    {
+     "rank": 6,
+     "domain": "theufochronicles.com"
+    },
+    {
+     "rank": 7,
+     "domain": "bibliotecapleyades.net"
+    },
+    {
+     "rank": 8,
+     "domain": "professing.proboards.com"
+    },
+    {
+     "rank": 9,
+     "domain": "bibliotecapleyades.net"
+    }
+   ]
+  },
+  {
+   "query": "labrys Knossos filetype:pdf",
+   "engine": "google",
+   "status": "ok",
+   "organic": [
+    {
+     "rank": 1,
+     "domain": "facebook.com"
+    },
+    {
+     "rank": 2,
+     "domain": "social"
+    },
+    {
+     "rank": 3,
+     "domain": "military-history.fandom.com"
+    },
+    {
+     "rank": 4,
+     "domain": "davidrscott.com"
+    },
+    {
+     "rank": 5,
+     "domain": "alamy.com"
+    },
+    {
+     "rank": 6,
+     "domain": "etsy.com"
+    },
+    {
+     "rank": 7,
+     "domain": "facebook.com"
+    },
+    {
+     "rank": 8,
+     "domain": "facebook.com"
+    }
+   ]
+  },
+  {
+   "query": "\"Schumann resonance\" site:nasa.gov",
+   "engine": "google",
+   "status": "ok",
+   "organic": [
+    {
+     "rank": 1,
+     "domain": "sciencedirect.com"
+    },
+    {
+     "rank": 2,
+     "domain": "ck12.org"
+    },
+    {
+     "rank": 3,
+     "domain": "reddit.com"
+    },
+    {
+     "rank": 4,
+     "domain": "re-connectingwithnature.com"
+    },
+    {
+     "rank": 5,
+     "domain": "soundhealingtools.com"
+    },
+    {
+     "rank": 6,
+     "domain": "youtube(video)"
+    },
+    {
+     "rank": 7,
+     "domain": "elysemusic.com"
+    },
+    {
+     "rank": 8,
+     "domain": "forum"
+    },
+    {
+     "rank": 9,
+     "domain": "youtube(video)"
+    }
+   ]
+  },
+  {
+   "query": "\"Ahnenerbe\" Crete -site:reddit.com -site:pinterest.com",
+   "engine": "google",
+   "status": "ok",
+   "organic": [
+    {
+     "rank": 1,
+     "domain": "facebook.com"
+    },
+    {
+     "rank": 2,
+     "domain": "ascsa.edu.gr"
+    },
+    {
+     "rank": 3,
+     "domain": "thirdreichocculthistory.blogspot.com"
+    },
+    {
+     "rank": 4,
+     "domain": "rtbf.be"
+    },
+    {
+     "rank": 5,
+     "domain": "facebook.com"
+    },
+    {
+     "rank": 6,
+     "domain": "medium.com"
+    },
+    {
+     "rank": 7,
+     "domain": "occult-world.com"
+    },
+    {
+     "rank": 8,
+     "domain": "reddit.com"
+    },
+    {
+     "rank": 9,
+     "domain": "social"
+    },
+    {
+     "rank": 10,
+     "domain": "fairfieldproject.wikidot.com"
+    }
+   ]
+  },
+  {
+   "query": "intitle:\"Newgrange\" acoustics resonance",
+   "engine": "google",
+   "status": "ok",
+   "organic": [
+    {
+     "rank": 1,
+     "domain": "podcasts.apple.com"
+    },
+    {
+     "rank": 2,
+     "domain": "ebsco.com"
+    },
+    {
+     "rank": 3,
+     "domain": "squarespace.com(paper)"
+    },
+    {
+     "rank": 4,
+     "domain": "podcasts.apple.com"
+    },
+    {
+     "rank": 5,
+     "domain": "newgrange.com"
+    },
+    {
+     "rank": 6,
+     "domain": "social"
+    },
+    {
+     "rank": 7,
+     "domain": "semanticscholar.org"
+    },
+    {
+     "rank": 8,
+     "domain": "mythicalireland.com"
+    },
+    {
+     "rank": 9,
+     "domain": "youtube(video)"
+    }
+   ]
+  },
+  {
+   "query": "\"Acts of Peter\" crucified inverted site:.edu",
+   "engine": "google",
+   "status": "ok",
+   "organic": [
+    {
+     "rank": 1,
+     "domain": "buzzsprout.com"
+    },
+    {
+     "rank": 2,
+     "domain": "facebook.com"
+    },
+    {
+     "rank": 3,
+     "domain": "social"
+    },
+    {
+     "rank": 4,
+     "domain": "social"
+    },
+    {
+     "rank": 5,
+     "domain": "facebook.com"
+    },
+    {
+     "rank": 6,
+     "domain": "facebook.com"
+    },
+    {
+     "rank": 7,
+     "domain": "lably.in"
+    },
+    {
+     "rank": 8,
+     "domain": "facebook.com"
+    }
+   ]
+  }
+ ]
+}

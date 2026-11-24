@@ -1,0 +1,14 @@
+Truth Lens
+Copyright 2026 Singular/ty Defense Solutions, LLC
+
+Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+
+This product is licensed under the Apache License, Version 2.0.
+See the LICENSE file and https://www.apache.org/licenses/LICENSE-2.0
+
+Truth Lens is model-agnostic. Optional AI backends (OpenAI-compatible HTTP APIs,
+Ollama, Venice, and others) remain under their own terms. This package does not
+redistribute model weights or third-party API clients beyond ordinary HTTP calls.
+
+Marginalia Search results under the documented public/free key are typically
+licensed CC-BY-NC-SA 4.0 by Marginalia; see their API documentation.

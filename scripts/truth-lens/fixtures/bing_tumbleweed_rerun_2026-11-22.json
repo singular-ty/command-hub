@@ -1,0 +1,301 @@
+{
+ "note": "Real SearXNG->Bing captures from /workspace/deliverables/truth-lens/tumbleweed/rerun/results.json (2026-11-22 ~19:34 EST, direct egress). Excerpted: url/title/snippet only.",
+ "captures": [
+  {
+   "query": "site:patents.google.com inurl:\"patent\" intext:\"niobium\" AND intext:\"superalloy\"",
+   "engine": "searxng_bing",
+   "fetched_at": "2026-11-22T19:34:21-0500",
+   "egress": {
+    "mode": "direct",
+    "route": "direct",
+    "exit_region": null,
+    "exit_class": "local-direct",
+    "proxy_scheme": null
+   },
+   "results": [
+    {
+     "rank": 1,
+     "url": "https://www.arimetrics.com/en/digital-glossary/inurl-search-command",
+     "title": "What is inURL? Definition and examples - Arimetrics",
+     "snippet": "The inurl: operator is a Google search command that requests results whose URL contains the term written after the colon. It \u2026Read more"
+    },
+    {
+     "rank": 2,
+     "url": "https://ahrefs.com/blog/google-advanced-search-operators/",
+     "title": "Google Search Operators: The Complete List (44 Advanced \u2026",
+     "snippet": "Apr 25, 2023 \u00b7 You can do this by searching for [topic] inurl:author/ [firstname-lastname]. For example, this search finds websites \u2026Read more"
+    },
+    {
+     "rank": 3,
+     "url": "https://www.marketingminer.com/en/blog/inurl-search-operator",
+     "title": "Understanding the Power of the Google inURL: Search Operator",
+     "snippet": "May 4, 2023 \u00b7 Using the \u201cinurl\u201d in SEO analysis for your website means you will know which pages Google has indexed from your \u2026Read more"
+    },
+    {
+     "rank": 4,
+     "url": "https://www.googleguide.com/advanced_operators_reference.html",
+     "title": "Search Operators - Google Guide",
+     "snippet": "Jan 29, 2022 \u00b7 If you include inurl: in your query, Google will restrict the results to documents containing that word in the URL. For \u2026Read more"
+    },
+    {
+     "rank": 5,
+     "url": "https://kinsta.com/blog/google-search-operators/",
+     "title": "Google Search Operators: In-Depth List of 40 Commands to Know in \u2026",
+     "snippet": "Mar 20, 2026 \u00b7 The inurl: operator followed by a keyword lists all search results that include the keyword somewhere in their URL. \u2026Read more"
+    },
+    {
+     "rank": 6,
+     "url": "https://www.link-assistant.com/seo-wiki/inurl-search/",
+     "title": "InURL Search Explained - LinkAssistant",
+     "snippet": "InURL search is a query technique used to find web pages with specific words or phrases in their URLs with the help of the inurl: \u2026Read more"
+    },
+    {
+     "rank": 7,
+     "url": "https://www.hello-performance.com/en/seo-wiki/inurl-query/",
+     "title": "InURL Query - Hello Performance",
+     "snippet": "To start an inURL query, an \u201cinurl:\u201d must be prefixed in the search engine\u2019s search slot. The search engine will then only display \u2026Read more"
+    },
+    {
+     "rank": 8,
+     "url": "https://search.unm.edu/advanced-search-operators.html",
+     "title": "Advanced Search Operators :: Search UNM | The University of New \u2026",
+     "snippet": "When you enter your search query, do not add a space between the search operator and the search terms. The table describes the \u2026Read more"
+    },
+    {
+     "rank": 9,
+     "url": "https://www.oreateai.so/knowledge/how-to-use-the-google-inurl-search-operator-to-find-specific-pages-and-subdirectories",
+     "title": "How to Use the Google inurl Search Operator to Find Specific Pages \u2026",
+     "snippet": "Oct 15, 2026 \u00b7 The inurl: operator is a search syntax that instructs Google to filter its index for pages where the specified string \u2026Read more"
+    },
+    {
+     "rank": 10,
+     "url": "https://zhuanlan.zhihu.com/p/647126521",
+     "title": "\u641c\u7d22\u5f15\u64ce\u9ad8\u7ea7\u641c\u7d22\u6307\u4ee4\u5927\u5168 - \u77e5\u4e4e",
+     "snippet": "Aug 1, 2023 \u00b7 inur \u547d\u4ee4 URL \u5168\u79f0 Uniform Resource Locator\uff0c\u4e2d\u6587\u8bd1\u4e3a \u201c\u7edf\u4e00\u8d44\u6e90\u5b9a\u4f4d\u5668\u201d\uff0c\u5c31\u662f\u5730\u5740\u680f\u91cc\u7684\u5185\u5bb9\u3002 \u4f7f\u7528\u683c\u5f0f\u662f\u4e00\u822c\u6709 \u2026Read more"
+    }
+   ]
+  },
+  {
+   "query": "site:opencorporates.com \"Global Mining Corporation Ltd\" AND \"offshore\"",
+   "engine": "searxng_bing",
+   "fetched_at": "2026-11-22T19:34:36-0500",
+   "egress": {
+    "mode": "direct",
+    "route": "direct",
+    "exit_region": null,
+    "exit_class": "local-direct",
+    "proxy_scheme": null
+   },
+   "results": [
+    {
+     "rank": 1,
+     "url": "https://globle-game.com/",
+     "title": "GLOBLE",
+     "snippet": "Already found today's Mystery Country? Find the world's capital cities with Globle: Capitals or play against your friends with Globle: \u2026Read more"
+    },
+    {
+     "rank": 2,
+     "url": "https://www.globalcu.org/accounts/online-mobile-banking/",
+     "title": "Online and Mobile Banking | Global Credit Union",
+     "snippet": "Our online and mobile banking services enable you to safely and securely manage your money 24/7 from your computer or mobile \u2026Read more"
+    },
+    {
+     "rank": 3,
+     "url": "https://www.globalcu.org/",
+     "title": "Your world of financial possibilities | Global Credit Union",
+     "snippet": "We provide quality financial services including credit cards, home loans, auto loans, business accounts, and more with personalized \u2026Read more"
+    },
+    {
+     "rank": 4,
+     "url": "https://globle.wordleday.org/",
+     "title": "Globle Game - Guess the Country Challenge",
+     "snippet": "Play Globle map game! Globle draws inspiration from Wordle and puts your geography knowledge to the test. Can you unravel the \u2026Read more"
+    },
+    {
+     "rank": 5,
+     "url": "https://www.globalindustrial.com/?msockid=0adfc3eb87a66aab1b24dbf186726b46",
+     "title": "Global Industrial Company - Industrial & Commercial Supplies",
+     "snippet": "Global Industrial offers over 75 years of expertise in industrial and commercial products. Shop our extensive selection with \u2026Read more"
+    },
+    {
+     "rank": 6,
+     "url": "https://www.cbp.gov/travel/trusted-traveler-programs/global-entry",
+     "title": "Global Entry - U.S. Customs and Border Protection",
+     "snippet": "6 days ago \u00b7 U.S. Customs and Border Protection provides information on border security, trade, travel, customs regulations, trusted \u2026Read more"
+    },
+    {
+     "rank": 7,
+     "url": "https://www.global.com.au/",
+     "title": "Global",
+     "snippet": "Explore Global for the latest news, updates, and insights from around the world."
+    },
+    {
+     "rank": 8,
+     "url": "https://www.globalplayer.com/",
+     "title": "Global Player | Radio, Podcasts, Playlists and Videos",
+     "snippet": "Enjoy all of Global\u2019s radio brands, award-winning podcasts, exclusive videos and expertly-curated playlists, all in one place. Just sign \u2026Read more"
+    },
+    {
+     "rank": 9,
+     "url": "https://www.merriam-webster.com/dictionary/global",
+     "title": "GLOBAL Definition & Meaning - Merriam-Webster",
+     "snippet": "Nov 15, 2026 \u00b7 The meaning of GLOBAL is of, relating to, or involving the entire world : worldwide. How to use global in a sentence."
+    },
+    {
+     "rank": 10,
+     "url": "https://www.globalcu.org/branches/marysville-smokey-point/",
+     "title": "Smokey Point Branch | Global Credit Union",
+     "snippet": "Global equips everyday people with the tools they need to make the most of their money. Visit our Smokey Point Branch at 2639 \u2026Read more"
+    }
+   ]
+  },
+  {
+   "query": "site:sec.gov \"niobium\" AND \"mining company\"",
+   "engine": "searxng_bing",
+   "fetched_at": "2026-11-22T19:35:26-0500",
+   "egress": {
+    "mode": "direct",
+    "route": "direct",
+    "exit_region": null,
+    "exit_class": "local-direct",
+    "proxy_scheme": null
+   },
+   "results": [
+    {
+     "rank": 1,
+     "url": "https://en.m.wikipedia.org/wiki/Niobium",
+     "title": "Niobium - Wikipedia",
+     "snippet": "Niobium is a chemical element; it has symbol Nb (formerly columbium, Cb) and atomic number 41. It is a light grey, crystalline \u2026Read more"
+    },
+    {
+     "rank": 2,
+     "url": "https://www.britannica.com/science/niobium",
+     "title": "Niobium | Properties, Uses, & History of the Chemical Element",
+     "snippet": "6 days ago \u00b7 Niobium (Nb), chemical element, refractory metal of Group 5 (Vb) of the periodic table, used in alloys, tools and dies, \u2026Read more"
+    },
+    {
+     "rank": 3,
+     "url": "https://niobium.tech/en/this-is-niobium",
+     "title": "This is Niobium - How it can change the world | Niobium.Tech",
+     "snippet": "What is Niobium? Niobium (Nb), which atomic number is 41, is a metal belonging to the group of transition metals. Niobium is used in \u2026Read more"
+    },
+    {
+     "rank": 4,
+     "url": "https://periodic-table.rsc.org/element/41/Niobium",
+     "title": "Niobium - Element information, properties and uses | Periodic Table",
+     "snippet": "Niobium is used in alloys including stainless steel. It improves their strength, particularly at low temperatures. Alloys containing \u2026Read more"
+    },
+    {
+     "rank": 5,
+     "url": "https://www.livescience.com/34682-niobium.html",
+     "title": "Facts About Niobium - Live Science",
+     "snippet": "Aug 2, 2018 \u00b7 Properties, sources and uses of the element niobium, and facts about its unusual history."
+    },
+    {
+     "rank": 6,
+     "url": "https://www.usgs.gov/centers/national-minerals-information-center/niobium-and-tantalum-statistics-and-information",
+     "title": "Niobium and Tantalum Statistics and Information - USGS.gov",
+     "snippet": "Statistics and information on the worldwide supply of, demand for, and flow of the mineral commodities niobium (columbium) and \u2026Read more"
+    },
+    {
+     "rank": 7,
+     "url": "https://simple.m.wikipedia.org/wiki/Niobium",
+     "title": "Niobium - Simple English Wikipedia, the free encyclopedia",
+     "snippet": "Niobium is a chemical element. It is sometimes named columbium. It has the chemical symbol Nb. It has the atomic number 41. It is \u2026Read more"
+    },
+    {
+     "rank": 8,
+     "url": "https://en.m.wikipedia.org/wiki/Niobium_alloy",
+     "title": "Niobium alloy - Wikipedia",
+     "snippet": "The most common commercial niobium alloys are ferroniobium and nickel-niobium, produced by thermite reduction of appropriate \u2026Read more"
+    },
+    {
+     "rank": 9,
+     "url": "https://www.samaterials.com/blog/niobium-element-properties-and-uses.html",
+     "title": "Niobium: Element Properties and Uses - samaterials.com",
+     "snippet": "Feb 6, 2026 \u00b7 Niobium is a transition element with atomic number 41 and an atomic weight of 92.91. It is a versatile element that is \u2026Read more"
+    },
+    {
+     "rank": 10,
+     "url": "https://niobium.tech/en",
+     "title": "Niobium Technology & Applications - niobium.tech",
+     "snippet": "Niobium helps solve complex engineering challenges cost effectively and makes modern projects more efficient. Smarter structural \u2026Read more"
+    }
+   ]
+  },
+  {
+   "query": "\"niobium mining\" AND \"offshore entity\" AND \"Brazil\"",
+   "engine": "searxng_bing",
+   "fetched_at": "2026-11-22T19:35:42-0500",
+   "egress": {
+    "mode": "direct",
+    "route": "direct",
+    "exit_region": null,
+    "exit_class": "local-direct",
+    "proxy_scheme": null
+   },
+   "results": [
+    {
+     "rank": 1,
+     "url": "https://en.m.wikipedia.org/wiki/Niobium",
+     "title": "Niobium - Wikipedia",
+     "snippet": "Niobium is a chemical element; it has symbol Nb (formerly columbium, Cb) and atomic number 41. It is a light grey, crystalline \u2026Read more"
+    },
+    {
+     "rank": 2,
+     "url": "https://www.britannica.com/science/niobium",
+     "title": "Niobium | Properties, Uses, & History of the Chemical Element",
+     "snippet": "6 days ago \u00b7 Niobium (Nb), chemical element, refractory metal of Group 5 (Vb) of the periodic table, used in alloys, tools and dies, \u2026Read more"
+    },
+    {
+     "rank": 3,
+     "url": "https://niobium.tech/en/this-is-niobium",
+     "title": "This is Niobium - How it can change the world | Niobium.Tech",
+     "snippet": "What is Niobium? Niobium (Nb), which atomic number is 41, is a metal belonging to the group of transition metals. Niobium is used in \u2026Read more"
+    },
+    {
+     "rank": 4,
+     "url": "https://periodic-table.rsc.org/element/41/Niobium",
+     "title": "Niobium - Element information, properties and uses | Periodic Table",
+     "snippet": "Niobium is used in alloys including stainless steel. It improves their strength, particularly at low temperatures. Alloys containing \u2026Read more"
+    },
+    {
+     "rank": 5,
+     "url": "https://www.livescience.com/34682-niobium.html",
+     "title": "Facts About Niobium - Live Science",
+     "snippet": "Aug 2, 2018 \u00b7 Properties, sources and uses of the element niobium, and facts about its unusual history."
+    },
+    {
+     "rank": 6,
+     "url": "https://www.usgs.gov/centers/national-minerals-information-center/niobium-and-tantalum-statistics-and-information",
+     "title": "Niobium and Tantalum Statistics and Information - USGS.gov",
+     "snippet": "Statistics and information on the worldwide supply of, demand for, and flow of the mineral commodities niobium (columbium) and \u2026Read more"
+    },
+    {
+     "rank": 7,
+     "url": "https://simple.m.wikipedia.org/wiki/Niobium",
+     "title": "Niobium - Simple English Wikipedia, the free encyclopedia",
+     "snippet": "Niobium is a chemical element. It is sometimes named columbium. It has the chemical symbol Nb. It has the atomic number 41. It is \u2026Read more"
+    },
+    {
+     "rank": 8,
+     "url": "https://en.m.wikipedia.org/wiki/Niobium_alloy",
+     "title": "Niobium alloy - Wikipedia",
+     "snippet": "The most common commercial niobium alloys are ferroniobium and nickel-niobium, produced by thermite reduction of appropriate \u2026Read more"
+    },
+    {
+     "rank": 9,
+     "url": "https://www.samaterials.com/blog/niobium-element-properties-and-uses.html",
+     "title": "Niobium: Element Properties and Uses - samaterials.com",
+     "snippet": "Feb 6, 2026 \u00b7 Niobium is a transition element with atomic number 41 and an atomic weight of 92.91. It is a versatile element that is \u2026Read more"
+    },
+    {
+     "rank": 10,
+     "url": "https://niobium.tech/en",
+     "title": "Niobium Technology & Applications - niobium.tech",
+     "snippet": "Niobium helps solve complex engineering challenges cost effectively and makes modern projects more efficient. Smarter structural \u2026Read more"
+    }
+   ]
+  }
+ ]
+}
