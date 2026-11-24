@@ -24,10 +24,13 @@ import hashlib
 import ipaddress
 import json
 import os
+import socket
+import struct
 import time
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Callable, Optional
 
 FORBIDDEN_PORTS_ALWAYS = {3140, 8790, 8791}
 FORBIDDEN_PORTS_HOST = {2375, 2376, 11434}
@@ -80,21 +83,41 @@ class ServiceSpec:
     port: int
     host: str = "127.0.0.1"
     tarpit_ms: int = 0   # >0: drip the banner one byte per tarpit_ms (endlessh-style)
+    role: str = "bait"   # bait | mirror (Cerberus quarantine pen: same personality, every send tarpitted)
 
 
 class SessionLog:
-    def __init__(self, path: str | Path):
+    def __init__(self, path: str | Path, listener: Optional[Callable[[dict], None]] = None):
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._fh = open(self.path, "a", encoding="utf8")
+        self.listener = listener
 
     def emit(self, **ev):
         ev.setdefault("ts", time.time())
         self._fh.write(json.dumps(ev, separators=(",", ":")) + "\n")
         self._fh.flush()
+        if self.listener is not None:
+            # Real-time tap (Cerberus Sentinel). A listener failure must never take the bait down.
+            try:
+                self.listener(dict(ev))
+            except Exception as e:  # noqa: BLE001
+                self._fh.write(json.dumps({"ts": time.time(), "event": "listener_error", "error": repr(e)[:300]}) + "\n")
+                self._fh.flush()
 
     def close(self):
         self._fh.close()
+
+
+def _rst_abort(w: asyncio.StreamWriter) -> None:
+    """Tear a TCP session down with a real RST (SO_LINGER on, timeout 0, then abort)."""
+    sock = w.get_extra_info("socket")
+    if sock is not None:
+        try:
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+        except OSError:
+            pass
+    w.transport.abort()
 
 
 @dataclass
@@ -102,11 +125,17 @@ class Honeypot:
     services: list[ServiceSpec]
     log_path: str | Path
     isolated: bool | None = None
+    on_event: Optional[Callable[[dict], None]] = None   # real-time event tap (Cerberus Sentinel)
     _servers: list = field(default_factory=list)
     stats: dict = field(default_factory=lambda: {"sessions": 0, "bytes_in": 0})
+    # Userspace enforcement (used when kernel netfilter is unavailable): sources in `blocklist` get an
+    # immediate RST on accept; sources in `steer` are served by the mirror personality on the bait port.
+    blocklist: set = field(default_factory=set)
+    steer: set = field(default_factory=set)
+    _live: dict = field(default_factory=dict)
 
     async def start(self):
-        self.log = SessionLog(self.log_path)
+        self.log = SessionLog(self.log_path, self.on_event)
         for spec in self.services:
             ok, why = bind_allowed(spec.host, spec.port, self.isolated)
             if not ok:
@@ -118,8 +147,25 @@ class Honeypot:
             srv = await asyncio.start_server(
                 lambda r, w, s=spec: self._handle(r, w, s), spec.host, spec.port)
             self._servers.append(srv)
-            self.log.emit(event="listen", service=spec.name, host=spec.host, port=spec.port, guard=why)
+            self.log.emit(event="listen", service=spec.name, host=spec.host, port=spec.port, guard=why, role=spec.role)
         return self
+
+    def live_sessions(self) -> dict:
+        return {sid: {k: v for k, v in s.items() if k != "w"} for sid, s in self._live.items()}
+
+    def kill_session(self, sid: str, reason: str = "") -> dict:
+        """Containment: terminate an open session with a TCP RST. Must run on the honeypot's event loop
+        thread. Returns what was captured before the kill (bytes in) and the teardown timestamp."""
+        s = self._live.get(sid)
+        if not s:
+            return {"sid": sid, "killed": False, "reason": "session not open (already closed)"}
+        s["killed"] = True
+        _rst_abort(s["w"])
+        ts = time.time()
+        res = {"sid": sid, "killed": True, "teardown_ts": ts, "bytes_in_before_kill": s["bytes_in"],
+               "src_ip": s["src_ip"], "dst_port": s["dst_port"], "age_s": round(ts - s["t0"], 3), "mechanism": "SO_LINGER=0+abort (TCP RST)"}
+        self.log.emit(event="killed", ts=ts, **{k: v for k, v in res.items() if k not in ("teardown_ts",)}, reason=reason[:200])
+        return res
 
     async def stop(self):
         for s in self._servers:
@@ -137,12 +183,19 @@ class Honeypot:
             data = data[: max(0, budget[0])]
             budget[0] -= len(data)
             self.stats["bytes_in"] += len(data)
+            if sid in self._live:
+                self._live[sid]["bytes_in"] += len(data)
             self.log.emit(event="recv", sid=sid, len=len(data),
                           sha256=hashlib.sha256(data).hexdigest(),
                           b64=base64.b64encode(data).decode())
         return data
 
     async def _send(self, w: asyncio.StreamWriter, sid: str, data: bytes, tarpit_ms: int = 0):
+        live = self._live.get(sid)
+        if live and live.get("killed"):
+            raise ConnectionResetError("session killed by containment")
+        if live and live["role"] != "bait":
+            tarpit_ms = max(tarpit_ms, live.get("mirror_tarpit_ms", 0))   # the pen answers slowly, always
         if tarpit_ms > 0:
             for i in range(len(data)):
                 w.write(data[i:i + 1])
@@ -159,21 +212,35 @@ class Honeypot:
         local = w.get_extra_info("sockname") or ("?", 0)
         t0 = time.time()
         self.stats["sessions"] += 1
+        if peer[0] in self.blocklist:
+            self.stats["blocked_userspace"] = self.stats.get("blocked_userspace", 0) + 1
+            self.log.emit(event="blocked_userspace", sid=sid, service=spec.name, src_ip=peer[0], src_port=peer[1],
+                          dst_ip=local[0], dst_port=local[1], mechanism="userspace gate: RST on accept")
+            _rst_abort(w)
+            return
+        role = spec.role
+        if role == "bait" and peer[0] in self.steer:
+            role = "mirror-userspace"
+        self._live[sid] = {"w": w, "src_ip": peer[0], "dst_port": local[1], "service": spec.name, "role": role,
+                           "t0": t0, "bytes_in": 0, "killed": False,
+                           "mirror_tarpit_ms": spec.tarpit_ms if spec.role == "mirror" else (25 if role != "bait" else 0)}
         self.log.emit(event="open", sid=sid, service=spec.name, src_ip=peer[0], src_port=peer[1],
-                      dst_ip=local[0], dst_port=local[1])
+                      dst_ip=local[0], dst_port=local[1], role=role)
         budget = [MAX_SESSION_BYTES]
         try:
             await getattr(self, f"_svc_{spec.name}", self._svc_raw)(r, w, sid, spec, budget)
         except (ConnectionError, asyncio.IncompleteReadError):
             pass
         finally:
+            killed = self._live.pop(sid, {}).get("killed", False)
             self.log.emit(event="close", sid=sid, duration_s=round(time.time() - t0, 3),
-                          bytes_left=budget[0])
-            try:
-                w.close()
-                await w.wait_closed()
-            except ConnectionError:
-                pass
+                          bytes_left=budget[0], killed=killed)
+            if not killed:
+                try:
+                    w.close()
+                    await w.wait_closed()
+                except ConnectionError:
+                    pass
 
     # ---- bait services ------------------------------------------------------------
     async def _svc_ssh(self, r, w, sid, spec, budget):

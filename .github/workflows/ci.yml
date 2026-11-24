@@ -77,9 +77,15 @@ jobs:
           node-version: "20"
       - name: Allow unprivileged user namespaces (runner only)
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-      - name: offsec-lab unit + netns selftest
+      - name: Install Cerberus deps (AXA1 verifier needs numpy + cryptography; nft for in-netns kernel enforcement)
+        run: |
+          pip install "numpy>=1.26" "cryptography>=42"
+          sudo apt-get install -y -q nftables || true
+      - name: offsec-lab unit + netns selftest (honeypot/DPI + Cerberus Sentinel)
         working-directory: scripts/offsec-lab
-        run: python -m unittest -v test_honeypot_dpi
+        env:
+          CERBERUS_REQUIRE_FULL: "1"
+        run: python -m unittest -v test_honeypot_dpi test_cerberus_sentinel
 
   truth-lens-python:
     # Offline unit tests only (no network, no keys). Fixtures are real capture excerpts.

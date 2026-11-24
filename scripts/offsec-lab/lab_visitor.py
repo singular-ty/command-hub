@@ -26,10 +26,12 @@ def _guard(host: str):
         raise LabOnly(f"lab visitor targets loopback only, refused {host}")
 
 
-def _talk(host, port, payloads: list[bytes], wait=0.15) -> bytes:
+def _talk(host, port, payloads: list[bytes], wait=0.15, src: str | None = None) -> bytes:
     _guard(host)
+    if src is not None:
+        _guard(src)   # the source address is also a loopback alias inside the lab netns
     got = b""
-    with socket.create_connection((host, port), timeout=3) as s:
+    with socket.create_connection((host, port), timeout=3, source_address=(src, 0) if src else None) as s:
         s.settimeout(1.0)
         for p in payloads:
             if p:
@@ -89,3 +91,68 @@ def playbook(host: str, ports: dict[str, int]) -> dict:
     tls_hello(host, ports["tls"], "c2.example.invalid")
     out["tls"] = b""
     return {k: len(v) for k, v in out.items()}
+
+
+# ---- Cerberus Sentinel lab scenario helpers (same guards: isolated netns + loopback only) ----------
+def try_connect(host: str, port: int, payload: bytes = b"", src: str | None = None, wait: float = 0.3) -> dict:
+    """One connection attempt from a loopback alias. Reports what the kernel/honeypot did to it:
+    connected (+ first reply bytes) | refused (RST to SYN: blocked or closed) | reset | timeout."""
+    _guard(host)
+    if src is not None:
+        _guard(src)
+    t0 = time.time()
+    try:
+        with socket.create_connection((host, port), timeout=2, source_address=(src, 0) if src else None) as s:
+            s.settimeout(1.5)
+            if payload:
+                s.sendall(payload)
+            time.sleep(wait)
+            try:
+                got = s.recv(8192)
+            except socket.timeout:
+                got = b""
+            return {"outcome": "connected", "reply": got[:200].decode("latin1"), "reply_len": len(got),
+                    "ms": round((time.time() - t0) * 1000, 1)}
+    except ConnectionRefusedError:
+        return {"outcome": "refused", "ms": round((time.time() - t0) * 1000, 1)}
+    except ConnectionResetError:
+        return {"outcome": "reset", "ms": round((time.time() - t0) * 1000, 1)}
+    except (socket.timeout, TimeoutError):
+        return {"outcome": "timeout", "ms": round((time.time() - t0) * 1000, 1)}
+
+
+def hold_session(host: str, port: int, payload: bytes, src: str | None = None, hold_s: float = 4.0) -> dict:
+    """Open a session, send one payload, then keep the session open waiting for the server. Measures
+    whether (and how fast) the far side tore it down with a TCP RST (Cerberus session kill)."""
+    _guard(host)
+    if src is not None:
+        _guard(src)
+    with socket.create_connection((host, port), timeout=2, source_address=(src, 0) if src else None) as s:
+        s.settimeout(0.25)
+        sent_at = time.time()
+        s.sendall(payload)
+        got = b""
+        while time.time() - sent_at < hold_s:
+            try:
+                chunk = s.recv(4096)
+            except socket.timeout:
+                continue
+            except ConnectionResetError:
+                return {"outcome": "reset", "after_ms": round((time.time() - sent_at) * 1000, 1), "reply_len": len(got)}
+            if not chunk:
+                return {"outcome": "eof", "after_ms": round((time.time() - sent_at) * 1000, 1), "reply_len": len(got)}
+            got += chunk
+        return {"outcome": "still_open", "after_ms": round(hold_s * 1000, 1), "reply_len": len(got)}
+
+
+def http_get(host: str, port: int, path: str = "/", headers: dict | None = None, src: str | None = None) -> dict:
+    """Minimal HTTP/1.1 GET over a guarded lab socket. Returns status + body (no redirects, no TLS)."""
+    hdr = "".join(f"{k}: {v}\r\n" for k, v in (headers or {}).items())
+    req = f"GET {path} HTTP/1.1\r\nHost: lab\r\nConnection: close\r\n{hdr}\r\n".encode()
+    raw = _talk(host, port, [req], wait=0.2, src=src)
+    head, _, body = raw.partition(b"\r\n\r\n")
+    try:
+        status = int(head.split(b" ", 2)[1])
+    except (IndexError, ValueError):
+        status = 0
+    return {"status": status, "body": body.decode("utf8", "replace")[:2000]}

@@ -1367,3 +1367,47 @@ bitstream 100%→1% with no loss", cymatics and colour. CO-DESIGNED and IMPLEMEN
 - **Tests:** test_glyph_cymatics (11) added to CI. Python 243/243.
 - **Outsider LLM:** the Ollama manifest is reachable, but the blob is refused ("resolves to non-public 198.18.0.1").
   Logged as data. The harness was fixed so all-failed calls report `no_completions` (DESIGNED), not TESTED.
+
+## 2026-11-23 19:42 ET — t972u: Cerberus Sentinel (detect → mirror isolate → contain → seal & refer)
+
+Branch: `feature/truth-lens` (private `singularity-defense/command-hub`, PR #44). User ask (t971u/t972u): upgrade the defensive Cerberus to a real active-defense + attribution stack suitable for SBIR / DARPA / DoD Mentor-Protégé vetting. Hack-back stayed refused (CFAA § 1030); EIN/TIN never enter the repo.
+
+### Shipped
+
+- **`scripts/offsec-lab/sentinel.py`** (stdlib + existing offsec-lab + AXA1 via `glyph_private`):
+  - StreamDetector taps `honeypot.SessionLog` live (listener hook already patched into `honeypot.py`); DPI rules + CERB-LEAK (fingerprint only).
+  - ContainmentGate: lab target + engagement ladder + strict AXA1 (AXIOS/HEIMDALL, unexpired, single-use). No token → dry-run plan. Hack-back / external targets refused and ledgered.
+  - Enforcer: real kernel `nft` inside `unshare -Urn` (redirect to mirror pens at `port+20000`, `reject with tcp reset`, rollback by exact handle). Falls back to userspace (`honeypot.steer` / `blocklist` RST-on-accept). Host rules are EXPORTED (`host-remediation.nft` / `.iptables`, `nft -c` syntax-checked, never applied).
+  - Actions: `isolate_source`, `kill_session` (SO_LINGER=0 → RST), `block_source`, `rotate_credential` (CredentialVault + ProtectedLabService; live 401/200), `rollback(action_id)`.
+  - Hash-chained JSONL (CJL1) for containment ledger, alerts, Heimdall feed. CLI: `selftest` / `verify-ledger` / `export`.
+- **`scripts/offsec-lab/referral.py`**: `referral_packet.json` + `REFERRAL_BRIEF.md` + `SEAL`; FRE 901/902(14) checklist; placeholders only; write-time refusal of EIN/TIN/SSN-shaped values; `verify_referral_packet` + single-byte tamper selfcheck.
+- **Hub:** `lib/offsec/cerberus/store.ts`, `app/api/offsec/cerberus/route.ts` (auth required, fail-closed, hack-back → 403), `app/offsec/cerberus/page.tsx` (empty state when no runs; zero mock data). Heimdall feed append + run ingest (dedupe).
+- **Docs:** `docs/offsec/CERBERUS_SENTINEL.md` (SBIR/DARPA/DoD capability & compliance brief). Lab card `cerberus-sentinel` in `lib/offsec/wip-modules.ts`. CI `offsec-lab-python` runs both test modules under `CERBERUS_REQUIRE_FULL=1` with numpy/cryptography/nftables.
+- **Already-patched on disk (this worktree):** `honeypot.py` (listener, role=mirror, blocklist/steer, kill_session RST) and `lab_visitor.py` (try_connect / hold_session / http_get with loopback `src`) — committed with the Cerberus work.
+
+### Measured (selftest, `unshare -rn`, kernel-nft)
+
+- 327 frames · 4 alerts (DPI-001/003/004, CERB-LEAK) · 8 actions · detect→contain ≈ 1–2 ms · session kill RST in ≈ 17 ms.
+- Mirror isolation: post-isolation connection lands on role=`mirror` (dst 28081).
+- Block → refused; rollback → connected + `verified_absent`; isolation rollback → role=`bait` again.
+- Credential: before 200 → after rotate 401 (old) / 200 (new) → after rollback 200 (old) / 401 (new) → final rotate leaves old at 401.
+- Refusals: hack_back, external IP, forged / expired / wrong-target / typed-phrase tokens — all `executed: false`.
+- Referral verifies; single-byte flips of packet / pcap / ledger all fail. Host export: 7 live rules, 2 rolled-back annotated out; `nft -c` ok.
+- Userspace mode: same 13/13 checks pass (block outcome = `reset` instead of `refused`).
+
+### Real vs designed
+
+| Surface | Status |
+|---|---|
+| Sentinel engine (detect / isolate / kill / block / rotate / rollback) in lab netns | BUILT + TESTED |
+| AXA1 ContainmentGate + CFAA refusal + AST no-outbound | BUILT + TESTED |
+| Referral packet + FRE checklist + tamper detection | BUILT + TESTED |
+| Hub API / UI / Heimdall feed | BUILT + TESTED |
+| Host-network auto-apply of nft/iptables | DESIGNED (exported only) |
+| veth bridge / decoy fleet / RFC 3161 / Ed25519 packet seal | DESIGNED |
+| Independent third-party VALIDATION | none yet |
+
+### Untestable here / why / what it needs
+
+- Host-network deployment of the exported rules: this box's host stack is shared sandbox infrastructure; applying nft there is out of scope. Needs an owned host under an active engagement scope.
+- Independent VALIDATION: needs a Mentor-Protégé / third-party exercise on an authorized range.

@@ -241,6 +241,29 @@ export const LAB_MODULES: LabModule[] = [
     legalLimit:
       "Passive defense only. Never pointed at third parties; no hack-back. Unauthorized access to someone else's computer — including 'counter-hacking' an attacker — is a crime (18 U.S.C. § 1030). Authorized, scoped engagements only. Not legal advice.",
   },
+  {
+    id: "cerberus-sentinel",
+    title: "Cerberus Sentinel (active defense + DOJ/DHS referral)",
+    kind: "local",
+    summary:
+      "BUILT + TESTED: real-time detect → mirror isolate → contain → seal & refer. Kernel nftables inside the lab netns (or userspace RST/steer), strict AXA1 (AXIOS/HEIMDALL), engagement ladder, hash-chained ledgers, FRE 901/902(14) referral packet. Hack-back permanently refused.",
+    detail: [
+      "Run: python3 scripts/offsec-lab/sentinel.py --operator <you> selftest --out <dir> [--hub-root .] (fresh unshare -rn; only lo).",
+      "StreamDetector taps honeypot.SessionLog live; DPI rules + CERB-LEAK (scoped lab cred fingerprint only); alerts.jsonl + Heimdall feed.",
+      "Containment: isolate_source (nft redirect / userspace steer), kill_session (SO_LINGER=0 RST), block_source (nft reject / RST-on-accept), rotate_credential (live 401 on revoked token). Every action has rollback(action_id).",
+      "ContainmentGate: lab target + ladder + unexpired single-use AXA1 signed by AXIOS/HEIMDALL. No token → dry-run plan only. Hack-back / external targets refused and ledgered (18 U.S.C. § 1030).",
+      "Referral: referral_packet.json + REFERRAL_BRIEF.md + SEAL; verify_referral_packet detects any single-byte tamper. Placeholders only — never EIN/TIN/SSN.",
+      "Hub: /offsec/cerberus + /api/offsec/cerberus (auth required) reads/verifies runs, exports sealed referral, Heimdall feed. See docs/offsec/CERBERUS_SENTINEL.md.",
+      "DESIGNED, not built: host-network deployment (rules EXPORTED as host-remediation.nft for a human to apply), RFC 3161 TSA, Ed25519 packet seal, decoy fleet.",
+    ],
+    bins: ["python3", "unshare", "nft"],
+    credit: "Singular/ty Defense (CO-DESIGNED: S3v3n spec / t971u-t972u, assistant build); MITRE ATT&CK; FRE 901/902(14)",
+    link: "https://attack.mitre.org/",
+    route: "/offsec/cerberus",
+    routeLabel: "Cerberus Sentinel panel (runs, timeline, Heimdall feed, referral export)",
+    legalLimit:
+      "Active defense on OUR systems only. No hack-back, no outbound counter-attack, no third-party targeting. Unauthorized access to someone else's computer — including 'counter-hacking' an attacker — is a crime under 18 U.S.C. § 1030 with no self-defense exception. The Aug 2026 presidential memo covers only vetted, DOJ/DHS-supervised programs. Authorized, scoped engagements only. Not legal advice.",
+  },
 ]
 
 /** Every binary a Lab card advertises — probed by GET /api/offsec/tools so cards never show a false "not detected". */

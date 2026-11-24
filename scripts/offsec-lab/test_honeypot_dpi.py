@@ -138,7 +138,7 @@ class NoOutboundInvariant(unittest.TestCase):
     BANNED_IMPORTS = {"urllib", "http", "requests", "httpx", "aiohttp", "ftplib", "smtplib", "paramiko", "telnetlib"}
 
     def test_modules(self):
-        for mod in ("honeypot.py", "dpi.py", "evidence.py", "pcapio.py", "ladder.py"):
+        for mod in ("honeypot.py", "dpi.py", "evidence.py", "pcapio.py", "ladder.py", "sentinel.py", "referral.py"):
             tree = ast.parse((HERE / mod).read_text())
             for node in ast.walk(tree):
                 if isinstance(node, ast.Attribute):
