@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server"
+import { cspConnectSources } from "@/lib/security/csp"
 import { checkCsrf, parseAllowedOrigins } from "@/lib/security/csrf"
 
 /**
@@ -43,7 +44,9 @@ function securityHeaders(res: NextResponse, pathname = ""): NextResponse {
       "font-src 'self' data:",
       "media-src 'self' blob:",
       "worker-src 'self'",
-      "connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:*",
+      // F13: no blanket https:/wss: — same origin, loopback, the map basemap host, plus an
+      // explicit, validated HUB_CSP_CONNECT_EXTRA list (space/comma separated origins).
+      `connect-src ${cspConnectSources().join(" ")}`,
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
