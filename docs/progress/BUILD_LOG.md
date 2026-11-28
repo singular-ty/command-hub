@@ -1471,3 +1471,37 @@ Requested by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, 
 ### Limits
 - Phone routes BUILT + TESTED with a mocked adb binary; not run against a physical device in this session. scrcpy stays on the Android Lab page.
 - Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+
+---
+
+## 2026-11-27 19:50 America/New_York — Kanban Investigator entity board (`/intelligence/investigator`)
+
+Branch: `feature/investigator-board` (private `singularity-defense/command-hub`). Provenance: USER-specified (s3v3n, 2026-11-27), ASSISTANT-IMPLEMENTED (Grok Bot).
+
+### Shipped
+
+- **Case model** (`lib/investigator/model.ts`, client-safe): columns Subject / Organizations / People (public roles) / Domains & Infrastructure / Documents & Filings / Events / Leads / Verified; 15 entity kinds; evidence states DOCUMENTED / SOURCE-BACKED / OBSERVED / INFERRED / UNVERIFIED; confidence 0–1; source links with retrieval time; ET formatting; neighborhood; ops-dossier Markdown export.
+- **Pure ops** (`lib/investigator/ops.ts`): idempotent card upsert (same kind+value ⇒ one card, sources merged), patch/move, cascade delete, connect/disconnect with labels, timeline, open questions.
+- **Private-life guard**: on any case that is not a consented self-audit, PERSON cards need a public `role` + a cited source; home/address/phone/family/DOB/ID attributes and phone-like values are refused (422).
+- **Scope gate** (`lib/investigator/gate.ts`) on the staged ladder: organization → public-source note; public figure → note + public role; private person → Stage 1 locked (`INVESTIGATOR_PERSON_CASES`), then basis self-audit | written-consent + consent checkbox + note (+ consent ref for written consent). Every attempt is appended to the hash-chained scope audit log (`investigator:create-case`).
+- **Store** (`lib/investigator/store.ts`): `local-data/investigator/cases/<id>.json` (gitignored), atomic 0600 writes. Starts empty — nothing seeded.
+- **API** `GET/POST /api/investigator` (hub-token, fail closed, `requireInSecureMode`): list / get / export `format=md|json`; create-case, set-summary, add/update/delete-entity, connect/disconnect, add-timeline, add/answer-question, push-intel-graph, delete-case (confirm).
+- **Intel Graph integration, not duplication** (`lib/investigator/intel-bridge.ts`): the Graph zoom level renders the case with the existing deck.gl `Graph3D`; "Push to Intel Graph" merges the case into `/intelligence/graph` via `mergeInto` + `crossLink`.
+- **UI** (`app/intelligence/investigator`, `components/investigator/*`): semantic zoom 1 Overview (dense chips) ↔ 2 Board (full cards) ↔ 3 Entity dossier (facts, sources, radial ego-graph, connection ledger, linked timeline) ↔ 4 Graph (3D). SVG connections layer with labelled edges; hover/select lights the neighborhood and dims the rest. Case-file panel: summary, counts, ET timeline, open questions, evidence list, verified list, MD/JSON export. Keyboard: 1–4 / +− zoom, arrows select, Shift+←/→ move column, Enter dossier, C connect, N add card, F case file, Esc back. Blackframe / Ghostlight styling. Sidebar entries under Intelligence and OffSec.
+- **Integrity**: `lib/investigator/gate.ts`, `app/api/investigator/route.ts`, `tests/investigator.test.ts` pinned in the anti-mock tripwire baseline (55 files).
+
+### Demo (outside git)
+
+One case on a **public company — Cloudflare, Inc. (NYSE: NET)** — built from SEC EDGAR (submissions API, 10-K FY2025, DEF 14A 2026, 8-Ks 2026-08-13 / 2026-11-05, S-1 / 424B4 2019), Wikidata Q4778915, Verisign RDAP, DNS-over-HTTPS, GitHub org API, all fetched 2026-11-27 ET. 50 entities, 57 connections, 22 unique sources. Officers/directors appear only in their public role from the 10-K signature page. Case data lives in `local-data/` (gitignored); screenshots and the build script are in the operator's deliverables folder, not in the repo.
+
+### Real vs designed
+
+| Surface | Status | Notes |
+| --- | --- | --- |
+| Case model, ops, exports, ET formatting | TESTED | `tests/investigator.test.ts` |
+| Scope gate + audit chain | TESTED | Org / public-figure / person ladder; chain continuity asserted |
+| Person-card private-life guard | TESTED | Role + source required; private attrs + phone-like values refused |
+| `/api/investigator` | TESTED | Auth fail-closed, lifecycle, exports, push-intel-graph, delete confirm |
+| Board / zoom / connections / case file UI | BUILT | Exercised in a real browser (Playwright, dev server on a free port) with the live demo case; no automated e2e spec yet |
+| Automated entity collection (transforms into a case) | DESIGNED | Cards are added by the operator or a script from fetched sources; wiring Intel Graph transforms directly into a case is a follow-up |
+| VALIDATED | — | Nothing is VALIDATED (needs independent third-party audit) |
