@@ -20,6 +20,7 @@ import {
   callosumBridge,
   type LaneId,
 } from "@/lib/sigma-lane"
+import { requireScopedToken } from "@/lib/security/scoped-tokens"
 
 /**
  * Sigma Lane API — status + set lane + recall symbols.
@@ -88,8 +89,15 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const denied = requireHubAuth(req, { surface: "sigma-lane", requireInSecureMode: true })
-  if (denied) return denied
+  const peek = (await req.clone().json().catch(() => ({}))) as { action?: unknown }
+  if (peek?.action === "retune") {
+    // F5/N6: retune zeroes Δt (neutralizeDeltaT) → approver principal only, never the hub token.
+    const auth = requireScopedToken(req, "approve", "sigma-lane:retune")
+    if (auth.denied) return auth.denied
+  } else {
+    const denied = requireHubAuth(req, { surface: "sigma-lane", requireInSecureMode: true })
+    if (denied) return denied
+  }
   try {
     const body = await req.json().catch(() => ({}))
     const action = typeof body?.action === "string" ? body.action : "status"

@@ -55,7 +55,7 @@ describe("hub-start.sh", () => {
     const d = tmp("create")
     const r = run(["--check"], { HUB_LOCAL_DATA_DIR: d })
     expect(r.code).toBe(0)
-    for (const f of ["hub-api-token", "commander-token-secret"]) {
+    for (const f of ["hub-api-token", "commander-token-secret", "hub-mint-token", "hub-approver-token"]) {
       const p = path.join(d, "secrets", f)
       expect((fs.statSync(p).mode & 0o777).toString(8)).toBe("600")
       expect(fs.readFileSync(p, "utf8")).toMatch(/^[0-9a-f]{64}$/)

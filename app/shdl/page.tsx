@@ -12,6 +12,7 @@ import Link from "next/link"
 import { AlertTriangle, CheckCircle2, RefreshCw, Send, ShieldCheck, XCircle } from "lucide-react"
 import { Sidebar } from "@/components/layout/sidebar"
 import { Header } from "@/components/layout/header"
+import { scopedHeaders } from "@/lib/client/scoped-token"
 
 type Axis = { key: string; name: string; value: number | null; baseline: number; deviation: number | null; samples: number; source: string }
 type Lane = {
@@ -121,9 +122,17 @@ export default function ShdlPage() {
   }, [refresh])
 
   async function post(url: string, body: Record<string, unknown>, keep = false) {
+    // N6: approvals and containment overrides need the approver credential, not the hub token.
+    const needsApprover =
+      url === "/api/shdl/approvals" ||
+      (url === "/api/shdl/fdce" && body.action === "release") ||
+      (url === "/api/shdl/ham6" && body.action === "reset") ||
+      (url === "/api/shdl/lanes" && body.action === "recenter")
+    const h = needsApprover ? scopedHeaders("approve") : headers()
+    if (!h) return
     setBusy(true)
     try {
-      const r = await fetch(url, { method: "POST", headers: headers(), body: JSON.stringify(body) })
+      const r = await fetch(url, { method: "POST", headers: h, body: JSON.stringify(body) })
       const j = await r.json()
       if (keep) setRes(j)
       await refresh()

@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Sidebar } from "@/components/layout/sidebar"
 import { Header } from "@/components/layout/header"
+import { scopedHeaders } from "@/lib/client/scoped-token"
 
 type Point = [number, number, number, number]
 type Stroke = { pointerType: string; points: Point[] }
@@ -241,9 +242,11 @@ export default function GlyphSnapPage() {
 
   const approveAndRun = async (job: Job) => {
     if (!confirm(`Approve CPU training job ${job.id} on ${Object.values(job.perClassCounts).reduce((a, b) => a + b, 0)} captures?`)) return
+    const mintHeaders = scopedHeaders("mint")
+    if (!mintHeaders) return setMsg("Approval token not issued: HUB_MINT_TOKEN required")
     const t = await fetch("/api/commander/token", {
       method: "POST",
-      headers: headers(),
+      headers: mintHeaders,
       body: JSON.stringify({ action: status?.approval.action || "glyphsnap train", target: `glyphsnap-job:${job.id}`, ref: job.datasetSha256 }),
     }).then((r) => r.json().catch(() => ({ ok: false, error: `http ${r.status}` })))
     if (!t.ok) return setMsg(`Approval token not issued: ${t.error}`)
