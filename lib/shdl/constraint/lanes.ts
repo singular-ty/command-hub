@@ -153,6 +153,11 @@ export function poolScope(lane: string): string {
   return `brain.pool:${lane}`
 }
 
+/** Scopes a wildcard never covers — they must be listed explicitly (F11: crown's brain.pool:* ≠ restricted). */
+export const WILDCARD_EXCLUDED_SCOPES = ["brain.pool:restricted"] as const
+
 export function scopeAllowed(lane: CognitiveLane, scope: string): boolean {
-  return lane.allowedMemoryScopes.includes(scope) || lane.allowedMemoryScopes.includes("brain.pool:*") && scope.startsWith("brain.pool:")
+  if (lane.allowedMemoryScopes.includes(scope)) return true
+  if ((WILDCARD_EXCLUDED_SCOPES as readonly string[]).includes(scope)) return false
+  return lane.allowedMemoryScopes.includes("brain.pool:*") && scope.startsWith("brain.pool:")
 }

@@ -31,6 +31,11 @@ beforeEach(() => {
   tmp = fs.mkdtempSync(path.join(os.tmpdir(), "devop-sec-"))
   fs.mkdirSync(path.join(tmp, "work", "modules"), { recursive: true })
   process.chdir(path.join(tmp, "work"))
+  // keep learn/correction writes out of the real symbolic-memory vault
+  process.env.S3V3N_SIGMA_MEMORY = path.join(tmp, "sigma-memory")
+  process.env.S3V3N_DEV_OPERATOR_LEARN_DIR = path.join(tmp, "learn")
+  process.env.S3V3N_DEV_OPERATOR_MEMORY = path.join(tmp, "dev-operator-memory.jsonl")
+  process.env.S3V3N_PRIVACY_KEY = "f".repeat(64)
   vi.resetModules()
 })
 afterEach(() => {
