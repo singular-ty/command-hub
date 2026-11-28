@@ -1505,3 +1505,29 @@ One case on a **public company — Cloudflare, Inc. (NYSE: NET)** — built from
 | Board / zoom / connections / case file UI | BUILT | Exercised in a real browser (Playwright, dev server on a free port) with the live demo case; no automated e2e spec yet |
 | Automated entity collection (transforms into a case) | DESIGNED | Cards are added by the operator or a script from fetched sources; wiring Intel Graph transforms directly into a case is a follow-up |
 | VALIDATED | — | Nothing is VALIDATED (needs independent third-party audit) |
+
+## HealGate capability gate (F3 residual / N3) — 2026-11-28 01:41 America/New_York (`fix/healgate-capability-gate`)
+
+Branch: `fix/healgate-capability-gate` off private `singularity-defense/command-hub` `main` @ `c25c7e0`. Local commit only — not pushed. Provenance: USER-specified (s3v3n, via Heimdall: mitigate the F3 heal-gate `monitor` gap in the existing flow), ASSISTANT-IMPLEMENTED (Grok Bot).
+
+### Shipped
+- New server-side registry `lib/selfHealing/heal-actions.ts`: heal actions declare capabilities / side effects. The only allowlisted handler is `monitor.status_read` (names: monitor, status, read, inspect, health, analyze, report, log), declared read-only with an empty side-effect set (no fs write, process spawn/kill, network mutation, or config/state change).
+- `lib/selfHealing/HealGate.ts` `authorizeHeal` still enforces replay-before-heal (passed, unused, exact SHA-256 patch hash) first (472a8f4). It then resolves the handler from the registry and inspects the proposal; a Commander token is skipped only when the *resolved handler* is the read-only allowlist entry and the proposal is compatible (read-only type, action-like fields are themselves allowlisted read-only names, no mutating keys or inferred side effects). The client-supplied verb is not trusted on its own — `action: "monitor"` plus a `restart worker` / `type: "patch"` / `command` / `filesToWrite` payload is not exempt.
+- Unknown, unregistered, or side-effecting actions still use the existing Commander-token primitive (`verifyCommanderToken`, bound to canonical action + `patch:<hash>` + replay id, single use). HealGate no longer calls `Governor.authorize` for the exemption, because that function would still auto-approve the name `"monitor"` via `LOW_RISK_ACTIONS` and re-open N3. Governor itself is unchanged (F2 / client path).
+- Mode flags match Governor (not AutonomyGovernor): `BLACKFRAME_MODE=manual`, or `autonomy` + `GOVERNOR_MODE=gatekeeper` + `REPLAY_APPROVED_ONLY=true`, still force a token even for a genuine status read.
+- Tests in `tests/selfhealing-heal-gate.test.ts`: clean monitor with no token is approved; side-effecting monitor without a token is rejected; unknown action without a token is rejected; token path still works for `heal`, side-effecting `monitor`, and an unknown action; replay-before-heal still applies to read-only monitor.
+
+### Real vs designed
+
+| Surface | Status | Notes |
+| --- | --- | --- |
+| Heal action registry + capability resolution | TESTED | `tests/selfhealing-heal-gate.test.ts` (11; 6 new) |
+| Replay-before-heal ordering (472a8f4) | TESTED | Existing cases still pass; read-only monitor also requires a passed replay |
+| Commander token path | TESTED | Same mint/verify binding as before |
+| Typecheck + full hub suite | TESTED | `tsc --noEmit -p .` clean; `npx vitest run` 1333 passed, 13 skipped, 0 failed (173 files passed, 1 skipped) |
+| VALIDATED | — | Nothing is VALIDATED (needs independent review / live operator run) |
+
+### Limits
+- Approval only: there is still no heal executor (simulated replay).
+- `lib/selfHealing/Governor.ts` and `lib/AutonomyGovernor.ts` still exempt some verbs by name for their own callers; this change is scoped to HealGate.
+- Token remains bound to the client-supplied action name (existing Commander-token scheme), not the handler id.

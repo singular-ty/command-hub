@@ -1,18 +1,25 @@
 /**
- * Server-side heal gate — replay BEFORE heal (F3 / T8).
+ * Server-side heal gate — replay BEFORE heal (F3 / T8), then a capability gate (F3 residual / N3).
  *
  *   1. recordReplay(proposal)  → deterministic simulated replay; stores { replayId, patchHash, passed }
- *   2. Commander mints a token: action "heal", target "patch:<sha256>", ref "<replayId>"
- *   3. authorizeHeal(...)      → approved only if a PASSED replay exists for that exact patch hash,
- *                                the token verifies (bound to patch + replay, single use), and the
- *                                replay record has not been used for a previous heal.
+ *   2. authorizeHeal(...)      → approved only if a PASSED unused replay exists for that exact
+ *                                patch hash. The client-supplied action name is *looked up* in the
+ *                                server-side heal-action registry; the gate then verifies the
+ *                                resolved handler and the proposal's inferred capabilities, not the
+ *                                name alone. A Commander token is skipped only for an allowlisted
+ *                                read-only handler (genuine status reads) whose proposal is
+ *                                side-effect free. Unknown, unregistered, or side-effecting
+ *                                actions need a token minted for action "<canonical action>",
+ *                                target "patch:<sha256>", ref "<replayId>" (single use) — the
+ *                                same Commander-token primitive as before (no new auth scheme).
+ *   3. On approval the replay record is marked used.
  * Ledger is in-memory (restart clears it → replay again). Server-only (node:crypto).
  *
  * Author: Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
  */
 import crypto from "node:crypto"
-import { verifyCommanderToken } from "@/lib/security/commander-token"
-import { authorize } from "./Governor"
+import { canonicalAction, verifyCommanderToken } from "@/lib/security/commander-token"
+import { resolveHealAction } from "./heal-actions"
 import { simulateReplay, stableStringify } from "./Replay"
 
 type ReplayRecord = { replayId: string; patchHash: string; passed: boolean; checks: Array<{ check: string; ok: boolean }>; atMs: number; used: boolean }
@@ -45,8 +52,48 @@ export function authorizeHeal(p: { action: string; proposal: unknown; commanderT
   const rec = p.replayId ? LEDGER.get(p.replayId) : undefined
   if (!rec || rec.patchHash !== h || !rec.passed) return { approved: false, error: "no_passed_replay", patchHash: h }
   if (rec.used) return { approved: false, error: "replay_already_used", patchHash: h }
-  const g = authorize(p.action, { commanderToken: p.commanderToken, target: `patch:${h}`, ref: rec.replayId }, verifyCommanderToken)
-  if (!g.approved) return { approved: false, error: g.reason, patchHash: h }
+
+  // Capability check runs *after* the replay-before-heal ordering (472a8f4) is enforced.
+  const resolved = resolveHealAction(p.action, p.proposal)
+  if (resolved.tokenExempt) {
+    rec.used = true
+    return {
+      approved: true,
+      error: null,
+      patchHash: h,
+      replayId: rec.replayId,
+      reason: resolved.reason,
+      handlerId: resolved.handler?.id ?? null,
+      capabilities: resolved.capabilities,
+    }
+  }
+
+  // Token path: same binding as Governor.authorize used to apply — action + patch target + replay ref.
+  // We call verifyCommanderToken directly so a client-supplied "monitor" name cannot skip the
+  // token via Governor's LOW_RISK_ACTIONS list (that is the N3 bypass).
+  const act = canonicalAction(p.action)
+  let commander: { ok: boolean; error?: string } = { ok: false, error: "no_commander_token" }
+  if (p.commanderToken) {
+    commander = verifyCommanderToken(p.commanderToken, { action: act, target: `patch:${h}`, ref: rec.replayId })
+  }
+  if (!commander.ok) {
+    return {
+      approved: false,
+      error: `Commander approval required (${commander.error ?? "denied"})`,
+      patchHash: h,
+      handlerId: resolved.handler?.id ?? null,
+      capabilities: resolved.capabilities,
+      reason: resolved.reason,
+    }
+  }
   rec.used = true
-  return { approved: true, error: null, patchHash: h, replayId: rec.replayId, reason: g.reason }
+  return {
+    approved: true,
+    error: null,
+    patchHash: h,
+    replayId: rec.replayId,
+    reason: "Approved by verified Commander token",
+    handlerId: resolved.handler?.id ?? null,
+    capabilities: resolved.capabilities,
+  }
 }
