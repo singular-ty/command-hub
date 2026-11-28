@@ -49,7 +49,7 @@ export function auditKey(): Buffer {
   return Buffer.from(k, "hex")
 }
 
-function canonical(v: unknown): string {
+export function canonical(v: unknown): string {
   if (v === null || typeof v !== "object") return JSON.stringify(v ?? null)
   if (Array.isArray(v)) return `[${v.map(canonical).join(",")}]`
   const o = v as Record<string, unknown>

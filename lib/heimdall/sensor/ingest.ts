@@ -8,7 +8,7 @@ import { recordFailedApiAuth, recordIdsThreat } from "@/lib/security/ids-status"
 import { parseSensorEvent, type SensorEvent } from "./schema"
 import { verifySensorRequest } from "./verify"
 
-export type IngestHook = (event: SensorEvent) => Promise<Record<string, unknown> | null>
+export type IngestHook = (event: SensorEvent, ref: { seq: number; hash: string }) => Promise<Record<string, unknown> | null>
 let responseHook: IngestHook | null = null
 /** The sensor-response lane registers itself here (keeps this module free of executor imports). */
 export function setSensorResponseHook(h: IngestHook | null): void {
@@ -47,7 +47,7 @@ export async function requireSensorSignature(req: Request, raw: string, now = Da
   let response: Record<string, unknown> | null = null
   if (responseHook) {
     try {
-      response = await responseHook(e)
+      response = await responseHook(e, { seq: rec.seq, hash: rec.hash })
     } catch (err) {
       response = { ok: false, error: `response_lane_error: ${err instanceof Error ? err.message : String(err)}` }
     }

@@ -43,9 +43,11 @@ export interface SensorEvent {
   requested_action?: "suspend_process" | "quarantine_artifact" | "isolate_network"
   blocked?: boolean
   confidence?: number
+  /** set on acknowledgements from a contain executor (attrs.action_result = applied|failed) */
+  action_id?: string
 }
 
-const TOP = new Set(["schema", "sensor_id", "boot_id", "seq", "ts", "host", "source", "sources", "event_id", "record_id", "severity", "category", "summary", "attrs", "target", "known_bad", "tamper", "rule_id", "deterministic", "requested_action", "blocked", "confidence", "chain", "action_id"])
+const TOP = new Set(["schema", "sensor_id", "boot_id", "seq", "ts", "host", "source", "sources", "event_id", "record_id", "severity", "category", "summary", "attrs", "target", "known_bad", "tamper", "rule_id", "deterministic", "requested_action", "blocked", "confidence", "action_id"])
 const TARGET = new Set(["type", "pid", "start_time", "image", "image_sha256", "path", "parent_image", "dst"])
 
 const isStr = (v: unknown, max: number) => typeof v === "string" && v.length <= max
@@ -65,6 +67,7 @@ export function parseSensorEvent(raw: unknown): { ok: true; event: SensorEvent }
   if (e.sources !== undefined && (!Array.isArray(e.sources) || e.sources.length > 16 || !e.sources.every((s) => (SENSOR_SOURCES as readonly string[]).includes(s as string)))) return { ok: false, error: "bad_sources" }
   if (e.confidence !== undefined && (typeof e.confidence !== "number" || e.confidence < 0 || e.confidence > 100)) return { ok: false, error: "bad_confidence" }
   for (const b of ["known_bad", "tamper", "deterministic", "blocked"]) if (e[b] !== undefined && typeof e[b] !== "boolean") return { ok: false, error: `bad_${b}` }
+  if (e.action_id !== undefined && !(typeof e.action_id === "string" && /^act_[0-9a-f-]{36}$/.test(e.action_id))) return { ok: false, error: "bad_action_id" }
   if (!optStr(e.rule_id, 80)) return { ok: false, error: "bad_rule_id" }
   if (e.requested_action !== undefined && !["suspend_process", "quarantine_artifact", "isolate_network"].includes(e.requested_action as string)) return { ok: false, error: "bad_requested_action" }
   if (e.attrs !== undefined) {
