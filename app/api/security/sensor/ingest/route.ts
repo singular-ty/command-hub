@@ -4,6 +4,9 @@ export const runtime = "nodejs"
 import { NextResponse } from "next/server"
 import { requireHubAuth } from "@/lib/security/api-auth"
 import { requireSensorSignature } from "@/lib/heimdall/sensor/ingest"
+import { registerResponseLane } from "@/lib/heimdall/response/lane"
+
+registerResponseLane()
 
 /**
  * POST /api/security/sensor/ingest — signed Heimdall sensor events (sensor architecture §5.3).
