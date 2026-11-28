@@ -9,11 +9,12 @@ import path from "node:path"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 
 const TOKEN = "hub-test-token-123"
+const APPROVER = "approver-test-token-456"
 const env = { ...process.env }
 let dir: string
 beforeAll(() => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), "shdl-api-"))
-  Object.assign(process.env, { BRAIN_DATA_DIR: dir, BRAIN_MODEL_MODE: "off", BRAIN_EMBEDDER: "local", HUB_API_TOKEN: TOKEN, GOVERNOR_MODE: "gatekeeper", BLACKFRAME_MODE: "autonomy" })
+  Object.assign(process.env, { BRAIN_DATA_DIR: dir, BRAIN_MODEL_MODE: "off", BRAIN_EMBEDDER: "local", HUB_API_TOKEN: TOKEN, HUB_APPROVER_TOKEN: APPROVER, GOVERNOR_MODE: "gatekeeper", BLACKFRAME_MODE: "autonomy" })
   delete process.env.BRAIN_POOL_FILE
   ;(globalThis as Record<string, unknown>).__shdlEngine = undefined
   ;(globalThis as Record<string, unknown>).__brainHemisphereRuntime = undefined
@@ -77,17 +78,23 @@ describe("/api/shdl", () => {
     const appr = (await import("@/app/api/shdl/approvals/route")).POST
     const first = await (await ask(req("/api/shdl/ask", { query: "rotate key", lane: "restricted" }))).json()
     expect(first.stage).toBe("approval_required")
-    const d = await (await appr(req("/api/shdl/approvals", { id: first.approvalId, decision: "approve" }))).json()
+    // N6: the hub token that asked cannot approve
+    const self = await appr(req("/api/shdl/approvals", { id: first.approvalId, decision: "approve" }))
+    expect(self.status).toBe(403)
+    expect((await self.json()).error).toBe("insufficient_scope")
+    const d = await (await appr(req("/api/shdl/approvals", { id: first.approvalId, decision: "approve" }, APPROVER))).json()
     expect(d.ok).toBe(true)
     const again = await (await ask(req("/api/shdl/ask", { query: "rotate key", lane: "restricted", approvalId: first.approvalId }))).json()
-    expect(again.policy[0]).toMatchObject({ decision: "allow", approvedBy: "commander:hub-token" })
+    expect(again.policy[0]).toMatchObject({ decision: "allow", approvedBy: "principal:approver" })
   })
 
   it("policy dry run, lanes recenter, fdce run, ham6 read and live optical rejects fixtures", async () => {
     const pol = await (await (await import("@/app/api/shdl/policy/route")).POST(req("/api/shdl/policy", { kind: "tool", lane: "creative", tool: "nmap" }))).json()
     expect(pol).toMatchObject({ decision: "deny", dryRun: true, lattice_sync: false })
-    const rc = await (await (await import("@/app/api/shdl/lanes/route")).POST(req("/api/shdl/lanes", { action: "recenter", lane: "defense" }))).json()
+    const rc = await (await (await import("@/app/api/shdl/lanes/route")).POST(req("/api/shdl/lanes", { action: "recenter", lane: "defense" }, APPROVER))).json()
     expect(rc.ok).toBe(true)
+    // hub token alone can no longer recenter (F5)
+    expect((await (await import("@/app/api/shdl/lanes/route")).POST(req("/api/shdl/lanes", { action: "recenter", lane: "defense" }))).status).toBe(403)
     const fd = await (await (await import("@/app/api/shdl/fdce/route")).POST(req("/api/shdl/fdce", { action: "run" }))).json()
     expect(fd.lattice_sync).toBe(false)
     const h = await (await (await import("@/app/api/shdl/ham6/route")).POST(req("/api/shdl/ham6", { action: "read" }))).json()

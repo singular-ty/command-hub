@@ -105,34 +105,41 @@ export function storeSymbol(input: {
     glyph,
     lesson,
     laneId: input.laneId,
-    tags: (input.tags || []).slice(0, 12),
+    // F14: tag count AND length capped; non-strings dropped
+    tags: (Array.isArray(input.tags) ? input.tags : [])
+      .filter((t): t is string => typeof t === "string")
+      .map((t) => t.trim().slice(0, 64))
+      .filter(Boolean)
+      .slice(0, 12),
     createdAt: new Date().toISOString(),
     source: input.source ?? "sigma-lane",
   }
 
+  // F14: no silent plaintext fallback. Plaintext only with an explicit opt-in outside SECURE_MODE.
+  const blob = isEncryptionAvailable() ? encryptAtRest(JSON.stringify(entry)) : null
+  const secure = process.env.SECURE_MODE === "1" || process.env.SECURE_MODE === "true"
+  const plaintextOk = process.env.SYMBOLIC_MEMORY_ALLOW_PLAINTEXT === "1" && !secure
+  if (!blob && !plaintextOk) {
+    return { ok: false, error: "encryption_unavailable: symbolic memory refuses plaintext (set S3V3N_PRIVACY_KEY or fix the vault)" }
+  }
   ensureDir()
   let line: string
   let encrypted = false
-  if (isEncryptionAvailable()) {
-    const blob = encryptAtRest(JSON.stringify(entry))
-    if (blob) {
-      const row: StoredEnc = {
-        v: 1,
-        enc: true,
-        blob,
-        meta: {
-          id: entry.id,
-          glyphHash: glyphHash(glyph),
-          laneId: entry.laneId,
-          createdAt: entry.createdAt,
-          tags: entry.tags,
-        },
-      }
-      line = JSON.stringify(row)
-      encrypted = true
-    } else {
-      line = JSON.stringify({ v: 1, enc: false, entry } satisfies StoredPlain)
+  if (blob) {
+    const row: StoredEnc = {
+      v: 1,
+      enc: true,
+      blob,
+      meta: {
+        id: entry.id,
+        glyphHash: glyphHash(glyph),
+        laneId: entry.laneId,
+        createdAt: entry.createdAt,
+        tags: entry.tags,
+      },
     }
+    line = JSON.stringify(row)
+    encrypted = true
   } else {
     line = JSON.stringify({ v: 1, enc: false, entry } satisfies StoredPlain)
   }

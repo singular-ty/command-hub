@@ -2,9 +2,13 @@ export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
 
 import * as C from "@/lib/caller"
+import { requireHubAuth } from "@/lib/security/api-auth"
 
 /** GET /api/caller/events?id= — SSE stream of transcript lines + call status (tails local-data). */
 export async function GET(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "caller/events:GET" })
+  if (authDenied) return authDenied
   const id = new URL(req.url).searchParams.get("id") || ""
   if (!C.getCall(id)) return new Response("not found", { status: 404 })
   const enc = new TextEncoder()

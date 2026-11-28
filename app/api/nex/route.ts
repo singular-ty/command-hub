@@ -16,6 +16,9 @@ import type { PrivacyPolicy } from "@/lib/compute-fabric/types"
  */
 
 export async function GET(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "nex:GET" })
+  if (authDenied) return authDenied
   const limit = Number(new URL(req.url).searchParams.get("limit") || "50")
   return NextResponse.json({
     ok: true,

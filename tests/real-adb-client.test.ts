@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest"
+import { useTestHubToken } from "./helpers/hub-auth"
 import {
   parsePhoneCommand,
   formatDeviceList,
@@ -45,7 +46,7 @@ describe("real phone suite — adb client", () => {
   })
 
   it("real /api/adb/devices on this host returns a real (possibly empty) list", async () => {
-    const res = await devicesGET()
+    const res = await devicesGET(new Request("http://hub.local/api/adb/devices", { headers: useTestHubToken() }))
     const body = (await res.json()) as Record<string, unknown>
     expect(Array.isArray(body.devices)).toBe(true)
     const text = formatDeviceList(body)

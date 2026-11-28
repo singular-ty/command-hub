@@ -1505,3 +1505,76 @@ One case on a **public company — Cloudflare, Inc. (NYSE: NET)** — built from
 | Board / zoom / connections / case file UI | BUILT | Exercised in a real browser (Playwright, dev server on a free port) with the live demo case; no automated e2e spec yet |
 | Automated entity collection (transforms into a case) | DESIGNED | Cards are added by the operator or a script from fetched sources; wiring Intel Graph transforms directly into a case is a follow-up |
 | VALIDATED | — | Nothing is VALIDATED (needs independent third-party audit) |
+
+## HealGate capability gate (F3 residual / N3) — 2026-11-28 01:41 America/New_York (`fix/healgate-capability-gate`)
+
+Branch: `fix/healgate-capability-gate` off private `singularity-defense/command-hub` `main` @ `c25c7e0`. Local commit only — not pushed. Provenance: USER-specified (s3v3n, via Heimdall: mitigate the F3 heal-gate `monitor` gap in the existing flow), ASSISTANT-IMPLEMENTED (Grok Bot).
+
+### Shipped
+- New server-side registry `lib/selfHealing/heal-actions.ts`: heal actions declare capabilities / side effects. The only allowlisted handler is `monitor.status_read` (names: monitor, status, read, inspect, health, analyze, report, log), declared read-only with an empty side-effect set (no fs write, process spawn/kill, network mutation, or config/state change).
+- `lib/selfHealing/HealGate.ts` `authorizeHeal` still enforces replay-before-heal (passed, unused, exact SHA-256 patch hash) first (472a8f4). It then resolves the handler from the registry and inspects the proposal; a Commander token is skipped only when the *resolved handler* is the read-only allowlist entry and the proposal is compatible (read-only type, action-like fields are themselves allowlisted read-only names, no mutating keys or inferred side effects). The client-supplied verb is not trusted on its own — `action: "monitor"` plus a `restart worker` / `type: "patch"` / `command` / `filesToWrite` payload is not exempt.
+- Unknown, unregistered, or side-effecting actions still use the existing Commander-token primitive (`verifyCommanderToken`, bound to canonical action + `patch:<hash>` + replay id, single use). HealGate no longer calls `Governor.authorize` for the exemption, because that function would still auto-approve the name `"monitor"` via `LOW_RISK_ACTIONS` and re-open N3. Governor itself is unchanged (F2 / client path).
+- Mode flags match Governor (not AutonomyGovernor): `BLACKFRAME_MODE=manual`, or `autonomy` + `GOVERNOR_MODE=gatekeeper` + `REPLAY_APPROVED_ONLY=true`, still force a token even for a genuine status read.
+- Tests in `tests/selfhealing-heal-gate.test.ts`: clean monitor with no token is approved; side-effecting monitor without a token is rejected; unknown action without a token is rejected; token path still works for `heal`, side-effecting `monitor`, and an unknown action; replay-before-heal still applies to read-only monitor.
+
+### Real vs designed
+
+| Surface | Status | Notes |
+| --- | --- | --- |
+| Heal action registry + capability resolution | TESTED | `tests/selfhealing-heal-gate.test.ts` (11; 6 new) |
+| Replay-before-heal ordering (472a8f4) | TESTED | Existing cases still pass; read-only monitor also requires a passed replay |
+| Commander token path | TESTED | Same mint/verify binding as before |
+| Typecheck + full hub suite | TESTED | `tsc --noEmit -p .` clean; `npx vitest run` 1333 passed, 13 skipped, 0 failed (173 files passed, 1 skipped) |
+| VALIDATED | — | Nothing is VALIDATED (needs independent review / live operator run) |
+
+### Limits
+- Approval only: there is still no heal executor (simulated replay).
+- `lib/selfHealing/Governor.ts` and `lib/AutonomyGovernor.ts` still exempt some verbs by name for their own callers; this change is scoped to HealGate.
+- Token remains bound to the client-supplied action name (existing Commander-token scheme), not the handler id.
+
+---
+
+## 2026-11-28 02:35 America/New_York — security fix batch (route auth, token split, IDS/sensor ingest, sensor-response lane, F-findings)
+
+Branch: `fix/security-batch-2026-11-27` off private `main` @ `c25c7e0`. Provenance: owner Christian Wilford (s3v3n) ordered the batch ("run the fixes", 2026-11-27) with item-5 parameters and the Q15 offsec allowlist decided by him; ASSISTANT-IMPLEMENTED (Grok Bot). Labels: BUILT = code exists; TESTED = exercised by an automated test on the Linux box. Nothing here is VALIDATED.
+
+| # | Fix | Commit | Status |
+| --- | --- | --- | --- |
+| F3 | HealGate binds to handler capabilities (cherry-pick of `c09557b`) | `274c7ad` | BUILT, TESTED |
+| F3 residual | Read-only exemption on an allowlisted proposal SHAPE (exact-case keys, one-level `analysis`, scalar values, verbs scanned) — the Heimdall payloads `payload.command` and `Command` are no longer exempt; a read-only NAME cannot carry a token for a non-fitting proposal; tokens bind to the resolved handler id (`monitor.status_read`) | `c8ecd13` | BUILT, TESTED |
+| N2 / F9 / F12 | `/api/dev-operator` fail-closed auth, module-id slug allow-list + one-level containment + symlink refusal, stubs written disabled, SECURE_MODE refuses unsigned, signed installs go through `gatedSetInstallState`; `learn` source `api` | `cfac944` | BUILT, TESTED |
+| Route sweep | `requireHubAuth` on every non-public `app/api` handler (73 files); CI inventory test fails on any unguarded handler unless annotated `@public-route`; browser fetch shim attaches the hub token to same-origin `/api` | `0b462d5` | BUILT, TESTED |
+| N4 | `/api/evidence/postgres` takes allow-listed, parameterized queries in a READ ONLY transaction; caller SQL refused; remote TLS verified | `86cbbc6` | BUILT, TESTED (incl. PGlite real-PG run) |
+| Live shell | allow-list + argv-only exec (11 verbs, flag regexes, jailed paths); anything else needs a Commander token bound to sha256(command); session-id slug + containment; every outcome in the signed `live-shell` audit stream | `b1894b3` | BUILT, TESTED |
+| Loopback / Upstash | `npm run dev` / `npm start` bind 127.0.0.1 by default; docker-compose publishes `127.0.0.1:3100`; Upstash token removed from `scripts/scan-ghostlight-redis.ts` (env only) | `736a847` | BUILT, TESTED |
+| CSRF | Origin + Sec-Fetch-Site + strict Content-Type on mutating `/api` calls in middleware | `7a3c724` | BUILT, TESTED |
+| N6 / F5 / F12 | Token split: hub / minter / approver principals must be distinct; mint ≠ approve; self-approval refused (Commander `mby` vs requester, SHDL `requestedBy`); Commander nonces persisted; FDCE release, HAM6 reset, lane recenter, sigma-lane retune need the approver | `c4eef10` | BUILT, TESTED |
+| Item 4 | IDS ingest requires the hub token; new `/api/security/sensor/ingest` = hub token + per-sensor HMAC-SHA256 or ECDSA-P256 over method/path/ts/nonce/seq/boot/sha256(body), ±60 s, persisted nonces, per-boot monotonic seq, registry + revocation, 32 KiB cap, strict `heimdall.sensor.v1`, token-bucket rate limit with drop counter | `66ce500` | BUILT, TESTED |
+| Item 5 | Sensor-response lane (Tier A automatic, Tier B Commander, Q15 allowlist + engagement) | `8aa6236`, `1c46101` | BUILT; Linux suspend/quarantine TESTED; firewall + Windows UNTESTED (see TEST_MATRIX) |
+| F13 | CSP `connect-src` without blanket `https:`/`wss:` (self, loopback, basemap host, validated `HUB_CSP_CONNECT_EXTRA`) | `09d7bf6` | BUILT, TESTED |
+| F15 | eyes-only reader token: no fallback to `HEIMDALL_LOG_KEY`; must be ≥32 chars and distinct | `09d7bf6` | BUILT, TESTED |
+| F6 | Interpreter pinned (`HEIMDALL_PYTHON_SHA256`); the verified script bytes are what runs (stdin exec, no re-read); strict `HANDSHAKE_OK` stdout line | `f66df9c` | BUILT, TESTED |
+| F11 | `brain.pool:*` wildcard never covers `brain.pool:restricted` | `dd57459` | BUILT, TESTED |
+| F14 | symbolic memory refuses plaintext when encryption is unavailable (opt-in only outside SECURE_MODE); tags capped 12 × 64 | `dd57459` | BUILT, TESTED |
+| F8 | In-repo analogue done (Commander nonces persisted, `c4eef10`). `safe_link.py` process-local nonce lives in singular-ty-engines | — | NOT in this repo |
+| Integrity | Security core pinned in the tripwire baseline (102 files) | `f0e7e87` | BUILT, TESTED |
+
+### Sensor-response lane — parameters (Christian, 2026-11-27)
+
+- **Tier A gate:** deterministic rule match only; severity critical with hub-computed confidence ≥85, or high with ≥90; AND at least one of ≥2 distinct sources, known-bad, or tamper. The sensor's own `confidence` is recorded but never trusted.
+- **Actions:** suspend (SIGSTOP after `/proc` start-time + image check; lease 4 h, 24 h for known-bad, auto-resume), quarantine (0400 copy in a 0700 store + deny-execute on the original, which stays; no auto-restore), isolation (nft table — all but loopback, DHCP, established, witness and management hosts; auto-lift after 30 min unconfirmed or 15 min after the last witness contact; `hold` option; owner confirm = hold).
+- **FP budget:** 3 suspends and 5 quarantines per 15 min, 1 isolation per 60 min, 6 actions per 15 min, 12 per day. Exceeded → deny, alert-only, flag. Commander-gated reset. Overrides can only tighten.
+- **Veto list:** Windows critical set from the architecture doc, Heimdall sensor family, Ollama, the hub's own pid/cwd/node, Linux critical daemons and system paths.
+- **Q15:** Commander-pinned operator allowlist (binary path + sha256, directory, signer; HMAC-signed with last-known-good fallback; hash change invalidates the entry; symlink escape refused). Engagement mode: Commander token bound to the attestation hash, 8 h default, 24 h cap, auto-expire, clock rollback = tamper; allowlisted tools' children and drops are alert-only; host-wide isolation suppressed. Allowlist/engagement suppressions are logged and never consume the FP budget.
+- **Tier B:** kill and delete need a target-bound, single-use Commander token, also for allowlisted tools. Wipe and config change refuse as not implemented.
+- **Witness host is deferred:** `HEIMDALL_WITNESS_HOST` / `HEIMDALL_WITNESS_PORT`. With no witness configured, isolation always lifts at the 15-min witness-loss expiry.
+- **Remote hosts:** when the alert's host is not this host, the action becomes a signed order the sensor's contain executor pulls from `GET /api/security/sensor/actions` and acknowledges via a signed event. The contain executor itself is not in this repo.
+
+### Known follow-ups (not changed in this batch)
+
+- `lib/selfHealing/Governor.ts:21` `LOW_RISK_ACTIONS` still approves `monitor/analyze/report/log` by name. Only production caller: the client-side diagnostic `components/testing/ai-autonomy-tester.tsx` (no verifier, no heal). Left as-is to avoid breaking that panel; HealGate no longer uses it.
+- `lib/AutonomyGovernor.ts` `READ_ONLY_ACTIONS` name exemption; used by `lib/nex/tools.ts` with a fixed `"read"` verb for non-destructive tools. Left as-is; tightening it changes NEX tool behavior.
+- `/api/live/[module]` `db` postgres remains an authed, privileged raw-SQL console by design.
+- F6: engine modules imported by `run_heimdall.py` are not pinned; the interpreter is hashed then exec'd by path (the venv path is needed for site-packages).
+- The operator allowlist and lane ledger are signed with the local audit key; a local attacker who can read `local-data/secrets` can re-sign. The witness mirror from the architecture doc is the intended mitigation (deferred).
+- Network-intelligence panels fetch `api.ipify.org` / `ipapi.co` from the browser; F13 now blocks that unless `HUB_CSP_CONNECT_EXTRA` allows them.

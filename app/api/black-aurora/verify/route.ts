@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
 
+// @public-route Invite-code exchange for the Black Aurora client portal; the invite code itself is the credential (rate-limited soft check, one-time redemption).
 import { type NextRequest } from "next/server"
 import { noStoreJson } from "@/lib/black-aurora/headers"
 import { softCheck, verifyInvite, hashIp } from "@/lib/black-aurora/invites"

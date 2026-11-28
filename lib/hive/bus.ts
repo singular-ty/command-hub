@@ -6,7 +6,7 @@
 
 import fs from "fs"
 import path from "path"
-import { randomUUID, createHash } from "crypto"
+import { randomUUID, createHash, timingSafeEqual } from "crypto"
 
 export type HiveEvent = {
   id: string
@@ -202,13 +202,20 @@ export function hiveStatus() {
   }
 }
 
-/** Optional inbound peer auth check (header name S3V3N_HIVE_SECRET or x-s3v3n-hive-secret). */
+/**
+ * Inbound peer auth check (header x-s3v3n-hive-secret, legacy S3V3N_HIVE_SECRET).
+ * N8 (Heimdall 2026-11-27): FAIL CLOSED when S3V3N_HIVE_SECRET is unset, and compare in
+ * constant time over sha256 digests. Local callers use the hub token instead (route layer).
+ */
 export function verifyHiveSecret(req: Request): boolean {
   const expected = process.env.S3V3N_HIVE_SECRET?.trim()
-  if (!expected) return true // open local when unset
+  if (!expected) return false
   const got =
     req.headers.get("x-s3v3n-hive-secret") ||
     req.headers.get("S3V3N_HIVE_SECRET") ||
     ""
-  return got === expected
+  if (!got) return false
+  const a = createHash("sha256").update(got).digest()
+  const b = createHash("sha256").update(expected).digest()
+  return timingSafeEqual(a, b)
 }

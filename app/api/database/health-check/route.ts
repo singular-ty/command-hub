@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
+import { requireHubAuth } from "@/lib/security/api-auth"
 
 interface TableInfo {
   name: string
@@ -71,7 +72,10 @@ async function checkTableExists(supabase: any, tableName: string): Promise<Table
   }
 }
 
-export async function GET() {
+export async function GET(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "database/health-check:GET" })
+  if (authDenied) return authDenied
   const errors: string[] = []
 
   // Check environment variables

@@ -13,6 +13,9 @@ import { requireHubAuth } from "@/lib/security/api-auth"
 import { addSigils, clearSigils, searchSigils, sigilStatus } from "@/lib/sigil2vec/store"
 
 export async function GET(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "sigil2vec:GET" })
+  if (authDenied) return authDenied
   const u = new URL(req.url)
   const q = u.searchParams.get("q")
   if (!q) return NextResponse.json({ ok: true, ...sigilStatus() })

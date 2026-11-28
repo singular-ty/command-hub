@@ -13,10 +13,12 @@ let dir: string
 beforeAll(() => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), "sigma-mem-"))
   process.env.S3V3N_SIGMA_MEMORY = dir
+  // F14: symbolic memory refuses plaintext, so the test supplies an explicit encryption key
+  process.env.S3V3N_PRIVACY_KEY = "a1".repeat(32)
 })
 afterAll(() => fs.rmSync(dir, { recursive: true, force: true }))
 afterEach(() => {
-  process.env = { ...env, S3V3N_SIGMA_MEMORY: dir }
+  process.env = { ...env, S3V3N_SIGMA_MEMORY: dir, S3V3N_PRIVACY_KEY: "a1".repeat(32) }
   vi.resetModules()
 })
 

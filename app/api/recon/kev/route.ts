@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 
+import { requireHubAuth } from "@/lib/security/api-auth"
 // Real, keyless feed: CISA Known Exploited Vulnerabilities catalog.
 const KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
 
@@ -18,6 +19,9 @@ let cache: { at: number; body: unknown } | null = null
 const TTL_MS = 60 * 60 * 1000
 
 export async function GET(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "recon/kev:GET" })
+  if (authDenied) return authDenied
   const limit = Math.min(100, Math.max(1, Number(new URL(req.url).searchParams.get("limit")) || 25))
   try {
     if (!cache || Date.now() - cache.at > TTL_MS) {

@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 
 import { NextResponse } from "next/server"
+import { requireHubAuth } from "@/lib/security/api-auth"
 
 /**
  * Server proxy for BuildShip AI Panel of Experts (shipped REST URL).
@@ -9,6 +10,9 @@ import { NextResponse } from "next/server"
  * POST { prompt: string, sessionId?: string }
  */
 export async function POST(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "panel:POST", requireInSecureMode: true })
+  if (authDenied) return authDenied
   const panelUrl = process.env.BUILDSHIP_PANEL_URL
   if (!panelUrl) {
     return NextResponse.json(

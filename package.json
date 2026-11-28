@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -H 0.0.0.0 -p 3000",
+    "dev": "next dev -H ${HUB_HOST:-127.0.0.1} -p 3000",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -H ${HUB_HOST:-127.0.0.1}",
     "start:secure": "bash scripts/hub-start.sh --secure",
     "start:lab": "bash scripts/hub-start.sh --open-lab",
     "hub:check": "bash scripts/hub-start.sh --check",

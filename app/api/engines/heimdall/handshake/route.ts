@@ -32,12 +32,40 @@ function childEnv(): Record<string, string> {
   return e
 }
 
-function pinCheck(scriptPath: string): string | null {
-  const pin = process.env.HEIMDALL_HANDSHAKE_SHA256?.trim().toLowerCase()
-  if (!pin || !/^[0-9a-f]{64}$/.test(pin)) return "script_not_pinned (set HEIMDALL_HANDSHAKE_SHA256)"
-  const got = crypto.createHash("sha256").update(fs.readFileSync(scriptPath)).digest("hex")
-  return got === pin ? null : "script_hash_mismatch"
+/**
+ * F6 residual (security batch 2026-11-27):
+ *  • the bytes that are hashed are the bytes that run — the verified script buffer is piped to
+ *    the interpreter on stdin and exec'd under its real path (no re-read between check and spawn);
+ *  • the interpreter is pinned too: HEIMDALL_PYTHON_SHA256 = sha256 of the realpath'd binary;
+ *  • success = a standalone HANDSHAKE_OK line on stdout (stderr cannot fake it).
+ */
+function sha256(buf: Buffer): string {
+  return crypto.createHash("sha256").update(buf).digest("hex")
 }
+
+function readPinnedScript(scriptPath: string): { bytes: Buffer } | { error: string } {
+  const pin = process.env.HEIMDALL_HANDSHAKE_SHA256?.trim().toLowerCase()
+  if (!pin || !/^[0-9a-f]{64}$/.test(pin)) return { error: "script_not_pinned (set HEIMDALL_HANDSHAKE_SHA256)" }
+  const bytes = fs.readFileSync(scriptPath)
+  return sha256(bytes) === pin ? { bytes } : { error: "script_hash_mismatch" }
+}
+
+function interpreterPinCheck(python: string): string | null {
+  const pin = process.env.HEIMDALL_PYTHON_SHA256?.trim().toLowerCase()
+  if (!pin || !/^[0-9a-f]{64}$/.test(pin)) return "interpreter_not_pinned (set HEIMDALL_PYTHON_SHA256 to sha256 of the realpath of the engines python)"
+  let real = ""
+  try {
+    real = fs.realpathSync(python)
+  } catch {
+    return "interpreter_missing"
+  }
+  return sha256(fs.readFileSync(real)) === pin ? null : "interpreter_hash_mismatch"
+}
+
+/** Runs the exact verified bytes; keeps __file__ / argv as if the script were run directly. */
+const STDIN_EXEC =
+  "import sys;p=sys.argv[1];src=sys.stdin.buffer.read();sys.argv=[p]+sys.argv[2:];" +
+  "g={'__name__':'__main__','__file__':p,'__builtins__':__builtins__};exec(compile(src,p,'exec'),g)"
 
 /** Never surface secrets / keys in API responses */
 function sanitize(text: string): string {
@@ -75,18 +103,24 @@ function runHandshake(): Promise<{
       detail: `Missing ${SCRIPT}`,
     })
   }
-  const pinErr = pinCheck(scriptPath)
-  if (pinErr) {
-    return Promise.resolve({ ok: false, exitCode: null, stdout: "", detail: pinErr })
+  const pinned = readPinnedScript(scriptPath)
+  if ("error" in pinned) {
+    return Promise.resolve({ ok: false, exitCode: null, stdout: "", detail: pinned.error })
   }
   const { python } = resolveEnginesPython(ENGINES_ROOT)
+  const interpErr = interpreterPinCheck(python)
+  if (interpErr) {
+    return Promise.resolve({ ok: false, exitCode: null, stdout: "", detail: interpErr })
+  }
 
   return new Promise((resolve) => {
-    const child = spawn(python, [scriptPath, "--handshake"], {
+    const child = spawn(python, ["-c", STDIN_EXEC, scriptPath, "--handshake"], {
       cwd: ENGINES_ROOT,
       env: childEnv() as unknown as NodeJS.ProcessEnv,
-      stdio: ["ignore", "pipe", "pipe"],
+      stdio: ["pipe", "pipe", "pipe"],
     })
+    child.stdin.on("error", () => {})
+    child.stdin.end(pinned.bytes)
     let stdout = ""
     let stderr = ""
     const timer = setTimeout(() => {
@@ -118,7 +152,7 @@ function runHandshake(): Promise<{
       clearTimeout(timer)
       const combined = sanitize(stdout + (stderr ? `\n[stderr]\n${stderr}` : ""))
       resolve({
-        ok: code === 0 && combined.includes("HANDSHAKE_OK"),
+        ok: code === 0 && /^HANDSHAKE_OK\r?$/m.test(stdout),
         exitCode: code,
         stdout: combined,
         detail: code === 0 ? "HANDSHAKE_OK" : `exit ${code}`,

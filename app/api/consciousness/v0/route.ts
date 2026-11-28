@@ -1,8 +1,12 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { HeimdallAIDaemon } from "@/lib/heimdal/ai-daemon"
 import { ConsciousnessFieldManager } from "@/lib/consciousness/field-manager"
+import { requireHubAuth } from "@/lib/security/api-auth"
 
 export async function POST(request: NextRequest) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(request, { surface: "consciousness/v0:POST", requireInSecureMode: true })
+  if (authDenied) return authDenied
   try {
     const { query, frameType, glyphContext, sessionId } = await request.json()
 
@@ -47,6 +51,9 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(request, { surface: "consciousness/v0:GET" })
+  if (authDenied) return authDenied
   try {
     const { searchParams } = new URL(request.url)
     const sessionId = searchParams.get("sessionId")

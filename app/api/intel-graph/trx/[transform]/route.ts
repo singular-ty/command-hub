@@ -22,6 +22,9 @@ function xml(body: string, status = 200) {
 }
 
 export async function GET(_req: Request, { params }: { params: Promise<{ transform: string }> }) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(_req, { surface: "intel-graph/trx/[transform]:GET" })
+  if (authDenied) return authDenied
   const { transform } = await params
   const t = getTransform(transform)
   if (!t) return NextResponse.json({ ok: false, error: "unknown_transform" }, { status: 404 })

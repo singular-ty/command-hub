@@ -12,6 +12,7 @@ import {
   resolveChatMaxTokens,
 } from "@/lib/venice/chat-pack"
 import { startLocalChatServer } from "./helpers/local-chat-server"
+import { useTestHubToken } from "./helpers/hub-auth"
 
 describe("assembleVeniceChatMessages", () => {
   it("injects the pack digest as the first system message", () => {
@@ -154,7 +155,7 @@ describe("POST /api/venice/chat pack injection", () => {
   function req(body: unknown) {
     return new Request("http://hub.local/api/venice/chat", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", ...useTestHubToken() },
       body: JSON.stringify(body),
     })
   }
@@ -230,7 +231,7 @@ describe("POST /api/venice/chat pack injection", () => {
   })
 
   it("documents default max_tokens and HOLD flags on GET", async () => {
-    const res = await GET()
+    const res = await GET(new Request("http://hub.local/api/venice/chat", { headers: useTestHubToken() }))
     const json = await res.json()
     expect(json.ok).toBe(true)
     expect(json.defaultMaxTokens).toBe(2048)

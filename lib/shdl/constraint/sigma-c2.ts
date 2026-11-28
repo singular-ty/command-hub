@@ -65,6 +65,8 @@ export type ApprovalRequest = {
   expiresAtMs: number
   decidedBy?: string
   decidedAtMs?: number
+  /** principal that caused the request (N6 self-approval check) */
+  requestedBy?: string | null
 }
 
 const CRITICAL_WORDS = ["delete", "remove", "reset", "overwrite", "purge", "override", "forget", "wipe", "drop", "kill", "emergency"]
@@ -99,6 +101,7 @@ export class ApprovalQueue {
       status: "pending",
       createdAtMs: this.now(),
       expiresAtMs: this.now() + this.ttlMs,
+      requestedBy: action.actor ?? null,
     }
     this.items.set(r.id, r)
     this.log.emit("SIGMA_C2L", "ApprovalRequested", { id: r.id, lane: action.lane, kind: action.kind, tool: action.tool ?? null, reasons })
@@ -108,6 +111,11 @@ export class ApprovalQueue {
   decide(id: string, approve: boolean, by: string): ApprovalRequest | null {
     const r = this.get(id)
     if (!r || r.status !== "pending") return r
+    // N6: the principal that caused a request may reject it but never approve it.
+    if (approve && r.requestedBy && r.requestedBy === by) {
+      this.log.emit("SIGMA_C2L", "ApprovalSelfRefused", { id, by })
+      return r
+    }
     r.status = approve ? "approved" : "rejected"
     r.decidedBy = by
     r.decidedAtMs = this.now()

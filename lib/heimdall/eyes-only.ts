@@ -45,15 +45,20 @@ export function isHeimdallKeyConfigured(): boolean {
   return deriveKey() !== null
 }
 
-/** Only the Heimdall subsystem token may decrypt. */
+/**
+ * Only the Heimdall subsystem token may decrypt.
+ * F15: no fallback to HEIMDALL_LOG_KEY — the encryption key is never a bearer token. The reader
+ * token must be its own value (>= 32 chars) and must differ from the log key; otherwise no one
+ * is a reader (fail closed).
+ */
 export function isHeimdallReader(presentedToken: string | null): boolean {
-  const want = process.env.HEIMDALL_SUBSYSTEM_TOKEN?.trim() || process.env.HEIMDALL_LOG_KEY?.trim()
-  if (!want) return false
+  const want = process.env.HEIMDALL_SUBSYSTEM_TOKEN?.trim()
+  if (!want || want.length < 32) return false
+  const logKey = process.env.HEIMDALL_LOG_KEY?.trim()
+  if (logKey && logKey === want) return false
   if (!presentedToken) return false
-  // constant-time compare
-  const a = Buffer.from(presentedToken)
-  const b = Buffer.from(want)
-  if (a.length !== b.length) return false
+  const a = crypto.createHash("sha256").update(presentedToken).digest()
+  const b = crypto.createHash("sha256").update(want).digest()
   return crypto.timingSafeEqual(a, b)
 }
 

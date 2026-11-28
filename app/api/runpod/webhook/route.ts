@@ -1,5 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { recordWebhook, webhookSummary, type WebhookType } from "@/lib/runpod/webhook-log"
+import { requireHubAuth } from "@/lib/security/api-auth"
+import { requireWebhookSecret } from "@/lib/security/webhook-secret"
 
 /**
  * RunPod webhook receiver. Records what RunPod actually POSTs (in memory, this process)
@@ -10,6 +12,9 @@ import { recordWebhook, webhookSummary, type WebhookType } from "@/lib/runpod/we
 const TYPES = new Set<WebhookType>(["heartbeat", "model_response", "sync_complete"])
 
 export async function POST(request: NextRequest) {
+  // External webhook: RUNPOD_WEBHOOK_SECRET (header x-webhook-secret or ?token=). Fail closed.
+  const denied = requireWebhookSecret(request, "RUNPOD_WEBHOOK_SECRET", "runpod-webhook")
+  if (denied) return denied
   try {
     const body = (await request.json()) as { workerId?: unknown; type?: unknown; data?: unknown }
     const type = String(body.type || "") as WebhookType
@@ -23,7 +28,9 @@ export async function POST(request: NextRequest) {
   }
 }
 
-export async function GET() {
+export async function GET(req: Request) {
+  const authDenied = requireHubAuth(req, { surface: "runpod/webhook:GET" })
+  if (authDenied) return authDenied
   const s = webhookSummary()
   return NextResponse.json({
     status: "receiving",

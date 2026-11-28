@@ -3,13 +3,20 @@ export const runtime = "nodejs"
 
 import { getShdlEngine } from "@/lib/shdl/core/shdl-engine"
 import { shdlAuth, shdlBody, shdlError, shdlJson } from "@/lib/shdl/core/http"
+import { requireScopedToken } from "@/lib/security/scoped-tokens"
 
 /** POST /api/shdl/ham6 { action: read|calibrate|reset|probe } — probe = real local-model reachability check (R axis). */
 export async function POST(req: Request) {
-  const denied = shdlAuth(req)
-  if (denied) return denied
-  const b = await shdlBody(req)
+  const b = await shdlBody(req.clone())
   const action = String(b?.action ?? "read")
+  // F5/N6: resetting the HAM-6 baseline undoes drift evidence → approver principal only.
+  if (action === "reset") {
+    const auth = requireScopedToken(req, "approve", "shdl:ham6:reset")
+    if (auth.denied) return auth.denied
+  } else {
+    const denied = shdlAuth(req)
+    if (denied) return denied
+  }
   try {
     const e = getShdlEngine()
     await e.init()

@@ -1,4 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server"
+import { cspConnectSources } from "@/lib/security/csp"
+import { checkCsrf, parseAllowedOrigins } from "@/lib/security/csrf"
 
 /**
  * Edge middleware: security headers + lightweight attack-signature gate.
@@ -42,7 +44,9 @@ function securityHeaders(res: NextResponse, pathname = ""): NextResponse {
       "font-src 'self' data:",
       "media-src 'self' blob:",
       "worker-src 'self'",
-      "connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:*",
+      // F13: no blanket https:/wss: — same origin, loopback, the map basemap host, plus an
+      // explicit, validated HUB_CSP_CONNECT_EXTRA list (space/comma separated origins).
+      `connect-src ${cspConnectSources().join(" ")}`,
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
@@ -60,7 +64,12 @@ function fireIngest(req: NextRequest, payload: Record<string, unknown>) {
     // fire-and-forget; Edge fetch to same origin
     void fetch(url, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      // N1: the ingest route requires the hub token; without one configured the detection is
+      // dropped here (the 403 response to the attacker still stands).
+      headers: {
+        "content-type": "application/json",
+        ...(process.env.HUB_API_TOKEN ? { authorization: `Bearer ${process.env.HUB_API_TOKEN}` } : {}),
+      },
       body: JSON.stringify(payload),
     }).catch(() => {})
   } catch {
@@ -81,6 +90,18 @@ export function middleware(req: NextRequest) {
   if (PATH_TRAVERSAL.test(hay)) reasons.push("path_traversal_signature")
   if (XSS_PROBE.test(hay)) reasons.push("xss_probe_signature")
   if (SQLI_PROBE.test(hay)) reasons.push("sqli_probe_signature")
+
+  // Cross-site / content-type gate for mutating API calls (compromise audit 2026-11-27).
+  const csrf = checkCsrf({
+    method: req.method,
+    pathname,
+    selfOrigin: req.nextUrl.origin,
+    headers: req.headers,
+    allowedOrigins: parseAllowedOrigins(process.env.HUB_ALLOWED_ORIGINS),
+  })
+  if (!csrf.ok) {
+    return securityHeaders(NextResponse.json({ ok: false, error: "cross_site_request_refused", reason: csrf.reason }, { status: 403 }), pathname)
+  }
 
   if (reasons.length > 0 && pathname.startsWith("/api/")) {
     fireIngest(req, {

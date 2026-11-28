@@ -5,6 +5,7 @@ import { NextResponse } from "next/server"
 import crypto from "crypto"
 import { pickChatProvider } from "@/lib/llm"
 import * as C from "@/lib/caller"
+import { requireHubAuth } from "@/lib/security/api-auth"
 
 /**
  * POST /api/caller/call { to, objective, script?, confirmToken }
@@ -12,6 +13,9 @@ import * as C from "@/lib/caller"
  * Live mode → Twilio REST (caller ID = TWILIO_FROM_NUMBER only). Unconfigured → 503 (demo mode was removed).
  */
 export async function POST(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "caller/call:POST", requireInSecureMode: true })
+  if (authDenied) return authDenied
   const body = await req.json().catch(() => ({}) as any)
   if (Array.isArray(body.to)) return NextResponse.json({ ok: false, error: "bulk dialing is not allowed" }, { status: 400 })
   const n = C.normalizeNumber(body.to)

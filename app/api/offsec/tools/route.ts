@@ -8,6 +8,7 @@ import { allBins } from "@/lib/offsec/arsenal"
 import { hardwareBins } from "@/lib/offsec/hardware"
 import { labBins } from "@/lib/offsec/wip-modules"
 
+import { requireHubAuth } from "@/lib/security/api-auth"
 const run = promisify(execFile)
 
 /**
@@ -26,7 +27,10 @@ async function detect(bin: string): Promise<string | null> {
   }
 }
 
-export async function GET() {
+export async function GET(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "offsec/tools:GET" })
+  if (authDenied) return authDenied
   // labBins: Lab cards (virtualization, RE, SDR) advertise binaries outside arsenal/hardware.
   const bins = [...new Set([...allBins(), ...hardwareBins(), ...labBins()])].sort()
   const results = await Promise.all(bins.map(async (b) => [b, await detect(b)] as const))

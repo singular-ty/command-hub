@@ -16,6 +16,7 @@ import {
   ingestIntelLocal,
   shouldReplicate,
 } from "@/lib/hive/intel"
+import { isHubAuthorized, requireHubAuth } from "@/lib/security/api-auth"
 
 /**
  * Cross-hub AI hive bus + intel packets.
@@ -24,6 +25,8 @@ import {
  */
 
 export async function GET(req: Request) {
+  const authDenied = requireHubAuth(req, { surface: "hive:GET" })
+  if (authDenied) return authDenied
   const url = new URL(req.url)
   const limit = Number(url.searchParams.get("limit") || "40")
   const status = hiveStatus()
@@ -35,7 +38,8 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  if (!verifyHiveSecret(req)) {
+  // Peers present S3V3N_HIVE_SECRET; local UI/agents present the hub token. Neither → refuse.
+  if (!verifyHiveSecret(req) && !isHubAuthorized(req)) {
     return NextResponse.json(
       { ok: false, error: "unauthorized", lattice_sync: false, hold: "HOLD_VYRNA_UNSYNC" },
       { status: 401 },

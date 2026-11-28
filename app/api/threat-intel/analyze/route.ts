@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { aggregateThreatIntelligence } from "@/lib/threat-intel/aggregator"
 import { recordIdsThreat } from "@/lib/security/ids-status"
+import { requireHubAuth } from "@/lib/security/api-auth"
 
 const HOSTNAME = /^[a-zA-Z0-9.-]+$/
 
@@ -18,6 +19,9 @@ function isBlockedTarget(t: string): boolean {
 }
 
 export async function POST(request: NextRequest) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(request, { surface: "threat-intel/analyze:POST", requireInSecureMode: true })
+  if (authDenied) return authDenied
   try {
     const { target } = await request.json()
 
@@ -56,7 +60,10 @@ export async function POST(request: NextRequest) {
   }
 }
 
-export async function GET() {
+export async function GET(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "threat-intel/analyze:GET" })
+  if (authDenied) return authDenied
   return NextResponse.json({
     message: "Threat Intelligence API",
     endpoints: {

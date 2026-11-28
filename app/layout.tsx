@@ -7,6 +7,7 @@ import { ThemeProvider as HubThemeProvider } from "@/lib/theme-context"
 import Script from "next/script"
 import { HubBusMonitor } from "@/components/hub-bus-monitor"
 import { Toaster } from "@/components/ui/toaster"
+import { HubAuthFetch } from "@/components/security/hub-auth-fetch"
 
 // Render on request (dev-first hub; many modules touch browser-only APIs).
 export const dynamic = "force-dynamic"
@@ -74,6 +75,7 @@ export default function RootLayout({
         />
       </head>
       <body className={inter.className}>
+        <HubAuthFetch />
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
           <HubThemeProvider>
             {children}

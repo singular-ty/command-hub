@@ -8,6 +8,7 @@ import { TechPanel } from "@/components/ui/tech-panel"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Send, RefreshCw, Package, Radio, FileCode, Activity, Gauge, HardDrive, GraduationCap } from "lucide-react"
+import { scopedHeaders } from "@/lib/client/scoped-token"
 
 type ChatItem = { role: "user" | "assistant" | "system"; text: string; source?: string }
 
@@ -170,9 +171,11 @@ export default function DevOperatorPage() {
   const retuneLane = async (laneId: string) => {
     setSigmaBusy(true)
     try {
+      const h = scopedHeaders("approve")
+      if (!h) return
       const res = await fetch("/api/sigma-lane", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: h,
         body: JSON.stringify({ action: "retune", laneId }),
       })
       const data = await res.json()

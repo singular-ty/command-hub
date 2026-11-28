@@ -7,6 +7,7 @@ import os from "node:os"
 import path from "node:path"
 import { NextRequest } from "next/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { useTestHubToken } from "./helpers/hub-auth"
 
 const env = { ...process.env }
 
@@ -87,7 +88,7 @@ describe("axios status route uses ENGINES_ROOT", () => {
       fs.writeFileSync(path.join(root, "STATUS.md"), "**As of:** test\n| **AXIOS** | partial |\n")
       process.env.ENGINES_ROOT = root
       const { GET } = await import("@/app/api/engines/axios/status/route")
-      const res = await GET(new NextRequest("http://hub.local/api/engines/axios/status"))
+      const res = await GET(new NextRequest("http://hub.local/api/engines/axios/status", { headers: useTestHubToken() }))
       const j = await res.json()
       expect(j.ok).toBe(true)
       expect(j.engines_root).toBe(root)

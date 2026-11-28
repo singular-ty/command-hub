@@ -6,10 +6,14 @@
 
 import { Redis } from "@upstash/redis"
 
-const redis = new Redis({
-  url: "https://pleasant-mutt-34108.upstash.io",
-  token: process.env.G_KV_REST_API_TOKEN || "AYU8AAIjcDFiMzRlNjU3MzI2Nzc0MTE0ODBkMTkyODg3ZjQ4OWQwNHAxMA",
-})
+const url = process.env.G_KV_REST_API_URL?.trim()
+const token = process.env.G_KV_REST_API_TOKEN?.trim()
+if (!url || !token) {
+  // Credentials come from env only (hardcoded token removed 2026-11-27; rotate it separately).
+  console.error("Set G_KV_REST_API_URL and G_KV_REST_API_TOKEN in the environment.")
+  process.exit(2)
+}
+const redis = new Redis({ url, token })
 
 async function scanGhostlightRedis() {
   console.log("⟐ GHOSTLIGHT REDIS SCAN: SHADOW RECLAMATION PROTOCOL ⟐")

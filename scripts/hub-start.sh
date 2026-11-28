@@ -96,6 +96,12 @@ load_secret() {
 
 load_secret HUB_API_TOKEN hub-api-token "hub API token"
 load_secret COMMANDER_TOKEN_SECRET commander-token-secret "commander token secret"
+# N6: separate credentials so the everyday hub token can neither mint nor approve.
+load_secret HUB_MINT_TOKEN hub-mint-token "Commander mint token"
+load_secret HUB_APPROVER_TOKEN hub-approver-token "approver token"
+if [ "$HUB_MINT_TOKEN" = "$HUB_API_TOKEN" ] || [ "$HUB_APPROVER_TOKEN" = "$HUB_API_TOKEN" ] || [ "$HUB_MINT_TOKEN" = "$HUB_APPROVER_TOKEN" ]; then
+  die 3 "HUB_API_TOKEN, HUB_MINT_TOKEN and HUB_APPROVER_TOKEN must all differ"
+fi
 
 # --- 3. mode + bind host -------------------------------------------------------------------
 is_loopback() { case "$1" in 127.*|localhost|::1) return 0 ;; *) return 1 ;; esac; }

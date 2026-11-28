@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
 
+// @public-route Streams an artifact only for a valid one-time download grant minted by /verify.
 import { type NextRequest, NextResponse } from "next/server"
 import fs from "fs"
 import { noStoreJson, withNoStore } from "@/lib/black-aurora/headers"

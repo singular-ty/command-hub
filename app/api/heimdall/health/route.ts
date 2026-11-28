@@ -16,7 +16,10 @@ import { HOLD, approveRestart, healthSnapshot, isServiceId, requestRestart } fro
  * Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
  */
 
-export async function GET() {
+export async function GET(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "heimdall/health:GET" })
+  if (authDenied) return authDenied
   return NextResponse.json(await healthSnapshot())
 }
 

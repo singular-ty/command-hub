@@ -4,8 +4,12 @@ export const runtime = "nodejs"
 import { NextResponse } from "next/server"
 import { BOUNTY_PLATFORMS, createBounty, listBounties, updateBountyStatus, type BountyStatus } from "@/lib/bounty/store"
 import { listEngagements } from "@/lib/offsec/engagements-store"
+import { requireHubAuth } from "@/lib/security/api-auth"
 
-export async function GET() {
+export async function GET(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "bounty:GET" })
+  if (authDenied) return authDenied
   return NextResponse.json({
     ok: true,
     submissions: listBounties(),
@@ -27,6 +31,9 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "bounty:POST", requireInSecureMode: true })
+  if (authDenied) return authDenied
   try {
     const body = await req.json().catch(() => ({}))
     if (body?.action === "status") {

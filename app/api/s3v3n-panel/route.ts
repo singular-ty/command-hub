@@ -5,6 +5,7 @@ import { NextResponse } from "next/server"
 import { createHash } from "crypto"
 import { persistPanelEvidence, runS3v3nPanel } from "@/lib/selfHealing/S3v3nPanel"
 import { probeOllama, OLLAMA_BASE } from "@/lib/ai/ops-router"
+import { requireHubAuth } from "@/lib/security/api-auth"
 
 /**
  * Local Ship-as-API equivalent for S3v3n Panel of Experts.
@@ -13,6 +14,9 @@ import { probeOllama, OLLAMA_BASE } from "@/lib/ai/ops-router"
  * Never logs prompt/response bodies. Never exposes upstream secrets.
  */
 export async function POST(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "s3v3n-panel:POST", requireInSecureMode: true })
+  if (authDenied) return authDenied
   try {
     const body = await req.json().catch(() => ({}))
     const prompt = typeof body?.prompt === "string" ? body.prompt : ""
@@ -67,7 +71,10 @@ export async function POST(req: Request) {
   }
 }
 
-export async function GET() {
+export async function GET(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "s3v3n-panel:GET" })
+  if (authDenied) return authDenied
   const ollama = await probeOllama(1500)
   return NextResponse.json({
     ok: true,

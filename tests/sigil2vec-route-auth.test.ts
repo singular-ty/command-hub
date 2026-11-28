@@ -38,8 +38,11 @@ const post = (body: unknown, token?: string) =>
   })
 
 describe("/api/sigil2vec auth", () => {
-  it("GET status stays open without a token", async () => {
-    const r = await route.GET(get())
+  it("GET status requires the hub token (route-auth sweep 2026-11-27)", async () => {
+    expect((await route.GET(get())).status).toBe(403)
+    process.env.HUB_API_TOKEN = TOKEN
+    expect((await route.GET(get())).status).toBe(401)
+    const r = await route.GET(new NextRequest("http://hub.local/api/sigil2vec", { headers: { authorization: `Bearer ${TOKEN}` } }))
     expect(r.status).toBe(200)
     expect((await r.json()).ok).toBe(true)
   })

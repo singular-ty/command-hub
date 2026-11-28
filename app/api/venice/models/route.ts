@@ -6,6 +6,7 @@ import { egressAwareFetch } from "@/lib/privacy/egress"
 import fs from "fs"
 import path from "path"
 
+import { requireHubAuth } from "@/lib/security/api-auth"
 /**
  * GET /api/venice/models
  * Lists Venice models using Operator-owned VENICE_API_KEY (server-side only).
@@ -67,6 +68,9 @@ async function probeKeyAuth(key: string): Promise<{ ok: boolean; detail: string 
 }
 
 export async function GET(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "venice/models:GET" })
+  if (authDenied) return authDenied
   const keyPresent = hasKey()
   const packs = listLocalCharacterPacks()
   const url = new URL(req.url)

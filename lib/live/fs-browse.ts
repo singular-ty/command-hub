@@ -7,7 +7,7 @@ import fs from "fs"
 import path from "path"
 import os from "os"
 
-const SECRET_NAME = /(\.env(\.|$)|credentials|secret|\.pem$|\.key$|\.p12$|\.pfx$|id_rsa|id_ed25519|authorized_keys|\.npmrc$)/i
+export const SECRET_NAME = /(\.env(\.|$)|credentials|secret|\.pem$|\.key$|\.p12$|\.pfx$|id_rsa|id_ed25519|authorized_keys|\.npmrc$)/i
 
 export interface FsItem {
   id: string

@@ -9,6 +9,7 @@ import os from "node:os"
 import path from "node:path"
 import { NextRequest } from "next/server"
 import { startLocalChatServer } from "./helpers/local-chat-server"
+import { useTestHubToken } from "./helpers/hub-auth"
 
 let dir: string
 let vault: Awaited<ReturnType<typeof startLocalChatServer>>
@@ -44,7 +45,7 @@ afterAll(async () => {
   fs.rmSync(dir, { recursive: true, force: true })
 })
 
-const get = (qs: string) => route.GET(new NextRequest(`http://hub.local/api/venice/characters?${qs}`))
+const get = (qs: string) => route.GET(new NextRequest(`http://hub.local/api/venice/characters?${qs}`, { headers: useTestHubToken() }))
 
 describe("Venice pack bindings", () => {
   it("ghostlight and twin manifests are bound, not stubs", async () => {

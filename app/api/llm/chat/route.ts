@@ -3,6 +3,7 @@ export const runtime = "nodejs"
 
 import { NextResponse } from "next/server"
 import { chat, type ChatMessage, type ChatProviderId } from "@/lib/llm"
+import { requireHubAuth } from "@/lib/security/api-auth"
 
 /**
  * POST /api/llm/chat — unified chat across xAI / OpenAI / Venice / Groq / local Ollama.
@@ -10,6 +11,9 @@ import { chat, type ChatMessage, type ChatProviderId } from "@/lib/llm"
  * Returns 503 + needsKey when nothing is configured (no mock replies).
  */
 export async function POST(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "llm/chat:POST", requireInSecureMode: true })
+  if (authDenied) return authDenied
   const body = await req.json().catch(() => null)
   if (!body || !Array.isArray(body.messages) || body.messages.length === 0) {
     return NextResponse.json({ ok: false, error: "messages array is required" }, { status: 400 })

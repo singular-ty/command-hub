@@ -4,11 +4,15 @@ export const runtime = "nodejs"
 import { NextResponse } from "next/server"
 import * as C from "@/lib/caller"
 
+import { requireHubAuth } from "@/lib/security/api-auth"
 /**
  * POST /api/caller/prepare { to, objective } → validation + a short-lived confirm token.
  * The UI shows a confirm modal; only an explicit Confirm sends the token to /api/caller/call.
  */
 export async function POST(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "caller/prepare:POST", requireInSecureMode: true })
+  if (authDenied) return authDenied
   const body = await req.json().catch(() => ({}) as any)
   if (Array.isArray(body.to)) return NextResponse.json({ ok: false, error: "one number per call — bulk dialing is not allowed" }, { status: 400 })
   const n = C.normalizeNumber(body.to)
