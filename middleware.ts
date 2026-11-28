@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server"
+import { checkCsrf, parseAllowedOrigins } from "@/lib/security/csrf"
 
 /**
  * Edge middleware: security headers + lightweight attack-signature gate.
@@ -81,6 +82,18 @@ export function middleware(req: NextRequest) {
   if (PATH_TRAVERSAL.test(hay)) reasons.push("path_traversal_signature")
   if (XSS_PROBE.test(hay)) reasons.push("xss_probe_signature")
   if (SQLI_PROBE.test(hay)) reasons.push("sqli_probe_signature")
+
+  // Cross-site / content-type gate for mutating API calls (compromise audit 2026-11-27).
+  const csrf = checkCsrf({
+    method: req.method,
+    pathname,
+    selfOrigin: req.nextUrl.origin,
+    headers: req.headers,
+    allowedOrigins: parseAllowedOrigins(process.env.HUB_ALLOWED_ORIGINS),
+  })
+  if (!csrf.ok) {
+    return securityHeaders(NextResponse.json({ ok: false, error: "cross_site_request_refused", reason: csrf.reason }, { status: 403 }), pathname)
+  }
 
   if (reasons.length > 0 && pathname.startsWith("/api/")) {
     fireIngest(req, {

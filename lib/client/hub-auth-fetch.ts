@@ -18,13 +18,21 @@ export function shouldAttachHubToken(target: string, origin: string): boolean {
 }
 
 export function withHubToken(input: RequestInfo | URL, init: RequestInit | undefined, token: string, origin: string): RequestInit | undefined {
-  if (!token) return init
   const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url
   if (!shouldAttachHubToken(url, origin)) return init
   const headers = new Headers(init?.headers ?? (typeof input === "object" && "headers" in input ? input.headers : undefined))
-  if (headers.has("authorization")) return init
-  headers.set("authorization", `Bearer ${token}`)
-  return { ...init, headers }
+  let changed = false
+  // The CSRF gate (lib/security/csrf.ts) only accepts JSON bodies; legacy panels post
+  // JSON.stringify(...) without a content-type, which browsers send as text/plain.
+  if (typeof init?.body === "string" && !headers.has("content-type")) {
+    headers.set("content-type", "application/json")
+    changed = true
+  }
+  if (token && !headers.has("authorization")) {
+    headers.set("authorization", `Bearer ${token}`)
+    changed = true
+  }
+  return changed ? { ...init, headers } : init
 }
 
 let installed = false
