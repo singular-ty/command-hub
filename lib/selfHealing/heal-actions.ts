@@ -213,25 +213,57 @@ function proposalType(proposal: unknown): string | null {
 }
 
 /**
- * A proposal is compatible with a read-only handler only when its type is on the
- * read-only allowlist (or omitted — replay still requires a type before a heal
- * can be authorised), every action-like field is either empty or itself a
- * registered read-only name, and no side-effect capabilities were inferred.
+ * F3 residual (Heimdall c09557b verification, 2026-11-27): the read-only exemption is decided on
+ * an ALLOWLISTED proposal SHAPE, not a denylist. Exact-case keys only; unknown, odd-case, or
+ * nested keys (e.g. payload.command, Command) make the proposal incompatible → token required.
+ *   top level : type, action, target, component, reason, notes, description, severity, id, issueId, analysis
+ *   analysis  : one level, keys severity, notes, summary, confidence, findings — scalar values only
+ * Every string value is also scanned for side-effect verbs.
+ */
+const RO_TOP_KEYS = new Set(["type", "action", "target", "component", "reason", "notes", "description", "severity", "id", "issueId", "analysis"])
+const RO_ANALYSIS_KEYS = new Set(["severity", "notes", "summary", "confidence", "findings"])
+const scalar = (v: unknown) => v === null || typeof v === "number" || typeof v === "boolean" || (typeof v === "string" && v.length <= 2000)
+
+export function readOnlyShapeViolation(proposal: unknown): string | null {
+  if (proposal == null || typeof proposal !== "object" || Array.isArray(proposal)) return "not_object"
+  const p = proposal as Record<string, unknown>
+  const strings: string[] = []
+  for (const [k, v] of Object.entries(p)) {
+    if (!RO_TOP_KEYS.has(k)) return `unknown_key:${k}`
+    if (k === "analysis") {
+      if (v == null) continue
+      if (typeof v !== "object" || Array.isArray(v)) return "analysis_not_object"
+      for (const [ak, av] of Object.entries(v as Record<string, unknown>)) {
+        if (!RO_ANALYSIS_KEYS.has(ak)) return `unknown_key:analysis.${ak}`
+        if (!scalar(av)) return `nested_value:analysis.${ak}`
+        if (typeof av === "string") strings.push(av)
+      }
+      continue
+    }
+    if (!scalar(v)) return `nested_value:${k}`
+    if (typeof v === "string") strings.push(v)
+  }
+  const caps = new Set<HealSideEffect>()
+  for (const t of strings) inferFromText(t, caps)
+  if (caps.size) return `side_effect_text:${[...caps].join(",")}`
+  return null
+}
+
+/**
+ * A proposal is compatible with a read-only handler only when it has the allowlisted shape
+ * (above), its type is on the read-only allowlist (or omitted), every action-like field is
+ * empty or itself a registered read-only name, and no side-effect capabilities were inferred.
  */
 export function proposalCompatibleWithReadOnly(proposal: unknown, capabilities: readonly HealSideEffect[]): boolean {
   if (capabilities.length > 0) return false
-  if (proposal == null || typeof proposal !== "object" || Array.isArray(proposal)) return false
+  if (readOnlyShapeViolation(proposal) !== null) return false
   const typ = proposalType(proposal)
   if (typ && !(READ_ONLY_PROPOSAL_TYPES as readonly string[]).includes(typ)) return false
   const p = proposal as Record<string, unknown>
-  for (const { key } of MUTATING_KEYS) {
-    if (present(p[key])) return false
-  }
   for (const field of ACTION_FIELDS) {
     const v = p[field]
     if (typeof v !== "string" || !v.trim()) continue
-    const name = canonicalHealAction(v)
-    const handler = lookupHealHandler(name)
+    const handler = lookupHealHandler(canonicalHealAction(v))
     // Sentences like "restart worker" do not canonicalise to a registered name.
     if (!handler || !handler.readOnly) return false
   }

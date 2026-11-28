@@ -71,7 +71,21 @@ export function authorizeHeal(p: { action: string; proposal: unknown; commanderT
   // Token path: same binding as Governor.authorize used to apply — action + patch target + replay ref.
   // We call verifyCommanderToken directly so a client-supplied "monitor" name cannot skip the
   // token via Governor's LOW_RISK_ACTIONS list (that is the N3 bypass).
-  const act = canonicalAction(p.action)
+  // F3 residual (c09557b verification): a token is bound to the RESOLVED HANDLER id when the
+  // name resolves to one (e.g. "monitor.status_read"), and a read-only name can never carry a
+  // token for a proposal that does not fit that handler — the operator must mint for the real,
+  // mutating action name instead, so approving "monitor" cannot green-light a patch.
+  if (resolved.named && !resolved.handler) {
+    return {
+      approved: false,
+      error: "Commander approval required (read_only_name_cannot_authorize_mutation: resubmit under the mutating action name)",
+      patchHash: h,
+      handlerId: null,
+      capabilities: resolved.capabilities,
+      reason: resolved.reason,
+    }
+  }
+  const act = resolved.handler ? resolved.handler.id : canonicalAction(p.action)
   let commander: { ok: boolean; error?: string } = { ok: false, error: "no_commander_token" }
   if (p.commanderToken) {
     commander = verifyCommanderToken(p.commanderToken, { action: act, target: `patch:${h}`, ref: rec.replayId })
