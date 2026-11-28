@@ -19,12 +19,10 @@ ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3100 \
     HOSTNAME=0.0.0.0
-# Copy the built app + deps (no standalone output configured, so ship node_modules).
-COPY --from=build /app/.next ./.next
-COPY --from=build /app/public ./public
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/package.json ./package.json
-COPY --from=build /app/next.config.mjs ./next.config.mjs
+# Ship the full built tree (not just .next): API routes read modules/, scripts/,
+# lib/, docs/, config/ and friends from process.cwd() at request time, so a
+# .next-only runtime renders a stripped hub. data/ + local-data/ stay volumes.
+COPY --from=build /app ./
 # Local-first stores live under these (mount as volumes to persist).
 RUN mkdir -p data local-data && \
     useradd -m hub && chown -R hub:hub /app
