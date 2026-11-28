@@ -6,8 +6,10 @@ services:
     build: .
     image: command-hub:latest
     container_name: command-hub
+    # Loopback only (security batch 2026-11-27). To expose on a LAN, put TLS + auth in front
+    # and change this deliberately; never publish on 0.0.0.0 without SECURE_MODE.
     ports:
-      - "3100:3100"
+      - "127.0.0.1:3100:3100"
     # Optional: operator secrets / tokens. Copy .env.example -> .env.local first.
     env_file:
       - path: .env.local
@@ -15,6 +17,7 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=3100
+      - SECURE_MODE=1
     # Persist local-first stores (engagements, CCTV layouts, IDS history,
     # marketplace state, Heimdall eyes-only logs) across restarts.
     volumes:
