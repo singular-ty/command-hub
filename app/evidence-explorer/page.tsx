@@ -49,7 +49,10 @@ export default function EvidenceExplorerPage() {
   const [sqlLoading, setSqlLoading] = useState(false)
 
   // Postgres
-  const [pgSql, setPgSql] = useState("SELECT 1 AS ok")
+  const [pgQuery, setPgQuery] = useState("list_tables")
+  const [pgTable, setPgTable] = useState("")
+  const [pgColumn, setPgColumn] = useState("")
+  const [pgValue, setPgValue] = useState("")
   const [pgCols, setPgCols] = useState<string[]>([])
   const [pgRows, setPgRows] = useState<unknown[][]>([])
   const [pgErr, setPgErr] = useState<string | null>(null)
@@ -142,7 +145,11 @@ export default function EvidenceExplorerPage() {
       const res = await fetch("/api/evidence/postgres", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sql: pgSql, limit: 50 }),
+        body: JSON.stringify({
+          query: pgQuery,
+          params: { ...(pgTable ? { table: pgTable } : {}), ...(pgColumn ? { column: pgColumn } : {}), ...(pgValue ? { value: pgValue } : {}) },
+          limit: 50,
+        }),
       })
       const data = await res.json()
       if (!data.ok) {
@@ -326,19 +333,31 @@ export default function EvidenceExplorerPage() {
             <div className="border rounded-lg p-4 space-y-3 bg-card">
               <div className="flex items-center gap-2 text-sm">
                 <Server className="h-4 w-4" />
-                Optional remote Postgres / Neon — DSN from env (never echoed). SELECT only.
+                Optional remote Postgres / Neon — DSN from env (never echoed). Allow-listed, parameterized, read-only queries (no raw SQL).
               </div>
               {!pgPresent && (
                 <div className="text-sm text-amber-400">No POSTGRES_URL / NEON_DATABASE_URL present in process env.</div>
               )}
-              <textarea
-                className="w-full h-24 font-mono text-xs rounded-md border bg-background p-3"
-                value={pgSql}
-                onChange={(e) => setPgSql(e.target.value)}
-                spellCheck={false}
-              />
+              <div className="flex flex-wrap gap-2 text-xs">
+                <select className="rounded-md border bg-background p-2" value={pgQuery} onChange={(e) => setPgQuery(e.target.value)}>
+                  <option value="list_tables">list tables</option>
+                  <option value="describe_table">describe table</option>
+                  <option value="count_rows">count rows</option>
+                  <option value="sample_rows">sample rows</option>
+                  <option value="find_rows">find rows (column contains)</option>
+                </select>
+                {pgQuery !== "list_tables" && (
+                  <input className="rounded-md border bg-background p-2 font-mono" placeholder="table" value={pgTable} onChange={(e) => setPgTable(e.target.value)} />
+                )}
+                {pgQuery === "find_rows" && (
+                  <>
+                    <input className="rounded-md border bg-background p-2 font-mono" placeholder="column" value={pgColumn} onChange={(e) => setPgColumn(e.target.value)} />
+                    <input className="rounded-md border bg-background p-2 font-mono" placeholder="contains…" value={pgValue} onChange={(e) => setPgValue(e.target.value)} />
+                  </>
+                )}
+              </div>
               <Button onClick={runPostgres} disabled={pgLoading || !pgPresent}>
-                {pgLoading ? "Running…" : "Run SELECT"}
+                {pgLoading ? "Running…" : "Run query"}
               </Button>
               {pgErr && <div className="text-sm text-red-400">{pgErr}</div>}
               <ScrollArea className="h-[40vh] border rounded-lg">
