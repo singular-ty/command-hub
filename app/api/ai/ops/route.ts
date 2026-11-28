@@ -7,6 +7,7 @@ import {
   runEngineSmoke,
   type OpsProviderId,
 } from "@/lib/ai/ops-router"
+import { requireHubAuth } from "@/lib/security/api-auth"
 
 const PROVIDERS = new Set<OpsProviderId>([
   "openai",
@@ -30,6 +31,9 @@ const ENGINES = new Set(["axios", "heimdall", "nova_prime", "echonexus", "shadow
  * Never returns secret values.
  */
 export async function POST(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "ai/ops:POST", requireInSecureMode: true })
+  if (authDenied) return authDenied
   try {
     const body = await req.json().catch(() => ({}))
 

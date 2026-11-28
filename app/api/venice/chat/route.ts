@@ -11,6 +11,7 @@ import {
   resolveChatMaxTokens,
   type ChatMessage,
 } from "@/lib/venice/chat-pack"
+import { requireHubAuth } from "@/lib/security/api-auth"
 
 /**
  * POST /api/venice/chat
@@ -43,6 +44,9 @@ function veniceBase(): string {
 }
 
 export async function POST(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "venice/chat:POST", requireInSecureMode: true })
+  if (authDenied) return authDenied
   if (!hasKey()) {
     return NextResponse.json(
       {
@@ -210,7 +214,10 @@ export async function POST(req: Request) {
   }
 }
 
-export async function GET() {
+export async function GET(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "venice/chat:GET" })
+  if (authDenied) return authDenied
   return NextResponse.json({
     ok: true,
     service: "venice-chat",

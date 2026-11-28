@@ -11,12 +11,19 @@ import {
   deleteEngagement,
   type EngagementStatus,
 } from "@/lib/offsec/engagements-store"
+import { requireHubAuth } from "@/lib/security/api-auth"
 
-export async function GET() {
+export async function GET(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "offsec/engagements:GET" })
+  if (authDenied) return authDenied
   return NextResponse.json({ ok: true, engagements: listEngagements(), lattice_sync: false })
 }
 
 export async function POST(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "offsec/engagements:POST", requireInSecureMode: true })
+  if (authDenied) return authDenied
   try {
     const body = await req.json().catch(() => ({}))
     const action = String(body?.action || "create")

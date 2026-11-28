@@ -17,6 +17,7 @@ import {
   isForbiddenAction,
   HOLD,
 } from "@/lib/mesh"
+import { requireHubAuth } from "@/lib/security/api-auth"
 
 /**
  * GPU Mesh API — list providers, ledger, dry-run schedule, assimilate stub.
@@ -43,6 +44,9 @@ function forbiddenResponse(action: unknown) {
 }
 
 export async function GET(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "mesh:GET" })
+  if (authDenied) return authDenied
   const { searchParams } = new URL(req.url)
   const action = searchParams.get("action") || "status"
 
@@ -90,6 +94,9 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "mesh:POST", requireInSecureMode: true })
+  if (authDenied) return authDenied
   try {
     const body = (await req.json().catch(() => ({}))) as Record<string, unknown>
     const action = typeof body?.action === "string" ? body.action : "status"

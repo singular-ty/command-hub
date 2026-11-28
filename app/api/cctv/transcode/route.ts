@@ -26,7 +26,10 @@ function ensureOut(): void {
   fs.mkdirSync(OUT_ROOT, { recursive: true, mode: 0o700 })
 }
 
-export async function GET() {
+export async function GET(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "cctv/transcode:GET" })
+  if (authDenied) return authDenied
   return NextResponse.json({
     ok: true,
     connectEnabled: connectAllowed(),

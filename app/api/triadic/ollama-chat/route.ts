@@ -3,6 +3,7 @@ export const runtime = "nodejs"
 
 import { NextResponse } from "next/server"
 import { ollamaChatSmoke, HOLD } from "@/lib/triadic"
+import { requireHubAuth } from "@/lib/security/api-auth"
 
 /**
  * POST /api/triadic/ollama-chat — localhost Ollama proxy only.
@@ -10,6 +11,9 @@ import { ollamaChatSmoke, HOLD } from "@/lib/triadic"
  * HOLD_VYRNA_UNSYNC · lattice_sync: false
  */
 export async function POST(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "triadic/ollama-chat:POST", requireInSecureMode: true })
+  if (authDenied) return authDenied
   try {
     const body = (await req.json().catch(() => ({}))) as {
       prompt?: string
@@ -37,7 +41,10 @@ export async function POST(req: Request) {
   }
 }
 
-export async function GET() {
+export async function GET(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "triadic/ollama-chat:GET" })
+  if (authDenied) return authDenied
   return NextResponse.json({
     ok: true,
     usage: "POST { prompt?, model? } → localhost Ollama only",

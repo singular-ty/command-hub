@@ -4,6 +4,7 @@ export const runtime = "nodejs"
 import { NextResponse } from "next/server"
 import { execFile } from "child_process"
 import { promisify } from "util"
+import { requireHubAuth } from "@/lib/security/api-auth"
 
 const run = promisify(execFile)
 
@@ -57,7 +58,10 @@ const ENV_FLAGS = [
   "REVERSE_PROXY_UPSTREAM",
 ]
 
-export async function GET() {
+export async function GET(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "offsec/privacy:GET" })
+  if (authDenied) return authDenied
   const results = await Promise.all(BINS.map(async (b) => [b, await present(b)] as const))
   const bins: Record<string, boolean> = {}
   for (const [b, p] of results) bins[b] = p

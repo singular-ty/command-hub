@@ -3,13 +3,17 @@ export const runtime = "nodejs"
 
 import { NextResponse } from "next/server"
 import { buildIdsStatus, getAccountRails } from "@/lib/security/ids-status"
+import { requireHubAuth } from "@/lib/security/api-auth"
 
 /**
  * GET /api/security/ids/status
  * Honest local IDS signals + Account Rails key-presence (booleans only).
  * Never returns secret values. HOLD_VYRNA_UNSYNC.
  */
-export async function GET() {
+export async function GET(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "security/ids/status:GET" })
+  if (authDenied) return authDenied
   try {
     const ids = buildIdsStatus()
     const accountRails = getAccountRails()

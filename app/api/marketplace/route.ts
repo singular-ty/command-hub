@@ -5,7 +5,10 @@ import { type NextRequest, NextResponse } from "next/server"
 import { requireHubAuth } from "@/lib/security/api-auth"
 import { gatedSetInstallState, loadRegistryIndex, readInstallState } from "@/lib/modules/registry-index"
 
-export async function GET() {
+export async function GET(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "marketplace:GET" })
+  if (authDenied) return authDenied
   const loaded = await loadRegistryIndex()
   const state = readInstallState()
   return NextResponse.json({

@@ -4,9 +4,13 @@ export const runtime = "nodejs"
 import { NextResponse } from "next/server"
 import { providerStatus } from "@/lib/llm"
 import * as C from "@/lib/caller"
+import { requireHubAuth } from "@/lib/security/api-auth"
 
 /** GET /api/caller/config — mode, caps, provider readiness. Never returns secret values. */
-export async function GET() {
+export async function GET(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "caller/config:GET" })
+  if (authDenied) return authDenied
   const p = await providerStatus()
   const from = process.env.TWILIO_FROM_NUMBER || ""
   return NextResponse.json({

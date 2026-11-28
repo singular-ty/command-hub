@@ -5,6 +5,7 @@ import path from "node:path"
 import { NextRequest } from "next/server"
 import { searchCharacterPacks, sourcePresence } from "@/lib/venice/characters"
 import { GET } from "@/app/api/venice/characters/route"
+import { useTestHubToken } from "./helpers/hub-auth"
 
 describe("Venice character search", () => {
   it("empty query lists every pack on disk", () => {
@@ -36,7 +37,7 @@ describe("Venice character search", () => {
   })
 
   it("API returns ranked results with score, matched fields and source presence", async () => {
-    const j = await (await GET(new NextRequest("http://hub.local/api/venice/characters?q=heimdall"))).json()
+    const j = await (await GET(new NextRequest("http://hub.local/api/venice/characters?q=heimdall", { headers: useTestHubToken() }))).json()
     expect(j.ok).toBe(true)
     expect(j.results[0].id).toBe("heimdallr")
     expect(j.results[0].score).toBeGreaterThan(0)

@@ -2,8 +2,12 @@ export const dynamic = "force-dynamic"
 
 import { NextResponse } from "next/server"
 import { tryLivePanel } from "@/lib/selfHealing/BuildShipHarness"
+import { requireHubAuth } from "@/lib/security/api-auth"
 
 export async function POST(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "chat:POST", requireInSecureMode: true })
+  if (authDenied) return authDenied
   try {
     const { prompt } = await req.json()
     const q = typeof prompt === "string" ? prompt : ""

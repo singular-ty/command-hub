@@ -9,6 +9,7 @@ import {
   searchTwin,
 } from "@/lib/ai/operator-twin"
 import type { OpsProviderId } from "@/lib/ai/ops-router"
+import { requireHubAuth } from "@/lib/security/api-auth"
 
 function scrub(msg: string): string {
   return msg
@@ -25,6 +26,9 @@ function scrub(msg: string): string {
  * Never returns secret values. HOLD_VYRNA_UNSYNC.
  */
 export async function GET(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "ai/twin:GET" })
+  if (authDenied) return authDenied
   try {
     const url = new URL(req.url)
     const action = url.searchParams.get("action") || "status"
@@ -50,6 +54,9 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "ai/twin:POST", requireInSecureMode: true })
+  if (authDenied) return authDenied
   try {
     const body = await req.json().catch(() => ({}))
     const action = String(body.action || "query")

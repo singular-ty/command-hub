@@ -4,6 +4,7 @@ export const runtime = "nodejs"
 import { NextResponse } from "next/server"
 import { chat } from "@/lib/llm"
 import { disclosureLine } from "@/lib/caller"
+import { requireHubAuth } from "@/lib/security/api-auth"
 
 /**
  * Grok Bot assistant for the AI Caller: helps draft the call objective + talking points.
@@ -22,6 +23,9 @@ SCRIPT:
 - point 2`
 
 export async function POST(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "caller/assistant:POST", requireInSecureMode: true })
+  if (authDenied) return authDenied
   const body = await req.json().catch(() => ({}) as any)
   const messages = (Array.isArray(body.messages) ? body.messages : [])
     .filter((m: any) => m && typeof m.content === "string")

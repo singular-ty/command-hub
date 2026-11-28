@@ -4,6 +4,7 @@ import readline from "readline"
 import { resolveAllowlistedFile } from "@/lib/evidence/paths"
 import { recordIdsThreat } from "@/lib/security/ids-status"
 import { inspectRequest } from "@/lib/security/request-guard"
+import { requireHubAuth } from "@/lib/security/api-auth"
 
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
@@ -12,6 +13,9 @@ const MAX_PAGE = 200
 const MAX_JSON_BYTES = 8 * 1024 * 1024 // 8MB for full JSON files
 
 export async function GET(req: NextRequest) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "evidence/json:GET" })
+  if (authDenied) return authDenied
   const verdict = inspectRequest({ method: "GET", pathname: "/api/evidence/json", search: req.nextUrl.search })
   if (verdict.blocked) {
     return NextResponse.json({ ok: false, error: "blocked_by_heimdall", reasons: verdict.reasons }, { status: 403 })

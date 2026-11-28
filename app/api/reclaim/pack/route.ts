@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from "next/server"
 import fs from "fs"
 import path from "path"
 
+import { requireHubAuth } from "@/lib/security/api-auth"
 const PACKS_ROOT = process.env.RECLAIM_PACKS_ROOT || "./local-data/packs"
 const MAX_BYTES = 200_000
 
@@ -138,6 +139,9 @@ function catalogList() {
  * ?file=MANIFEST.md — read one md (path-traversal safe)
  */
 export async function GET(req: NextRequest) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "reclaim/pack:GET" })
+  if (authDenied) return authDenied
   try {
     const packsFlag = req.nextUrl.searchParams.get("packs")
     if (packsFlag === "1" || packsFlag === "true") {

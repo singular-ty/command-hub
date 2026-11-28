@@ -4,6 +4,7 @@ export const runtime = "nodejs"
 import { NextRequest, NextResponse } from "next/server"
 import { HOLD } from "@/lib/voice/status"
 
+import { requireHubAuth } from "@/lib/security/api-auth"
 /**
  * POST /api/voice/tts — LMNT TTS when configured; else 503 STUB.
  * Privacy Fortress: do not log request text / transcripts in plaintext.
@@ -54,6 +55,9 @@ async function fallbackTts(text: string): Promise<NextResponse | null> {
 }
 
 export async function POST(req: NextRequest) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "voice/tts:POST", requireInSecureMode: true })
+  if (authDenied) return authDenied
   const key = lmntKey()
   if (!key) {
     const peek = (await req
@@ -166,7 +170,10 @@ export async function POST(req: NextRequest) {
 }
 
 /** Honest GET so Operators can probe without inventing audio */
-export async function GET() {
+export async function GET(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "voice/tts:GET" })
+  if (authDenied) return authDenied
   const configured = Boolean(lmntKey() || process.env.OPENAI_API_KEY?.trim() || process.env.ELEVENLABS_API_KEY?.trim())
   return NextResponse.json({
     ok: true,

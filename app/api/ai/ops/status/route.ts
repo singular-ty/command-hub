@@ -8,13 +8,17 @@ import {
   probeOllama,
   type ProviderStatus,
 } from "@/lib/ai/ops-router"
+import { requireHubAuth } from "@/lib/security/api-auth"
 
 /**
  * GET /api/ai/ops/status
  * Provider key-presence (booleans only), ollama tags, engines smoke summary.
  * Never returns secret values.
  */
-export async function GET() {
+export async function GET(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "ai/ops/status:GET" })
+  if (authDenied) return authDenied
   try {
     const ollama = await probeOllama(1500)
     const providers: ProviderStatus[] = getProviderBoard().map((p) => {

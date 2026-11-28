@@ -11,6 +11,7 @@ import {
   searchCharacterPacks,
 } from "@/lib/venice/characters"
 import { bindingStatus, isPackBinding, queryBinding } from "@/lib/venice/bindings"
+import { requireHubAuth } from "@/lib/security/api-auth"
 
 /**
  * GET /api/venice/characters
@@ -24,6 +25,9 @@ import { bindingStatus, isPackBinding, queryBinding } from "@/lib/venice/binding
  * LOCAL PACKS ONLY — no marketplace scrape · no api.venice.ai · no secrets.
  */
 export async function GET(req: NextRequest) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "venice/characters:GET" })
+  if (authDenied) return authDenied
   try {
     const q = req.nextUrl.searchParams.get("q") || undefined
     const id = req.nextUrl.searchParams.get("id")
@@ -128,6 +132,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "venice/characters:POST", requireInSecureMode: true })
+  if (authDenied) return authDenied
   try {
     const body = (await req.json().catch(() => ({}))) as {
       id?: string

@@ -1,10 +1,10 @@
 {
   "version": 1,
   "description": "SHA-256 pins of verified-real Command Hub files. Update ONLY with `npm run verify:integrity -- --update-baseline --reason \"…\"` in the same commit as an authorized change.",
-  "generated_at_et": "2026-11-27 19:46:38 ET (UTC-05:00)",
+  "generated_at_et": "2026-11-28 01:58:08 ET (UTC-05:00)",
   "updated_by": "singularity-defense",
-  "base_commit": "a49c6fffe1ded60c9d8d1a1991593b03595e14af",
-  "reason": "Kanban Investigator board (feature/investigator-board): pin consent/scope gate + route + tests; authorized by s3v3n 2026-11-27",
+  "base_commit": "cfac9441d018cf5457a766eea0c398248029c557",
+  "reason": "route-auth sweep 2026-11-27: /api/adb/devices now requires hub auth",
   "files": {
     "app/ai-autonomy-tests/page.tsx": "bb02286885d46be192895117acd924610e790eb173f91f325956b93307fadd97",
     "app/api/adb/[deviceId]/battery/route.ts": "b33903c425a3f2852cbf5f2763cdaea140754271dbad7be0c921cdfa0f96ff51",
@@ -13,7 +13,7 @@
     "app/api/adb/[deviceId]/screenshot/route.ts": "bf07275cadc02cb25839e058960bdcc911c9e4eb0116690b02bcb5a00cbe39d1",
     "app/api/adb/[deviceId]/shell/route.ts": "00d5f9b87b3559c49bc5ddf3102fa58e6d664fdeee117683c9f1dbf1278e6100",
     "app/api/adb/[deviceId]/system/route.ts": "68afe7fb519befd4a296e104b8bbbb4ff0f5f3c97799ef502b90e668db5d3216",
-    "app/api/adb/devices/route.ts": "a3e42a3d85e34c28061d02492b0d5cbcd45dd8990d69352b7514cfb867121aa2",
+    "app/api/adb/devices/route.ts": "9087d0dcfeead4dd406ac83377e3cc9411c2b26efbf2b697d24da1f4841c1880",
     "app/api/adb/files/route.ts": "b4d2b678885009ef1f75cecd7f65d99d9aa94c4f907b66fc4687b1c94911ecef",
     "app/api/adb/forward/route.ts": "30d0543bfe49d52faeaad1cc444348e5e047967f5149979c957fb6b6adb6c426",
     "app/api/adb/install/route.ts": "e27ce3e9ef75dafc95f53f06cc0b45813e7286321f1a436850acddc2dcad1d2a",

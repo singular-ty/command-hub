@@ -11,6 +11,7 @@ import {
   enginesCheckoutPresent,
   ENGINES_VENV_BOOTSTRAP,
 } from "@/lib/engines/root"
+import { requireHubAuth } from "@/lib/security/api-auth"
 
 const ENGINES_ROOT = resolveEnginesRoot()
 const STATUS_PATH = path.join(ENGINES_ROOT, "STATUS.md")
@@ -163,6 +164,9 @@ function runDemo(): Promise<{
  * No secrets. lattice_sync always false.
  */
 export async function GET(req: NextRequest) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "engines/axios/status:GET" })
+  if (authDenied) return authDenied
   try {
     const wantDemo = req.nextUrl.searchParams.get("demo") === "1"
     const sources: Record<string, string> = {

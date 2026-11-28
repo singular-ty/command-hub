@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
 
+// @public-route Login exchange: POST trades the hub token for an httpOnly session (rate-limited); GET is secret-free status; DELETE logs out.
 import { NextResponse } from "next/server"
 import { getConfiguredHubToken } from "@/lib/security/api-auth"
 import {

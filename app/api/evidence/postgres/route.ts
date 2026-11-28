@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { assertReadOnlySql } from "@/lib/evidence/paths"
+import { requireHubAuth } from "@/lib/security/api-auth"
 
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
@@ -14,7 +15,10 @@ function getDsn(): string | null {
   )
 }
 
-export async function GET() {
+export async function GET(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "evidence/postgres:GET" })
+  if (authDenied) return authDenied
   const present = !!getDsn()
   return NextResponse.json({
     ok: true,
@@ -24,6 +28,9 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "evidence/postgres:POST", requireInSecureMode: true })
+  if (authDenied) return authDenied
   const dsn = getDsn()
   if (!dsn) {
     return NextResponse.json({ ok: false, error: "postgres_dsn_missing" }, { status: 503 })

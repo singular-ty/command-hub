@@ -81,7 +81,10 @@ print(json.dumps(out))
   })
 }
 
-export async function GET() {
+export async function GET(req: Request) {
+  // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
+  const authDenied = requireHubAuth(req, { surface: "evidence/sqlite:GET" })
+  if (authDenied) return authDenied
   try {
     const db = resolveSqlitePath()
     if (!fs.existsSync(db)) {
