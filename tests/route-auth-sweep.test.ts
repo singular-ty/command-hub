@@ -104,8 +104,7 @@ describe("static route-auth inventory", () => {
     expect(rows.length).toBeGreaterThan(150)
   })
   it("no handler is OPEN", () => {
-    const PENDING = new Set(["/api/security/ids/ingest"]) // closed in the IDS-ingest commit of this batch
-    const open = rows.filter((r) => Object.values(r.handlers).includes("OPEN") && !PENDING.has(r.route)).map((r) => r.route)
+    const open = rows.filter((r) => Object.values(r.handlers).includes("OPEN")).map((r) => r.route)
     expect(open).toEqual([])
   })
   it("only the reviewed routes are @public-route", () => {

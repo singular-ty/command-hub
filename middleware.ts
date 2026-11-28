@@ -61,7 +61,12 @@ function fireIngest(req: NextRequest, payload: Record<string, unknown>) {
     // fire-and-forget; Edge fetch to same origin
     void fetch(url, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      // N1: the ingest route requires the hub token; without one configured the detection is
+      // dropped here (the 403 response to the attacker still stands).
+      headers: {
+        "content-type": "application/json",
+        ...(process.env.HUB_API_TOKEN ? { authorization: `Bearer ${process.env.HUB_API_TOKEN}` } : {}),
+      },
       body: JSON.stringify(payload),
     }).catch(() => {})
   } catch {
