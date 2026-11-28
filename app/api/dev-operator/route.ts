@@ -24,6 +24,7 @@ import {
   rememberDevOperatorLesson,
 } from "@/lib/sigma-lane"
 import { getDevOperatorBackendStatus } from "@/lib/dev-operator/backend-status"
+import { requireHubAuth } from "@/lib/security/api-auth"
 
 
 function shapeHemispheres(h: ReturnType<typeof decideDevOperatorLane>["hemispheres"] | undefined) {
@@ -51,7 +52,10 @@ function shapeHemispheres(h: ReturnType<typeof decideDevOperatorLane>["hemispher
  * Never logs prompt bodies. HOLD_VYRNA_UNSYNC · lattice_sync: false.
  */
 
-export async function GET() {
+export async function GET(req: Request) {
+  // N2: prefs, learned notes and the module list are operator data, not public.
+  const denied = requireHubAuth(req, { surface: "dev-operator" })
+  if (denied) return denied
   const backend = await getDevOperatorBackendStatus()
   return NextResponse.json({
     ok: true,
@@ -74,6 +78,10 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  // N2 (Heimdall 2026-11-27): every POST action writes state (prefs, memory, module.json,
+  // proposals) or spends model budget. Fail closed and treat it as privileged.
+  const denied = requireHubAuth(req, { surface: "dev-operator", requireInSecureMode: true })
+  if (denied) return denied
   try {
     const body = await req.json().catch(() => ({} as Record<string, unknown>))
     const action = typeof body?.action === "string" ? body.action : "chat"
@@ -91,7 +99,8 @@ export async function POST(req: Request) {
     if (action === "learn" || action === "correction") {
       const note = typeof body?.note === "string" ? body.note : message
       const lesson = learnCorrection(note)
-      const r = appendLearnedNote(note, { source: "operator" })
+      // F12: a hub-token caller is an API client, not the operator identity.
+      const r = appendLearnedNote(note, { source: "api" })
       try {
         rememberDevOperatorLesson("correction", note.slice(0, 400), ["correction"])
       } catch {
@@ -111,11 +120,12 @@ export async function POST(req: Request) {
       if (!isModuleManifest(raw)) {
         return NextResponse.json({ ok: false, error: "manifest required", lattice_sync: false }, { status: 400 })
       }
-      const r = createModuleStub(raw)
+      const r = await createModuleStub(raw)
       if (r.ok) {
         learnProposalAccepted(`Module stub created: ${raw.id} → ${raw.route || "(no route)"}`)
       }
-      return NextResponse.json({ ...r, action, learn: getLearnMetrics(), lattice_sync: false }, { status: r.ok ? 200 : 400 })
+      const status = r.ok ? 200 : (r.status ?? 400)
+      return NextResponse.json({ ...r, action, learn: getLearnMetrics(), lattice_sync: false }, { status })
     }
 
     if (action === "propose_patch") {

@@ -4,12 +4,15 @@ export const runtime = "nodejs"
 import { NextResponse } from "next/server"
 import { listModules, registerModule, registryStatus } from "@/lib/modules/registry"
 import { isModuleManifest } from "@/lib/modules/types"
+import { requireHubAuth } from "@/lib/security/api-auth"
 
 /**
  * GET — list module manifests
  * POST — register manifest (dev). Validates schema; no code execution.
  */
-export async function GET() {
+export async function GET(req: Request) {
+  const denied = requireHubAuth(req, { surface: "modules" })
+  if (denied) return denied
   const modules = listModules({ includeDevOnly: true })
   return NextResponse.json({
     ...registryStatus(),
@@ -18,6 +21,8 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const denied = requireHubAuth(req, { surface: "modules", requireInSecureMode: true })
+  if (denied) return denied
   const isDev =
     process.env.NODE_ENV === "development" || process.env.S3V3N_DEV_CONSOLE === "1"
   if (!isDev) {

@@ -3,6 +3,7 @@
  * Registration only; never relocates existing app routes.
  */
 
+import { validateModuleId } from "@/lib/security/module-id"
 import fs from "fs"
 import path from "path"
 import type { ModuleManifest } from "./types"
@@ -463,15 +464,20 @@ export function registerModule(manifest: ModuleManifest): { ok: true; manifest: 
   if (!isModuleManifest(manifest)) {
     return { ok: false, error: "Invalid module manifest schema" }
   }
+  if (!validateModuleId(manifest.id).ok) {
+    return { ok: false, error: "Invalid module id (lowercase slug required)" }
+  }
   if (/(exploit|malware|pwn|ransomware|keylog)/i.test(manifest.id + manifest.name + (manifest.description || ""))) {
     return { ok: false, error: "Rejected: exploit / malware oriented modules are not allowed" }
   }
   const existing = readRegistered().filter((m) => m.id !== manifest.id)
+  // N2/F9: registration is metadata only and always lands DISABLED. Enabling goes through
+  // the signed index (lib/modules/registry-index.ts gatedSetInstallState).
   const next: ModuleManifest = {
     ...manifest,
     source: "registered",
     lattice_sync: false,
-    enabled: manifest.enabled !== false,
+    enabled: false,
   }
   existing.push(next)
   writeRegistered(existing)
