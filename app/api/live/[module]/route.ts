@@ -14,7 +14,7 @@ import { getSystemSnapshot } from "@/lib/live/sys"
 import { getNetworkSnapshot, getFirewallLogs } from "@/lib/live/net"
 import { getTopology } from "@/lib/live/topology"
 import { listDir, readFilePreview } from "@/lib/live/fs-browse"
-import { execShell, getSession } from "@/lib/live/shell"
+import { execShell, getSession, isValidSessionId } from "@/lib/live/shell"
 import { liveOsint, asLegacyProfile } from "@/lib/live/osint"
 import { getThreats } from "@/lib/live/threats"
 import { lookupLeaks } from "@/lib/live/leaks"
@@ -70,6 +70,7 @@ async function handleGET(module: string, req: NextRequest) {
       if (!id) return { ok: true, backend: "live shell", note: "POST {command, sessionId, flavor} to execute" }
       const deniedShell = denyContentRead(req, "shell-session")
       if (deniedShell) return deniedShell
+      if (!isValidSessionId(id)) return { ok: false, error: "invalid_session_id", status: 400 }
       return { ok: true, session: getSession(id, (q("flavor") as "linux" | "windows") || "linux") }
     }
     case "osint": {
@@ -151,6 +152,7 @@ async function handlePOST(module: string, req: NextRequest, body: Record<string,
         sessionId: body.sessionId ? String(body.sessionId) : undefined,
         command: String(body.command || body.cmd || ""),
         flavor: body.flavor === "windows" ? "windows" : "linux",
+        commanderToken: typeof body.commanderToken === "string" ? body.commanderToken : undefined,
       })
     case "messages":
       return sendMessage({
