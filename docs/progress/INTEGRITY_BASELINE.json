@@ -1,10 +1,10 @@
 {
   "version": 1,
   "description": "SHA-256 pins of verified-real Command Hub files. Update ONLY with `npm run verify:integrity -- --update-baseline --reason \"…\"` in the same commit as an authorized change.",
-  "generated_at_et": "2026-11-24 01:30:19 ET (UTC-05:00)",
-  "updated_by": "Christian Wilford",
-  "base_commit": "648f52bb29881617b3eb2d5e7e42b2db580851ab",
-  "reason": "Phone suite completion + anti-mock tripwire (feature/phone-suite-and-tripwire), authorized by s3v3n 2026-11-24",
+  "generated_at_et": "2026-11-27 19:46:38 ET (UTC-05:00)",
+  "updated_by": "singularity-defense",
+  "base_commit": "a49c6fffe1ded60c9d8d1a1991593b03595e14af",
+  "reason": "Kanban Investigator board (feature/investigator-board): pin consent/scope gate + route + tests; authorized by s3v3n 2026-11-27",
   "files": {
     "app/ai-autonomy-tests/page.tsx": "bb02286885d46be192895117acd924610e790eb173f91f325956b93307fadd97",
     "app/api/adb/[deviceId]/battery/route.ts": "b33903c425a3f2852cbf5f2763cdaea140754271dbad7be0c921cdfa0f96ff51",
@@ -20,6 +20,7 @@
     "app/api/adb/logcat/route.ts": "e416b16039489bde9da067e9fe9b6a0bd57209889b6757df90fd63d5e58093f9",
     "app/api/adb/pull/route.ts": "60c199e35ffdb08381257372eff7ebd1526e0447ff62af06866d74949097260b",
     "app/api/adb/push/route.ts": "27972ac95121c0e3a3131317f9bf92addd043a7a8ef68292164251255fc006b9",
+    "app/api/investigator/route.ts": "7f4a2b18e766005de58f6f2675b0b32bc07a2b1d0956712c02b21d720d02148b",
     "app/api/offsec/android-lab/route.ts": "420226d459facc42a23f3da4104a61457f5f24c4433833f95ea15d6e30e342e6",
     "app/api/truth-lens/patterns/route.ts": "30e4a4ebf1c0b6d9c9a3835a9ce8107932a59c4503e8d035bec87986c62ec05d",
     "app/intelligence/sigint/page.tsx": "7af10b96d39d22d81c04b74a5a02f67cc3540f3df0e5cf5ce010d990bd93f85a",
@@ -37,6 +38,7 @@
     "components/truth-lens/shared.tsx": "a0085da2dd4d39ba61927ac29f76a403d1d5efadfbfd0aff3f7d6a29227766ec",
     "hooks/useRealPhoneSuite.ts": "c4b1b59faf4a065ec81769b92106871d7804046535058f82b51db931915c20f2",
     "lib/graphene/adbTools.ts": "74b857236c7ea88f0f8401518d00b1fba67f6b92f9f97431920d09e48f8f6bbc",
+    "lib/investigator/gate.ts": "fc87ff3a0d716a190f28a26d065aeb2590be233872dff9aab6127040ef813dbc",
     "lib/live/vault-view.ts": "4a2dd4d758dcead24a3d24962a00b63d3c9e6086fee2b56832158bf6e39a7c3a",
     "lib/offsec/android-lab/adb.ts": "2bdf51d5340f25da3903a4b8372bc53397cf5a2adf4b107f9e5f66eb99cf3617",
     "lib/offsec/android-lab/avd.ts": "4baac910e113626dc0adcdd59d36bb655abbfb9f3782b63f9084650754bd8e74",
@@ -53,10 +55,11 @@
     "lib/phonesuite/real-adb-client.ts": "29a9ee11bd61d66e5de5585b7b399fdecf205177e4cc846629de2ff45f4035ea",
     "lib/status/simulated-routes.ts": "b80ae7c0d3395b2fa7ffeb683b9ab238f9df3790da115387472483fd8ecfe077",
     "lib/truth-lens/pattern-tone.ts": "440cddbd36250926007649f312a54f408b64ba38a5c58f7731a90ba0f4bf90cf",
-    "scripts/integrity/anti-mock-tripwire.mjs": "b858507efcc4d64631e62dffcefdf810fdcd552370c450abb4a7da9908fbec53",
+    "scripts/integrity/anti-mock-tripwire.mjs": "bf6d9fc1f41e9bf7e0e5fded70e10088db40489e3cd9e25f612c655bb3a8af73",
     "scripts/offsec-lab/sentinel.py": "d7bd39fbd7fb549d86926dee0b3b33b4c0e46ac0df8f1e0015add8331264bdc7",
     "scripts/truth-lens/engagement.py": "73bd69af32def684412e8323881cc29b8170e9f6e57784c972291d936beaeb03",
     "tests/anti-mock-tripwire.test.ts": "b307203f06f0656aee03ae7861e8a31b069426173e1116fab94038425df30987",
+    "tests/investigator.test.ts": "d3e0f03fdaa771ae2d0427e1b96023808b52589c4e58271c106032b098367e93",
     "tests/no-fake-values.test.ts": "a104039f2860a6a99268df67cb65bac17e53eb7423909735a054981d978d5be0"
   }
 }

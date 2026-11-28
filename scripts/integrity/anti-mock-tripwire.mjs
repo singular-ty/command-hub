@@ -64,6 +64,10 @@ export const PINNED = [
   "tests/no-fake-values.test.ts",
   "tests/anti-mock-tripwire.test.ts",
   "scripts/integrity/anti-mock-tripwire.mjs",
+  // Kanban Investigator consent/scope gate (2026-11-27): a silent weakening of the person-case gate must trip CI.
+  "lib/investigator/gate.ts",
+  "app/api/investigator/route.ts",
+  "tests/investigator.test.ts",
 ]
 
 /** Routes verified real (2026-11-24 audit). Duplicated here on purpose: editing simulated-routes.ts alone cannot bypass Rule B. */
