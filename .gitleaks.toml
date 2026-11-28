@@ -7,6 +7,9 @@
 #  - offsec-lab fixtures: real isolated-netns loopback capture of OUR OWN scripted lab visitor against OUR OWN
 #    honeypot. The "password_sha256" / b64 payloads are hashes and bytes of *fake* lab credentials
 #    (user "root", password "xc3511" — a known IoT default used as a bait probe). Not real secrets.
+#  - docs/progress/INTEGRITY_BASELINE.json: SHA-256 file pins keyed by path (names like api-auth.ts trip the
+#    generic-api-key heuristic); no secret material.
+#  - test-only fixture secrets prefixed "runpod-test-secret-" (tests/runpod-webhook-log.test.ts).
 # Real secrets never live in the repo (see SECURITY.md, .gitignore).
 title = "command-hub gitleaks config"
 
@@ -22,8 +25,10 @@ paths = [
   '''(^|/)scripts/tumbleweed/test_ingest_dumps\.py$''',
   '''(^|/)scripts/offsec-lab/fixtures/''',
   '''(^|/)\.next/''',
+  '''(^|/)docs/progress/INTEGRITY_BASELINE\.json$''',
 ]
 regexes = [
   '''signalframe_prefs_v2''',
   '''[A-Za-z0-9_-]+\.forged''',
+  '''runpod-test-secret-[0-9]+''',
 ]
