@@ -7,6 +7,7 @@
  */
 import { useCallback, useEffect, useState } from "react"
 import { AudioWaveform, Send } from "lucide-react"
+import { HarmonicAddins } from "./HarmonicAddins"
 
 const PROVIDERS = ["ollama", "venice", "grok", "gpt", "gemini", "groq"]
 
@@ -18,7 +19,7 @@ export function HarmonicPanel({ headers }: { headers: () => Record<string, strin
   const [busy, setBusy] = useState(false)
   const [res, setRes] = useState<any>(null)
   const [err, setErr] = useState<string | null>(null)
-  const [tab, setTab] = useState<"gateway" | "lattice">("gateway")
+  const [tab, setTab] = useState<"gateway" | "lattice" | "addins">("gateway")
   const [lat, setLat] = useState<any>(null)
   const [vib, setVib] = useState<any>(null)
 
@@ -68,12 +69,13 @@ export function HarmonicPanel({ headers }: { headers: () => Record<string, strin
         <span className="ml-auto text-[10px] text-zinc-500">resonance = measured similarity, not truth · affect computed, not felt</span>
       </div>
       <div className="flex gap-1" role="tablist">
-        {(["gateway", "lattice"] as const).map((t) => (
+        {(["gateway", "lattice", "addins"] as const).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} onClick={() => { setTab(t); if (t === "lattice") loadLattice().catch(() => {}) }} className={`rounded border px-2 py-0.5 text-[11px] ${tab === t ? "border-violet-500/60 text-violet-200" : "border-zinc-800 text-zinc-400"}`}>
-            {t === "gateway" ? "Gateway" : "Lattice 7×7"}
+            {t === "gateway" ? "Gateway" : t === "lattice" ? "Lattice 7×7" : "Add-ins"}
           </button>
         ))}
       </div>
+      {tab === "addins" && <HarmonicAddins headers={headers} />}
       {tab === "lattice" && (
         <div className="space-y-2" data-testid="harmonic-lattice">
           {!lat ? (

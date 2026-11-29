@@ -3,7 +3,7 @@ export const runtime = "nodejs"
 
 import { NextResponse } from "next/server"
 import { requireHubAuth } from "@/lib/security/api-auth"
-import { getHarmonicGateway, latticeGrid, signalSpectrum, signalWindow } from "@/lib/harmonic"
+import { getHarmonicGateway, isAddinEnabled, latticeGrid, signalSpectrum, signalWindow } from "@/lib/harmonic"
 
 /**
  * GET /api/harmonic/lattice?limit=200 — 7×7 lattice (spiral type × seven signals) over the newest spiral-memory nodes,
@@ -14,6 +14,7 @@ import { getHarmonicGateway, latticeGrid, signalSpectrum, signalWindow } from "@
 export async function GET(req: Request) {
   const denied = requireHubAuth(req, { surface: "harmonic", requireInSecureMode: true })
   if (denied) return denied
+  if (!isAddinEnabled("harmonic-lattice")) return NextResponse.json({ ok: false, hold: "HOLD_VYRNA_UNSYNC", lattice_sync: false, error: "addin_disabled", addin: "harmonic-lattice" }, { status: 409 })
   const limit = Math.max(1, Math.min(Number(new URL(req.url).searchParams.get("limit")) || 200, 2000))
   const entries = getHarmonicGateway().memory.list({ limit }).filter((e) => e.lattice)
   const coords = entries.map((e) => e.lattice!)

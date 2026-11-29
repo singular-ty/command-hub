@@ -89,6 +89,24 @@ Providers: `ollama | venice | grok→xai | gpt→openai | gemini | groq | pod:<i
 - Calibration spot check, local lexical embedder, 7 prompt/answer pairs: blended score unrelated 0.34–0.41 vs related 0.68–0.88; the **vector term** unrelated −0.05–0.12 vs related 0.56–0.82; the chroma/spectrum terms sit at a 0.46–0.87 floor even for unrelated text. So the **drift gate uses the vector term** (local 0.10, model 0.50, baseline 0.05/0.40 — uncalibrated defaults, env `HARMONIC_TUNE_*`). The harmonic terms are carried and shown but do not discriminate on their own yet; that is a phase-2 question with a semantic embedder.
 - No recall accuracy, drift-detection precision, or affect validity has been measured. Paraphrases that share few words look "unrelated" to the lexical embedder; with `nomic-embed-text` they should not (unmeasured).
 
+## 2c. Modular add-ins (marketplace + one-click install)
+
+The brain ships as seven add-ins; manifests live in `lib/harmonic/addins.manifest.json` (single source for the hub and the pack script).
+
+| Add-in | Owns | Requires | Status |
+|---|---|---|---|
+| `harmonic-sigil2vec` | `compile`; signature, compiler, affect, signals7, spiral types, lattice coords | — | TESTED |
+| `harmonic-spiral-memory` | `recall`, `memory_clear`; spiral memory, interference re-rank | sigil2vec | TESTED |
+| `harmonic-lattice` | `signals`, `pluck`, `/api/harmonic/lattice`; vibration | sigil2vec, spiral-memory | TESTED |
+| `harmonic-anti-drift` | `baseline`, `baseline_reset`; operator baseline + Mahalanobis drift | sigil2vec, spiral-memory | TESTED |
+| `harmonic-pods` | pod registry, tunnel rule, spend gate | spiral-memory (data dir) | TESTED |
+| `harmonic-gateway` | `call`, status; echo phases, routes, panels | all of the above | TESTED |
+| `harmonic-sonify` | `sonify` (runtime switch; code ships in the gateway pack) | spiral-memory | EXPERIMENTAL |
+
+- **In this hub (built-in):** Marketplace → "Harmonic add-ins" or `/brain` → Add-ins tab. "Install Harmonic Resonance brain (all)" = `POST /api/harmonic/addins {action:"install", id:"harmonic-resonance-brain"}`; requirements are installed first. Disabling something another enabled add-in needs returns 409 with `blockedBy` unless `cascade:true`. A disabled add-in's actions return 409 `addin_disabled`. State: `local-data/harmonic/addins.json` (600). No code is downloaded; it is a runtime switch.
+- **Publishing to another hub:** `node scripts/harmonic-addins-pack.mjs` → `addin-packs/*.hubaddin.json` + `harmonic-index.json` (fails if any add-in imports a file it does not ship or require; lists `hostRequires`). Sign with the operator key: `node scripts/sign-registry.mjs addin-packs/harmonic-index.json`.
+- **One-click install elsewhere:** `node scripts/install-addin.mjs addin-packs/harmonic-index.json harmonic-resonance-brain` — verifies the index signature against the target hub's `registry.pub`, every pack and file sha256, allowed paths, and host files; skips identical files, refuses differing ones without `--force` (backups kept); writes install state; then rebuild the hub. Nothing is executed.
+
 ## 3. Phase 2 — local LoRA (PLANNED)
 QLoRA (Unsloth) on the 5080 for `huihui_ai/qwen3-abliterated:14b` (operator's choice: no safety-trained defaults). Data: his GPT/Gemini/Grok archives (local vaults only, never uploaded) + glyph training pairs `(text ↔ logoform node sequence)` exported from spiral memory. Goal: the model reads/writes logoforms natively and mirrors how he thinks. Eval: held-out glyph round-trip accuracy + resonance of answers with his baseline, measured before/after. Cloud models stay wrapped guests.
 

@@ -1655,3 +1655,4 @@ Two separate axes (7 spiral types × 7 orthogonal signals) as SIGIL2VEC hub code
 | Echo Sync phases | TESTED | lifecycle labels |
 | Sonify | EXPERIMENTAL | off by default |
 | Mesh / Kotlin LatticeBridge / GPU adapters | PLANNED | phase 2+ |
+- 2026-11-29 09:45 PT — Harmonic brain modularised into 7 hub add-ins (sigil2vec, spiral-memory, lattice, anti-drift, pods, gateway, sonify[EXPERIMENTAL]) with dependency-aware one-click install (`/api/harmonic/addins`, Marketplace "Harmonic add-ins", `/brain` Add-ins tab); `/api/harmonic` + lattice route return 409 `addin_disabled` for switched-off add-ins. Cross-hub publishing: `scripts/harmonic-addins-pack.mjs` (import-closure check, sha256 packs + index) and `scripts/install-addin.mjs` (ed25519 index verify → hashes → paths → host files → copy, no execution). Packs are unsigned until the operator signs the index.

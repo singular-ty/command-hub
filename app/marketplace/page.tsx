@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { ShieldCheck, ShieldAlert, ShieldX, Package, RefreshCw, Download, Power, Trash2, ExternalLink } from "lucide-react"
 import { SuiteShell, SuiteNavLink } from "@/components/offsec/suite-shell"
+import { HarmonicAddins } from "@/components/brain/HarmonicAddins"
 
 type Sig = { status: string; verified: boolean; keySource: string; detail: string }
 type Entry = {
@@ -100,6 +101,8 @@ export default function MarketplacePage() {
     [token, load],
   )
 
+  const [addinsKey, setAddinsKey] = useState(0)
+  const addinHeaders = useCallback((): Record<string, string> => (token ? { Authorization: `Bearer ${token}` } : {}), [token])
   const modules = data?.index?.modules || []
   const state = data?.state || {}
 
@@ -137,11 +140,20 @@ export default function MarketplacePage() {
             onChange={(e) => setToken(e.target.value)}
             className="ghost-input w-72 text-xs"
           />
-          <button className="ghost-btn" onClick={load}>
+          <button className="ghost-btn" onClick={() => { load(); setAddinsKey((k) => k + 1) }}>
             <RefreshCw size={13} /> Refresh
           </button>
           {msg && <span className="text-xs text-amber-400">{msg}</span>}
         </div>
+
+        <section className="rounded border border-violet-700/50 bg-black/50 p-3 text-xs space-y-2">
+          <div className="text-sm font-semibold">Harmonic add-ins (built-in)</div>
+          <p className="text-[color:var(--ghost-dim)]">
+            The Harmonic Resonance brain as separate add-ins: SIGIL2VEC compiler, spiral memory, 7×7 lattice, anti-drift, pods, the /api/harmonic gateway, and sonify (experimental).
+            Already compiled into this hub, so install is a local switch. Cross-hub packs: scripts/harmonic-addins-pack.mjs → scripts/install-addin.mjs.
+          </p>
+          <HarmonicAddins key={addinsKey} headers={addinHeaders} />
+        </section>
 
         {loading && <div className="text-xs text-[color:var(--ghost-dim)]">Loading index…</div>}
         {data && !data.ok && <div className="text-xs text-red-400">Index unavailable: {data.error || "unknown"}</div>}

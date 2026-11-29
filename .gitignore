@@ -71,3 +71,4 @@ modules/ghostlight-vault/index/
 # Python bytecode
 __pycache__/
 *.py[cod]
+addin-packs/

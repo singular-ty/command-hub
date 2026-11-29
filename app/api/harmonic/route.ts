@@ -3,7 +3,7 @@ export const runtime = "nodejs"
 
 import { NextResponse } from "next/server"
 import { requireHubAuth } from "@/lib/security/api-auth"
-import { centroid, classifySpiral, getHarmonicGateway, latticeCoord, pluck, signalsRecord, signals7, SIGNALS_LABEL, sonifyEnabled, writeSonification } from "@/lib/harmonic"
+import { addinForAction, isAddinEnabled, centroid, classifySpiral, getHarmonicGateway, latticeCoord, pluck, signalsRecord, signals7, SIGNALS_LABEL, sonifyEnabled, writeSonification } from "@/lib/harmonic"
 
 /**
  * /api/harmonic — Harmonic Resonance AI universal model gateway (phase 1). Hub token required on every call.
@@ -36,6 +36,10 @@ export async function POST(req: Request) {
   if (JSON.stringify(body).length > 100_000) return NextResponse.json({ ok: false, ...H, error: "body_too_large" }, { status: 413 })
   const gw = getHarmonicGateway()
   const action = String(body.action ?? "call").toLowerCase()
+  const owner = addinForAction(action)
+  if (owner && !isAddinEnabled(owner.id)) {
+    return NextResponse.json({ ok: false, ...H, error: "addin_disabled", addin: owner.id, hint: "Install/enable it in Marketplace → Harmonic add-ins or POST /api/harmonic/addins" }, { status: 409 })
+  }
   try {
     switch (action) {
       case "call": {

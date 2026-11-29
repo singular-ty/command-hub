@@ -1,0 +1,190 @@
+{
+  "defaults": {
+    "version": "1.0.0",
+    "sdkVersion": "1.0.0",
+    "publisher": "Singular/ty Defense Solutions, LLC",
+    "license": "UNLICENSED",
+    "kind": "route",
+    "entry": null,
+    "lattice_sync": false,
+    "category": "harmonic",
+    "route": "/brain"
+  },
+  "addins": [
+    {
+      "id": "harmonic-sigil2vec",
+      "name": "SIGIL2VEC glyph compiler",
+      "description": "Token-free glyph nodes: text → logoform + embedding + harmonic signature (12-d chroma, 16 DFT bins, chord) + computed affect + 7×7 lattice coordinate (spiral type × seven signals).",
+      "permissions": [
+        "ai",
+        "read"
+      ],
+      "requires": [],
+      "actions": [
+        "compile"
+      ],
+      "files": [
+        "lib/harmonic/signature.ts",
+        "lib/harmonic/compiler.ts",
+        "lib/harmonic/affect.ts",
+        "lib/harmonic/signals7.ts",
+        "lib/harmonic/spiralTypes.ts",
+        "lib/harmonic/lattice.ts"
+      ],
+      "status": "TESTED"
+    },
+    {
+      "id": "harmonic-spiral-memory",
+      "name": "Fourier spiral memory",
+      "description": "Persistent spiral memory (θ = phase, radius = age) with resonance + phase + recency recall and interference re-ranking.",
+      "permissions": [
+        "ai",
+        "read"
+      ],
+      "requires": [
+        "harmonic-sigil2vec"
+      ],
+      "actions": [
+        "recall",
+        "memory_clear"
+      ],
+      "files": [
+        "lib/harmonic/spiral.ts",
+        "lib/harmonic/interference.ts"
+      ],
+      "status": "TESTED"
+    },
+    {
+      "id": "harmonic-lattice",
+      "name": "7×7 resonance lattice",
+      "description": "7×7 resonance lattice surface: seven-signal readout, vibration pluck over spiral memory, and the /api/harmonic/lattice grid + spectrum.",
+      "permissions": [
+        "ai",
+        "read",
+        "ui"
+      ],
+      "requires": [
+        "harmonic-sigil2vec",
+        "harmonic-spiral-memory"
+      ],
+      "actions": [
+        "signals",
+        "pluck",
+        "lattice"
+      ],
+      "files": [
+        "lib/harmonic/vibration.ts"
+      ],
+      "status": "TESTED"
+    },
+    {
+      "id": "harmonic-anti-drift",
+      "name": "Operator baseline + anti-drift",
+      "description": "EMA baseline per embedder + Mahalanobis drift on the seven signals; return-to-self gate on every gateway reply.",
+      "permissions": [
+        "ai",
+        "read"
+      ],
+      "requires": [
+        "harmonic-sigil2vec",
+        "harmonic-spiral-memory"
+      ],
+      "actions": [
+        "baseline",
+        "baseline_reset"
+      ],
+      "files": [
+        "lib/harmonic/baseline.ts"
+      ],
+      "status": "TESTED"
+    },
+    {
+      "id": "harmonic-pods",
+      "name": "Provider-agnostic pods",
+      "description": "Pod registry with tunnel rule (no public :11434) and spend gate (free_only default); bridges RunPod/Vast/Akash rungs via SSH tunnel.",
+      "permissions": [
+        "ops",
+        "ai"
+      ],
+      "requires": [
+        "harmonic-spiral-memory"
+      ],
+      "actions": [],
+      "files": [
+        "lib/harmonic/pods.ts"
+      ],
+      "env": [
+        "PODS_LADDER",
+        "SPEND_GATE_MODE",
+        "HARMONIC_POD_TUNNEL_PORT"
+      ],
+      "status": "TESTED"
+    },
+    {
+      "id": "harmonic-gateway",
+      "name": "Universal model gateway (/api/harmonic)",
+      "description": "One call path for Ollama, Venice, Grok, GPT, Gemini, Groq and pods: glyph compile → spiral recall → anti-drift → return-to-self → memory, with Echo Sync phases.",
+      "permissions": [
+        "ai",
+        "read",
+        "ui"
+      ],
+      "requires": [
+        "harmonic-sigil2vec",
+        "harmonic-spiral-memory",
+        "harmonic-lattice",
+        "harmonic-anti-drift",
+        "harmonic-pods"
+      ],
+      "actions": [
+        "call",
+        "status"
+      ],
+      "files": [
+        "lib/harmonic/gateway.ts",
+        "lib/harmonic/echoPhases.ts",
+        "lib/harmonic/index.ts",
+        "lib/harmonic/addins.ts",
+        "lib/harmonic/addins.manifest.json",
+        "lib/harmonic/sonify.ts",
+        "app/api/harmonic/route.ts",
+        "app/api/harmonic/lattice/route.ts",
+        "app/api/harmonic/addins/route.ts",
+        "components/brain/HarmonicPanel.tsx",
+        "components/brain/HarmonicAddins.tsx"
+      ],
+      "env": [
+        "HARMONIC_DEFAULT_PROVIDER",
+        "VENICE_API_KEY",
+        "XAI_API_KEY",
+        "OPENAI_API_KEY",
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY"
+      ],
+      "status": "TESTED"
+    },
+    {
+      "id": "harmonic-sonify",
+      "name": "Sonify (EXPERIMENTAL)",
+      "description": "Runtime switch for MIDI + WAV of a memory node's chord (code also ships inside the gateway pack). Frequencies are labels, never auth.",
+      "permissions": [
+        "ai",
+        "ui"
+      ],
+      "requires": [
+        "harmonic-spiral-memory"
+      ],
+      "actions": [
+        "sonify"
+      ],
+      "files": [
+        "lib/harmonic/sonify.ts"
+      ],
+      "env": [
+        "HR_SONIFY_ENABLED"
+      ],
+      "experimental": true,
+      "status": "EXPERIMENTAL"
+    }
+  ]
+}
