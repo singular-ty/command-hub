@@ -1,10 +1,10 @@
 {
   "version": 1,
   "description": "SHA-256 pins of verified-real Command Hub files. Update ONLY with `npm run verify:integrity -- --update-baseline --reason \"…\"` in the same commit as an authorized change.",
-  "generated_at_et": "2026-11-29 14:00:28 ET (UTC-05:00)",
-  "updated_by": "singularity-defense",
-  "base_commit": "d1b2c14",
-  "reason": "t1366u operator request: Device Bridge PWA moved /companion -> /device-bridge-mobile; middleware keeps camera/mic/geo self-origin on the new path (and mic on /companion for the Companion AI chat)",
+  "generated_at_et": "2026-11-29 17:28:37 ET (UTC-05:00)",
+  "updated_by": "s3v3n",
+  "base_commit": "314f4081ac83ac9970869e45b981445912007b2d",
+  "reason": "re-pin app/page.tsx to GB-76 e10f1d9 content (sidebar shell restore); baseline still held pre-GB-76 ede27e5 hash",
   "files": {
     "app/ai-autonomy-tests/page.tsx": "bb02286885d46be192895117acd924610e790eb173f91f325956b93307fadd97",
     "app/api/adb/[deviceId]/battery/route.ts": "b33903c425a3f2852cbf5f2763cdaea140754271dbad7be0c921cdfa0f96ff51",
@@ -34,7 +34,7 @@
     "app/intelligence/sigint/page.tsx": "7af10b96d39d22d81c04b74a5a02f67cc3540f3df0e5cf5ce010d990bd93f85a",
     "app/obsidian-vault/page.tsx": "bab11647170748109ef32c8880b5ad10e7c3ab1e5d66ab7fb2325aceb324004e",
     "app/offsec/android-lab/page.tsx": "2c29e56ab04ec55b5f9394088f3ce172a43894786482f56f8811588be19ebc13",
-    "app/page.tsx": "1991d9720afae0ece743ca3193c36c68963a86b2e3d6a1d850917ab2aa53d8c6",
+    "app/page.tsx": "7da5137e8fd63087afdeef327c8f23ff8f83f6e6253c403a7149a9ee4ddcaa03",
     "app/phone-suite/page.tsx": "939380ac09672ae66d5ce39b8de3056743ab4046c71db0203315a14764111baa",
     "app/reports/page.tsx": "516b53ab54ab08b6eac36472b50dba1491b922eec1f054d83aa897774d65a6bd",
     "components/CommandHub/PhoneSuite.tsx": "2f88e1f6a5303ed87898e8a4b283f2f9883a2e3794118fd9c5ae90919db586fc",
