@@ -38,10 +38,31 @@ function dump(x: unknown): string {
   return JSON.stringify(x)
 }
 
+const NUM_HASH = /\bnum:[0-9a-f]{8}\b/i
+
 function assertNoSecrets(x: unknown) {
   const text = dump(x)
   for (const s of SECRET_SAMPLES) {
     expect(text, `leaked ${s}`).not.toContain(s)
+  }
+  assertNoNumHash(x)
+}
+
+function assertNoNumHash(x: unknown) {
+  expect(dump(x), "no 8-hex num: hash in companion output").not.toMatch(NUM_HASH)
+}
+
+/** Output may include the last two digits only — never a longer run of the input number. */
+function assertOnlyLastTwoDigits(output: string, input: string) {
+  const digits = input.replace(/\D/g, "")
+  expect(output).not.toContain(input)
+  if (digits.length > 2) {
+    expect(output).not.toContain(digits)
+    for (let i = 0; i <= digits.length - 3; i++) {
+      const run = digits.slice(i, i + 3)
+      expect(output, `leaked more than last 2 digits: ${run}`).not.toContain(run)
+    }
+    expect(output).toContain(`•••-••${digits.slice(-2)}`)
   }
 }
 
@@ -160,13 +181,14 @@ describe("phone.status and voice.status", () => {
     assertNoSecrets(result)
     const callers = result.callers as Array<{ number: string; calls: number; isOperator: boolean }>
     expect(callers).toHaveLength(1)
-    expect(callers[0].number).toBe(R.fingerprintPhone("+15555550100"))
-    expect(callers[0].number.startsWith("num:")).toBe(true)
+    expect(callers[0].number).toBe(R.maskPhone("+15555550100"))
+    expect(callers[0].number).toBe("•••-••00")
     expect(callers[0].calls).toBe(4)
     expect(callers[0].isOperator).toBe(true)
     const alerts = result.alerts as Array<{ number: string; detail: string }>
-    expect(alerts[0].number).toBe(R.fingerprintPhone("+15555550100"))
-    expect(alerts[0].detail).not.toContain("+15555550100")
+    expect(alerts[0].number).toBe("•••-••00")
+    assertOnlyLastTwoDigits(callers[0].number, "+15555550100")
+    assertOnlyLastTwoDigits(alerts[0].detail, "+15555550100")
     const envSet = result.envSet as Record<string, Record<string, boolean>>
     expect(envSet.required_for_voice.TWILIO_AUTH_TOKEN).toBe(true)
     expect(envSet.voice_quality.ELEVENLABS_API_KEY).toBe(true)
@@ -258,12 +280,43 @@ describe("docs.status and models.status", () => {
   })
 })
 
-describe("fingerprint helper", () => {
-  it("is stable and does not embed the number", () => {
-    const a = R.fingerprintPhone("+15555550100")
-    const b = R.fingerprintPhone("1 (555) 555-0100")
-    expect(a).toBe(b)
-    expect(a.startsWith("num:")).toBe(true)
-    expect(R.scrubPhonesInText("call +15555550100 now")).not.toContain("+15555550100")
+describe("maskPhone", () => {
+  it("shows only the last 2 digits; empty or short input is •••", () => {
+    expect(R.maskPhone("+15555550147")).toBe("•••-••47")
+    expect(R.maskPhone("1 (555) 555-0147")).toBe("•••-••47")
+    expect(R.maskPhone("")).toBe("•••")
+    expect(R.maskPhone("5")).toBe("•••")
+    assertOnlyLastTwoDigits(R.maskPhone("+15555550147"), "+15555550147")
+    const scrubbed = R.scrubPhonesInText("call +15555550147 now")
+    expect(scrubbed).toBe("call •••-••47 now")
+    assertOnlyLastTwoDigits(scrubbed, "+15555550147")
+  })
+
+  it("gives the same mask to two numbers that share their last 2 digits (no hash)", () => {
+    const a = R.maskPhone("+15555550147")
+    const b = R.maskPhone("+19999999147")
+    expect(a).toBe("•••-••47")
+    expect(b).toBe(a)
+    assertOnlyLastTwoDigits(a, "+15555550147")
+    assertOnlyLastTwoDigits(b, "+19999999147")
+  })
+
+  it("leaves no 8-hex num: pattern in companion tool output", async () => {
+    expect(R.scrubPhonesInText("old num:e2bd2ffe leftover")).not.toMatch(NUM_HASH)
+    P.setGrant("hub.observe", "auto")
+    P.setGrant("data.read", "auto")
+    for (const tool of [
+      "marketplace.status",
+      "phone.status",
+      "voice.status",
+      "bridge.status",
+      "docs.status",
+      "models.status",
+    ]) {
+      const r = await A.submitProposal({ tool, args: {} }, "test")
+      expect(r.status, tool).toBe("done")
+      assertNoNumHash(r.result)
+      assertNoNumHash(r)
+    }
   })
 })

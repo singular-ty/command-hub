@@ -6,13 +6,12 @@
  * Every function is read-only. Results use real loaders or an honest
  * `{ ok: false, available: false, error }` — never a fabricated catalog, session,
  * or "ready" badge. Phone numbers, geolocation, tokens, and env *values* are
- * stripped or fingerprinted. Env names may appear with a boolean "set" flag.
+ * stripped or masked (last two digits only). Env names may appear with a boolean "set" flag.
  *
  * Does not change grants, approvals, audit, kill switch, the companion model
  * router, or compute-fabric. Designed by Christian Wilford (s3v3n), Founder,
  * Singular/ty Defense Solutions, LLC.
  */
-import crypto from "node:crypto"
 import fs from "node:fs"
 import path from "node:path"
 import { loadRegistryIndex, readInstallState } from "@/lib/modules/registry-index"
@@ -41,18 +40,27 @@ const PHONE_RE = /(?:\+?\d[\d().\-\s]{7,}\d)/g
 const SECRET_KEY = /(token|secret|password|passwd|authorization|api[_-]?key|private[_-]?key|cookie|pin\b|mnemonic|seed|credential|bearer)/i
 const PHONE_KEY = /^(number|phone|from|to|msisdn|caller|called|e164)$/i
 
-/** Stable fingerprint so alerts can be correlated without exposing the number. */
-export function fingerprintPhone(raw: string): string {
+const MASK_EMPTY = "•••"
+const MASK_RE = /^•••(?:-••\d{2})?$/
+const NUM_HASH_RE = /\bnum:[0-9a-f]{8}\b/gi
+
+/**
+ * Mask a phone number for companion output. Shows only the last two digits
+ * (`•••-••47`). Empty or short input (fewer than two digits) returns `•••`.
+ * No hash — two numbers that share a suffix get the same mask.
+ */
+export function maskPhone(raw: string): string {
   const s = String(raw ?? "")
-  if (/^num:[0-9a-f]{8}$/.test(s)) return s
+  if (MASK_RE.test(s)) return s
   const digits = s.replace(/\D/g, "")
-  if (digits.length < 7) return "redacted"
-  const h = crypto.createHash("sha256").update(digits).digest("hex").slice(0, 8)
-  return `num:${h}`
+  if (digits.length < 2) return MASK_EMPTY
+  return `${MASK_EMPTY}-••${digits.slice(-2)}`
 }
 
 export function scrubPhonesInText(text: string): string {
-  return String(text ?? "").replace(PHONE_RE, (m) => fingerprintPhone(m))
+  return String(text ?? "")
+    .replace(PHONE_RE, (m) => maskPhone(m))
+    .replace(NUM_HASH_RE, MASK_EMPTY)
 }
 
 function stripUrlSecrets(url: string): string {
@@ -76,12 +84,12 @@ function looksLikeSecretValue(v: string): boolean {
   return false
 }
 
-/** Deep-copy a value, fingerprinting phone fields and dropping secret-shaped keys/values. */
+/** Deep-copy a value, masking phone fields and dropping secret-shaped keys/values. */
 export function redactSecrets(input: unknown, key = ""): unknown {
   if (input == null) return input
   if (typeof input === "string") {
     if (PHONE_KEY.test(key) || (key && SECRET_KEY.test(key))) {
-      return PHONE_KEY.test(key) ? fingerprintPhone(input) : "[redacted]"
+      return PHONE_KEY.test(key) ? maskPhone(input) : "[redacted]"
     }
     if (looksLikeSecretValue(input)) return "[redacted]"
     if (/^https?:\/\//i.test(input)) return stripUrlSecrets(scrubPhonesInText(input))
@@ -178,11 +186,11 @@ export async function phoneStatus() {
       at: a.at,
       kind: a.kind,
       severity: a.severity,
-      number: fingerprintPhone(a.number),
+      number: maskPhone(a.number),
       detail: scrubPhonesInText(a.detail),
     }))
     const callers = listCallers().map((c) => ({
-      number: fingerprintPhone(c.number),
+      number: maskPhone(c.number),
       isOperator: c.isOperator,
       remember: c.remember,
       firstSeen: c.firstSeen,
