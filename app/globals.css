@@ -1453,3 +1453,12 @@ html[data-theme="light"] .wire-frame {
 .hub-shell svg.lucide {
   flex-shrink: 0;
 }
+
+/* GB-76: sidebar body. Tall screens: nav list scrolls, INTELLIGENCE + NODE STATUS pinned at bottom.
+   Short screens (200% zoom, small laptops): whole body scrolls; nav keeps its natural height. */
+.hub-sidebar-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.hub-sidebar-nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+@media (max-height: 820px) {
+  .hub-sidebar-body { overflow-y: auto; overscroll-behavior: contain; }
+  .hub-sidebar-nav { flex: 0 0 auto; min-height: auto; overflow: visible; }
+}
