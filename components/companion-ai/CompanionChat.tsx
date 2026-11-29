@@ -352,7 +352,7 @@ export function CompanionChat() {
           <Plus size={13} /> New chat
         </button>
         <div className="flex-1 space-y-0.5 overflow-y-auto pr-0.5" data-testid="thread-list">
-          {threads.length === 0 ? <div className="px-2 py-3 text-[11px]" style={{ color: "var(--cai-faint)" }}>No conversations yet. They are stored encrypted on this hub.</div> : null}
+          {threads.length === 0 ? <div className="px-2 py-3 text-[11px]" style={{ color: "var(--ghost-faint)" }}>No conversations yet. They are stored encrypted on this hub.</div> : null}
           {threads.map((t) =>
             renaming === t.id ? (
               <form key={t.id} onSubmit={(e) => { e.preventDefault(); void doRename(t.id) }} className="px-1 py-1">
@@ -362,7 +362,7 @@ export function CompanionChat() {
               <div key={t.id} className={`cai-thread group ${t.id === activeId ? "active" : ""}`}>
                 <button type="button" className="min-w-0 flex-1 truncate text-left" onClick={() => !busy && setActiveId(t.id)} title={t.preview}>
                   {t.title}
-                  <span className="ml-1 font-mono text-[9.5px]" style={{ color: "var(--cai-faint)" }}>{fmtTime(t.updatedAt)}</span>
+                  <span className="ml-1 font-mono text-[9.5px]" style={{ color: "var(--ghost-faint)" }}>{fmtTime(t.updatedAt)}</span>
                 </button>
                 <button type="button" aria-label="Rename" className="opacity-0 group-hover:opacity-100" onClick={() => { setRenaming(t.id); setRenameText(t.title) }}><Pencil size={11} /></button>
                 <button type="button" aria-label="Delete" className="opacity-0 group-hover:opacity-100" onClick={() => void removeThread(t.id)}><Trash2 size={11} /></button>
@@ -370,7 +370,7 @@ export function CompanionChat() {
             ),
           )}
         </div>
-        <div className="mt-2 space-y-1 border-t pt-2 text-[10.5px]" style={{ borderColor: "var(--cai-line)", color: "var(--cai-faint)" }}>
+        <div className="mt-2 space-y-1 border-t pt-2 text-[10.5px]" style={{ borderColor: "var(--ghost-line)", color: "var(--ghost-faint)" }}>
           <div>memory: {s ? `${String(s.growth.glyphMemories)} glyph memories · AES-256-GCM` : "…"}</div>
           <div>knowledge: {s ? `${s.knowledge.chunks} chunks (BM25)` : "…"}</div>
           <div>auth: {s?.auth ?? "…"}</div>
@@ -382,7 +382,7 @@ export function CompanionChat() {
           <Orb state={orb} />
           <div className="min-w-0">
             <div className="text-[14px] font-semibold tracking-wide">{s?.config.name ?? "Companion"}</div>
-            <div className="flex items-center gap-1.5 font-mono text-[10.5px]" style={{ color: "var(--cai-dim)" }} data-testid="model-health">
+            <div className="flex items-center gap-1.5 font-mono text-[10.5px]" style={{ color: "var(--ghost-dim)" }} data-testid="model-health">
               <span className={`cai-dot ${health ? (online ? "up" : "down") : ""}`} />
               {!health ? "checking local model…" : online ? `Ollama online · ${health.ollama.latencyMs} ms · ${installed.length} models` : `Ollama offline — ${health.ollama.error ?? "unreachable"}`}
             </div>
@@ -426,8 +426,8 @@ export function CompanionChat() {
           </button>
         </header>
 
-        <div className="flex flex-wrap items-center gap-1.5 border-b px-3.5 py-1.5" style={{ borderColor: "var(--cai-line)" }} data-testid="capability-strip">
-          <span className="mr-1 text-[10px] uppercase tracking-wider" style={{ color: "var(--cai-faint)" }}>tools</span>
+        <div className="flex flex-wrap items-center gap-1.5 border-b px-3.5 py-1.5" style={{ borderColor: "var(--ghost-line)" }} data-testid="capability-strip">
+          <span className="mr-1 text-[10px] uppercase tracking-wider" style={{ color: "var(--ghost-faint)" }}>tools</span>
           {caps.map(([cap, c]) => {
             const mode = s!.grants[cap]?.mode ?? "off"
             return (
@@ -445,7 +445,7 @@ export function CompanionChat() {
           {msgs.length === 0 && !draft ? (
             <div className="cai-empty">
               <div className="mb-3 flex justify-center"><Orb state={orb} size={84} /></div>
-              <div className="text-[15px] font-semibold" style={{ color: "var(--cai-ink)" }}>Your local AI twin is listening.</div>
+              <div className="text-[15px] font-semibold" style={{ color: "var(--ghost-ink)" }}>Your local AI twin is listening.</div>
               <p className="mt-2">Runs on this machine&apos;s GPU through the Harmonic Resonance brain. Remembers in encrypted spiral memory, asks you questions to learn, and acts in the hub only through the tools you grant.</p>
               <div className="cai-suggest">
                 {SUGGESTIONS.map((q) => <button key={q} type="button" onClick={() => void send(q)} disabled={busy}>{q}</button>)}
@@ -501,7 +501,7 @@ export function CompanionChat() {
         </div>
 
         <div className="cai-composer">
-          {err ? <div className="mb-2 rounded border px-2 py-1 text-xs" style={{ borderColor: "var(--cai-bad)", color: "var(--cai-bad)" }}>{err}</div> : null}
+          {err ? <div className="mb-2 rounded border px-2 py-1 text-xs" style={{ borderColor: "var(--ghost-danger)", color: "var(--ghost-danger)" }}>{err}</div> : null}
           <div className="cai-inputwrap">
             <textarea
               ref={inputRef}
@@ -525,7 +525,7 @@ export function CompanionChat() {
                   {rec.listening ? <MicOff size={13} /> : <Mic size={13} />}
                 </button>
               ) : null}
-              <span className="font-mono text-[10px]" style={{ color: "var(--cai-faint)" }}>{memory ? "spiral memory on" : "stateless turn"} · {devMode ? "dev lane" : "auto lane"}</span>
+              <span className="font-mono text-[10px]" style={{ color: "var(--ghost-faint)" }}>{memory ? "spiral memory on" : "stateless turn"} · {devMode ? "dev lane" : "auto lane"}</span>
               <div className="flex-1" />
               {busy ? (
                 <button type="button" className="cai-btn danger" onClick={stop}><Square size={12} /> Stop</button>

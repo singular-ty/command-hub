@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
-import { Sidebar } from "@/components/layout/sidebar"
-import { Header } from "@/components/layout/header"
+import { HubModuleShell } from "@/components/layout/hub-module-shell"
 import { CompanionChat } from "@/components/companion-ai/CompanionChat"
 
 /**
@@ -16,14 +15,8 @@ export const metadata: Metadata = {
 
 export default function CompanionPage() {
   return (
-    <div className="hub-shell flex bg-black text-[color:var(--ghost-ink)]">
-      <Sidebar />
-      <div className="hub-shell-main">
-        <Header title="Companion AI" />
-        <main className="p-3">
-          <CompanionChat />
-        </main>
-      </div>
-    </div>
+    <HubModuleShell title="Companion AI" mainClassName="flex min-h-0 flex-col overflow-hidden p-3">
+      <CompanionChat />
+    </HubModuleShell>
   )
 }
