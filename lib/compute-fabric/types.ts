@@ -152,6 +152,8 @@ export interface RouteTarget {
   model: string | null
   /** GhostRelay adapter id when the target is a remote provider. */
   adapterId?: string
+  /** Fabric provider id. Omitted by the historical local-first decision. */
+  providerId?: string
 }
 
 export interface RouteDecision {

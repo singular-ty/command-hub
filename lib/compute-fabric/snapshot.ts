@@ -8,7 +8,7 @@
 import { listArtifacts } from "./artifacts"
 import { HOLD, type FabricNode, type FabricSnapshot } from "./types"
 import { listFabricJobs } from "./jobs"
-import { modelsFromNodes } from "./models"
+import { modelListFromNodes } from "./models"
 import { buildConfiguredNode, listNodes, LOCAL_NODE_ID, nodeConfigPath, retiredNodes } from "./nodes"
 import { type ProbeHooks } from "./probe"
 import { listRoutes } from "./route-log"
@@ -45,7 +45,7 @@ export async function fabricSnapshot(hooks?: ProbeHooks): Promise<FabricSnapshot
     localNodeId: LOCAL_NODE_ID,
     nodes,
     retiredNodes: retiredNodes(),
-    models: modelsFromNodes(nodes),
+    models: modelListFromNodes(nodes, env),
     runpod,
     routes: listRoutes(100, env),
     jobs: listFabricJobs(100, env),
