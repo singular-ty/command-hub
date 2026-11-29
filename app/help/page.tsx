@@ -6,6 +6,7 @@ import { Sidebar } from "@/components/layout/sidebar"
 import { Header } from "@/components/layout/header"
 
 const LINKS: Array<{ href: string; title: string; blurb: string; external?: boolean }> = [
+  { href: "/docs", title: "Documentation", blurb: "Setup and configuration for every hub section." },
   { href: "/offsec", title: "OffSec Arsenal", blurb: "Kill-chain + CTF catalog and command builders." },
   { href: "/offsec/hardware", title: "Hardware & RF", blurb: "BT, CAN, USB/Ducky, LAN, Shodan+Censys, VoIP, SDR, Flipper." },
   { href: "/offsec/phone", title: "Phone Suite", blurb: "scrcpy + ADB for your authorized device." },
