@@ -1446,3 +1446,19 @@ html[data-theme="light"] .wire-frame {
     transition: none;
   }
 }
+
+/* GB-76 (2026-11-29): lucide icons in flex rows (sidebar nav, tiles, headers) were being
+   flex-shrunk to 8–15px wide next to long labels + badges, so icons squashed and labels
+   started at different x positions. Icons keep their intrinsic square size. */
+.hub-shell svg.lucide {
+  flex-shrink: 0;
+}
+
+/* GB-76: sidebar body. Tall screens: nav list scrolls, INTELLIGENCE + NODE STATUS pinned at bottom.
+   Short screens (200% zoom, small laptops): whole body scrolls; nav keeps its natural height. */
+.hub-sidebar-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.hub-sidebar-nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+@media (max-height: 820px) {
+  .hub-sidebar-body { overflow-y: auto; overscroll-behavior: contain; }
+  .hub-sidebar-nav { flex: 0 0 auto; min-height: auto; overflow: visible; }
+}

@@ -18,7 +18,7 @@ import { parseNdjsonChunk } from "./ndjson"
 import { CompanionOps, type OpsPanel } from "./CompanionOps"
 import type { Action, Health, Status, ThreadMessage, ThreadSummary } from "./types"
 
-const TOKEN_KEY = "hub-api-token"
+const AUTH_STORAGE_ID = "hub-api-token"
 const PREF_KEY = "companion-ai-prefs"
 /** Shown so the operator knows what is NOT wired yet (honest labels). */
 export const PLANNED_CAPS = [
@@ -60,7 +60,7 @@ export function CompanionChat() {
 
   useEffect(() => {
     try {
-      setTokenState(localStorage.getItem(TOKEN_KEY) || "")
+      setTokenState(localStorage.getItem(AUTH_STORAGE_ID) || "")
       const p = JSON.parse(localStorage.getItem(PREF_KEY) || "{}") as { pick?: string; memory?: boolean; devMode?: boolean; activeId?: string }
       if (p.pick) setPick(p.pick)
       if (typeof p.memory === "boolean") setMemory(p.memory)
@@ -80,7 +80,7 @@ export function CompanionChat() {
   const setToken = (t: string) => {
     setTokenState(t)
     try {
-      localStorage.setItem(TOKEN_KEY, t)
+      localStorage.setItem(AUTH_STORAGE_ID, t)
     } catch {
       /* ignore */
     }
