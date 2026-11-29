@@ -238,6 +238,16 @@ describe("inter-AI chain", () => {
     await runChain({ objective: "t", postToBus: false, archive: false, seatTimeoutMs: 5 }, d)
     expect(seen.every((t) => t === 10_000)).toBe(true)
   })
+  it("prior-seat context is budgeted so local 4096-token models are not overrun", async () => {
+    const d = fakeDeps()
+    const gw = d.gateway()
+    const lens: number[] = []
+    d.gateway = () => ({ ...gw, call: async (i: any) => (lens.push(i.prompt.length), { ...(await gw.call(i)), text: "x".repeat(20000) }) })
+    const r = await runChain({ objective: "t", postToBus: false, archive: false, contextChars: 6000 }, d)
+    expect(r.ok).toBe(true)
+    expect(Math.max(...lens)).toBeLessThan(6000 + 600)
+    expect(r.envelopes[1].payload.body.length).toBe(12000)
+  })
   it("stops at a failed seat and says so", async () => {
     const r = await runChain({ objective: "x", postToBus: false, archive: false }, fakeDeps({ ollamaUp: false }))
     expect(r.ok).toBe(false)

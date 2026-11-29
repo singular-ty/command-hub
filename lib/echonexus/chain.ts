@@ -35,7 +35,7 @@ export interface ChainResult {
 }
 
 export async function runChain(
-  input: { objective: string; privacy?: "local-only" | "remote-ok"; contextTags?: string[]; seats?: ChainSeat[]; maxTokens?: number; seatTimeoutMs?: number; archive?: boolean; postToBus?: boolean },
+  input: { objective: string; privacy?: "local-only" | "remote-ok"; contextTags?: string[]; seats?: ChainSeat[]; maxTokens?: number; seatTimeoutMs?: number; contextChars?: number; archive?: boolean; postToBus?: boolean },
   deps?: HeimdallDeps,
 ): Promise<ChainResult> {
   const traceId = `trace_${crypto.randomBytes(6).toString("hex")}`
@@ -55,7 +55,13 @@ export async function runChain(
   let ok = true
   for (let i = 0; i < seats.length; i++) {
     const s = seats[i]
-    const context = transcript.map((t) => `### ${t.seat}\n${t.text}`).join("\n\n")
+    // Local Ollama runs a 4096-token context by default: prior seats share a fixed character budget
+    // (head of each seat kept, cut marked). Full seat text stays in the sealed envelopes.
+    const budget = Math.min(Math.max(input.contextChars ?? 9000, 1000), 60000)
+    const share = transcript.length ? Math.floor(budget / transcript.length) : budget
+    const context = transcript
+      .map((t) => `### ${t.seat}\n${t.text.length > share ? `${t.text.slice(0, share)}\n…[cut ${t.text.length - share} chars for context budget]` : t.text}`)
+      .join("\n\n")
     const prompt = `OPERATOR OBJECTIVE:\n${input.objective}\n\n${context ? `PRIOR SEATS:\n${context}\n\n` : ""}YOUR TASK (${s.task}):`
     const req: HeimdallRequest & { prompt: string; system: string; maxTokens?: number; remember?: boolean; timeoutMs?: number } = {
       role: s.role,
@@ -70,7 +76,7 @@ export async function runChain(
     }
     const t0 = Date.now()
     const r = await heimdallCall(req, deps)
-    report.push({ seat: s.id, ok: r.ok, provider: r.via?.provider ?? null, model: r.via?.model ?? null, ms: Date.now() - t0, ...(r.ok ? {} : { error: r.error }) })
+    report.push({ seat: s.id, ok: r.ok, provider: r.via?.provider ?? null, model: r.via?.model ?? null, ms: Date.now() - t0, ...(r.ok ? {} : { error: [r.error, ...r.attempts.map((a) => `${a.provider}: ${a.error ?? "failed"}`)].filter(Boolean).join("; ").slice(0, 400) }) })
     push({
       trace_id: traceId,
       source: s.id,

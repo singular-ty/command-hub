@@ -141,7 +141,7 @@ export async function POST(req: Request) {
         const privacy = b.privacy === "remote-ok" ? "remote-ok" : "local-only"
         const g = gate("model", privacy === "remote-ok" ? "call_remote" : "call_local", { chain: argsHash(objective), privacy })
         if (g) return g
-        const r = await runChain({ objective, privacy, contextTags: tags(b.contextTags), maxTokens: Math.min(Number(b.maxTokens) || 700, 2000), seatTimeoutMs: Number(b.seatTimeoutMs) || undefined })
+        const r = await runChain({ objective, privacy, contextTags: tags(b.contextTags), maxTokens: Math.min(Number(b.maxTokens) || 700, 2000), seatTimeoutMs: Number(b.seatTimeoutMs) || undefined, contextChars: Number(b.contextChars) || undefined })
         return NextResponse.json({ ...H, ...r }, { status: r.ok ? 200 : 502 })
       }
       case "enx.search": {
