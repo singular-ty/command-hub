@@ -1596,6 +1596,6 @@ Requested by S3v3n (t1286u). Not merged, not deployed. The live :3100 container 
 | Frequency bands → SWRR | TESTED | TS = Kotlin pick-for-pick (fixture from jar) |
 | Anti-drift | TESTED | claim/secret/constraint/baseline/scope/runaway/lane/governor gates |
 | Constellation deploy + return-to-self | TESTED | unit + live route smoke (dev server, BRAIN_MODEL_MODE=off) |
-| Real Ollama answers inside a constellation | DESIGNED/UNTESTED here | no Ollama on the build box; run once GB-77 lands |
+| Real Ollama answers inside a constellation | TESTED live | G18 Ollama qwen3-abliterated:14b, opt-in test, 16.6 s, return-to-self ok |
 | Hub abort of in-flight Ollama call | PARTIAL | reported as activeAfter>0; needs AbortSignal in lib/llm |
 | RunPod executor tier | PLANNED | — |
