@@ -9,12 +9,25 @@ import fs from "fs"
 import path from "path"
 
 export const HOLD = "HOLD_VYRNA_UNSYNC" as const
-export const DIMMCTL =
-  process.env.DIMMCTL ||
-  "/workspace/singular-ty-engines/dimm-drive/scripts/dimmctl.sh"
-export const CONFIG_PATH =
-  process.env.DIMM_CONFIG || "/workspace/dimm-drive/config.json"
-export const MNT = "/workspace/dimm-drive/mnt"
+// Path resolution (2026-11-29): the engines checkout only exists on the build box. On the G18
+// container fall back to the vendored copy at scripts/dimm-drive/dimmctl.sh and keep state
+// under local-data/ (a persisted volume). DIMMCTL / DIMM_ROOT / DIMM_CONFIG still win.
+const ENGINES_DIMMCTL = "/workspace/singular-ty-engines/dimm-drive/scripts/dimmctl.sh"
+const VENDORED_DIMMCTL = path.join(process.cwd(), "scripts", "dimm-drive", "dimmctl.sh")
+export function resolveDimmctl(env: Record<string, string | undefined> = process.env, exists: (p: string) => boolean = fs.existsSync): string {
+  if (env.DIMMCTL?.trim()) return env.DIMMCTL.trim()
+  if (exists(ENGINES_DIMMCTL)) return ENGINES_DIMMCTL
+  return VENDORED_DIMMCTL
+}
+export function resolveDimmRoot(env: Record<string, string | undefined> = process.env, exists: (p: string) => boolean = fs.existsSync): string {
+  if (env.DIMM_ROOT?.trim()) return env.DIMM_ROOT.trim()
+  if (exists("/workspace")) return "/workspace/dimm-drive"
+  return path.join(process.cwd(), "local-data", "dimm-drive")
+}
+export const DIMMCTL = resolveDimmctl()
+export const DIMM_ROOT = resolveDimmRoot()
+export const CONFIG_PATH = process.env.DIMM_CONFIG || path.join(DIMM_ROOT, "config.json")
+export const MNT = path.join(DIMM_ROOT, "mnt")
 export const SHM = "/dev/shm/singular-dimm"
 export const MESH_ENV_KEYS = ["RUNPOD_API_KEY", "MODAL_TOKEN_ID", "VAST_API_KEY", "KAGGLE_USERNAME"] as const
 
@@ -68,11 +81,20 @@ export interface DimmStatus {
 }
 
 function runDimmctl(args: string[], timeoutMs = 15000): { ok: boolean; stdout: string; stderr: string; code: number } {
+  if (!fs.existsSync(DIMMCTL)) {
+    return {
+      ok: false,
+      stdout: "",
+      stderr: `BROKEN: dimmctl.sh not found at ${DIMMCTL}. Fix: rebuild the image from a tree that has scripts/dimm-drive/dimmctl.sh, or set DIMMCTL.`,
+      code: 127,
+    }
+  }
   try {
-    const stdout = execFileSync(DIMMCTL, args, {
+    // Run through bash so a lost exec bit (Windows checkouts, COPY) does not break it.
+    const stdout = execFileSync("bash", [DIMMCTL, ...args], {
       encoding: "utf8",
       timeout: timeoutMs,
-      env: { ...process.env },
+      env: { ...process.env, DIMM_ROOT, DIMM_CONFIG: CONFIG_PATH },
       maxBuffer: 2 * 1024 * 1024,
     })
     return { ok: true, stdout: String(stdout), stderr: "", code: 0 }

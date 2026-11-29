@@ -4,6 +4,7 @@
  */
 
 import type { ComputeBackend, BackendKind } from "./types"
+import { spendGateAllows } from "@/lib/overflow-ladder/spend-gate"
 
 const DEFAULT_OLLAMA = "http://127.0.0.1:11434"
 
@@ -154,7 +155,9 @@ export function discoverBackends(): ComputeBackend[] {
         defaultModel: process.env.RUNPOD_MODEL?.trim() || undefined,
         apiKeyEnv: "RUNPOD_API_KEY",
         chatPath: process.env.RUNPOD_CHAT_PATH?.trim() || undefined,
-        enabled: true,
+        // Spend gate (2026-11-29): a paid RunPod endpoint stays out of the pool unless
+        // local-data/spend-gate.allow approves spend. See /compute → Overflow ladder.
+        enabled: spendGateAllows(baseUrl, process.env.RUNPOD_ENDPOINT_TIER).allowed,
       })
     }
   }

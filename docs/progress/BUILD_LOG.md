@@ -1656,3 +1656,29 @@ Two separate axes (7 spiral types × 7 orthogonal signals) as SIGIL2VEC hub code
 | Sonify | EXPERIMENTAL | off by default |
 | Mesh / Kotlin LatticeBridge / GPU adapters | PLANNED | phase 2+ |
 - 2026-11-29 09:45 PT — Harmonic brain modularised into 7 hub add-ins (sigil2vec, spiral-memory, lattice, anti-drift, pods, gateway, sonify[EXPERIMENTAL]) with dependency-aware one-click install (`/api/harmonic/addins`, Marketplace "Harmonic add-ins", `/brain` Add-ins tab); `/api/harmonic` + lattice route return 409 `addin_disabled` for switched-off add-ins. Cross-hub publishing: `scripts/harmonic-addins-pack.mjs` (import-closure check, sha256 packs + index) and `scripts/install-addin.mjs` (ed25519 index verify → hashes → paths → host files → copy, no execution). Packs are unsigned until the operator signs the index.
+## 2026-11-29 07:45 America/Los_Angeles — free/cheap overflow ladder + spend gate + DIMM restore (G18)
+
+Branch: `feat/overflow-ladder` (local worktree `/home/s3v3n/command-hub-overflow` on the G18, off `main` 4cddf78). Not merged; the live `:3100` hub is untouched (GB-76 sidebar work is in the main checkout).
+
+### Shipped
+
+- `lib/overflow-ladder/spend-gate.ts`: port of termux_engine `_spend_allowed`. free_only by default; paid needs `local-data/spend-gate.allow` with `i-approve-spend` (optional `budget_usd=`, `expires=`). Env alone can't open it. Cost tier by host: `*.runpod.*` paid, private/tailnet existing-pod, anything else unverified.
+- `lib/overflow-ladder/ladder.ts` + `GET/POST /api/overflow`: R0 local Ollama → R1 RunPod pod via private tunnel (`RUNPOD_OLLAMA_URL`, public hosts refused) → R2 RunPod serverless (gated). Blocked/refused/unconfigured rungs send no request.
+- Gate also wired into the existing paths: paid RunPod backend is dropped from the `/api/compute` pool, and fabric `runPodChat` / `runPodSubmitJob` refuse paid endpoints without the allow file.
+- `/compute` → Overflow ladder panel (BLACKFRAME styling; 3-up at xl, stacked below so nothing orphans or truncates).
+- `scripts/overflow/start-tunnel.ps1` (ssh -L 127.0.0.1:11435 only; -Status/-Stop), `scripts/overflow/set-overflow-env.sh` (allowlisted keys only, backup, silent key prompt).
+- DIMM: `dimmctl.sh` vendored to `scripts/dimm-drive/` (real /dev/shm size, `DIMM_HARD_CAP_GB`), path fallback to `local-data/dimm-drive`, runner image installs python3, compose `shm_size: 2gb`.
+
+### Tested
+
+| Surface | Status | Evidence |
+| --- | --- | --- |
+| Spend gate | TESTED | tests/overflow-ladder.test.ts (14) + live: R2 `https://api.runpod.ai/...` BLOCKED, no request sent |
+| R0 local Ollama | TESTED | preview :3101 chat answered by local model via host.docker.internal:11434 |
+| R1 tunnel overflow | TESTED (simulated) | R0 pointed at a dead port, R1 = Windows Ollama standing in for an ssh -L pod → answered on R1. No real pod used. |
+| R1 public URL refusal | TESTED | `http://203.0.113.10:11434` → REFUSED |
+| R2 paid serverless | PARTIAL | gate path tested; no live endpoint (no key, no spend approved) |
+| DIMM status | TESTED | preview: dimmctl status ok, shm 2 GiB, cap 2 GB. `create` not run. |
+| /compute UI zoom 67–200% | TESTED | Playwright on the G18: no horizontal overflow, cards aligned, Test ladder click → answer |
+
+Not built on purpose: multi-account rotation, burner accounts, pod create/start from the hub.

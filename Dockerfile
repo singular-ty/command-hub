@@ -23,6 +23,9 @@ ENV NODE_ENV=production \
 # lib/, docs/, config/ and friends from process.cwd() at request time, so a
 # .next-only runtime renders a stripped hub. data/ + local-data/ stay volumes.
 COPY --from=build /app ./
+# python3: DIMM Drive's dimmctl.sh (scripts/dimm-drive) uses it for config/status JSON.
+RUN apt-get update && apt-get install -y --no-install-recommends python3 && \
+    rm -rf /var/lib/apt/lists/*
 # Local-first stores live under these (mount as volumes to persist).
 RUN mkdir -p data local-data && \
     useradd -m hub && chown -R hub:hub /app
