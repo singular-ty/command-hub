@@ -1706,6 +1706,15 @@ Requested by S3v3n (t1350u GPT-recovered master architecture, t1351u "merge it a
 | Σ3D-SYMTRAIN CUDA trainer | see engines `feat/symtrain-cuda` | gate ≥ 0.95 held-out |
 | Omniverse / Isaac Sim, MirrorNet, standalone MCP server, Aether-Lite, ΣC³-L/VANTAS | PLANNED | — |
 
+Live on G18 (main e0f2784 + local build merge of GB-86 phone-live 982db3f, 10:43 PT, backup image `command-hub:backup-pre-echonexus-20261129-1033`):
+- `/`, `/echonexus`, `/phone-voice` 200; `/api/echonexus` and `/api/overflow` 401 without the token.
+- CHAT call through Heimdall → local `huihui_ai/qwen3-abliterated:14b`, 37.5 s, real answer ("SSH uses TCP port 22 by default.").
+- PRIVATE tag + remote-ok → lockedPrivate, 0 remote candidates ok. `git push` by companion → approval_required with approval id; `runpod create_account` → denied. Audit chain verified (8 rows).
+- Sigil `SIGIL-ANCHOR-001` registered with a nomic-embed-text embedding, integrity ok.
+- Bug found live: REASON/CODE had no usable lane: GhostRelay infers capabilities from model names (only `mixtral` ⇒ reasoning, `*coder*` ⇒ code), so the registry's qwen3-30b pick was refused and the 4-seat chain stopped at the planner. Fix: when the operator registry names a probed-present model for REASON/CODE, Heimdall asks GhostRelay for `text` with that model as preference (`relayCapability` in the plan). Test added (21/21).
+- Σ3D-SYMTRAIN CUDA run on the RTX 5080 (engines `feat/symtrain-cuda` 8905e35): 45 font families (29 train / 7 val / 9 test, family-disjoint), 6264/504/648 samples, 14 epochs in 5.9 s, held-out test 0.9691 (clean 0.9877, centroid 0.9537, chance 0.1111) → gate (≥ 0.95) passed, 3 artifacts registered. First registration wrote the host staging path as `storagePath`, so the hub listed the pack unverified; path rewritten to the container path and the script fixed.
+- Ghostlight Vault: unavailable (no ChatGPT export imported yet). Ladder: runpod-tunnel / runpod-api unconfigured (no operator keys). No cloud keys present.
+
 ## 2026-11-29 — Phone · Voice suite (feat/phone-voice-suite)
 
 The companion brain answers and places phone calls and SMS through a Twilio line. Every outbound call or text goes through consent, the TCPA guard, the DNC list and a 2-minute confirm token. Speech-to-text runs locally on the 5080 (faster-whisper sidecar). The voice is ElevenLabs, female, and its tone is tuned by a UCB1 bandit scored on real caller prosody. Prosody is measured as F0, RMS, semitone spread and onset rate, with per-caller baseline z-scores. Memory is kept per caller and needs remember-consent. Operator privileges need STIR/SHAKEN attestation A or a PIN. There is a defensive SS7 threat model, an eSIM verdict and an XMR-first vendor checkout. The suite ships as five marketplace add-ins, each with a one-click installer (`bash scripts/addins/install.sh <id>`). Full doc: `docs/PHONE_SUITE.md`.

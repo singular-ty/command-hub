@@ -175,6 +175,17 @@ describe("Heimdall router", () => {
     expect(p.chosen?.model).toBe("huihui_ai/qwen3-abliterated:14b")
     expect(p.candidates.filter((c) => c.leavesMachine).every((c) => !c.ok)).toBe(true)
   })
+  it("REASON with a registry-named model asks GhostRelay for text (relay name heuristics are not the role authority)", async () => {
+    const d = fakeDeps()
+    const seen: string[] = []
+    const route = d.route
+    d.route = async (r) => (seen.push(r.capability ?? ""), route(r))
+    const p = await planRoute({ role: "REASON" }, d)
+    expect(p.capability).toBe("reasoning")
+    expect(p.relayCapability).toBe("text")
+    expect(seen).toEqual(["text"])
+    expect(p.chosen?.lane).toBe("local")
+  })
   it("PRIVATE context never leaves the machine even with remote-ok + keys + pods", async () => {
     const d = fakeDeps({ ollamaUp: false, keys: ["venice"], podOk: true, rungUp: true })
     const p = await planRoute({ role: "CHAT", privacy: "remote-ok", contextTags: ["PRIVATE"] }, d)
