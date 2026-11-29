@@ -26,8 +26,10 @@ export interface ExecutionReceipt {
   ttftMs: number | null
   /** Measured wall time for the call. */
   totalMs: number
-  outcome: "completed" | "cancelled" | "error" | "policy_denied" | "needs-approval" | "frozen" | "not_configured" | "model_required" | "runtime_unreachable"
+  outcome: "completed" | "cancelled" | "error" | "policy_denied" | "denied" | "needs-approval" | "frozen" | "not_configured" | "model_required" | "runtime_unreachable"
   streamed: boolean
+  /** Ollama digest from a successful model pull, when the stream reported one. */
+  digest?: string | null
 }
 
 export function recordRoute(decision: RouteDecision, env?: Record<string, string | undefined>): RouteDecision {

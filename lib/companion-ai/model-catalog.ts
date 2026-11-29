@@ -8,6 +8,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { loadModelRegistry, sameModel } from "@/lib/echonexus/registry"
+import { loadRegistry } from "@/lib/models/registry"
 import { ollamaHealth } from "./providers"
 
 export interface CatalogEntry {
@@ -53,6 +54,29 @@ export function loadCatalog(): CatalogEntry[] {
     }
   } catch {
     /* EchoNexus registry missing/unparseable: catalog still works */
+  }
+  try {
+    for (const m of loadRegistry().models) {
+      if (m.source !== "unverified" || !m.ollamaTag) continue
+      if (entries.some((e) => e.tag && sameModel(e.tag, m.ollamaTag as string))) continue
+      entries.push({
+        tag: m.ollamaTag,
+        label: m.name,
+        roles: [],
+        capabilities: [],
+        capsVerified: false,
+        sizeGB: m.approxSizeGB,
+        contextMax: null,
+        abliterated: m.abliterated,
+        fitsVram: null,
+        runtime: "ollama",
+        source: "unverified",
+        control: null,
+        note: m.notes,
+      })
+    }
+  } catch {
+    /* registry unread: catalog rows already loaded still show */
   }
   cached = { at: Date.now(), entries }
   return entries

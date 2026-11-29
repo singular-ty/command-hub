@@ -25,8 +25,8 @@ export interface PolicyDecisionPlain {
 }
 
 export function setEngineDataDir(dir: string | null): void
-export function setPolicyHook(fn: ((request: Record<string, unknown>) => PolicyDecisionPlain) | null): void
-export function getPolicyHook(): ((request: Record<string, unknown>) => PolicyDecisionPlain) | null
+export function setPolicyHook(fn: ((request: Record<string, unknown>) => PolicyDecisionPlain | Promise<PolicyDecisionPlain>) | null): void
+export function getPolicyHook(): ((request: Record<string, unknown>) => PolicyDecisionPlain | Promise<PolicyDecisionPlain>) | null
 export function defaultPolicy(request: Record<string, unknown>): PolicyDecisionPlain
 export function consultPolicy(request: Record<string, unknown>): PolicyDecisionPlain
 export function ollamaBase(env: Record<string, string | undefined>, override?: string | null): string
