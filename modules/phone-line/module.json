@@ -1,0 +1,31 @@
+{
+  "id": "phone-line",
+  "name": "AI Phone Line",
+  "version": "1.0.0",
+  "description": "The hub companion answers and places phone calls and texts over Twilio, with caller memory across calls, per-call operator confirmation, consent and quiet-hours guard, STOP handling, do-not-call list and a path-filtering webhook gate. Install: bash scripts/addins/install.sh phone-line.",
+  "route": "/phone-voice#line",
+  "nav": {
+    "label": "AI Phone Line",
+    "group": "comms",
+    "order": 71,
+    "badge": "new"
+  },
+  "permissions": [
+    "ui",
+    "read",
+    "messaging",
+    "ai",
+    "privacy"
+  ],
+  "entry": null,
+  "enabled": true,
+  "kind": "route",
+  "lattice_sync": false,
+  "sdkVersion": "1.0.0",
+  "publisher": "Singular/ty Defense Solutions, LLC",
+  "license": "Proprietary",
+  "minHubVersion": "0.1.0",
+  "category": "comms",
+  "install": "bash scripts/addins/install.sh phone-line",
+  "suite": "phone-voice"
+}
