@@ -35,7 +35,7 @@ export interface ChainResult {
 }
 
 export async function runChain(
-  input: { objective: string; privacy?: "local-only" | "remote-ok"; contextTags?: string[]; seats?: ChainSeat[]; maxTokens?: number; archive?: boolean; postToBus?: boolean },
+  input: { objective: string; privacy?: "local-only" | "remote-ok"; contextTags?: string[]; seats?: ChainSeat[]; maxTokens?: number; seatTimeoutMs?: number; archive?: boolean; postToBus?: boolean },
   deps?: HeimdallDeps,
 ): Promise<ChainResult> {
   const traceId = `trace_${crypto.randomBytes(6).toString("hex")}`
@@ -57,13 +57,15 @@ export async function runChain(
     const s = seats[i]
     const context = transcript.map((t) => `### ${t.seat}\n${t.text}`).join("\n\n")
     const prompt = `OPERATOR OBJECTIVE:\n${input.objective}\n\n${context ? `PRIOR SEATS:\n${context}\n\n` : ""}YOUR TASK (${s.task}):`
-    const req: HeimdallRequest & { prompt: string; system: string; maxTokens?: number; remember?: boolean } = {
+    const req: HeimdallRequest & { prompt: string; system: string; maxTokens?: number; remember?: boolean; timeoutMs?: number } = {
       role: s.role,
       privacy: input.privacy === "remote-ok" && !locked ? "remote-ok" : "local-only",
       contextTags: input.contextTags,
       prompt: prompt.slice(0, 20000),
       system: s.system,
       maxTokens: input.maxTokens ?? 700,
+      // seats carry earlier seats' output, so a 30B local seat can exceed the 120 s single-call default
+      timeoutMs: Math.min(Math.max(input.seatTimeoutMs ?? 300_000, 10_000), 900_000),
       remember: false,
     }
     const t0 = Date.now()

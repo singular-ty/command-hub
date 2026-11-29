@@ -227,6 +227,17 @@ describe("inter-AI chain", () => {
     expect(r.verified.ok).toBe(true)
     expect(fs.existsSync(path.join(dir, "chains", `${r.traceId}.json`))).toBe(true)
   })
+  it("chain seats get a long per-call timeout (default 300 s, clamped)", async () => {
+    const d = fakeDeps()
+    const seen: (number | undefined)[] = []
+    const gw = d.gateway()
+    d.gateway = () => ({ ...gw, call: async (i: any) => (seen.push(i.timeoutMs), gw.call(i)) })
+    await runChain({ objective: "t", postToBus: false, archive: false }, d)
+    expect(seen.every((t) => t === 300_000)).toBe(true)
+    seen.length = 0
+    await runChain({ objective: "t", postToBus: false, archive: false, seatTimeoutMs: 5 }, d)
+    expect(seen.every((t) => t === 10_000)).toBe(true)
+  })
   it("stops at a failed seat and says so", async () => {
     const r = await runChain({ objective: "x", postToBus: false, archive: false }, fakeDeps({ ollamaUp: false }))
     expect(r.ok).toBe(false)
