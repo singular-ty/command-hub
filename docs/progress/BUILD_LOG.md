@@ -1599,3 +1599,22 @@ Requested by S3v3n (t1286u). Not merged, not deployed. The live :3100 container 
 | Real Ollama answers inside a constellation | TESTED live | G18 Ollama qwen3-abliterated:14b, opt-in test, 16.6 s, return-to-self ok |
 | Hub abort of in-flight Ollama call | PARTIAL | reported as activeAfter>0; needs AbortSignal in lib/llm |
 | RunPod executor tier | PLANNED | — |
+
+## 2026-11-29 — Harmonic Resonance AI phase 1 (SIGIL2VEC glyph nodes · Fourier spiral memory · universal gateway)
+
+Requested by S3v3n (t1299u–t1306u). USER-ORIGINATED design; CO-DESIGNED + implemented by Grok Bot. Spec: `docs/HARMONIC_RESONANCE_AI.md`.
+
+- `lib/harmonic/`: `signature.ts` (chroma + DFT + chord, resonance with every term), `compiler.ts` (paragraph → glyph nodes, AXIOGLYPH-style logoforms), `spiral.ts` (time-spiral + spectral retrieval index, persisted 600), `baseline.ts` (operator EMA baseline, tuning-drift thresholds), `affect.ts` (computed, felt:false), `gateway.ts` (one path for Ollama/Venice/Grok/GPT/Gemini/Groq/pods with anti-drift + return-to-self + re-encode), `pods.ts` (provider-agnostic pod interface, tunnel-only rule, free_only spend gate).
+- `/api/harmonic` (token, fail-closed), `/brain` → Harmonic gateway panel, `.env.example` keys.
+- Measured: the chroma/spectrum terms have a high floor with the lexical embedder, so the drift gate uses the vector term (documented).
+
+| Surface | Status | Notes |
+| --- | --- | --- |
+| Glyph-node compiler | TESTED | heuristic kinds, labelled |
+| Fourier spiral memory | TESTED | recall accuracy unmeasured |
+| Harmonic signature / resonance | TESTED | similarity, not truth |
+| Computed affect | TESTED | felt:false |
+| Universal gateway (Ollama protocol) | TESTED | loopback Ollama-protocol server; live G18 Ollama opt-in |
+| Cloud guests | PARTIAL | code path real; no keys present → needsKey |
+| Pod interface + gates | TESTED | providers PLANNED (separate worker) |
+| LoRA (phase 2), SYMTRAIN/pods (phase 3), Monero wallet | PLANNED | — |
