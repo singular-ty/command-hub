@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Command Hub launcher — refuses to come up half-configured.
 #
-#   scripts/hub-start.sh [--secure | --open-lab] [--port N] [--host H] [--build] [--check]
+#   scripts/hub-start.sh [--secure | --open-lab] [--port N] [--host H] [--build] [--check] [--no-iky]
 #
 #   --secure    (default) SECURE_MODE=1, HUB_OPEN_LAB off. Privileged surfaces need the hub token.
 #   --open-lab  SECURE_MODE=0, HUB_OPEN_LAB=1, loopback only. The hub token is STILL generated and
@@ -11,6 +11,9 @@
 #   --host H    bind address (default 127.0.0.1). Non-loopback is refused in open-lab mode.
 #   --build     run `next build` first when no production build exists.
 #   --check     validate + print the resolved config (no secret values) and exit 0 without starting.
+#   --no-iky    do not start the local iKy OSINT backend (also HUB_WITH_IKY=0). Default: start it via
+#               scripts/iky/iky-native.sh when installed (scripts/iky/install-iky.sh --native); a missing
+#               or failing iKy never blocks the hub. Lookups still need the IKY_OSINT_ENABLED ladder.
 #
 # Precedence: process env > .env.local > values this script derives. Secrets live in
 # <HUB_LOCAL_DATA_DIR or ./local-data>/secrets/ (gitignored, dir 0700, files 0600).
@@ -26,6 +29,7 @@ CHECK=0
 BUILD=0
 HOST="${HUB_HOST:-127.0.0.1}"
 PORT_ARG=""
+WITH_IKY="${HUB_WITH_IKY:-1}"
 
 die() { local code="$1"; shift; echo "hub-start: REFUSED: $*" >&2; exit "$code"; }
 note() { echo "hub-start: $*" >&2; }
@@ -36,6 +40,7 @@ while [ $# -gt 0 ]; do
     --open-lab) MODE="open-lab" ;;
     --check) CHECK=1 ;;
     --build) BUILD=1 ;;
+    --no-iky) WITH_IKY=0 ;;
     --port) [ $# -ge 2 ] || die 2 "--port needs a value"; PORT_ARG="$2"; shift ;;
     --host) [ $# -ge 2 ] || die 2 "--host needs a value"; HOST="$2"; shift ;;
     -h|--help) sed -n '2,20p' "${BASH_SOURCE[0]}"; exit 0 ;;
@@ -151,6 +156,8 @@ if [ -z "${SYMTRAIN_PYTHON:-}" ]; then
 fi
 export GLYPHSNAP_DATA_DIR="${GLYPHSNAP_DATA_DIR:-$LOCAL_DATA/glyphsnap}"
 export IKY_OSINT_ENABLED="${IKY_OSINT_ENABLED:-0}"
+export IKY_API_URL="${IKY_API_URL:-http://127.0.0.1:5000}"
+case "$WITH_IKY" in 0|false|no|off) WITH_IKY=0 ;; *) WITH_IKY=1 ;; esac
 export NODE_ENV=production
 
 # --- 6. report (never secret values) ---------------------------------------------------------
@@ -162,9 +169,17 @@ hub-start: COMMANDER_TOKEN_SECRET=<set, ${#COMMANDER_TOKEN_SECRET} chars>
 hub-start: OLLAMA_BASE_URL=$OLLAMA_BASE_URL OLLAMA_OPS_MODEL=${OLLAMA_OPS_MODEL:-<unset>} ($MODEL_SOURCE) BRAIN_OLLAMA_MODEL=${BRAIN_OLLAMA_MODEL:-<unset>}
 hub-start: SYMTRAIN_ENGINES_DIR=${SYMTRAIN_ENGINES_DIR:-<not found>} SYMTRAIN_PYTHON=${SYMTRAIN_PYTHON:-<not found>}
 hub-start: GLYPHSNAP_DATA_DIR=$GLYPHSNAP_DATA_DIR IKY_OSINT_ENABLED=$IKY_OSINT_ENABLED
+hub-start: IKY_API_URL=$IKY_API_URL HUB_WITH_IKY=$WITH_IKY
 REPORT
 
 if [ "$CHECK" = 1 ]; then note "check ok (not starting)"; exit 0; fi
+
+# --- 6b. iKy OSINT backend (separate GPL-3.0 process, loopback only; never blocks the hub) ----
+if [ "$WITH_IKY" = 1 ]; then
+  if bash "$ROOT/scripts/iky/iky-native.sh" start; then :; else
+    note "iKy not started (exit $?). The hub still starts; /offsec/iky will say 'iKy not running'. Install: scripts/iky/install-iky.sh --native, or pass --no-iky."
+  fi
+fi
 
 # --- 7. production build, then next start ----------------------------------------------------
 if [ ! -f "$ROOT/.next/BUILD_ID" ]; then
