@@ -158,7 +158,11 @@ export async function POST(req: Request) {
 
     // ——— Sigma-lane FIRST (preferred over tokenized LLM) ———
     const lane = decideDevOperatorLane(message)
-    if (lane.preferSymbolic && lane.reply) {
+    // GB-77 (2026-11-29): with a local model wired, the canned SYMBOLIC_FAST reply was answering
+    // every dev question. DEV_OPERATOR_PREFER_LLM=1 (or body.lane === "llm") skips the short-circuit;
+    // the sigma context is still injected into the tokenized prompt below.
+    const preferLlm = process.env.DEV_OPERATOR_PREFER_LLM === "1" || body?.lane === "llm"
+    if (!preferLlm && lane.preferSymbolic && lane.reply) {
       const promptHash = createHash("sha256").update(message).digest("hex").slice(0, 16)
       const { lesson, metrics } = learnFromChatTurn(message, lane.reply)
       let trainEmit: { ok?: boolean; lessonId?: string; skipped?: boolean } | null = null
@@ -210,6 +214,20 @@ export async function POST(req: Request) {
     const modules = listModules({ includeDevOnly: true })
     const hive = hiveStatus()
     const retrieved = retrieveContextForPrompt(message, 6)
+    // GB-77: ground answers in the hub's own code (twin index includes the hub-code root).
+    let codeBlock = "## Hub code (twin index)\n(index empty — POST /api/ai/twin {action:'refresh'})"
+    try {
+      const { searchTwin } = await import("@/lib/ai/operator-twin")
+      const hits = searchTwin(message, 8)
+      if (hits.length) {
+        codeBlock = [
+          "## Hub code (twin index, top matches — cite these paths)",
+          ...hits.map((h) => `### ${h.vault}:${h.path}\n${String(h.excerpt || "").slice(0, 900)}`),
+        ].join("\n")
+      }
+    } catch {
+      /* index unavailable: keep placeholder */
+    }
 
     const contextBlock = [
       DEV_OPERATOR_SYSTEM_PROMPT,
@@ -221,6 +239,8 @@ export async function POST(req: Request) {
       JSON.stringify(getLearnMetrics().preference_weights || {}),
       "",
       retrieved.block,
+      "",
+      codeBlock,
       "",
       lane.contextBlock,
       "",
@@ -242,7 +262,7 @@ export async function POST(req: Request) {
     try {
       const { runS3v3nPanel } = await import("@/lib/selfHealing/S3v3nPanel")
       const result = await runS3v3nPanel(contextBlock, {
-        preferSeat: prefs.preferLocalPanel === false ? undefined : "twin-rag",
+        preferSeat: preferLlm ? "ollama" : prefs.preferLocalPanel === false ? undefined : "twin-rag",
         includeOwnedCloud: false,
       })
       source = result.source || "s3v3n-panel"
