@@ -4,11 +4,11 @@
  * BRAIN_MODEL_MODE (default "local"):
  *   off   → never call a model; misses return state=model_unavailable
  *   local → local Ollama only (http://127.0.0.1:11434 or OLLAMA_BASE_URL); nothing leaves the box
- *   auto  → prefer local Ollama, else the first configured cloud provider in lib/llm (xAI/OpenAI/Venice/Groq)
- *   cloud → lib/llm auto order (cloud first, Ollama last)
+ *   auto  → local Ollama if it is up; otherwise one configured cloud provider (that call does not switch bills)
+ *   cloud → one configured cloud provider, strict; not a silent hop to local or to a second bill
  * If no model is reachable the result is { ok:false, state:"model_unavailable" } — never placeholder text.
  */
-import { chat } from "@/lib/llm"
+import { chat, pickChatProvider } from "@/lib/llm"
 import { ollamaTags } from "./embedder"
 
 export type ModelMode = "off" | "local" | "auto" | "cloud"
@@ -78,9 +78,31 @@ export const defaultModelClient: ModelClient = async (prompt, ctx) => {
     return done({ ok: true, state: "model_answer", provider: "ollama", model: r.model, text: r.text })
   }
 
-  // auto (no local model) or cloud → lib/llm auto provider order
+  if (mode === "cloud") {
+    const remote = await pickChatProvider("remote")
+    if (!remote) {
+      return done({ ok: false, state: "model_unavailable", provider: null, model: null, text: "", error: "no remote provider configured" })
+    }
+    const cloud = await chat({
+      provider: remote,
+      strictProvider: true,
+      system: BRAIN_SYSTEM_PROMPT,
+      messages,
+      maxTokens: 400,
+      temperature: 0.2,
+      timeoutMs: Number(process.env.BRAIN_MODEL_TIMEOUT_MS) || 60_000,
+    })
+    if (!cloud.ok) {
+      return done({ ok: false, state: cloud.needsKey ? "model_unavailable" : "model_error", provider: cloud.provider, model: cloud.model, text: "", error: cloud.error || "model_failed" })
+    }
+    if (!cloud.text) return done({ ok: false, state: "model_error", provider: cloud.provider, model: cloud.model, text: "", error: "empty_response" })
+    return done({ ok: true, state: "model_answer", provider: cloud.provider, model: cloud.model, text: cloud.text })
+  }
+
+  // auto and no local model → one provider, no second bill if that call fails
   const r = await chat({
     provider: "auto",
+    strictProvider: true,
     system: BRAIN_SYSTEM_PROMPT,
     messages,
     maxTokens: 400,
