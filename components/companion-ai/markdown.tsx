@@ -6,7 +6,7 @@
  * http(s) links. Anything else stays plain text.
  */
 import { Fragment, useState, type ReactNode } from "react"
-import { Check, Copy } from "lucide-react"
+import { CheckIcon, CopyIcon } from "@/components/ui/icons"
 
 export type Block =
   | { kind: "code"; lang: string; code: string; open: boolean }
@@ -111,7 +111,7 @@ export function CodeBlock({ lang, code, open }: { lang: string; code: string; op
         <button
           type="button"
           aria-label="Copy code"
-          className="cai-copy"
+          className="ghost-btn !py-0.5"
           onClick={() => {
             void navigator.clipboard?.writeText(code).then(() => {
               setCopied(true)
@@ -119,7 +119,7 @@ export function CodeBlock({ lang, code, open }: { lang: string; code: string; op
             })
           }}
         >
-          {copied ? <Check size={12} /> : <Copy size={12} />} {copied ? "copied" : "copy"}
+          {copied ? <CheckIcon size={14} /> : <CopyIcon size={14} />} {copied ? "copied" : "copy"}
         </button>
       </div>
       <pre>

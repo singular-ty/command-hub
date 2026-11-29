@@ -752,6 +752,16 @@ html[data-theme="light"] {
   --gl-ink-muted: #404040;
   --gl-border: rgba(23, 23, 23, 0.12);
   --gl-scrim: rgba(64, 64, 64, 0.35);
+  /* Ghost tokens remap onto porcelain so module chrome follows light theme. */
+  --ghost-bg: var(--gl-porcelain);
+  --ghost-ink: var(--gl-ink);
+  --ghost-dim: var(--gl-ink-muted);
+  --ghost-faint: rgba(23, 23, 23, 0.38);
+  --ghost-line: var(--gl-border);
+  --ghost-line-strong: rgba(23, 23, 23, 0.22);
+  --ghost-accent: var(--gl-ink-muted);
+  --ghost-accent-soft: rgba(23, 23, 23, 0.08);
+  --ghost-danger: #d26a5c;
 }
 
 html.light body,
@@ -1268,6 +1278,20 @@ html[data-theme="light"] .wire-frame {
     radial-gradient(1px 1px at 86% 14%, rgba(255, 255, 255, 0.3), transparent 60%),
     radial-gradient(1px 1px at 55% 37%, rgba(255, 255, 255, 0.18), transparent 60%);
 }
+
+html.light .ghost-grid-bg,
+html[data-theme="light"] .ghost-grid-bg {
+  background-color: var(--ghost-bg);
+  background-image:
+    radial-gradient(ellipse at 50% 40%, rgba(23, 23, 23, 0.04), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M60 52v16M52 60h16' stroke='rgba(23,23,23,0.16)' stroke-width='1'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M12 10v4M10 12h4' stroke='rgba(23,23,23,0.08)' stroke-width='1'/%3E%3C/svg%3E");
+}
+html.light .ghost-grid-bg::after,
+html[data-theme="light"] .ghost-grid-bg::after {
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(23, 23, 23, 0.08) 100%);
+}
+
 
 /* Transparent glass window with corner brackets */
 .ghost-glass {

@@ -9,7 +9,7 @@ import type { GeoMapProps } from "@/components/maps/GeoMap"
 
 const GeoMap = dynamic(() => import("@/components/maps/GeoMap"), {
   ssr: false,
-  loading: () => <div className="flex h-[520px] items-center justify-center bg-black font-mono text-xs text-cyan-300">Loading map…</div>,
+  loading: () => <div className="flex h-[520px] items-center justify-center bg-black font-mono text-xs uppercase tracking-wider text-[color:var(--ghost-dim)]">Loading map…</div>,
 })
 
 export default function KeplerMap(props: GeoMapProps) {
