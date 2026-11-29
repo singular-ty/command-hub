@@ -1,8 +1,8 @@
-# EchoNexus Prime 42 — MODEL_REGISTRY (interchangeable model population)
-# Merged 2026-11-29 from the GPT-recovered master architecture (t1350u) into Command Hub.
-# Status is NOT declared here: /api/echonexus probes the live Ollama on the active node and marks each
-# entry present / missing. Nothing here claims a model is installed. No model is permanent.
-# Edit freely; parsed by lib/echonexus/yaml-lite.ts (2-space indent, no tabs, no anchors).
+# EchoNexus Prime 42 — MODEL_REGISTRY (routing view)
+# Source of truth: lib/models/registry.json. Heimdall's loadModelRegistry() reads that JSON.
+# This YAML is the human-readable view of the same routing block. Edit registry.json, not this file.
+# Presence is still probed live. Nothing here claims a model is installed.
+# Parsed by lib/echonexus/yaml-lite.ts (2-space indent, no tabs, no anchors).
 version: 1
 active_node: g18-strix
 default_local: huihui_ai/qwen3-abliterated:14b
