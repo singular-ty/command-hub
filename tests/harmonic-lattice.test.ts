@@ -9,7 +9,7 @@ import path from "node:path"
 import { afterEach, describe, expect, it } from "vitest"
 import { localEmbedder } from "@/lib/brain-hemisphere/embedder"
 import {
-  classifySpiral, compileGlyphNodes, EchoLog, interference, latticeCoord, latticeGrid, latticeResonance, mahalanobis, midiFile, OperatorBaseline,
+  classifySpiral, compileGlyphNodes, defaultPodRegistry, EchoLog, interference, latticeCoord, latticeGrid, latticeResonance, mahalanobis, midiFile, OperatorBaseline,
   ollamaPod, phaseForNodeStatus, pluck, PodRegistry, rerank, signalSpectrum, signals7, signalsRecord, wavFile, writeSonification,
 } from "@/lib/harmonic"
 
@@ -167,5 +167,14 @@ describe("Echo Sync phases + sonify + ladder", () => {
     expect(r.tried.map((t) => t.reason.split(":")[0])).toEqual(["not_registered", "free_only", "unreachable"])
     process.env.SPEND_GATE_MODE = "capped"
     expect(reg.mode()).toBe("capped")
+  })
+  it("bridges pod-provider rungs listed in PODS_LADDER to the loopback tunnel; unknown cost is refused under free_only", () => {
+    process.env.PODS_LADDER = "local-ollama,runpod"
+    delete process.env.SPEND_GATE_MODE
+    delete process.env.HARMONIC_SPEND_GATE
+    const reg = defaultPodRegistry()
+    expect(reg.get("runpod")?.ollamaUrl()).toBe("http://127.0.0.1:11435")
+    expect(reg.get("vast")).toBeNull()
+    expect(reg.authorize("runpod").reason).toBe("free_only:unknown_cost")
   })
 })

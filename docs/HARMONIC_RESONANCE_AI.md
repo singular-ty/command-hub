@@ -101,7 +101,7 @@ Local wallet, hard spend cap, per-payment operator approval, never automatic. Pe
 ## 6. Tests
 `tests/harmonic-core.test.ts` (13): DFT bin peak, signature determinism, self-resonance, embedder isolation, segmentation/kinds/logoforms, stable node ids, spiral position, resonant recall first, persistence mode 600, caps/dedupe, baseline EMA, affect labels, tunnel rule, spend gate.
 `tests/harmonic-gateway.test.ts` (9): real loopback HTTP server speaking the Ollama protocol — context injection + memory write + recall on the next call, return-to-self before→after, claim gate reprompt + secret redaction, remember:false leaves memory + baseline untouched, `<think>` strip, pods (free ok / paid refused / unknown), cloud guests `needsKey` with no placeholder text, status, route auth (403/401/200).
-`tests/harmonic-lattice.test.ts` (11): seven-signal fixtures, spiral classes, lattice symmetric/bounded, grid + spectrum, interference add/cancel + seeded re-rank, pluck decay/hops, mahalanobis drift rises off-baseline, Echo phases, SMF/WAV validity, ladder walk.
+`tests/harmonic-lattice.test.ts` (12): seven-signal fixtures, spiral classes, lattice symmetric/bounded, grid + spectrum, interference add/cancel + seeded re-rank, pluck decay/hops, mahalanobis drift rises off-baseline, Echo phases, SMF/WAV validity, ladder walk, runpod/vast/akash rung bridge (lib/pod-providers via ssh -L 127.0.0.1:11435).
 `tests/harmonic-live-ollama.test.ts` (opt-in `HARMONIC_LIVE_OLLAMA=1`): real Ollama answer with `mustInclude 22`, then recall.
 
 ## 7. Open decisions (operator)

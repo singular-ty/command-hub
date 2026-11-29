@@ -166,5 +166,16 @@ export function defaultPodRegistry(): PodRegistry {
     const cost = c === undefined || c === "" ? null : Number.isFinite(Number(c)) ? Number(c) : null
     reg.register(ollamaPod("env-tunnel", "Operator pod via tunnel (HARMONIC_POD_OLLAMA_URL)", "pod", () => url, cost))
   }
+  // Bridge to lib/pod-providers (Runpod/Vast/Akash lifecycle, other worker): a running pod is reached through its
+  // ssh -L tunnel on loopback (TUNNEL_LOCAL_PORT_DEFAULT 11435). Rungs are only registered when listed in PODS_LADDER;
+  // cost comes from HARMONIC_POD_COST_PER_HOUR_USD_<ID> (unset = unknown = refused under free_only).
+  const ladder = (process.env.PODS_LADDER ?? "").split(",").map((x) => x.trim())
+  const port = Number(process.env.HARMONIC_POD_TUNNEL_PORT) || 11435
+  for (const id of ["runpod", "vast", "akash"]) {
+    if (!ladder.includes(id)) continue
+    const c = process.env[`HARMONIC_POD_COST_PER_HOUR_USD_${id.toUpperCase()}`]?.trim()
+    const cost = c ? (Number.isFinite(Number(c)) ? Number(c) : null) : null
+    reg.register(ollamaPod(id, `${id} pod via ssh -L tunnel (127.0.0.1:${port})`, "pod", () => `http://127.0.0.1:${port}`, cost))
+  }
   return reg
 }
