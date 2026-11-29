@@ -76,6 +76,12 @@ interface NavItem {
 
 const navigationItems: NavItem[] = [
   {
+    title: "Launch",
+    href: "/",
+    icon: Activity,
+    status: "active",
+  },
+  {
     title: "Command Hub",
     href: "/command-hub",
     icon: Home,
@@ -628,11 +634,11 @@ export function Sidebar() {
         />
 
         <item.icon size={16} className={cn("relative z-10", itemIsActive ? "text-dark-700" : "text-dark-500")} />
-        <span className="relative z-10 font-mono tracking-wide">{item.title}</span>
+        <span className="relative z-10 min-w-0 flex-1 font-mono tracking-wide leading-tight break-words">{item.title}</span>
         {item.status && (
           <span
             className={cn(
-              "px-1.5 py-0.5 text-xs rounded font-mono font-bold tracking-wider ml-auto relative z-10",
+              "px-1.5 py-0.5 text-xs rounded font-mono font-bold tracking-wider shrink-0 relative z-10",
               item.status === "new" && "bg-dark-300/20 text-dark-600 border border-dark-400/30",
               item.status === "beta" && "bg-dark-300/20 text-dark-600 border border-dark-400/30",
               item.status === "active" && "bg-dark-300/20 text-dark-600 border border-dark-400/30",
@@ -643,7 +649,7 @@ export function Sidebar() {
           </span>
         )}
         {item.badge && (
-          <span className="ml-auto bg-accent-red-500/20 text-accent-red-500 px-1.5 py-0.5 text-xs rounded font-mono font-bold border border-accent-red-500/30 relative z-10">
+          <span className="shrink-0 bg-accent-red-500/20 text-accent-red-500 px-1.5 py-0.5 text-xs rounded font-mono font-bold border border-accent-red-500/30 relative z-10">
             {item.badge}
           </span>
         )}

@@ -45,8 +45,10 @@ export async function getDevOperatorBackendStatus(): Promise<DevOperatorBackendS
   try {
     const fs = await import("fs")
     const path = await import("path")
-    const dir = path.join(process.cwd(), "local-data", "twin-index")
-    twinIndexLikely = fs.existsSync(dir)
+    // Same resolution as lib/ai/operator-twin.ts (TWIN_INDEX_DIR, else .local/twin-index).
+    const { TWIN_META_PATH } = await import("@/lib/ai/operator-twin")
+    twinIndexLikely = fs.existsSync(TWIN_META_PATH)
+    void path
   } catch {
     twinIndexLikely = false
   }
