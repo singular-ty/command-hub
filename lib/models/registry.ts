@@ -14,8 +14,8 @@ import path from "node:path"
 export const MODEL_ROLES = ["chat", "coder", "vision", "embedding", "stt", "tts", "image"] as const
 export const VRAM_FITS = ["fits", "tight", "offload", "no"] as const
 export const CATALOG_STATUSES = ["RUNNABLE", "PARTIAL", "PLANNED", "REFERENCE", "EXTERNAL"] as const
-export const MODEL_SOURCES = ["t1350u-historical", "g18-roster", "squad-2026-11-29"] as const
-export const FIT_BASES = ["estimated", "not-a-local-gpu-load"] as const
+export const MODEL_SOURCES = ["t1350u-historical", "g18-roster", "squad-2026-11-29", "unverified"] as const
+export const FIT_BASES = ["estimated", "not-a-local-gpu-load", "unknown"] as const
 export const ROUTING_ROLES = ["REASON", "CODE", "CHAT", "VISION", "AUDIO", "IMAGE", "TRAIN", "EMBED"] as const
 
 export type ModelRole = (typeof MODEL_ROLES)[number]
@@ -42,7 +42,8 @@ export interface ModelEntry {
   fitBasis: FitBasis
   status: CatalogStatus
   source: ModelSource
-  supportsThinking: boolean
+  /** False is a measured or documented fact. UNVERIFIED means it was not checked. */
+  supportsThinking: boolean | "UNVERIFIED"
   supportsTools: SupportsTools
   license: string
   runtime: string
@@ -204,7 +205,7 @@ function validateEntry(raw: unknown, index: number): ModelEntry {
     fitBasis: oneOf(raw.fitBasis, FIT_BASES, `${p}.fitBasis`),
     status: oneOf(raw.status, CATALOG_STATUSES, `${p}.status`),
     source: oneOf(raw.source, MODEL_SOURCES, `${p}.source`),
-    supportsThinking: bool(raw.supportsThinking, `${p}.supportsThinking`),
+    supportsThinking: raw.supportsThinking === "UNVERIFIED" ? "UNVERIFIED" : bool(raw.supportsThinking, `${p}.supportsThinking`),
     supportsTools: supportsTools as SupportsTools,
     license: str(raw.license, `${p}.license`),
     runtime: str(raw.runtime, `${p}.runtime`),

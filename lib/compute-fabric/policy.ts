@@ -42,7 +42,7 @@ export interface PolicyDecision {
   reason: string
 }
 
-export type PolicyHook = (request: PolicyRequest) => PolicyDecision
+export type PolicyHook = (request: PolicyRequest) => PolicyDecision | Promise<PolicyDecision>
 
 export function setPolicyHook(fn: PolicyHook | null): void {
   setEnginePolicyHook(fn ? (request) => fn(request as unknown as PolicyRequest) : null)
