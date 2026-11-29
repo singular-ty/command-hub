@@ -6,7 +6,7 @@
  * MITRE download, sandbox health check) and reports failures honestly.
  */
 import { useCallback, useEffect, useState } from "react"
-import { Download, Power, Trash2 } from "lucide-react"
+import { DownloadIcon, PowerIcon, TrashIcon } from "@/components/ui/icons"
 
 type Addin = {
   id: string
@@ -55,30 +55,30 @@ export function CompanionAddins({ headers }: { headers: () => Record<string, str
   return (
     <div className="space-y-2" data-testid="companion-addins">
       <div className="flex items-center gap-2">
-        <button disabled={busy} onClick={() => act("install", "companion-ai-twin")} className="ghost-btn text-[11px] disabled:opacity-50">
-          <Download size={12} /> Install whole Companion AI twin
+        <button disabled={busy} onClick={() => act("install", "companion-ai-twin")} className="ghost-btn">
+          <DownloadIcon size={14} /> Install whole Companion AI twin
         </button>
-        {msg && <span className="text-[11px] text-amber-300">{msg}</span>}
+        {msg && <span className="ghost-chip warn !whitespace-normal !normal-case !tracking-normal">{msg}</span>}
       </div>
       {!list && <div className="text-[11px] text-[color:var(--ghost-dim)]">loading…</div>}
       <div className="grid gap-2 md:grid-cols-2">
         {(list ?? []).map((a) => (
-          <div key={a.id} className="rounded border border-white/10 bg-black/40 p-2">
+          <div key={a.id} className="ghost-glass ghost-brackets rounded-sm p-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-semibold text-[12px]">{a.name}</span>
-              <span className={`text-[10px] ${a.status === "RUNNABLE" ? "text-emerald-400" : a.status === "PARTIAL" ? "text-amber-400" : "text-[color:var(--ghost-dim)]"}`}>{a.status}</span>
+              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[color:var(--ghost-ink)]">{a.name}</span>
+              <span className={a.status === "RUNNABLE" ? "ghost-chip border-emerald-500/40 text-emerald-300" : a.status === "PARTIAL" ? "ghost-chip warn" : "ghost-chip"}>{a.status}</span>
             </div>
             <p className="mt-1 text-[11px] text-[color:var(--ghost-dim)]">{a.description}</p>
-            <div className="mt-1 flex items-center gap-2 text-[10px]">
+            <div className="mt-1 flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-[color:var(--ghost-dim)]">
               <span>{a.state?.enabled ? "enabled" : a.state?.installed ? "installed (off)" : "not installed"}</span>
-              {a.state?.lastInstall && !a.state.lastInstall.ok && <span className="text-red-400">last install failed</span>}
+              {a.state?.lastInstall && !a.state.lastInstall.ok && <span className="text-[color:var(--ghost-danger)]">last install failed</span>}
               <span className="flex-1" />
               {!a.state?.installed ? (
-                <button disabled={busy} className="ghost-btn" onClick={() => act("install", a.id)}><Download size={11} /> install</button>
+                <button disabled={busy} className="ghost-btn" onClick={() => act("install", a.id)}><DownloadIcon size={14} /> install</button>
               ) : (
                 <>
-                  <button disabled={busy} className="ghost-btn" onClick={() => act(a.state?.enabled ? "disable" : "enable", a.id)}><Power size={11} /> {a.state?.enabled ? "off" : "on"}</button>
-                  {a.id !== "companion-ai-core" && <button disabled={busy} className="ghost-btn" onClick={() => act("uninstall", a.id)}><Trash2 size={11} /></button>}
+                  <button disabled={busy} className="ghost-btn" onClick={() => act(a.state?.enabled ? "disable" : "enable", a.id)}><PowerIcon size={14} /> {a.state?.enabled ? "off" : "on"}</button>
+                  {a.id !== "companion-ai-core" && <button disabled={busy} className="ghost-btn danger" onClick={() => act("uninstall", a.id)} aria-label={`Uninstall ${a.name}`}><TrashIcon size={14} /></button>}
                 </>
               )}
             </div>

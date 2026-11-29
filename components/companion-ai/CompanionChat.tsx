@@ -10,7 +10,7 @@
  */
 import "./companion.css"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { Code2, Copy, Mic, MicOff, PanelRight, Pencil, Plus, RefreshCw, Send, Square, Trash2 } from "lucide-react"
+import { CodeIcon, CopyIcon, EditIcon, MicIcon, MicOffIcon, PanelRightIcon, PlusIcon, RefreshIcon, SendIcon, StopIcon, TrashIcon } from "@/components/ui/icons"
 import { useSpeechRecognition } from "@/lib/voice/useSpeechRecognition"
 import { Markdown, visibleReply } from "./markdown"
 import { Orb, type OrbState } from "./Orb"
@@ -345,54 +345,62 @@ export function CompanionChat() {
   const s = status
   const lastAssistant = [...msgs].reverse().find((m) => m.role === "assistant")
   const caps = s ? Object.entries(s.capabilities) : []
+  const chip = (mode: string) => (mode === "auto" ? "ghost-chip border-emerald-500/40 text-emerald-300" : mode === "ask" ? "ghost-chip warn" : "ghost-chip")
   return (
-    <div className={`cai cai-shell${showOps ? " with-ops" : ""}`}>
-      <aside className="cai-card hud cai-rail p-2">
-        <button type="button" className="cai-btn primary mb-2 w-full justify-center" onClick={newChat} disabled={busy}>
-          <Plus size={13} /> New chat
-        </button>
-        <div className="flex-1 space-y-0.5 overflow-y-auto pr-0.5" data-testid="thread-list">
-          {threads.length === 0 ? <div className="px-2 py-3 text-[11px]" style={{ color: "var(--ghost-faint)" }}>No conversations yet. They are stored encrypted on this hub.</div> : null}
+    <div className={`cai grid h-full min-h-0 grid-cols-1 gap-3 ${showOps ? "min-[1100px]:grid-cols-[248px_minmax(0,1fr)_360px]" : "min-[1100px]:grid-cols-[248px_minmax(0,1fr)]"}`}>
+      <aside className="ghost-glass ghost-brackets flex max-h-[240px] min-h-0 flex-col overflow-hidden rounded-sm min-[1100px]:max-h-none" data-testid="thread-rail">
+        <div className="ghost-titlebar flex h-9 shrink-0 items-center justify-between px-3">
+          <span className="ghost-label">Conversations</span>
+          <button type="button" className="ghost-btn" onClick={newChat} disabled={busy} data-on="true">
+            <PlusIcon size={14} /> New
+          </button>
+        </div>
+        <div className="ghost-scroll min-h-0 flex-1 space-y-px overflow-y-auto p-1.5" data-testid="thread-list">
+          {threads.length === 0 ? <div className="px-2 py-3 font-mono text-[11px] text-[color:var(--ghost-faint)]">No conversations yet. They are stored encrypted on this hub.</div> : null}
           {threads.map((t) =>
             renaming === t.id ? (
               <form key={t.id} onSubmit={(e) => { e.preventDefault(); void doRename(t.id) }} className="px-1 py-1">
-                <input autoFocus className="ghost-input w-full rounded px-2 py-1 text-xs" value={renameText} onChange={(e) => setRenameText(e.target.value)} onBlur={() => void doRename(t.id)} onKeyDown={(e) => { if (e.key === "Escape") setRenaming(null) }} />
+                <input autoFocus className="ghost-input" value={renameText} onChange={(e) => setRenameText(e.target.value)} onBlur={() => void doRename(t.id)} onKeyDown={(e) => { if (e.key === "Escape") setRenaming(null) }} aria-label="Conversation title" />
               </form>
             ) : (
-              <div key={t.id} className={`cai-thread group ${t.id === activeId ? "active" : ""}`}>
+              <div
+                key={t.id}
+                className={`group flex items-center gap-1 rounded-sm border px-2 py-1.5 text-xs transition-colors ${t.id === activeId ? "border-[color:var(--ghost-line-strong)] bg-[color:var(--ghost-accent-soft)] text-[color:var(--ghost-ink)]" : "border-transparent text-[color:var(--ghost-dim)] hover:bg-[color:var(--ghost-accent-soft)] hover:text-[color:var(--ghost-ink)]"}`}
+              >
                 <button type="button" className="min-w-0 flex-1 truncate text-left" onClick={() => !busy && setActiveId(t.id)} title={t.preview}>
                   {t.title}
-                  <span className="ml-1 font-mono text-[9.5px]" style={{ color: "var(--ghost-faint)" }}>{fmtTime(t.updatedAt)}</span>
+                  <span className="ml-1.5 font-mono text-[10px] text-[color:var(--ghost-faint)]">{fmtTime(t.updatedAt)}</span>
                 </button>
-                <button type="button" aria-label="Rename" className="opacity-0 group-hover:opacity-100" onClick={() => { setRenaming(t.id); setRenameText(t.title) }}><Pencil size={11} /></button>
-                <button type="button" aria-label="Delete" className="opacity-0 group-hover:opacity-100" onClick={() => void removeThread(t.id)}><Trash2 size={11} /></button>
+                <button type="button" aria-label="Rename" className="ghost-icon-btn opacity-0 group-hover:opacity-100 focus:opacity-100" onClick={() => { setRenaming(t.id); setRenameText(t.title) }}><EditIcon size={14} /></button>
+                <button type="button" aria-label="Delete" className="ghost-icon-btn danger opacity-0 group-hover:opacity-100 focus:opacity-100" onClick={() => void removeThread(t.id)}><TrashIcon size={14} /></button>
               </div>
             ),
           )}
         </div>
-        <div className="mt-2 space-y-1 border-t pt-2 text-[10.5px]" style={{ borderColor: "var(--ghost-line)", color: "var(--ghost-faint)" }}>
-          <div>memory: {s ? `${String(s.growth.glyphMemories)} glyph memories · AES-256-GCM` : "…"}</div>
-          <div>knowledge: {s ? `${s.knowledge.chunks} chunks (BM25)` : "…"}</div>
-          <div>auth: {s?.auth ?? "…"}</div>
+        <div className="shrink-0 space-y-1 border-t border-[color:var(--ghost-line)] px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-[color:var(--ghost-faint)]" data-testid="rail-status">
+          <div className="flex justify-between gap-2"><span>memory</span><span className="truncate text-[color:var(--ghost-dim)]">{s ? `${String(s.growth.glyphMemories)} glyphs · AES-256-GCM` : "…"}</span></div>
+          <div className="flex justify-between gap-2"><span>knowledge</span><span className="truncate text-[color:var(--ghost-dim)]">{s ? `${s.knowledge.chunks} chunks · BM25` : "…"}</span></div>
+          <div className="flex justify-between gap-2"><span>auth</span><span className="truncate text-[color:var(--ghost-dim)]">{s?.auth ?? "…"}</span></div>
         </div>
       </aside>
 
-      <section className="cai-card hud cai-main">
-        <header className="cai-head">
-          <Orb state={orb} />
+      <section className="ghost-glass ghost-brackets flex min-h-0 flex-col overflow-hidden rounded-sm" data-testid="chat-panel">
+        <header className="ghost-titlebar flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2">
+          <Orb state={orb} size={22} />
           <div className="min-w-0">
-            <div className="text-[14px] font-semibold tracking-wide">{s?.config.name ?? "Companion"}</div>
-            <div className="flex items-center gap-1.5 font-mono text-[10.5px]" style={{ color: "var(--ghost-dim)" }} data-testid="model-health">
-              <span className={`cai-dot ${health ? (online ? "up" : "down") : ""}`} />
+            <div className="hub-wireframe-title truncate">{s?.config.name ?? "Companion"}</div>
+            <div className="flex items-center gap-1.5 font-mono text-[10px] text-[color:var(--ghost-dim)]" data-testid="model-health">
+              <span className={`inline-block h-2 w-2 rounded-full ${health ? (online ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.45)]" : "bg-[color:var(--ghost-danger)]") : "bg-[color:var(--ghost-faint)]"}`} />
               {!health ? "checking local model…" : online ? `Ollama online · ${health.ollama.latencyMs} ms · ${installed.length} models` : `Ollama offline — ${health.ollama.error ?? "unreachable"}`}
             </div>
           </div>
           <div className="flex-1" />
-          <select className="cai-select" aria-label="Model" value={effectivePick} onChange={(e) => { if (e.target.value === "__models") { setShowOps(true); setPanel("models"); return } setPick(e.target.value) }} disabled={busy}>
+          <span className="ghost-chip" title="Hub auth for this session" data-testid="auth-indicator">auth: {s?.auth ?? "…"}</span>
+          <select className="ghost-input !w-auto max-w-[300px] font-mono" aria-label="Model" value={effectivePick} onChange={(e) => { if (e.target.value === "__models") { setShowOps(true); setPanel("models"); return } setPick(e.target.value) }} disabled={busy}>
             {installed.length ? (
               <optgroup label="Local · Ollama (installed)">
                 {installed.map((m) => (
-                  <option key={m.name} value={`ollama::${m.name}`}>{m.name === status?.models.chat.model ? "★ default · " : m.name === "huihui_ai/qwen3-abliterated:30b-a3b-instruct-2507-q4_K_M" ? "⚡ fast/coder · " : ""}{m.name}{m.params ? ` · ${m.params}` : ""}{m.sizeGB ? ` · ${m.sizeGB} GB` : ""}</option>
+                  <option key={m.name} value={`ollama::${m.name}`}>{m.name === status?.models.chat.model ? "default · " : m.name === "huihui_ai/qwen3-abliterated:30b-a3b-instruct-2507-q4_K_M" ? "fast/coder · " : ""}{m.name}{m.params ? ` · ${m.params}` : ""}{m.sizeGB ? ` · ${m.sizeGB} GB` : ""}</option>
                 ))}
               </optgroup>
             ) : (
@@ -403,7 +411,7 @@ export function CompanionChat() {
                 {(health.hermes.models.length ? health.hermes.models : ["hermes-agent"]).map((m) => <option key={m} value={`hermes::${m}`}>Hermes Agent · {m} (no streaming)</option>)}
               </optgroup>
             ) : null}
-            <option value="__models" disabled={false}>＋ not pulled / all models… (Ops → models)</option>
+            <option value="__models" disabled={false}>+ not pulled / all models… (Ops → models)</option>
             {health?.ladder ? (
               <optgroup label="GB-80 overflow ladder (spend-gated)">
                 <option value="ladder::">ladder · first up: {health.ladder.firstUp ?? "none"}</option>
@@ -415,54 +423,70 @@ export function CompanionChat() {
               </optgroup>
             ) : null}
           </select>
-          <label className="cai-toggle" title="Harmonic brain context: spiral-memory recall + remembering this turn (encrypted). Off = stateless turn.">
-            <input type="checkbox" checked={memory} onChange={(e) => setMemory(e.target.checked)} /> spiral memory
-          </label>
-          <label className="cai-toggle" title="Route to the coder model with the dev tools catalog">
-            <input type="checkbox" checked={devMode} onChange={(e) => setDevMode(e.target.checked)} /> <Code2 size={12} /> dev
-          </label>
-          <button type="button" className="cai-btn" onClick={() => setShowOps((v) => !v)} aria-pressed={showOps}>
-            <PanelRight size={13} /> Ops{s?.pending.length ? ` (${s.pending.length})` : ""}
+          <button type="button" className="ghost-btn" data-on={memory} aria-pressed={memory} onClick={() => setMemory((v) => !v)} title="Harmonic brain context: spiral-memory recall + remembering this turn (encrypted). Off = stateless turn.">
+            Memory {memory ? "on" : "off"}
+          </button>
+          <button type="button" className="ghost-btn" data-on={devMode} aria-pressed={devMode} onClick={() => setDevMode((v) => !v)} title="Route to the coder model with the dev tools catalog">
+            <CodeIcon size={14} /> Dev
+          </button>
+          <button type="button" className="ghost-btn" data-on={showOps} onClick={() => setShowOps((v) => !v)} aria-pressed={showOps} data-testid="ops-toggle">
+            <PanelRightIcon size={14} /> Ops{s?.pending.length ? ` (${s.pending.length})` : ""}
           </button>
         </header>
 
-        <div className="flex flex-wrap items-center gap-1.5 border-b px-3.5 py-1.5" style={{ borderColor: "var(--ghost-line)" }} data-testid="capability-strip">
-          <span className="mr-1 text-[10px] uppercase tracking-wider" style={{ color: "var(--ghost-faint)" }}>tools</span>
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-[color:var(--ghost-line)] px-3 py-1.5" data-testid="capability-strip">
+          <span className="ghost-label mr-1">tools</span>
+          {s?.pending.length ? (
+            <button type="button" className="ghost-chip warn" onClick={() => { setShowOps(true); setPanel("approvals") }} data-testid="approvals-indicator">{s.pending.length} awaiting approval</button>
+          ) : null}
           {caps.map(([cap, c]) => {
             const mode = s!.grants[cap]?.mode ?? "off"
             return (
-              <button key={cap} type="button" className={`cai-chip ${mode === "auto" ? "on" : mode === "ask" ? "ask" : ""}`} title={`${c.label} — ${mode.toUpperCase()}${c.destructive ? " (destructive: ask only)" : ""}. Change in Ops → permissions.`} onClick={() => { setShowOps(true); setPanel("permissions") }}>
+              <button key={cap} type="button" className={chip(mode)} title={`${c.label} — ${mode.toUpperCase()}${c.destructive ? " (destructive: ask only)" : ""}. Change in Ops → permissions.`} onClick={() => { setShowOps(true); setPanel("permissions") }}>
                 {cap}:{mode}
               </button>
             )
           })}
           {PLANNED_CAPS.map((p) => (
-            <span key={p.id} className="cai-chip planned" title={`${p.label} — not wired yet`}>{p.id}: {p.status}</span>
+            <span key={p.id} className="ghost-chip border-dashed text-[color:var(--ghost-faint)]" title={`${p.label} — not wired yet`}>{p.id}: {p.status}</span>
           ))}
         </div>
 
-        <div ref={scrollRef} className="cai-scroll" data-testid="transcript">
+        <div ref={scrollRef} className="ghost-scroll min-h-0 flex-1 overflow-y-auto px-4 py-4" data-testid="transcript">
           {msgs.length === 0 && !draft ? (
-            <div className="cai-empty">
-              <div className="mb-3 flex justify-center"><Orb state={orb} size={84} /></div>
-              <div className="text-[15px] font-semibold" style={{ color: "var(--ghost-ink)" }}>Your local AI twin is listening.</div>
-              <p className="mt-2">Runs on this machine&apos;s GPU through the Harmonic Resonance brain. Remembers in encrypted spiral memory, asks you questions to learn, and acts in the hub only through the tools you grant.</p>
-              <div className="cai-suggest">
-                {SUGGESTIONS.map((q) => <button key={q} type="button" onClick={() => void send(q)} disabled={busy}>{q}</button>)}
+            <div className="mx-auto mt-[6vh] max-w-2xl text-center">
+              <div className="mb-4 flex justify-center"><Orb state={orb} size={56} /></div>
+              <div className="font-mono text-sm font-bold uppercase tracking-widest text-[color:var(--ghost-ink)]">Local AI twin standing by</div>
+              <p className="mt-2 text-[13px] leading-relaxed text-[color:var(--ghost-dim)]">Runs on this machine&apos;s GPU through the Harmonic Resonance brain. Remembers in encrypted spiral memory, asks you questions to learn, and acts in the hub only through the tools you grant.</p>
+              <div className="mt-5 flex flex-wrap justify-center gap-2">
+                {SUGGESTIONS.map((q) => <button key={q} type="button" className="ghost-btn !normal-case !tracking-normal !text-[11px]" onClick={() => void send(q)} disabled={busy}>{q}</button>)}
               </div>
             </div>
           ) : null}
-          {msgs.map((m) => {
-            const v = m.role === "assistant" ? visibleReply(m.text).text : m.text
-            const meta = (m.meta ?? {}) as Record<string, unknown>
-            return (
-              <div key={m.id} className={`cai-msg ${m.role === "user" ? "user" : ""} ${m.ok === false ? "err" : ""}`}>
-                <div className="cai-avatar">{m.role === "user" ? "you" : <Orb state="idle" size={20} />}</div>
-                <div className="cai-bubble">
-                  {m.role === "assistant" ? <Markdown text={v} /> : <div className="whitespace-pre-wrap">{v}</div>}
+          <div className="mx-auto max-w-[920px] space-y-3">
+            {msgs.map((m) => {
+              const v = m.role === "assistant" ? visibleReply(m.text).text : m.text
+              const meta = (m.meta ?? {}) as Record<string, unknown>
+              const isUser = m.role === "user"
+              return (
+                <article key={m.id} data-role={m.role} className={`cai-msg rounded-sm border ${m.ok === false ? "border-[color:var(--ghost-danger)]/60" : isUser ? "border-[color:var(--ghost-line-strong)] bg-[color:var(--ghost-accent-soft)]" : "border-[color:var(--ghost-line)] bg-black/30"}`}>
+                  <div className="flex items-center gap-2 border-b border-[color:var(--ghost-line)] px-3 py-1.5">
+                    <span className="ghost-label !text-[color:var(--ghost-dim)]">{isUser ? "operator" : "companion"}</span>
+                    <span className="font-mono text-[10px] text-[color:var(--ghost-faint)]">{fmtTime(m.at)}</span>
+                    {!isUser && meta.model ? <span className="truncate font-mono text-[10px] text-[color:var(--ghost-faint)]">{String(meta.model)}</span> : null}
+                    <div className="flex-1" />
+                    {!isUser ? (
+                      <>
+                        <button type="button" className="ghost-icon-btn" onClick={() => void navigator.clipboard?.writeText(v)} aria-label="Copy reply" title="Copy"><CopyIcon size={14} /></button>
+                        {m.id === lastAssistant?.id && activeId && !busy ? <button type="button" className="ghost-icon-btn" onClick={() => void send("", { regenerate: true })} aria-label="Regenerate" title="Regenerate"><RefreshIcon size={14} /></button> : null}
+                      </>
+                    ) : null}
+                  </div>
+                  <div className="px-3 py-2.5 text-sm leading-relaxed text-[color:var(--ghost-ink)]">
+                    {m.role === "assistant" ? <Markdown text={v} /> : <div className="whitespace-pre-wrap">{v}</div>}
+                  </div>
                   {m.role === "assistant" ? (
-                    <div className="cai-meta">
-                      {meta.model ? <span>{String(meta.model)}</span> : null}
+                    <div className="cai-meta flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[color:var(--ghost-line)] px-3 py-1.5 font-mono text-[10px] text-[color:var(--ghost-faint)]">
                       {meta.tokPerSec ? <span>{String(meta.tokPerSec)} tok/s</span> : null}
                       {meta.latencyMs ? <span>{(Number(meta.latencyMs) / 1000).toFixed(1)} s</span> : null}
                       {meta.memory === false ? <span>memory off</span> : meta.recall ? <span>{String(meta.recall)} recalled</span> : null}
@@ -470,75 +494,73 @@ export function CompanionChat() {
                       {Array.isArray(meta.glyphs) && meta.glyphs.length ? <span title="SIGIL2VEC glyphs of this reply">{(meta.glyphs as string[]).join(" ")}</span> : null}
                       {Array.isArray(meta.actions) && meta.actions.length ? <span>{(meta.actions as Array<{ tool: string; status: string }>).map((a) => `${a.tool}:${a.status}`).join(", ")}</span> : null}
                       {meta.stopped ? <span>stopped</span> : null}
-                      <button type="button" onClick={() => void navigator.clipboard?.writeText(v)} aria-label="Copy reply"><Copy size={11} /> copy</button>
-                      {m.id === lastAssistant?.id && activeId && !busy ? <button type="button" onClick={() => void send("", { regenerate: true })} aria-label="Regenerate"><RefreshCw size={11} /> regenerate</button> : null}
+                      {meta.after ? <span>after {String(meta.after)}</span> : null}
                     </div>
                   ) : null}
+                </article>
+              )
+            })}
+            {draft ? (
+              <article className="cai-msg rounded-sm border border-[color:var(--ghost-line)] bg-black/30" data-testid="draft" data-role="assistant">
+                <div className="flex items-center gap-2 border-b border-[color:var(--ghost-line)] px-3 py-1.5">
+                  <Orb state={draft.text ? "speaking" : "thinking"} size={14} />
+                  <span className="ghost-label !text-[color:var(--ghost-dim)]">companion</span>
+                  {draft.model ? <span className="truncate font-mono text-[10px] text-[color:var(--ghost-faint)]">{draft.model}</span> : null}
+                  {draft.phase ? <span className="ghost-chip warn">{draft.phase}</span> : null}
                 </div>
-              </div>
-            )
-          })}
-          {draft ? (
-            <div className="cai-msg" data-testid="draft">
-              <div className="cai-avatar"><Orb state={draft.text ? "speaking" : "thinking"} size={20} /></div>
-              <div className="cai-bubble">
                 {(() => {
                   const v = visibleReply(draft.text)
                   return (
-                    <>
+                    <div className="px-3 py-2.5 text-sm leading-relaxed text-[color:var(--ghost-ink)]">
                       {v.text ? <Markdown text={v.text} /> : null}
-                      <div className="cai-meta">
+                      <div className="mt-1 font-mono text-[10px] text-[color:var(--ghost-faint)]">
                         {!draft.text ? <span>waiting for the first token…</span> : v.thinking ? <span>reasoning…</span> : <span className="cai-caret" />}
-                        {draft.model ? <span>{draft.model}</span> : null}
-                        {draft.phase ? <span>{draft.phase}</span> : null}
                       </div>
-                    </>
+                    </div>
                   )
                 })()}
-              </div>
-            </div>
-          ) : null}
+              </article>
+            ) : null}
+          </div>
         </div>
 
-        <div className="cai-composer">
-          {err ? <div className="mb-2 rounded border px-2 py-1 text-xs" style={{ borderColor: "var(--ghost-danger)", color: "var(--ghost-danger)" }}>{err}</div> : null}
-          <div className="cai-inputwrap">
-            <textarea
-              ref={inputRef}
-              className="cai-input"
-              rows={Math.min(8, Math.max(2, text.split("\n").length))}
-              placeholder={online || pickProvider !== "ollama" ? "Message your companion…  (Enter to send · Shift+Enter for a new line · Esc to stop)" : "Local model offline — check Ollama on the host"}
-              value={rec.listening ? text + (rec.interim ? ` ${rec.interim}` : "") : text}
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                  e.preventDefault()
-                  void send(text)
-                } else if (e.key === "Escape" && busy) stop()
-              }}
-              autoFocus
-              aria-label="Message"
-            />
-            <div className="mt-1 flex items-center gap-2">
-              {rec.supported ? (
-                <button type="button" className="cai-btn" onClick={() => { if (rec.listening) { rec.stop(); stopMeter() } else { void startMeter(); rec.start() } }} aria-label={rec.listening ? "Stop dictation" : "Dictate"}>
-                  {rec.listening ? <MicOff size={13} /> : <Mic size={13} />}
-                </button>
-              ) : null}
-              <span className="font-mono text-[10px]" style={{ color: "var(--ghost-faint)" }}>{memory ? "spiral memory on" : "stateless turn"} · {devMode ? "dev lane" : "auto lane"}</span>
-              <div className="flex-1" />
-              {busy ? (
-                <button type="button" className="cai-btn danger" onClick={stop}><Square size={12} /> Stop</button>
-              ) : (
-                <button type="button" className="cai-btn primary" onClick={() => void send(text)} disabled={!text.trim()}><Send size={13} /> Send</button>
-              )}
-            </div>
+        <div className="shrink-0 border-t border-[color:var(--ghost-line)] p-3" data-testid="composer">
+          {err ? <div className="mb-2 rounded-sm border border-[color:var(--ghost-danger)]/60 px-2 py-1 font-mono text-[11px] text-[color:var(--ghost-danger)]" role="alert">{err}</div> : null}
+          <textarea
+            ref={inputRef}
+            className="ghost-input max-h-[220px] min-h-[44px] resize-none !text-sm leading-relaxed"
+            rows={Math.min(8, Math.max(2, text.split("\n").length))}
+            placeholder={online || pickProvider !== "ollama" ? "Message your companion…  (Enter to send · Shift+Enter for a new line · Esc to stop)" : "Local model offline — check Ollama on the host"}
+            value={rec.listening ? text + (rec.interim ? ` ${rec.interim}` : "") : text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault()
+                void send(text)
+              } else if (e.key === "Escape" && busy) stop()
+            }}
+            autoFocus
+            aria-label="Message"
+          />
+          <div className="mt-2 flex items-center gap-2">
+            {rec.supported ? (
+              <button type="button" className="ghost-btn" data-on={rec.listening} onClick={() => { if (rec.listening) { rec.stop(); stopMeter() } else { void startMeter(); rec.start() } }} aria-label={rec.listening ? "Stop dictation" : "Dictate"}>
+                {rec.listening ? <MicOffIcon size={14} /> : <MicIcon size={14} />} Voice
+              </button>
+            ) : null}
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[color:var(--ghost-faint)]">{memory ? "spiral memory on" : "stateless turn"} · {devMode ? "dev lane" : "auto lane"}</span>
+            <div className="flex-1" />
+            {busy ? (
+              <button type="button" className="ghost-btn danger" onClick={stop}><StopIcon size={14} /> Stop</button>
+            ) : (
+              <button type="button" className="ghost-btn" data-on="true" onClick={() => void send(text)} disabled={!text.trim()}><SendIcon size={14} /> Send</button>
+            )}
           </div>
         </div>
       </section>
 
       {showOps ? (
-        <div className="min-h-0 overflow-y-auto">
+        <div className="ghost-scroll min-h-0 overflow-y-auto">
           <CompanionOps s={s} panel={panel} setPanel={setPanel} note={note} token={token} setToken={setToken} op={op} decideAction={decideAction} busy={busy} setBusy={setBusy} />
         </div>
       ) : null}

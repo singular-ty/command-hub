@@ -4,7 +4,7 @@
  *  first token, speaking = tokens arriving. CSS transforms/opacity only; honours prefers-reduced-motion. */
 export type OrbState = "idle" | "thinking" | "speaking" | "offline"
 
-export function Orb({ state, size = 38 }: { state: OrbState; size?: number }) {
+export function Orb({ state, size = 22 }: { state: OrbState; size?: number }) {
   return (
     <span className="cai-orb" data-state={state} style={{ ["--orb" as string]: `${size}px` }} role="img" aria-label={`companion ${state}`}>
       <i className="ring" />
