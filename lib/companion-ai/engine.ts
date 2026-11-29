@@ -18,6 +18,7 @@ import { laneFor, pickModel, type Lane } from "./router"
 import { parseProposals, resultForModel, stripProposals, submitProposal, toolCatalogForPrompt, type ActionRecord } from "./actions"
 import { safeAudit } from "./permissions"
 import { makeStreamingTransport } from "./stream"
+import { hermesUrl, thinkingSupport } from "./model-catalog"
 
 export type Channel = "chat" | "voice" | "dev" | "sms" | "call" | "curriculum" | "action"
 
@@ -113,6 +114,10 @@ export async function companionTurn(input: TurnInput): Promise<TurnResult> {
         signal: input.signal,
         onToken: (t) => input.onEvent!({ type: "token", text: t }),
         onAttempt: (n, provider, model, streaming) => input.onEvent!({ type: "attempt", n, provider, model, streaming }),
+        numCtx: cfg.numCtx,
+        think: cfg.think,
+        thinkingFor: (m) => thinkingSupport(m, cfg.ollamaUrl),
+        hermes: { url: hermesUrl(process.env, cfg.ollamaUrl) },
       })
     : null
   const g = streamT ? new HarmonicGateway({ memory: mem.spiral, transport: streamT }) : gateway(mem)

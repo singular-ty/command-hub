@@ -28,5 +28,6 @@ export type Health = {
   ollama: { up: boolean; latencyMs: number | null; models: Array<{ name: string; sizeGB: number | null; params: string | null; quant: string | null; family: string | null }>; error: string | null; checkedAt: number }
   ladder: { firstUp: string | null; rungs: Array<{ id: string; label: string; state: string; tier: string; models: number }> } | null
   cloud: Array<{ id: string; keyPresent: boolean; streaming: boolean }>
+  hermes?: { reachable: boolean; url: string; models: string[]; tools: "PARTIAL"; error: string | null; note: string }
 }
 

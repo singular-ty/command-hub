@@ -18,11 +18,17 @@ import { latestRun, operatorQuestions, runCurriculum, LESSONS } from "@/lib/comp
 import { addAccount, listAccounts, removeAccount } from "@/lib/companion-ai/pod-pool"
 import { appendMessage, createThread, deleteThread, getThread, historyFor, listThreads, renameThread, truncateToLastUser } from "@/lib/companion-ai/threads"
 import { cloudProviders, ollamaHealth, validatePick } from "@/lib/companion-ai/providers"
+import { catalogView, hermesUrl, probeHermes, probeInstalled } from "@/lib/companion-ai/model-catalog"
+import { bridgeStatus } from "@/lib/companion-ai/bridges"
+import { TOOLS } from "@/lib/companion-ai/actions"
 import { ladderStatus } from "@/lib/overflow-ladder/ladder"
 
 /**
  * Companion AI (AI twin) API.
  * GET                         status: pre-filled config, models, grants, pending actions, growth, knowledge, add-ins
+ * GET ?models=1               model registry: catalog (Nova picks + GPT roster) merged with EchoNexus MODEL_REGISTRY,
+ *                              installed vs not pulled (EchoNexus /api/models if present, else Ollama /api/tags), pull cmds
+ * GET ?bridges=1              every EchoNexus MCP bridge with the companion tools that reach it (RUNNABLE/PARTIAL/PLANNED)
  * GET ?health=1               real health check: Ollama /api/tags round trip + installed models, GB-80 ladder rungs
  * POST {action:"message", text, devMode?, voice?, channel?}           chat (hub token OR loopback-trust)
  *      + {stream:true, threadId?, model?, provider?, memory?, regenerate?}  → NDJSON stream of TurnEvents, then
@@ -51,9 +57,19 @@ function json(d: Record<string, unknown>, status = 200) {
 export async function GET(req: Request) {
   const a = chatGuard(req, "companion:ai:GET")
   if (!a.ok) return a.res
-  if (new URL(req.url).searchParams.get("health")) {
-    const [ollama, ladder] = await Promise.all([ollamaHealth({ fresh: true }), ladderStatus({ timeoutMs: 2500 }).catch(() => null)])
-    return json({ ok: true, ollama, ladder: ladder ? { firstUp: ladder.firstUp, rungs: ladder.rungs.map((r) => ({ id: r.id, label: r.label, state: r.state, tier: r.tier, models: r.models.length })) } : null, cloud: cloudProviders() })
+  const sp = new URL(req.url).searchParams
+  if (sp.get("models")) {
+    const cfg = resolveCompanionConfig()
+    const tok = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") || undefined
+    const [probe, hermes] = await Promise.all([probeInstalled({ token: tok }), probeHermes(hermesUrl(process.env, cfg.ollamaUrl))])
+    const rows = await catalogView(cfg.ollamaUrl, probe)
+    return json({ ok: true, probe: { source: probe.source, up: probe.up, installed: probe.models.length, error: probe.error }, numCtx: cfg.numCtx, think: cfg.think, rows, hermes })
+  }
+  if (sp.get("bridges")) return json(bridgeStatus(Object.keys(TOOLS)))
+  if (sp.get("health")) {
+    const cfgH = resolveCompanionConfig()
+    const [ollama, ladder, hermes] = await Promise.all([ollamaHealth({ fresh: true }), ladderStatus({ timeoutMs: 2500 }).catch(() => null), probeHermes(hermesUrl(process.env, cfgH.ollamaUrl))])
+    return json({ ok: true, ollama, hermes, ladder: ladder ? { firstUp: ladder.firstUp, rungs: ladder.rungs.map((r) => ({ id: r.id, label: r.label, state: r.state, tier: r.tier, models: r.models.length })) } : null, cloud: cloudProviders() })
   }
   const cfg = resolveCompanionConfig()
   const mem = getCompanionMemory()
@@ -170,7 +186,11 @@ async function streamMessage(req: Request, body: Record<string, unknown>) {
   const provider = typeof body.provider === "string" && body.provider ? body.provider : "ollama"
   const model = typeof body.model === "string" && body.model ? body.model : undefined
   const health = await ollamaHealth()
-  const bad = validatePick(provider, model, health.models.map((m) => m.name))
+  let bad: string | null = null
+  if (provider === "hermes") {
+    const hp = await probeHermes(hermesUrl(process.env, resolveCompanionConfig().ollamaUrl))
+    bad = hp.reachable ? null : `Hermes Agent not reachable at ${hp.url} (${hp.error})`
+  } else bad = validatePick(provider, model, health.models.map((m) => m.name))
   if (bad) return json({ ok: false, error: bad }, 400)
   if (!threadId) threadId = createThread().id
   if (!regenerate) appendMessage(threadId, { role: "user", text })

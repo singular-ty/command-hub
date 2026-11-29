@@ -17,6 +17,10 @@ export interface CompanionConfig {
   memory: { enabled: true; encrypted: boolean; keySource: "env" | "file" }
   persona: "holistic-twin"
   noThink: boolean
+  /** Ollama num_ctx for companion turns (COMPANION_NUM_CTX, default 8192) */
+  numCtx: number
+  /** `think` value sent to thinking-capable models only (COMPANION_THINK=1 → true; default false) */
+  think: boolean
   temperature: number
   maxTokens: number
   timeoutMs: number
@@ -48,6 +52,8 @@ export function resolveCompanionConfig(env: Env = process.env): CompanionConfig 
     memory: { enabled: true, encrypted: true, keySource: has("COMPANION_MEMORY_KEY") ? "env" : "file" },
     persona: "holistic-twin",
     noThink: env.COMPANION_NO_THINK !== "0",
+    numCtx: Math.min(Math.max(Number(env.COMPANION_NUM_CTX) || 8192, 2048), 131072),
+    think: env.COMPANION_THINK === "1",
     temperature: Number(env.COMPANION_TEMPERATURE) > 0 ? Number(env.COMPANION_TEMPERATURE) : 0.7,
     maxTokens: Number(env.COMPANION_MAX_TOKENS) > 0 ? Number(env.COMPANION_MAX_TOKENS) : 900,
     timeoutMs: Number(env.COMPANION_TIMEOUT_MS) > 0 ? Number(env.COMPANION_TIMEOUT_MS) : 180_000,

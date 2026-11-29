@@ -5,9 +5,10 @@
  * curriculum, settings. Operator actions use the hub token (stored under "hub-api-token").
  */
 import { Check, GraduationCap, KeyRound, Package, Shield, Sparkles, X } from "lucide-react"
+import { ModelsBridges } from "./ModelsBridges"
 import type { Status } from "./types"
 
-export type OpsPanel = "approvals" | "permissions" | "growth" | "addins" | "curriculum" | "settings"
+export type OpsPanel = "approvals" | "permissions" | "models" | "bridges" | "growth" | "addins" | "curriculum" | "settings"
 const TOKEN_KEY = "hub-api-token"
 const tab = (a: boolean) => `rounded px-2 py-1 text-[11px] uppercase tracking-wider ${a ? "bg-zinc-800 text-zinc-100" : "text-zinc-500 hover:text-zinc-300"}`
 
@@ -27,7 +28,7 @@ export function CompanionOps(props: {
   return (
       <aside className="space-y-3">
         <div className="flex flex-wrap gap-1 rounded border border-zinc-800 bg-black/40 p-1">
-          {(["approvals", "permissions", "growth", "addins", "curriculum", "settings"] as const).map((p) => (
+          {(["approvals", "permissions", "models", "bridges", "growth", "addins", "curriculum", "settings"] as const).map((p) => (
             <button key={p} type="button" className={tab(panel === p)} onClick={() => setPanel(p)}>
               {p}
               {p === "approvals" && s?.pending.length ? ` (${s.pending.length})` : ""}
@@ -35,6 +36,8 @@ export function CompanionOps(props: {
           ))}
         </div>
         {note ? <div className="rounded border border-amber-900 bg-amber-950/30 p-2 text-xs text-amber-200">{note}</div> : null}
+
+        {panel === "models" || panel === "bridges" ? <ModelsBridges view={panel} token={token} /> : null}
 
         {panel === "approvals" && (
           <div className="space-y-2 rounded border border-zinc-800 bg-black/40 p-3 text-xs">

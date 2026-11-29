@@ -20,6 +20,25 @@ export interface StreamHooks {
   fetchImpl?: typeof fetch
   /** non-Ollama providers (defaults to the gateway's transport) */
   fallback?: ModelTransport
+  /** Ollama num_ctx (default 8192; Ollama's own default is 4k on <24 GB VRAM and tool calls break) */
+  numCtx?: number
+  /** thinking support for a model: true/false known, null unknown (→ `think` is omitted) */
+  thinkingFor?: (model: string) => Promise<boolean | null>
+  /** value sent as `think` when the model supports thinking */
+  think?: boolean
+  /** Hermes Agent OpenAI-compatible backend */
+  hermes?: { url: string }
+}
+
+/** Build the Ollama /api/chat body. `think` is sent ONLY to models known to support thinking. */
+export function ollamaChatBody(req: { model?: string; messages: unknown; temperature?: number; maxTokens?: number }, o: { numCtx: number; thinking: boolean | null; think: boolean }) {
+  return {
+    model: req.model,
+    messages: req.messages,
+    stream: true,
+    ...(o.thinking === true ? { think: o.think } : {}),
+    options: { temperature: req.temperature ?? 0.6, num_ctx: o.numCtx, ...(req.maxTokens ? { num_predict: req.maxTokens } : {}) },
+  }
 }
 
 /** Parse an Ollama NDJSON stream. Calls onToken for every content delta; returns the full text. */
@@ -80,6 +99,14 @@ export function makeStreamingTransport(h: StreamHooks): ModelTransport & { stats
       if (r.ok && r.text) h.onToken(r.text)
       return { ok: r.ok, provider: `ladder:${r.rung ?? "none"}`, model: r.model, text: r.text, error: r.ok ? undefined : r.error ?? r.attempts.map((a) => `${a.rung}: ${a.reason}`).join("; ") }
     }
+    if (req.provider === "hermes") {
+      if (!h.hermes) return { ok: false, provider: "hermes", model: req.model ?? null, text: "", error: "Hermes Agent backend not configured" }
+      h.onAttempt?.(attempts, "hermes", req.model ?? null, false)
+      const { hermesChat } = await import("./model-catalog")
+      const r = await hermesChat(h.hermes.url, req.model ?? "hermes-agent", req.messages as Array<{ role: string; content: string }>, h.signal)
+      if (r.ok && r.text) h.onToken(r.text)
+      return { ok: r.ok, provider: "hermes", model: req.model ?? null, text: r.text, error: r.error }
+    }
     if (req.provider !== "ollama") {
       h.onAttempt?.(attempts, req.provider, req.model ?? null, false)
       const r = await fallback(req)
@@ -90,10 +117,11 @@ export function makeStreamingTransport(h: StreamHooks): ModelTransport & { stats
     const timeout = AbortSignal.timeout(req.timeoutMs ?? 180_000)
     const signal = h.signal ? AbortSignal.any([h.signal, timeout]) : timeout
     try {
+      const thinking = req.model && h.thinkingFor ? await h.thinkingFor(req.model).catch(() => null) : null
       const res = await f(`${h.ollamaUrl.replace(/\/$/, "")}/api/chat`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ model: req.model, messages: req.messages, stream: true, options: { temperature: req.temperature ?? 0.6, ...(req.maxTokens ? { num_predict: req.maxTokens } : {}) } }),
+        body: JSON.stringify(ollamaChatBody(req, { numCtx: h.numCtx ?? 8192, thinking, think: h.think ?? false })),
         signal,
       })
       if (!res.ok || !res.body) {

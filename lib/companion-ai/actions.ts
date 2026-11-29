@@ -18,6 +18,12 @@ import { dataDelete, dataList, dataRead, dataWrite, hubActivity, hubModules, hub
 import { sandboxCall } from "./sandbox"
 import { webRead, webSearch } from "./web"
 import { poolCreate, poolDestroy, poolOffers, poolStatus } from "./pod-pool"
+import { approveBridge, gate } from "./bridges"
+import { ghostrootSearch } from "@/lib/echonexus/ghostroot"
+import { getSigilEntity, searchSigilEntities } from "@/lib/echonexus/sigil-registry"
+import { planRoute } from "@/lib/echonexus/heimdall"
+import fsp from "node:fs/promises"
+import nodePath from "node:path"
 
 type Args = Record<string, unknown>
 const s = (x: unknown, max = 20000) => String(x ?? "").slice(0, max)
@@ -61,7 +67,29 @@ export const TOOLS: Record<string, ToolSpec> = {
   "pod.destroy": { cap: "lab.pod", usage: '{"account":"runpod-env","podId":"..."}', run: async (a) => poolDestroy(s(a.account, 40), s(a.podId, 120)) },
   "sf.read": { cap: "signalframe.read", usage: '{"channel":"team|whisper|system|all","limit":30}', run: async (a) => sfRead((["team", "whisper", "system", "all"].includes(s(a.channel)) ? s(a.channel) : "all") as "all", Number(a.limit) || 30) },
   "sf.post": { cap: "signalframe.write", usage: '{"channel":"team|whisper|system","body":"..."}', run: async (a) => sfPost((["team", "whisper", "system"].includes(s(a.channel)) ? s(a.channel) : "team") as "team", s(a.body, 8000)) },
+  "vault.search": { cap: "data.read", usage: '{"q":"query"} Ghostlight Vault archive + Obsidian notes (EchoNexus GhostRoot; bridge vault.search)', run: async (a) => ({ ok: true, ...(await ghostrootSearch(s(a.q, 300), { k: 8, sources: ["ghostlight", "obsidian"] })) }) },
+  "ghostroot.search": { cap: "data.read", usage: '{"q":"query"} all GhostRoot sources (vault, obsidian, sigil2vec, spiral, sigils)', run: async (a) => ({ ok: true, ...(await ghostrootSearch(s(a.q, 300), { k: 8 })) }) },
+  "sigil.search": { cap: "data.read", usage: '{"q":"query"} SIGIL2VEC glyph registry (bridge sigil2vec.search)', run: async (a) => ({ ok: true, hits: searchSigilEntities(s(a.q, 200), 10) }) },
+  "sigil.lookup": { cap: "data.read", usage: '{"id":"entity id"}', run: async (a) => { const e = getSigilEntity(s(a.id, 120)); return e ? { ok: true, entity: e } : { ok: false, error: "not found" } } },
+  "model.plan": { cap: "hub.observe", usage: '{"role":"REASON|CODE|CHAT|VISION","privacy":"local-only|remote-ok"} Heimdall route plan (no call)', run: async (a) => ({ ok: true, plan: await planRoute({ role: (["REASON", "CODE", "CHAT", "VISION", "EMBED"].includes(s(a.role)) ? s(a.role) : "CHAT") as "CHAT", privacy: s(a.privacy) === "remote-ok" ? "remote-ok" : "local-only" }) }) },
+  "docs.list": { cap: "data.read", usage: '{"path":"docs"} (bridge filesystem.list; permitted_roots only)', run: async (a) => docsFs(s(a.path || "docs", 300), "list") },
+  "docs.read": { cap: "data.read", usage: '{"path":"docs/COMPANION.md"} (bridge filesystem.read; permitted_roots only)', run: async (a) => docsFs(s(a.path, 300), "read") },
   "sf.control": { cap: "signalframe.write", usage: '{"command":"open|focus|navigate","target":"/signalframe"} (relayed to open hub tabs)', run: async (a) => ({ ok: true, relay: { command: s(a.command, 20), target: s(a.target, 200) }, note: "executed by the operator's open hub tab via BroadcastChannel 'companion-control'" }) },
+}
+
+/** filesystem bridge reads, relative to the hub root; the EchoNexus policy already checked permitted_roots. */
+async function docsFs(rel: string, op: "list" | "read") {
+  const root = process.cwd()
+  const abs = nodePath.resolve(root, rel)
+  if (!abs.startsWith(root + nodePath.sep)) return { ok: false, error: "path escapes the hub root" }
+  try {
+    if (op === "list") return { ok: true, path: rel, entries: (await fsp.readdir(abs, { withFileTypes: true })).slice(0, 300).map((d) => (d.isDirectory() ? `${d.name}/` : d.name)) }
+    const st = await fsp.stat(abs)
+    if (st.size > 400_000) return { ok: false, error: "file over 400 KB" }
+    return { ok: true, path: rel, content: await fsp.readFile(abs, "utf8") }
+  } catch (e) {
+    return { ok: false, error: (e as Error).message.slice(0, 200) }
+  }
 }
 
 /** pod.create spends money: never auto, even if lab.pod is auto. */
@@ -83,6 +111,8 @@ export interface ActionRecord {
   reason?: string
   result?: unknown
   channel: string
+  /** EchoNexus MCP policy decision (second gate), when the tool touches a bridge */
+  bridge?: { bridge: string; action: string; verdict: string; reason: string; approvalId?: string; auditHash: string | null }
 }
 
 export function parseProposals(text: string): Proposal[] {
@@ -173,7 +203,22 @@ export async function submitProposal(p: Proposal, channel: string, now = Date.no
     upsert(rec)
     return rec
   }
-  safeAudit("action_proposed", { id: rec.id, tool: rec.tool, cap: spec.cap, mode: g.mode, channel })
+  const d = gate(p.tool, p.args)
+  if (d) {
+    rec.bridge = { bridge: d.bridge, action: d.action, verdict: d.verdict, reason: d.reason, approvalId: d.approvalId, auditHash: d.auditHash }
+    if (d.verdict === "denied") {
+      rec.status = "refused"
+      rec.reason = `EchoNexus MCP policy denies ${d.bridge}.${d.action} (${d.reason})`
+      safeAudit("action_refused", { id: rec.id, tool: rec.tool, cap: spec.cap, channel, bridge: `${d.bridge}.${d.action}` })
+      upsert(rec)
+      return rec
+    }
+  }
+  safeAudit("action_proposed", { id: rec.id, tool: rec.tool, cap: spec.cap, mode: g.mode, channel, bridge: d ? `${d.bridge}.${d.action}:${d.verdict}` : null })
+  if (d?.verdict === "approval_required") {
+    upsert(rec)
+    return rec
+  }
   if (g.mode === "auto" && !CAPABILITIES[spec.cap].destructive && !ALWAYS_ASK.has(p.tool)) return execute(rec)
   upsert(rec)
   return rec
@@ -190,6 +235,19 @@ export async function decide(id: string, approve: boolean, actor = "operator"): 
     return rec
   }
   safeAudit(approve ? "action_approved" : "action_denied", { id, tool: rec.tool, actor })
+  if (rec.bridge?.verdict === "approval_required" && rec.bridge.approvalId) {
+    approveBridge(rec.bridge.approvalId, approve)
+    if (approve) {
+      const d = gate(rec.tool, rec.args, rec.bridge.approvalId)
+      rec.bridge = d ? { bridge: d.bridge, action: d.action, verdict: d.verdict, reason: d.reason, approvalId: d.approvalId, auditHash: d.auditHash } : rec.bridge
+      if (!d || d.verdict !== "permitted") {
+        rec.status = "refused"
+        rec.reason = `EchoNexus policy did not accept the approval (${d?.reason ?? "no decision"})`
+        upsert(rec)
+        return rec
+      }
+    }
+  }
   if (!approve) {
     rec.status = "denied"
     upsert(rec)

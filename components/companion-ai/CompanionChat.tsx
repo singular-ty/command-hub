@@ -160,7 +160,7 @@ export function CompanionChat() {
   // model picker: installed Ollama models (real /api/tags) + GB-80 ladder + cloud providers with keys
   const installed = useMemo(() => (health?.ollama.models ?? []).filter((m) => !/embed/i.test(m.name)), [health])
   const defaultPick = status?.models.chat.model && installed.some((m) => m.name === status.models.chat.model) ? `ollama::${status.models.chat.model}` : installed[0] ? `ollama::${installed[0].name}` : ""
-  const effectivePick = pick && (pick.startsWith("ollama::") ? installed.some((m) => `ollama::${m.name}` === pick) : true) ? pick : defaultPick
+  const effectivePick = pick && (pick.startsWith("ollama::") ? installed.some((m) => `ollama::${m.name}` === pick) : pick.startsWith("hermes::") ? Boolean(health?.hermes?.reachable) : true) ? pick : defaultPick
   const [pickProvider, pickModel] = effectivePick ? [effectivePick.split("::")[0], effectivePick.split("::")[1] || undefined] : ["ollama", undefined]
   const online = Boolean(health?.ollama.up)
   const orb: OrbState = !health ? "idle" : pickProvider === "ollama" && !online ? "offline" : draft ? (draft.text ? "speaking" : "thinking") : "idle"
@@ -388,16 +388,22 @@ export function CompanionChat() {
             </div>
           </div>
           <div className="flex-1" />
-          <select className="cai-select" aria-label="Model" value={effectivePick} onChange={(e) => setPick(e.target.value)} disabled={busy}>
+          <select className="cai-select" aria-label="Model" value={effectivePick} onChange={(e) => { if (e.target.value === "__models") { setShowOps(true); setPanel("models"); return } setPick(e.target.value) }} disabled={busy}>
             {installed.length ? (
               <optgroup label="Local · Ollama (installed)">
                 {installed.map((m) => (
-                  <option key={m.name} value={`ollama::${m.name}`}>{m.name}{m.params ? ` · ${m.params}` : ""}{m.sizeGB ? ` · ${m.sizeGB} GB` : ""}</option>
+                  <option key={m.name} value={`ollama::${m.name}`}>{m.name === status?.models.chat.model ? "★ default · " : m.name === "huihui_ai/qwen3-abliterated:30b-a3b-instruct-2507-q4_K_M" ? "⚡ fast/coder · " : ""}{m.name}{m.params ? ` · ${m.params}` : ""}{m.sizeGB ? ` · ${m.sizeGB} GB` : ""}</option>
                 ))}
               </optgroup>
             ) : (
               <option value="">no local models reachable</option>
             )}
+            {health?.hermes?.reachable ? (
+              <optgroup label="Hermes Agent · OpenAI-compatible (tools PARTIAL)">
+                {(health.hermes.models.length ? health.hermes.models : ["hermes-agent"]).map((m) => <option key={m} value={`hermes::${m}`}>Hermes Agent · {m} (no streaming)</option>)}
+              </optgroup>
+            ) : null}
+            <option value="__models" disabled={false}>＋ not pulled / all models… (Ops → models)</option>
             {health?.ladder ? (
               <optgroup label="GB-80 overflow ladder (spend-gated)">
                 <option value="ladder::">ladder · first up: {health.ladder.firstUp ?? "none"}</option>
