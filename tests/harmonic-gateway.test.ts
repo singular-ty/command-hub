@@ -110,6 +110,16 @@ describe("harmonic gateway (ollama protocol over loopback)", () => {
     expect(g.antiDrift.recent(10).some((e) => e.check === "consciousness_claim")).toBe(true)
   })
 
+  it("remember:false leaves memory and baseline untouched (smoke calls)", async () => {
+    const g = gw()
+    reply = () => "port 22"
+    const r = await g.call({ provider: "ollama", model: "unit-model", prompt: "What port does SSH use?", remember: false })
+    expect(r.ok).toBe(true)
+    expect(r.memory.added).toBe(0)
+    expect(g.memory.size()).toBe(0)
+    expect(g.baseline.get(localEmbedder.id)).toBeNull()
+  })
+
   it("strips <think> blocks from reasoning models", () => {
     expect(stripThink("<think>hidden</think>\nanswer")).toBe("answer")
   })
