@@ -63,6 +63,7 @@ export async function POST(req: Request) {
       workspace,
       model: typeof body.model === "string" ? body.model : undefined,
       maxSteps: Number(body.maxSteps) || undefined,
+      mode: typeof body.mode === "string" || Array.isArray(body.mode) ? (body.mode as string | string[]) : undefined, // focus only; confers no permissions
       actor: "operator",
       signal: req.signal,
     }

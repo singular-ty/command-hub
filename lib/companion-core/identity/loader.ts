@@ -155,6 +155,17 @@ export const MODE_TOOL_TERMS: Record<Mode, string> = {
   verification: "run tests typecheck git diff status",
 }
 
+/** Tools offered first in each mode (selection priority only — never an allow-list or a grant). */
+export const MODE_ESSENTIAL_TOOLS: Record<Mode, string[]> = {
+  conversation: [],
+  engineering: ["workspace.read_file", "workspace.search", "workspace.apply_patch", "dev.run_tests", "git.diff"],
+  research: ["knowledge.search", "memory.recall", "workspace.search"],
+  exploration: ["workspace.list_files", "commandhub.list_modules", "knowledge.search"],
+  symbolic: ["knowledge.search"],
+  collaboration: ["commandhub.list_modules", "commandhub.get_service_status"],
+  verification: ["dev.run_tests", "dev.typecheck", "git.diff"],
+}
+
 function modeSection(methodology: string, modes: Mode[]): string {
   const parts = methodology.split(/^## /m)
   return modes

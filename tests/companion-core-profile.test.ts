@@ -50,7 +50,7 @@ describe.skipIf(!ON)(`"Hello" profile on ${MODEL}`, () => {
       const t = Date.now()
       let first: number | null = null
       const r = await model.chat({ model: MODEL, messages: [{ role: "system", content: system }, { role: "user", content: "Hello" }], tools: [], numCtx: 8192, temperature: 0.2, onToken: () => (first ??= Date.now() - t) })
-      return { label, ok: !r.error, error: r.error ?? null, wallMs: Date.now() - t, ttftMs: first, promptTokensMeasured: r.promptEvalCount ?? null, outputTokens: r.evalCount ?? null, timings: r.timings ?? null, reply: r.text.slice(0, 240) }
+      return { label, ok: r.ok, error: r.error ?? null, wallMs: Date.now() - t, ttftMs: first, promptTokensMeasured: r.promptEvalCount ?? null, outputTokens: r.evalCount ?? null, timings: r.timings ?? null, reply: r.content.slice(0, 240) }
     }
     const ps0 = execFileSync("curl", ["-s", "-m", "3", `${(process.env.COMPANION_CORE_OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/$/, "")}/api/ps`], { encoding: "utf8" })
     const loadedBefore = (JSON.parse(ps0).models ?? []).some((m: { name: string }) => m.name === MODEL)

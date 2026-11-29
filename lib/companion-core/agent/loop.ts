@@ -10,7 +10,7 @@
  * the model are the tools' real outputs; denials are real denials. No canned replies — model failure is reported.
  * Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
  */
-import { MODE_TOOL_TERMS, identityPrompt, loadIdentity, parseModes, type Identity, type Mode } from "../identity/loader"
+import { MODE_ESSENTIAL_TOOLS, MODE_TOOL_TERMS, identityPrompt, loadIdentity, parseModes, type Identity, type Mode } from "../identity/loader"
 import { fmtProvenance, type Memory } from "../store/memory"
 import type { ModelAdapter } from "../model/adapter"
 import { resolveCoreModels } from "../model/ollama"
@@ -89,9 +89,12 @@ export function runtimeRules(workspace: string | null, writable: boolean): strin
       : workspace
         ? `Workspace ${workspace} is NOT designated for edits: read-only.`
         : "No dev workspace is selected: read-only hub inspection.",
+    writable ? "Start by CALLING a tool (e.g. workspace.read_file). Never write out file contents you have not read with a tool, and never describe a change as made unless the tool call succeeded." : "",
     "When you change code: make the smallest correct change, then run the relevant tests (dev.run_tests) and report the actual output.",
     "Finish with a concise answer: what you did, the evidence (tool outputs), and anything left undone.",
-  ].join("\n")
+  ]
+    .filter(Boolean)
+    .join("\n")
 }
 
 /** System prompt = operator identity (two-layer, provenance-tracked) + runtime rules. No hardcoded persona or greeting. */
@@ -213,6 +216,8 @@ async function loop(deps: CoreDeps, req: TurnRequest & { conversationId: string 
   const idp = ident ? identityPrompt(ident, { mode: modeReq }) : null
   const modes: Mode[] = idp?.modes ?? (parseModes(modeReq).length ? parseModes(modeReq) : ["conversation"])
   const modeTerms = modes.map((m) => MODE_TOOL_TERMS[m]).join(" ")
+  // mode essentials are offered first (selection only; policy still decides every call)
+  for (const m of modes) for (const n of MODE_ESSENTIAL_TOOLS[m]) if (tools.some((t) => t.name === n)) pinned.add(n)
   const sys = systemPrompt(workspace, writable, ident, modeReq)
   deps.store.addStep(taskId, "plan", { modes, modesConferPermissions: false, identity: ident ? Object.values(ident.docs).map((d) => ({ name: d.name, layer: d.layer, sha256: d.sha256.slice(0, 16) })) : null })
   const ctxMsgs: ChatMessage[] = [{ role: "system", content: sys }]
@@ -301,9 +306,12 @@ async function loop(deps: CoreDeps, req: TurnRequest & { conversationId: string 
 
   const failed = calls.filter((c) => !c.ok).length
   const verify = {
-    ok: status === "completed" && (wroteAt < 0 || testedAt > wroteAt) && (calls.length === 0 || calls[calls.length - 1].ok),
+    // an engineering turn in a writable workspace that observed nothing is not grounded (milestone run 1: the model wrote
+    // invented source in prose without reading the file)
+    ok: status === "completed" && (wroteAt < 0 || testedAt > wroteAt) && (calls.length === 0 ? !(writable && modes.includes("engineering")) : calls[calls.length - 1].ok),
     detail: [
       `${calls.length} tool call(s), ${failed} not ok`,
+      calls.length === 0 && writable && modes.includes("engineering") ? "no tool was used: the answer is not grounded in observed workspace state" : "",
       wroteAt >= 0 ? (testedAt > wroteAt ? "changes were followed by a passing test run" : "changes NOT verified by a passing test run") : "no workspace changes",
       status !== "completed" ? `task ${status}` : "",
     ]
