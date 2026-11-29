@@ -56,7 +56,7 @@ export function renderMarkdown(markdown: string): string {
   let i = 0
   let paragraph: string[] = []
   let list: { kind: "ul" | "ol"; items: string[] } | null = null
-  let quote: string[] = null as string[] | null
+  let quote: string[] | null = null
 
   const flushParagraph = () => {
     if (!paragraph.length) return
