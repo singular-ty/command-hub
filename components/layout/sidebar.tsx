@@ -391,6 +391,12 @@ const navigationItems: NavItem[] = [
     status: "new",
   },
   {
+    title: "Documentation",
+    href: "/docs",
+    icon: BookOpen,
+    status: "new",
+  },
+  {
     title: "Help / Docs",
     href: "/help",
     icon: BookOpen,
