@@ -21,6 +21,7 @@ import {
 } from "lucide-react"
 import { Sidebar } from "@/components/layout/sidebar"
 import { Header } from "@/components/layout/header"
+import { OverflowLadderPanel } from "@/components/compute/overflow-ladder-panel"
 
 type BackendState = {
   health: string
@@ -281,6 +282,9 @@ export default function ComputePage() {
               </div>
             ))}
           </div>
+
+          {/* Free/cheap overflow ladder (local → tunnel → paid, spend-gated) */}
+          <OverflowLadderPanel />
 
           {/* Backend pool */}
           <section className="rounded border border-[color:var(--ghost-line)] bg-black/40">

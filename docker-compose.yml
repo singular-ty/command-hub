@@ -23,6 +23,9 @@ services:
     volumes:
       - hub-data:/app/data
       - hub-local-data:/app/local-data
+    # DIMM Drive (shm-quota backend) lives in /dev/shm; Docker's default is 64M, which makes the
+    # drive useless. 2g lets dimmctl create up to a 2 GB RAM cache (it caps itself to this size).
+    shm_size: "2gb"
     restart: unless-stopped
 volumes:
   hub-data:

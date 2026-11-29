@@ -12,6 +12,7 @@
  */
 import { stripSlash, type ProbeHooks } from "./probe"
 import type { RunPodAdapterStatus } from "./types"
+import { spendGateAllows } from "@/lib/overflow-ladder/spend-gate"
 
 export const RUNPOD_ENDPOINT_ENVS = ["RUNPOD_ENDPOINT", "RUNPOD_ENDPOINT_URL", "RUNPOD_BASE_URL"] as const
 export const RUNPOD_API_KEY_ENV = "RUNPOD_API_KEY"
@@ -111,6 +112,12 @@ export async function runPodChat(req: RunPodChatRequest, hooks?: ProbeHooks): Pr
       latencyMs: Date.now() - started,
       error: status.note,
     }
+  }
+  // Spend gate (2026-11-29): paid endpoints (*.runpod.* or RUNPOD_ENDPOINT_TIER=paid) need the
+  // local-data/spend-gate.allow file. Private-tunnel / unverified endpoints are not blocked.
+  const gate = spendGateAllows(status.baseUrl, envOf(hooks).RUNPOD_ENDPOINT_TIER, { env: envOf(hooks) })
+  if (!gate.allowed) {
+    return { ok: false, status: "error", text: "", model: req.model ?? null, latencyMs: Date.now() - started, error: gate.reason }
   }
   const url = runPodChatUrl(hooks)!
   const style = (envOf(hooks).RUNPOD_API_STYLE || "openai").trim().toLowerCase()
@@ -275,6 +282,10 @@ export async function runPodSubmitJob(body: unknown, hooks?: ProbeHooks, timeout
   const url = runPodRunUrl(hooks)
   if (!url) {
     return { ok: false, status: "not_configured", submitted: false, jobId: null, remoteStatus: null, latencyMs: 0, error: NOT_CONFIGURED_NOTE }
+  }
+  const gate = spendGateAllows(url, envOf(hooks).RUNPOD_ENDPOINT_TIER, { env: envOf(hooks) })
+  if (!gate.allowed) {
+    return { ok: false, status: "error", submitted: false, jobId: null, remoteStatus: null, latencyMs: 0, error: gate.reason }
   }
   const headers: Record<string, string> = { "content-type": "application/json", accept: "application/json" }
   const key = runPodApiKey(hooks)

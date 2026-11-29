@@ -1578,3 +1578,32 @@ Branch: `fix/security-batch-2026-11-27` off private `main` @ `c25c7e0`. Provenan
 - F6: engine modules imported by `run_heimdall.py` are not pinned; the interpreter is hashed then exec'd by path (the venv path is needed for site-packages).
 - The operator allowlist and lane ledger are signed with the local audit key; a local attacker who can read `local-data/secrets` can re-sign. The witness mirror from the architecture doc is the intended mitigation (deferred).
 - Network-intelligence panels fetch `api.ipify.org` / `ipapi.co` from the browser; F13 now blocks that unless `HUB_CSP_CONNECT_EXTRA` allows them.
+
+---
+
+## 2026-11-29 07:45 America/Los_Angeles — free/cheap overflow ladder + spend gate + DIMM restore (G18)
+
+Branch: `feat/overflow-ladder` (local worktree `/home/s3v3n/command-hub-overflow` on the G18, off `main` 4cddf78). Not merged; the live `:3100` hub is untouched (GB-76 sidebar work is in the main checkout).
+
+### Shipped
+
+- `lib/overflow-ladder/spend-gate.ts`: port of termux_engine `_spend_allowed`. free_only by default; paid needs `local-data/spend-gate.allow` with `i-approve-spend` (optional `budget_usd=`, `expires=`). Env alone can't open it. Cost tier by host: `*.runpod.*` paid, private/tailnet existing-pod, anything else unverified.
+- `lib/overflow-ladder/ladder.ts` + `GET/POST /api/overflow`: R0 local Ollama → R1 RunPod pod via private tunnel (`RUNPOD_OLLAMA_URL`, public hosts refused) → R2 RunPod serverless (gated). Blocked/refused/unconfigured rungs send no request.
+- Gate also wired into the existing paths: paid RunPod backend is dropped from the `/api/compute` pool, and fabric `runPodChat` / `runPodSubmitJob` refuse paid endpoints without the allow file.
+- `/compute` → Overflow ladder panel (BLACKFRAME styling; 3-up at xl, stacked below so nothing orphans or truncates).
+- `scripts/overflow/start-tunnel.ps1` (ssh -L 127.0.0.1:11435 only; -Status/-Stop), `scripts/overflow/set-overflow-env.sh` (allowlisted keys only, backup, silent key prompt).
+- DIMM: `dimmctl.sh` vendored to `scripts/dimm-drive/` (real /dev/shm size, `DIMM_HARD_CAP_GB`), path fallback to `local-data/dimm-drive`, runner image installs python3, compose `shm_size: 2gb`.
+
+### Tested
+
+| Surface | Status | Evidence |
+| --- | --- | --- |
+| Spend gate | TESTED | tests/overflow-ladder.test.ts (14) + live: R2 `https://api.runpod.ai/...` BLOCKED, no request sent |
+| R0 local Ollama | TESTED | preview :3101 chat answered by local model via host.docker.internal:11434 |
+| R1 tunnel overflow | TESTED (simulated) | R0 pointed at a dead port, R1 = Windows Ollama standing in for an ssh -L pod → answered on R1. No real pod used. |
+| R1 public URL refusal | TESTED | `http://203.0.113.10:11434` → REFUSED |
+| R2 paid serverless | PARTIAL | gate path tested; no live endpoint (no key, no spend approved) |
+| DIMM status | TESTED | preview: dimmctl status ok, shm 2 GiB, cap 2 GB. `create` not run. |
+| /compute UI zoom 67–200% | TESTED | Playwright on the G18: no horizontal overflow, cards aligned, Test ladder click → answer |
+
+Not built on purpose: multi-account rotation, burner accounts, pod create/start from the hub.
