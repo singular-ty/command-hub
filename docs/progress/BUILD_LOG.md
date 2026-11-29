@@ -1705,3 +1705,10 @@ Requested by S3v3n (t1350u GPT-recovered master architecture, t1351u "merge it a
 | Sigil registry | TESTED | — |
 | Σ3D-SYMTRAIN CUDA trainer | see engines `feat/symtrain-cuda` | gate ≥ 0.95 held-out |
 | Omniverse / Isaac Sim, MirrorNet, standalone MCP server, Aether-Lite, ΣC³-L/VANTAS | PLANNED | — |
+
+## 2026-11-29 — Phone · Voice suite (feat/phone-voice-suite)
+
+The companion brain answers and places phone calls and SMS through a Twilio line. Every outbound call or text goes through consent, the TCPA guard, the DNC list and a 2-minute confirm token. Speech-to-text runs locally on the 5080 (faster-whisper sidecar). The voice is ElevenLabs, female, and its tone is tuned by a UCB1 bandit scored on real caller prosody. Prosody is measured as F0, RMS, semitone spread and onset rate, with per-caller baseline z-scores. Memory is kept per caller and needs remember-consent. Operator privileges need STIR/SHAKEN attestation A or a PIN. There is a defensive SS7 threat model, an eSIM verdict and an XMR-first vendor checkout. The suite ships as five marketplace add-ins, each with a one-click installer (`bash scripts/addins/install.sh <id>`). Full doc: `docs/PHONE_SUITE.md`.
+- Code: `lib/phone-suite/*`, `app/api/phone-suite/**`, `/phone-voice`, `scripts/phone-suite/{stt_server,webhook_gate}.py`, `scripts/addins/*.sh`, `modules/{voice-pipeline,phone-line,telecom-defense-pack,esim-assessor,xmr-checkout}`.
+- Security: `lib/security/csrf.ts` is untouched (integrity pin). The webhook gate forwards only the four Twilio paths and re-encodes Twilio's form body as a JSON `{params}` envelope. `readTwilioWebhook` verifies X-Twilio-Signature over those params. Audio clips are HMAC capability URLs (per-install key, chmod 600, 10-minute expiry). The tunnel only ever reaches the gate on 127.0.0.1:9311, never :3100.
+- Not done: no accounts were created; the voice line is PLANNED until the Twilio and ElevenLabs keys exist. The add-in index `public/registry/phone-suite-addins.json` is PENDING_SIGNATURE because the registry signing key is not on G18.

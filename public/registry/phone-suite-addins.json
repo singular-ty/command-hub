@@ -1,0 +1,155 @@
+{
+  "version": "1.0.0",
+  "generatedAt": "2026-11-29T00:00:00.000Z",
+  "status": "PENDING_SIGNATURE",
+  "note": "Merge these entries into public/registry/modules.json and re-sign with node scripts/sign-registry.mjs (needs local-data/registry-signing-key.pem, which is not on this machine). Until then the add-ins are disk-scanned (modules/<id>/module.json): visible and routable, but marketplace 'install' through the signed index is refused by design.",
+  "modules": [
+    {
+      "id": "voice-pipeline",
+      "name": "Voice Pipeline",
+      "version": "1.0.0",
+      "description": "Local faster-whisper speech-to-text on the operator GPU, ElevenLabs female voice with tone-adaptive settings that learn from measured caller prosody, and a real prosody engine (pitch, energy, spread, rate). Install: bash scripts/addins/install.sh voice-pipeline.",
+      "route": "/phone-voice#voice",
+      "nav": {
+        "label": "Voice Pipeline",
+        "group": "comms",
+        "order": 70,
+        "badge": "new"
+      },
+      "permissions": [
+        "ui",
+        "read",
+        "ai",
+        "privacy"
+      ],
+      "entry": null,
+      "enabled": true,
+      "kind": "route",
+      "lattice_sync": false,
+      "sdkVersion": "1.0.0",
+      "publisher": "Singular/ty Defense Solutions, LLC",
+      "license": "Proprietary",
+      "minHubVersion": "0.1.0",
+      "category": "comms",
+      "install": "bash scripts/addins/install.sh voice-pipeline",
+      "suite": "phone-voice"
+    },
+    {
+      "id": "phone-line",
+      "name": "AI Phone Line",
+      "version": "1.0.0",
+      "description": "The hub companion answers and places phone calls and texts over Twilio, with caller memory across calls, per-call operator confirmation, consent and quiet-hours guard, STOP handling, do-not-call list and a path-filtering webhook gate. Install: bash scripts/addins/install.sh phone-line.",
+      "route": "/phone-voice#line",
+      "nav": {
+        "label": "AI Phone Line",
+        "group": "comms",
+        "order": 71,
+        "badge": "new"
+      },
+      "permissions": [
+        "ui",
+        "read",
+        "messaging",
+        "ai",
+        "privacy"
+      ],
+      "entry": null,
+      "enabled": true,
+      "kind": "route",
+      "lattice_sync": false,
+      "sdkVersion": "1.0.0",
+      "publisher": "Singular/ty Defense Solutions, LLC",
+      "license": "Proprietary",
+      "minHubVersion": "0.1.0",
+      "category": "comms",
+      "install": "bash scripts/addins/install.sh phone-line",
+      "suite": "phone-voice"
+    },
+    {
+      "id": "telecom-defense-pack",
+      "name": "Telecom Defense Pack",
+      "version": "1.0.0",
+      "description": "Defensive SS7 / Diameter / SIP threat model and live detectors: caller-ID spoof gate (STIR/SHAKEN attestation or PIN), unrequested one-time-code alerts, region drift and burst alerts, sensitive-content guard for SMS. Defensive only.",
+      "route": "/phone-voice#defense",
+      "nav": {
+        "label": "Telecom Defense Pack",
+        "group": "comms",
+        "order": 72,
+        "badge": "new"
+      },
+      "permissions": [
+        "ui",
+        "read",
+        "privacy"
+      ],
+      "entry": null,
+      "enabled": true,
+      "kind": "route",
+      "lattice_sync": false,
+      "sdkVersion": "1.0.0",
+      "publisher": "Singular/ty Defense Solutions, LLC",
+      "license": "Proprietary",
+      "minHubVersion": "0.1.0",
+      "category": "comms",
+      "install": "bash scripts/addins/install.sh telecom-defense-pack",
+      "suite": "phone-voice"
+    },
+    {
+      "id": "esim-assessor",
+      "name": "eSIM Assessor",
+      "version": "1.0.0",
+      "description": "Silent.link order status plus an honest feasibility report for eSIM on the laptop or in a virtual phone, and the hardware path that does work (eSIM phone over ADB or a removable eUICC modem).",
+      "route": "/phone-voice#esim",
+      "nav": {
+        "label": "eSIM Assessor",
+        "group": "comms",
+        "order": 73,
+        "badge": "new"
+      },
+      "permissions": [
+        "ui",
+        "read"
+      ],
+      "entry": null,
+      "enabled": true,
+      "kind": "route",
+      "lattice_sync": false,
+      "sdkVersion": "1.0.0",
+      "publisher": "Singular/ty Defense Solutions, LLC",
+      "license": "Proprietary",
+      "minHubVersion": "0.1.0",
+      "category": "comms",
+      "install": "bash scripts/addins/install.sh esim-assessor",
+      "suite": "phone-voice"
+    },
+    {
+      "id": "xmr-checkout",
+      "name": "XMR Checkout",
+      "version": "1.0.0",
+      "description": "Pay-vendor planner: Monero direct when the vendor accepts it, otherwise a fixed-output swap to BTC, LTC or USDC for the exact invoice, then pay; no standing exchange balance. Uses the hub wallet with human-approved capped sends.",
+      "route": "/phone-voice#pay",
+      "nav": {
+        "label": "XMR Checkout",
+        "group": "comms",
+        "order": 74,
+        "badge": "new"
+      },
+      "permissions": [
+        "ui",
+        "read",
+        "privacy"
+      ],
+      "entry": null,
+      "enabled": true,
+      "kind": "route",
+      "lattice_sync": false,
+      "sdkVersion": "1.0.0",
+      "publisher": "Singular/ty Defense Solutions, LLC",
+      "license": "Proprietary",
+      "minHubVersion": "0.1.0",
+      "category": "comms",
+      "install": "bash scripts/addins/install.sh xmr-checkout",
+      "suite": "phone-voice"
+    }
+  ]
+}

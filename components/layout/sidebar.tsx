@@ -415,6 +415,7 @@ const navigationItems: NavItem[] = [
       { title: "AI Ops Hub", href: "/ai-hub", icon: Brain, status: "new" },
       { title: "Compute / AI Pool", href: "/compute", icon: Cpu, status: "new" },
       { title: "Compute · Pay · Phone", href: "/compute-pay-phone", icon: Cpu, status: "new" },
+      { title: "Phone · Voice", href: "/phone-voice", icon: Smartphone, status: "new" },
       { title: "SigPod / Compute Fabric", href: "/sigpod", icon: Server, status: "new" },
       { title: "NEX Agent", href: "/nex", icon: Brain, status: "new" },
       { title: "Compute / Job Frame", href: "/signalframe/compute", icon: Cpu, status: "new" },
