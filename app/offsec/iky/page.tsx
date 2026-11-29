@@ -9,24 +9,13 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { KeyRound, Play, RefreshCw, Scale, Server, ServerOff } from "lucide-react"
+import { Play, RefreshCw, Scale } from "lucide-react"
 import { SuiteShell, SuiteNavLink } from "@/components/offsec/suite-shell"
 import { IkyResultView } from "@/components/offsec/iky-views"
-import type { IkyModuleInfo } from "@/lib/offsec/iky/catalog"
+import { IkyBackendPanel, IkyLadderStrip, IkyModuleBoard, type IkyStatusPayload } from "@/components/offsec/iky-console"
 import type { IkyView } from "@/lib/offsec/iky/normalize"
 
-type IkyStatus =
-  | { running: true; url: string; modules: string[]; keyFieldsSet: string[] | null }
-  | { running: false; url: string | null; reason: string; startSteps: string[] }
-
-interface StatusPayload {
-  ok: boolean
-  error?: string
-  iky?: IkyStatus
-  stage1Enabled?: boolean
-  catalog?: IkyModuleInfo[]
-  upstream?: { repo: string; commit: string; license: string }
-}
+type StatusPayload = IkyStatusPayload
 interface Scope {
   id: string
   name: string
@@ -92,7 +81,13 @@ export default function IkyPage() {
       })
       const d = await r.json()
       if (!r.ok || !d.ok) {
-        setMsg(d.reason ? `Blocked at ladder stage ${d.stage}: ${d.reason}` : d.error || `HTTP ${r.status}`)
+        setMsg(
+          d.error === "ladder_blocked"
+            ? `Blocked at ladder stage ${d.stage}: ${d.reason}`
+            : d.error === "cross_site_request_refused"
+              ? `Hub refused this browser origin (${d.reason}). In Docker the hub sees itself as http://0.0.0.0:3100; add HUB_ALLOWED_ORIGINS=${window.location.origin} to .env.local and recreate the hub container.`
+              : [d.error, d.reason].filter(Boolean).join(": ") || `HTTP ${r.status}`,
+        )
         setPhase("")
         return
       }
@@ -174,36 +169,17 @@ export default function IkyPage() {
               placeholder={scopeId ? `authorized under scope ${scopeId}` : "authorized under scope <id>"}
             />
           </div>
-          <div className="ghost-glass p-2" data-testid="iky-backend">
-            {!status ? (
-              <div className="text-[color:var(--ghost-faint)]">checking iKy backend…</div>
-            ) : !status.ok ? (
-              <div className="text-red-300">Hub said: {status.error}. Enter the hub token and press refresh.</div>
-            ) : iky?.running ? (
-              <div className="space-y-1">
-                <div className="flex items-center gap-2 text-emerald-300">
-                  <Server size={14} /> iKy backend running at <code>{iky.url}</code>
-                </div>
-                <div className="text-[color:var(--ghost-dim)]">{iky.modules.length} routes reported by iKy /tasklist</div>
-                <div className="text-[color:var(--ghost-dim)]">
-                  <KeyRound size={11} className="mr-1 inline" />
-                  key fields filled in iKy: {iky.keyFieldsSet === null ? "unknown" : iky.keyFieldsSet.length ? iky.keyFieldsSet.join(", ") : "none"}
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-1" data-testid="iky-not-running">
-                <div className="flex items-center gap-2 text-red-300">
-                  <ServerOff size={14} /> iKy not running
-                </div>
-                <div className="text-[color:var(--ghost-dim)]">{iky?.reason}</div>
-                <div className="ghost-label mt-1">How to start it</div>
-                <ol className="list-decimal space-y-0.5 pl-4 font-mono text-[10px] text-[color:var(--ghost-ink)]">
-                  {iky?.startSteps.map((s) => <li key={s}>{s}</li>)}
-                </ol>
-              </div>
-            )}
-          </div>
+          <IkyBackendPanel status={status} />
         </div>
+
+        <IkyLadderStrip
+          stage1Enabled={status?.ok ? status.stage1Enabled : undefined}
+          scope={scopes.find((s) => s.id === scopeId)}
+          selector={selector}
+          attestation={attestation}
+        />
+
+        {catalog.length > 0 && <IkyModuleBoard catalog={catalog} iky={iky} selected={module} onSelect={setModule} />}
 
         <div className="flex flex-wrap items-end gap-2 rounded border border-[color:var(--ghost-line)] bg-black/50 p-3 text-xs">
           <div className="flex flex-col gap-1">

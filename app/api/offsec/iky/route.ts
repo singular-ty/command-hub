@@ -14,6 +14,7 @@ import { enforceLadder } from "@/lib/offsec/scope-ladder"
 import { IKY_LICENSE, IKY_MODULES, IKY_UPSTREAM_COMMIT, IKY_UPSTREAM_REPO } from "@/lib/offsec/iky/catalog"
 import { ikyDispatch, ikyStatus, ikyTaskResult, ikyTaskState } from "@/lib/offsec/iky/client"
 import { normalizeIkyResult } from "@/lib/offsec/iky/normalize"
+import { ikyInstallInfo } from "@/lib/offsec/iky/install"
 
 const SURFACE = "offsec:iky"
 
@@ -33,6 +34,7 @@ export async function GET(request: NextRequest) {
       ok: true,
       iky: status,
       stage1Enabled: stage1Enabled(),
+      install: ikyInstallInfo(),
       catalog: IKY_MODULES,
       upstream: { repo: IKY_UPSTREAM_REPO, commit: IKY_UPSTREAM_COMMIT, license: IKY_LICENSE },
     })

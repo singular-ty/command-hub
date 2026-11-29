@@ -1,0 +1,70 @@
+# iKy OSINT backend — ADDITIVE compose overlay, installed and launched with the hub by default.
+#
+#   scripts/iky/install-iky.sh            # clones kennbroorg/iKy at the pinned commit, OUT of this repo
+#   scripts/hub-up.sh                     # docker compose -f docker-compose.yml -f docker-compose.iky.yml up -d --build
+#   scripts/hub-up.sh --no-iky            # opt out: base hub only (same as plain `docker compose up -d --build`)
+#
+# iKy (https://github.com/kennbroorg/iKy) is GPL-3.0, (c) Kennedy Bro (kennbroorg) and contributors.
+# It is NOT vendored here: the image is built from the operator's own checkout (IKY_SRC_DIR) with
+# iKy's own Dockerfile. The hub talks to it over HTTP only (lib/offsec/iky/client.ts).
+#
+# Ports are published on loopback only: API 127.0.0.1:5000, Redis 127.0.0.1:56379.
+# iKy's API keys stay in iKy's own <IKY_SRC_DIR>/backend/factories/apikeys.json (git-ignored upstream),
+# never in the hub repo, never in .env.local.
+#
+# Running iKy does NOT enable lookups: /api/offsec/iky dispatch still needs the legal ladder
+# (IKY_OSINT_ENABLED=1, an active engagement scope listing the selector, the attestation) + hub token.
+#
+# Hub integration: Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
+services:
+  hub:
+    environment:
+      # Compose network name of the iKy API. Override with IKY_API_URL in the shell (not .env.local,
+      # which env_file loads with lower precedence than this list).
+      - IKY_API_URL=${IKY_API_URL:-http://iky-backend:5000}
+    depends_on:
+      iky-backend:
+        condition: service_started
+        required: false
+
+  iky-backend:
+    build:
+      context: ${IKY_SRC_DIR:?IKY_SRC_DIR is not set. Run scripts/iky/install-iky.sh, or use scripts/hub-up.sh}
+      dockerfile: install/docker/backend/Dockerfile
+    image: command-hub-iky-backend:f223ad5
+    container_name: command-hub-iky-backend
+    ports:
+      - "127.0.0.1:5000:5000"
+    environment:
+      CELERY_BROKER_URL: redis://iky-redis:6379/0
+      CELERY_RESULT_BACKEND: redis://iky-redis:6379/0
+      REDIS_HOST: iky-redis
+      # Only used by iKy's darkweb module. Start the tor sidecar with: --profile iky-tor
+      TOR_PROXY_URL: ${IKY_TOR_PROXY_URL:-socks5h://iky-tor:9050}
+      # iKy's own browser UI is not shipped by this overlay; only the hub proxies the API.
+      CORS_ORIGINS: http://127.0.0.1:4300
+    volumes:
+      # iKy's key store: out of the hub tree. install-iky.sh creates it from apikeys_default.json (0600)
+      # so Docker never auto-creates a directory here.
+      - ${IKY_SRC_DIR:?IKY_SRC_DIR is not set}/backend/factories/apikeys.json:/app/factories/apikeys.json
+      - ${IKY_SRC_DIR:?IKY_SRC_DIR is not set}/backend/cookies:/app/cookies
+    depends_on:
+      - iky-redis
+    restart: unless-stopped
+
+  iky-redis:
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    container_name: command-hub-iky-redis
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:56379:6379"
+    restart: unless-stopped
+
+  iky-tor:
+    # Optional SOCKS5 proxy for iKy's darkweb module (same digest iKy pins upstream).
+    profiles: ["iky-tor"]
+    image: dperson/torproxy@sha256:d8b5f1cf24f1b7a0aa334929a264b2606a107223dd0d51eb1cda8aae6fbeec53
+    container_name: command-hub-iky-tor
+    expose:
+      - "9050"
+    restart: unless-stopped
