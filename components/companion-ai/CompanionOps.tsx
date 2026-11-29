@@ -9,7 +9,7 @@ import { ModelsBridges } from "./ModelsBridges"
 import type { Status } from "./types"
 
 export type OpsPanel = "approvals" | "permissions" | "models" | "bridges" | "growth" | "addins" | "curriculum" | "settings"
-const TOKEN_KEY = "hub-api-token"
+const AUTH_STORAGE_ID = "hub-api-token"
 const tab = (a: boolean) => `rounded px-2 py-1 text-[11px] uppercase tracking-wider ${a ? "bg-zinc-800 text-zinc-100" : "text-zinc-500 hover:text-zinc-300"}`
 
 export function CompanionOps(props: {
@@ -145,7 +145,7 @@ export function CompanionOps(props: {
           <div className="space-y-2 rounded border border-zinc-800 bg-black/40 p-3 text-xs text-zinc-300">
             <label className="flex flex-col gap-1">
               <span className="text-[10px] uppercase tracking-wider text-zinc-500">Hub token (for approvals, permissions, add-ins)</span>
-              <input type="password" className="ghost-input rounded border border-zinc-700 bg-black/60 px-2 py-1 font-mono" value={token} placeholder="HUB_API_TOKEN" onChange={(e) => { setToken(e.target.value); try { localStorage.setItem(TOKEN_KEY, e.target.value) } catch { /* ignore */ } }} />
+              <input type="password" className="ghost-input rounded border border-zinc-700 bg-black/60 px-2 py-1 font-mono" value={token} placeholder="HUB_API_TOKEN" onChange={(e) => { setToken(e.target.value); try { localStorage.setItem(AUTH_STORAGE_ID, e.target.value) } catch { /* ignore */ } }} />
             </label>
             {s ? (
               <div className="space-y-0.5 font-mono text-[10px] text-zinc-500">

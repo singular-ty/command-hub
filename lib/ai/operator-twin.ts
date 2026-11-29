@@ -467,7 +467,9 @@ export function searchTwin(query: string, topK = DEFAULT_TOP_K): TwinSourceHit[]
     for (const t of tokens) {
       if (hay.includes(t)) {
         const w = idf.get(t) ?? 1
-        score += w
+        // Base 1 + IDF: a term present in every chunk (or a 1-chunk fixture index)
+        // has IDF 0, but must still retrieve. Rare terms keep their IDF boost.
+        score += 1 + w
         // title/path boost
         if (c.title.toLowerCase().includes(t)) score += 1.5 * w
         if (c.path.toLowerCase().includes(t)) score += 0.75 * w

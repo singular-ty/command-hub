@@ -62,3 +62,15 @@ describe("companion PII scrubber", () => {
     expect(verifyCorpus({ cwd: tmp, denyTerms: terms }).ok).toBe(false)
   })
 })
+
+describe("secret_assignment precision (JSX vs quoted secrets)", () => {
+  const empty = compileDenylist({ terms: [] })
+  it("does not treat JSX prop assignments like setToken={setToken} as secrets", () => {
+    const jsx = "<CompanionOps token={token} setToken={setToken} busy={busy} />"
+    expect(findSurvivors(jsx, empty)).toEqual({})
+  })
+  it("still flags a quoted credential assignment", () => {
+    const src = 'const HUB_API_TOKEN = "abcdefghijkl"'
+    expect(findSurvivors(src, empty).secret_assignment).toBeGreaterThanOrEqual(1)
+  })
+})

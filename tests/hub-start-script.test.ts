@@ -41,10 +41,26 @@ afterAll(() => {
   for (const c of children) c.kill()
 })
 
+function isolatedStartRoot(): string {
+  const root = tmp("src")
+  fs.mkdirSync(path.join(root, "scripts"), { recursive: true })
+  fs.copyFileSync(SCRIPT, path.join(root, "scripts", "hub-start.sh"))
+  return root
+}
+
 function run(args: string[], env: Record<string, string> = {}) {
+  // Isolate HUB_START_ROOT so a developer checkout's .env.local (HUB_API_TOKEN, etc.)
+  // cannot collide with the throwaway secrets dir. Tests that need a custom root pass HUB_START_ROOT.
+  const isolated: Record<string, string> = {
+    PATH: process.env.PATH ?? "/usr/bin:/bin",
+    HOME: os.tmpdir(),
+    OLLAMA_BASE_URL: "http://127.0.0.1:9",
+    ...env,
+  }
+  if (!isolated.HUB_START_ROOT) isolated.HUB_START_ROOT = isolatedStartRoot()
   const r = spawnSync("bash", [SCRIPT, ...args], {
     encoding: "utf8",
-    env: { PATH: process.env.PATH ?? "/usr/bin:/bin", HOME: os.tmpdir(), OLLAMA_BASE_URL: "http://127.0.0.1:9", ...env } as unknown as NodeJS.ProcessEnv,
+    env: isolated as unknown as NodeJS.ProcessEnv,
     timeout: 30_000,
   })
   return { code: r.status, out: `${r.stdout}${r.stderr}` }
