@@ -1,0 +1,12 @@
+{
+  "_doc": "Approved technical corpus for the Companion Core knowledge index. Engineering docs and non-personal project records only. Private chat archives are NOT listed here: they go through the redaction review pipeline (scripts/companion-core/redaction-review.mjs) and need operator approval first. Extra roots: COMPANION_CORE_CORPUS_FILE=/abs/extra.json (same shape, dirs relative to that file) or COMPANION_CORE_CORPUS_DIRS='label=/abs/dir;label2=/abs/dir2' (markdown only).",
+  "roots": [
+    {
+      "label": "command-hub",
+      "dir": ".",
+      "approval": "operator directive t1402u/t1403u: hub docs, architecture specs, BUILD_LOG/TEST_MATRIX, module manifests",
+      "include": ["docs/**/*.md", "*.md", "modules/**/*.md", "modules/**/module.json", "lib/**/README.md", "config/**/*.md", "config/**/*.yaml"],
+      "exclude": ["**/node_modules/**", "docs/progress/INTEGRITY_BASELINE.json", "**/.env*", "LEGAL.md"]
+    }
+  ]
+}

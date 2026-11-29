@@ -22,6 +22,7 @@ import { approveBridge, gate } from "./bridges"
 import { ghostrootSearch } from "@/lib/echonexus/ghostroot"
 import { getSigilEntity, searchSigilEntities } from "@/lib/echonexus/sigil-registry"
 import { planRoute } from "@/lib/echonexus/heimdall"
+import { bridgeStatus as deviceBridgeStatus, docsStatus, marketplaceStatus, modelsStatus, phoneStatus, voiceStatus } from "./readonly-status"
 import fsp from "node:fs/promises"
 import nodePath from "node:path"
 
@@ -74,6 +75,12 @@ export const TOOLS: Record<string, ToolSpec> = {
   "model.plan": { cap: "hub.observe", usage: '{"role":"REASON|CODE|CHAT|VISION","privacy":"local-only|remote-ok"} Heimdall route plan (no call)', run: async (a) => ({ ok: true, plan: await planRoute({ role: (["REASON", "CODE", "CHAT", "VISION", "EMBED"].includes(s(a.role)) ? s(a.role) : "CHAT") as "CHAT", privacy: s(a.privacy) === "remote-ok" ? "remote-ok" : "local-only" }) }) },
   "docs.list": { cap: "data.read", usage: '{"path":"docs"} (bridge filesystem.list; permitted_roots only)', run: async (a) => docsFs(s(a.path || "docs", 300), "list") },
   "docs.read": { cap: "data.read", usage: '{"path":"docs/COMPANION.md"} (bridge filesystem.read; permitted_roots only)', run: async (a) => docsFs(s(a.path, 300), "read") },
+  "docs.status": { cap: "data.read", usage: "{} → MCP filesystem permitted_roots and whether each exists (read-only)", run: async () => docsStatus() },
+  "marketplace.status": { cap: "hub.observe", usage: "{} → signed marketplace index + local install/enable state (no plugin exec)", run: async () => marketplaceStatus() },
+  "phone.status": { cap: "hub.observe", usage: "{} → phone-suite readiness, redacted alerts/callers, env names with set/unset only", run: async () => phoneStatus() },
+  "voice.status": { cap: "hub.observe", usage: "{} → Voice Bus seats (STT/TTS) with env presence only, no secrets or transcripts", run: async () => voiceStatus() },
+  "bridge.status": { cap: "hub.observe", usage: "{} → Device Bridge live session count, media, battery/network; never raw geo or tickets", run: async () => deviceBridgeStatus() },
+  "models.status": { cap: "hub.observe", usage: "{} → models catalog + live Ollama install flags (honest unknown if Ollama is down)", run: async () => modelsStatus() },
   "sf.control": { cap: "signalframe.write", usage: '{"command":"open|focus|navigate","target":"/signalframe"} (relayed to open hub tabs)', run: async (a) => ({ ok: true, relay: { command: s(a.command, 20), target: s(a.target, 200) }, note: "executed by the operator's open hub tab via BroadcastChannel 'companion-control'" }) },
 }
 

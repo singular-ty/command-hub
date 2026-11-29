@@ -22,6 +22,9 @@ export function memoryKey(env: Env = process.env): { key: Buffer; source: "env" 
     const key = /^[0-9a-fA-F]{64}$/.test(raw) ? Buffer.from(raw, "hex") : crypto.scryptSync(raw, "companion-ai/memory/v1", 32)
     return { key, source: "env" }
   }
+  // On the persistent state volume the key must come from env/vault, never sit beside the ciphertext.
+  if (env.COMPANION_STATE_DIR?.trim() && !env.COMPANION_DATA_DIR?.trim())
+    throw new Error("COMPANION_STATE_DIR is set: COMPANION_MEMORY_KEY must be provided from env/vault (refusing to write a key file onto the state volume)")
   const f = path.join(companionDataDir(env), "memory.key")
   try {
     const b = Buffer.from(fs.readFileSync(f, "utf8").trim(), "hex")
