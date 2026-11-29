@@ -60,7 +60,11 @@ case "$cmd" in
     ;;
   stop)
     for p in api celery; do alive "$p" && kill "$(cat "$STATE/$p.pid")" 2>/dev/null || true; rm -f "$STATE/$p.pid"; done
-    alive redis && kill "$(cat "$STATE/redis.pid")" 2>/dev/null || true
+    if alive redis; then
+      kill "$(cat "$STATE/redis.pid")" 2>/dev/null || true
+      for _ in $(seq 1 20); do alive redis || break; sleep 0.25; done
+    fi
+    alive redis || rm -f "$STATE/redis.pid"
     note "stopped"
     ;;
   status)
