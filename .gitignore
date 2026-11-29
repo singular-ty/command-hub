@@ -71,3 +71,11 @@ modules/ghostlight-vault/index/
 # Python bytecode
 __pycache__/
 *.py[cod]
+
+# --- iKy OSINT (GPL-3.0, kennbroorg/iKy) — never vendored into this repo ---
+# scripts/iky/install-iky.sh clones it OUT of tree (~/.local/share/command-hub/iky) and refuses an
+# in-repo --dir; these lines are a second guard against an accidental in-tree checkout or key file.
+/.iky/
+/iky/
+/iKy/
+apikeys.json
