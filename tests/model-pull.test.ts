@@ -281,6 +281,52 @@ describe("POST /api/models/pull", () => {
     expect(res.status).toBe(401)
   })
 
+  it("refuses open lab with no token, and a valid hub token still pulls", async () => {
+    delete process.env.HUB_API_TOKEN
+    delete process.env.OPERATOR_API_TOKEN
+    delete process.env.HEIMDALL_API_KEY
+    delete process.env.SECURE_MODE
+    process.env.HUB_OPEN_LAB = "1"
+    process.env.OLLAMA_HOST = "127.0.0.1:9"
+    const { POST } = await import("@/app/api/models/pull/route")
+    const orig = globalThis.fetch
+    let fetches = 0
+    globalThis.fetch = (async () => {
+      fetches += 1
+      throw new Error("pull must not start")
+    }) as typeof fetch
+    try {
+      const open = await POST(new Request("http://127.0.0.1/api/models/pull", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ tag: TAG, confirm: true }) }))
+      expect(open.status).toBe(403)
+      expect(((await open.json()) as { error: string }).error).toBe("forbidden_secure_mode")
+      expect(fetches).toBe(0)
+    } finally {
+      globalThis.fetch = orig
+    }
+
+    const { dir } = dirEnv()
+    process.env.HUB_API_TOKEN = "test-hub-token-0123456789abcdef0123456789"
+    process.env.HUB_OPEN_LAB = "1"
+    process.env.OLLAMA_HOST = "127.0.0.1:9"
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.endsWith("/api/pull")) return new Response(JSON.stringify({ status: "success", digest: "sha256:lab" }) + "\n", { status: 200 })
+      if (url.endsWith("/api/tags")) return new Response(JSON.stringify({ models: [{ name: TAG }] }), { status: 200 })
+      throw new Error(url)
+    }) as typeof fetch
+    try {
+      const res = await POST(authedRequest("http://127.0.0.1/api/models/pull", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ tag: TAG, confirm: true }) }))
+      expect(res.status).toBe(200)
+      const body = (await res.json()) as { ok: boolean; installed: boolean; digest: string | null }
+      expect(body.ok).toBe(true)
+      expect(body.installed).toBe(true)
+      expect(body.digest).toBe("sha256:lab")
+    } finally {
+      globalThis.fetch = orig
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
   it("returns 400 for a name that is not in the registry", async () => {
     const { POST } = await import("@/app/api/models/pull/route")
     const res = await POST(authedRequest("http://127.0.0.1/api/models/pull", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ tag: "nope:1b", confirm: true }) }))

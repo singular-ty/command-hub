@@ -13,7 +13,7 @@ import { requireHubAuth } from "@/lib/security/api-auth"
 const H = { hold: "HOLD_VYRNA_UNSYNC" as const, lattice_sync: false as const }
 
 export async function POST(req: Request) {
-  const denied = requireHubAuth(req, { surface: "models:pull" })
+  const denied = requireHubAuth(req, { surface: "models:pull", requireInSecureMode: true })
   if (denied) return denied
   let body: { tag?: unknown; confirm?: unknown } = {}
   try {
