@@ -4,6 +4,7 @@
  *  - GB-80 overflow ladder: local Ollama → private tunnel → spend-gated paid rung (lib/overflow-ladder)
  *  - cloud providers behind the Harmonic gateway: listed only as "key present / no key" (names only, never values)
  */
+import { listProviders } from "@/lib/compute-fabric/providers"
 import { resolveCompanionConfig } from "./config"
 
 export interface OllamaModel { name: string; sizeGB: number | null; params: string | null; quant: string | null; family: string | null }
@@ -33,16 +34,14 @@ export async function ollamaHealth(opts: { fresh?: boolean; fetchImpl?: typeof f
   return cache
 }
 
-export const CLOUD_PROVIDERS = [
-  { id: "venice", env: ["VENICE_API_KEY"] },
-  { id: "xai", env: ["XAI_API_KEY"] },
-  { id: "openai", env: ["OPENAI_API_KEY"] },
-  { id: "groq", env: ["GROQ_API_KEY", "AI_GROQ_API_KEY"] },
-  { id: "gemini", env: ["GEMINI_API_KEY", "GOOGLE_API_KEY"] },
-] as const
-
 export function cloudProviders(env: Record<string, string | undefined> = process.env) {
-  return CLOUD_PROVIDERS.map((p) => ({ id: p.id, keyPresent: p.env.some((k) => Boolean(env[k]?.trim())), streaming: false }))
+  const metered = listProviders(env)
+    .filter((p) => p.billing === "metered")
+    .map((p) => ({ id: p.legacyId, keyPresent: p.keyPresent, streaming: false }))
+  if (!metered.some((p) => p.id === "gemini")) {
+    metered.push({ id: "gemini", keyPresent: Boolean(env.GEMINI_API_KEY?.trim() || env.GOOGLE_API_KEY?.trim()), streaming: false })
+  }
+  return metered
 }
 
 /** Validate a model/provider pick from the UI. Returns an error string or null. */
@@ -52,6 +51,10 @@ export function validatePick(provider: string, model: string | undefined, instal
     return installed.includes(model) ? null : `model '${model}' is not installed in Ollama`
   }
   if (provider === "ladder") return null
+  if (provider === "hermes" || provider === "hermes-local") {
+    if (!env.HERMES_API_BASE_URL?.trim() || !env.HERMES_API_KEY?.trim()) return "hermes-local exists, not enabled"
+    return null
+  }
   const c = cloudProviders(env).find((p) => p.id === provider)
   if (!c) return `unknown provider '${provider}'`
   return c.keyPresent ? null : `${provider} has no API key in .env.local`

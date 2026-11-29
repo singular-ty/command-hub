@@ -3,6 +3,7 @@
  * Other providers/models plug in through the /api/harmonic gateway (provider ids: ollama, venice, xai, openai, groq,
  * gemini, pod:<rung>) — set COMPANION_PROVIDER_<LANE>=<provider> and COMPANION_MODEL_<LANE>=<model>.
  */
+import { probeHermes, resolveProvider } from "@/lib/compute-fabric/providers"
 import { resolveCompanionConfig } from "./config"
 
 /** Fast/coder pick: NEX bench on G18 2026-11-29 = 90 tok/s at 76% GPU (vs 61 tok/s for the 14b default, 100% GPU). */
@@ -35,6 +36,18 @@ export async function pickModel(lane: Lane, env: Record<string, string | undefin
   const up = lane.toUpperCase()
   const provider = env[`COMPANION_PROVIDER_${up}`]?.trim() || "ollama"
   const explicit = env[`COMPANION_MODEL_${up}`]?.trim()
+  if (provider === "hermes" || provider === "hermes-local") {
+    const probed = await probeHermes(env)
+    if (!probed.ok) return { provider: "hermes-local", model: "", reason: "hermes-local exists, not enabled" }
+    return { provider: "hermes-local", model: explicit || probed.models[0] || "", reason: "hermes-local live probe" }
+  }
+  if (provider !== "ollama" && provider !== "ladder") {
+    const resolved = resolveProvider(provider, env)
+    if (!resolved || resolved.status !== "available") {
+      return { provider, model: explicit || "", reason: `${provider} is unavailable until its env is set; not falling back` }
+    }
+    if (resolved.billing === "metered") return { provider, model: explicit || "", reason: `pinned ${resolved.id}` }
+  }
   if (explicit) return { provider, model: explicit, reason: `COMPANION_MODEL_${up}` }
   if (lane === "dev") {
     const wanted = [env.COMPANION_CODER_MODEL?.trim(), FAST_CODER_MODEL, DEFAULT_CODER_MODEL].filter(Boolean) as string[]
