@@ -1578,3 +1578,43 @@ Branch: `fix/security-batch-2026-11-27` off private `main` @ `c25c7e0`. Provenan
 - F6: engine modules imported by `run_heimdall.py` are not pinned; the interpreter is hashed then exec'd by path (the venv path is needed for site-packages).
 - The operator allowlist and lane ledger are signed with the local audit key; a local attacker who can read `local-data/secrets` can re-sign. The witness mirror from the architecture doc is the intended mitigation (deferred).
 - Network-intelligence panels fetch `api.ipify.org` / `ipapi.co` from the browser; F13 now blocks that unless `HUB_CSP_CONNECT_EXTRA` allows them.
+
+---
+
+## 2026-11-29 07:15 America/Los_Angeles — brain coroutines refit · anti-drift · frequency bands · constellations + return-to-self
+
+Branch: `feat/brain-antidrift-constellation` (off `singular-ty/command-hub` main `4cddf78`); engines branch of the same name off `539be7c`.
+Requested by S3v3n (t1286u). Not merged, not deployed. The live :3100 container was not touched.
+
+- Kotlin engine: LeftHemisphere refit (bounded inbox and backpressure, limitedParallelism workers, CompletableDeferred results, supervised; `post_task` awaits the real result); RightHemisphere confined dispatcher plus `rebaseline()`; new `FrequencyPulseScheduler`, `AntiDriftMonitor`, `ConstellationMaker` (supervised coroutine workers, cancel+join return-to-self, `runInterruptible` model calls); new jar actions; `--sched-fixture`.
+- Hub: `lib/constellation/*` (TS port), `/api/brain/constellation`, `/brain` panel, `LeftHemisphere.release`, `RightHemisphere.rebaseline/baseHzMap`, `ANTIDRIFT_AUDIT_FILE` in `.env.example`.
+- Docs: `docs/CONSTELLATIONS_ANTIDRIFT.md`.
+
+| Surface | Status | Notes |
+| --- | --- | --- |
+| Hemisphere coroutines (Kotlin) | TESTED | 21 Kotlin tests (8 existing + 13 new) |
+| Frequency bands → SWRR | TESTED | TS = Kotlin pick-for-pick (fixture from jar) |
+| Anti-drift | TESTED | claim/secret/constraint/baseline/scope/runaway/lane/governor gates |
+| Constellation deploy + return-to-self | TESTED | unit + live route smoke (dev server, BRAIN_MODEL_MODE=off) |
+| Real Ollama answers inside a constellation | TESTED live | G18 Ollama qwen3-abliterated:14b, opt-in test, 16.6 s, return-to-self ok |
+| Hub abort of in-flight Ollama call | PARTIAL | reported as activeAfter>0; needs AbortSignal in lib/llm |
+| RunPod executor tier | PLANNED | — |
+
+## 2026-11-29 — Harmonic Resonance AI phase 1 (SIGIL2VEC glyph nodes · Fourier spiral memory · universal gateway)
+
+Requested by S3v3n (t1299u–t1306u). USER-ORIGINATED design; CO-DESIGNED + implemented by Grok Bot. Spec: `docs/HARMONIC_RESONANCE_AI.md`.
+
+- `lib/harmonic/`: `signature.ts` (chroma + DFT + chord, resonance with every term), `compiler.ts` (paragraph → glyph nodes, AXIOGLYPH-style logoforms), `spiral.ts` (time-spiral + spectral retrieval index, persisted 600), `baseline.ts` (operator EMA baseline, tuning-drift thresholds), `affect.ts` (computed, felt:false), `gateway.ts` (one path for Ollama/Venice/Grok/GPT/Gemini/Groq/pods with anti-drift + return-to-self + re-encode), `pods.ts` (provider-agnostic pod interface, tunnel-only rule, free_only spend gate).
+- `/api/harmonic` (token, fail-closed), `/brain` → Harmonic gateway panel, `.env.example` keys.
+- Measured: the chroma/spectrum terms have a high floor with the lexical embedder, so the drift gate uses the vector term (documented).
+
+| Surface | Status | Notes |
+| --- | --- | --- |
+| Glyph-node compiler | TESTED | heuristic kinds, labelled |
+| Fourier spiral memory | TESTED | recall accuracy unmeasured |
+| Harmonic signature / resonance | TESTED | similarity, not truth |
+| Computed affect | TESTED | felt:false |
+| Universal gateway (Ollama protocol) | TESTED | loopback Ollama-protocol server; live G18 Ollama opt-in |
+| Cloud guests | PARTIAL | code path real; no keys present → needsKey |
+| Pod interface + gates | TESTED | providers PLANNED (separate worker) |
+| LoRA (phase 2), SYMTRAIN/pods (phase 3), Monero wallet | PLANNED | — |
