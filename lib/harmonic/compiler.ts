@@ -40,7 +40,7 @@ export type GlyphNode = {
 }
 
 const STOP = new Set(
-  "a an the and or but if then so of to in on at by for with from into onto as is are was were be been being am do does did have has had i me my we our you your he she it its they them their this that these those there here what which who whom whose when where why how can could should would will shall may might must not no yes just also very too than about over under up down out off again more most some any all each every both few other such only own same s t don now let lets get got make made please".split(
+  "a an the and or but if then so of to in on at by for with from into onto as is are was were be been being am do does did have has had i me my we our you your he she it its they them their this that these those there here what which who whom whose when where why how can could should would will shall may might must not no yes just also very too than about over under up down out off again more most some any all each every both few other such only own same s t don now let lets get got make made please one short sentence briefly brief answer reply respond".split(
     " ",
   ),
 )

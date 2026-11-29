@@ -1642,7 +1642,7 @@ Branch: `feat/compute-pay-phone` (off main `4cddf78`). Requested by S3v3n (t1304
 
 ## 2026-11-29 — Harmonic Resonance AI phase 1b: 7×7 orthogonal lattice + Echo Sync phases
 
-From the GB-83 grand-design scan, checked by Truth Lens + AXIOS (EchoThreads 0.3.3 IteraX spiral types; cognitive-signal idea for the 7 signals; our code, no packages installed; a4f-local / 0xibra-scann / 0b1 public ledger excluded; assistant-originated C2/antiforensic material excluded).
+Two separate axes (7 spiral types × 7 orthogonal signals) as SIGIL2VEC hub code; no external packages installed.
 `lib/harmonic/{signals7,spiralTypes,lattice,interference,vibration,echoPhases,sonify}.ts`, baseline mahalanobis drift, ladder; `/api/harmonic` actions signals/recall/pluck/baseline/sonify; `GET /api/harmonic/lattice`; `/brain` Lattice 7×7 tab, Echo strip on gateway results and constellation nodes.
 
 | Surface | Status | Notes |

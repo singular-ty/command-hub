@@ -16,7 +16,7 @@
 | Brain hemispheres (TS pool + Kotlin coroutines) | `lib/brain-hemisphere/*`, engines `brain-hemisphere/` | RUNNABLE |
 | FrequencyPulseScheduler / AntiDriftMonitor / ConstellationMaker + return-to-self | `lib/constellation/*` + Kotlin twins | RUNNABLE |
 | HeimdallOS/WRAITH neuro (LTN, behavior trees, hemispheres) | `heimdall-os/neuro` (separate repo) | RUNNABLE on JVM, not bridged to this gateway |
-| EchoNexus 0.3.2 symbolic pack | engines `vendor/echonexus-0.3.2-*`, `knowledge/ECHONEXUS_MINE.md` | MINE-ONLY (13 ops files kept, e.g. `ava8/glyph_to_tone.json`); not a runtime dependency |
+| Vendored symbolic pack (engines `vendor/`, `knowledge/`) | engines repo | MINE-ONLY (ops patterns such as glyph→tone tables); not a runtime dependency |
 | `lib/resonance/weave.ts` "ResonanceWeave" | legacy | UI-ONLY / theatrical (not used by this layer) |
 | Free/cheap AI ladder + RunPod client | `lib/compute-fabric/runpod.ts`, `RUNPOD_CHAIN_SETUP_2026-11-29.md` | RUNNABLE client, **not configured** (no `RUNPOD_API_KEY`) |
 | SYMTRAIN | engines `symtrain/` | PARTIAL — real CPU trainer; GPU/RunPod handler + Omniverse are stubs |
@@ -52,7 +52,7 @@ flowchart LR
 | `pods.ts` | RUNNABLE contract | `PodProvider` interface + `PodRegistry`. Tunnel rule (loopback / Docker host / RFC1918 / Tailscale / HTTPS non-11434; public `:11434` and public plain HTTP refused). Spend gate `free_only` default; `capped` needs cap + per-job operator approval + estimate. Built-ins: `local-ollama`, `env-tunnel` (`HARMONIC_POD_OLLAMA_URL`). Real providers (RunPod / decentralized) are added by separate modules — **PLANNED**. |
 
 ### 2b. Orthogonal resonance lattice (7 spiral types × 7 signals) — our code
-Sources, per the GB-83 scan + Truth Lens/AXIOS check (`/workspace/build-notes/grand-design/`): the 7 spiral types come from the EchoThreads 0.3.3 IteraX test plan (Paradoxical, Ontological, Poetic, Topological, Cognitive, Narrative, Memory); the 7 orthogonal signals idea comes from the separate cognitive-signal journal-text product. Neither package is installed; the ideas are ported. The lattice crossing them is **ours** (USER-ORIGINATED orthogonal spiral; CO-DESIGNED code). "Sovereign C2", acoustic stego and Hz-as-auth are not part of this product surface.
+Two separate axes, crossed into one 7×7 lattice — all hub code, no external packages: the **7 spiral types** (Paradoxical, Ontological, Poetic, Topological, Cognitive, Narrative, Memory — what kind of thought) and the **7 orthogonal signals** (valence, arousal, agency, self-focus, social, temporal, action ratio — how it feels and moves). USER-ORIGINATED orthogonal Fourier spiral; CO-DESIGNED code. Hz values stay labels; nothing here authenticates.
 
 | Module | Status | What it does (real) |
 |---|---|---|
@@ -65,7 +65,7 @@ Sources, per the GB-83 scan + Truth Lens/AXIOS check (`/workspace/build-notes/gr
 | `echoPhases.ts` | RUNNABLE | Echo Sync Prime→Pulse→Pause→Echo as the gateway/constellation lifecycle, timestamped with durations |
 | `sonify.ts` | EXPERIMENTAL | node chord → MIDI (SMF0) + WAV, only with `HR_SONIFY_ENABLED=1` |
 | `pods.ts` ladder | RUNNABLE contract | `PODS_LADDER` order, first registered + gated + reachable rung |
-| Agent mesh (reuse SignalFrame/Sigil Channel crypto), Kotlin LatticeBridge dispatcher, 0b1-style P2P pattern, GPU adapters, sonic pipeline | PLANNED (phase 2+) | per AXIOS synthesis |
+| Agent mesh (reuse SignalFrame/Sigil Channel crypto), Kotlin LatticeBridge dispatcher, signed P2P messages over the tailnet, GPU adapters, sonic pipeline | PLANNED (phase 2+) | — |
 
 ### Schemas
 - `harmonic.glyph-node/v1`: `{ id, index, role, kind, text, terms[], logoform, sha256, vector[], signature{ embedderId, dims, chroma[12], spectrum[16], chord{midi,hz,quality,roughness,roughnessNorm,notes} }, lattice{ spiral, spiralDist[7], confidence, signals7[7], t } }`

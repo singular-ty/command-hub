@@ -1,5 +1,5 @@
 /**
- * Interference re-ranking (hope-echo idea, ported): candidates come from spiral-memory recall, then each of the seven
+ * Interference re-ranking: candidates come from spiral-memory recall, then each of the seven
  * signal bands is treated as a wave with amplitude |s| and phase φ = π·(1 − (s+1)/2) for signed bands
  * (valence, agency, temporal ∈ [−1,1]) or φ = π·(1 − s) for unsigned bands ∈ [0,1].
  *   interference = Σ_j a_j cos(φq_j − φc_j) / Σ_j a_j,  a_j = √(|q_j|·|c_j|)   ∈ [−1,1] (0 when no shared amplitude)

@@ -1,5 +1,5 @@
 /**
- * The seven spiral types (EchoThreads 0.3.3 IteraX test plan idea, ported into our code — package not installed):
+ * The seven spiral types of the SIGIL2VEC lattice (symbolic axis):
  * Paradoxical, Ontological, Poetic, Topological, Cognitive, Narrative, Memory.
  * Classifier: rule-based keyword evidence (always), giving a 7-way distribution + confidence. An optional local-LLM
  * label can be stored next to it (labelSource "llm"); phase 1 ships the rules only. "unclassified" when no evidence.

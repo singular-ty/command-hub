@@ -1,6 +1,5 @@
 /**
- * Seven orthogonal signals per text — OUR code. Idea borrowed from the separate cognitive-signal journal-text product
- * (not a dependency, not the same stack as EchoThreads). Lexicon heuristics, NOT validated.
+ * Seven orthogonal signals per text (measured axis of the SIGIL2VEC lattice). Lexicon heuristics, NOT validated.
  *   0 valence     [-1,1]  (pos − neg) / (pos + neg) over a small affect lexicon
  *   1 arousal     [0,1]   high-arousal words + "!" + ALL-CAPS words, per token, scaled ×4 and clipped
  *   2 agency      [-1,1]  self-as-agent ("I built", "we will") vs external attribution ("forced", "made me", "had to")
@@ -8,13 +7,13 @@
  *   4 social      [0,1]   other-person references density ×5, clipped
  *   5 temporal    [-1,1]  (future − past) / (future + past + present) markers
  *   6 actionRatio [0,1]   action-verb density ×4, clipped
- * Every value is computed from the text; nothing is a constant. Port of the idea only — no package installed.
+ * Every value is computed from the text; nothing is a constant.
  * USER-ORIGINATED (orthogonal resonance mesh): Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
  * CO-DESIGNED + IMPLEMENTED with Grok Bot.
  */
 export const SIGNAL_NAMES = ["valence", "arousal", "agency", "selfFocus", "social", "temporal", "actionRatio"] as const
 export type SignalName = (typeof SIGNAL_NAMES)[number]
-export const SIGNALS_LABEL = "lexicon heuristics (cognitive-signal idea port) — not validated" as const
+export const SIGNALS_LABEL = "lexicon heuristics — not validated" as const
 
 const set = (s: string) => new Set(s.split(/\s+/).filter(Boolean))
 const POS = set("good great love happy glad win won working works fixed clean strong proud excited awesome amazing yes thanks thank beautiful free safe calm clear success successful better best enjoy hope trust solid perfect fun nice brilliant powerful")

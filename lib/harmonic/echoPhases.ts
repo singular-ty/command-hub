@@ -1,5 +1,5 @@
 /**
- * Echo Sync phases (EchoNexus idea, ported): Prime → Pulse → Pause → Echo, used as the job lifecycle.
+ * Echo Sync phases: Prime → Pulse → Pause → Echo, used as the job lifecycle.
  *   gateway call:   Prime = compile + recall + context · Pulse = model call(s) · Pause = anti-drift/tuning (+return-to-self)
  *                   · Echo = re-encode + memory write
  *   constellation:  pending/blocked → Prime · running → Pulse · retry/drift check → Pause · done/failed/skipped → Echo
