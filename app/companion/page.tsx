@@ -1,11 +1,11 @@
 import type { Metadata } from "next"
 import { Sidebar } from "@/components/layout/sidebar"
 import { Header } from "@/components/layout/header"
-import { CompanionConsole } from "@/components/companion-ai/CompanionConsole"
+import { CompanionChat } from "@/components/companion-ai/CompanionChat"
 
 /**
  * /companion — the hub's local AI twin. Opens straight into chat (config pre-filled server-side).
- * The phone Device Bridge landing moved to /companion/devices.
+ * The phone Device Bridge family moved to /device-bridge-mobile (old /companion/* sub-paths redirect).
  */
 export const dynamic = "force-dynamic"
 
@@ -20,8 +20,8 @@ export default function CompanionPage() {
       <Sidebar />
       <div className="hub-shell-main">
         <Header title="Companion AI" />
-        <main className="mx-auto max-w-7xl space-y-4 p-4">
-          <CompanionConsole />
+        <main className="p-3">
+          <CompanionChat />
         </main>
       </div>
     </div>

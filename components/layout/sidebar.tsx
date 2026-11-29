@@ -183,8 +183,8 @@ const navigationItems: NavItem[] = [
     status: "new",
   },
   {
-    title: "Device Bridge",
-    href: "/companion/devices",
+    title: "Device Bridge (mobile)",
+    href: "/device-bridge-mobile",
     icon: Camera,
     status: "new",
   },

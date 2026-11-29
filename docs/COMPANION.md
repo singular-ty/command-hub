@@ -4,7 +4,7 @@ Open **http://127.0.0.1:3100/companion** to land straight in the chat. Model, pe
 No token is needed to chat from the same machine (see *Auth* below). Grants, approvals and add-ins need the hub operator
 token, pasted once into the *Settings* tab and kept in localStorage `hub-api-token`.
 
-The phone **Device Bridge** that used to live at `/companion` is now at `/companion/devices`. The phone/voice suite is a
+The phone **Device Bridge** family that used to live at `/companion` (landing, `/bridge`, `/hub-view`, `/assistant` with Learn Mode) is now at `/device-bridge-mobile`; the old sub-paths redirect. The phone/voice suite is a
 separate build (`/phone-voice`). This build only exposes a control channel for it (see *Phone channel*).
 
 ## What it is (and what it is not)

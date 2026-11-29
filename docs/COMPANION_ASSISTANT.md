@@ -4,8 +4,8 @@ Phase 1 of the hub's personal AI helper. Talk to the hub by chat, command consol
 
 **Designed by:** Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC. Private hub only.
 
-- Page: `/companion/assistant` (`/companion` stays the Device Bridge landing page — add-only).
-- API: `GET|POST /api/companion/assistant` — every method requires hub auth (`requireHubAuth`, `requireInSecureMode: true`, fails closed with no token).
+- Page: `/device-bridge-mobile/assistant` (moved from `/companion/assistant`; `/companion` is now the Companion AI chat).
+- API: `GET|POST /api/device-bridge-mobile/assistant` — every method requires hub auth (`requireHubAuth`, `requireInSecureMode: true`, fails closed with no token).
 - Code: `lib/companion-assistant/{knowledge,consent,predict,router,assistant}.ts`, `components/companion-assistant/AssistantConsole.tsx`.
 
 ## Maturity (2026-11-15)
@@ -75,7 +75,7 @@ Below a threshold, the API returns `status: "insufficient_data"` with what it ha
 ## API
 
 ```
-GET  /api/companion/assistant                      → knowledge counts, consent, storage summary
+GET  /api/device-bridge-mobile/assistant                      → knowledge counts, consent, storage summary
 POST { action: "message", text, channel?, commanderToken?, privacy?, tzOffsetMinutes? }
 POST { action: "consent", learn?, voice?, storeText? }
 POST { action: "predict", tzOffsetMinutes? }
@@ -86,7 +86,7 @@ Headers: Authorization: Bearer <HUB_API_TOKEN>, optional x-companion-user: <name
 
 ## What is not tested yet, why, and what testing requires
 
-1. **Browser voice end-to-end.** Chrome's SpeechRecognition needs a real microphone and Google's speech service, and neither exists in headless CI. To test: open `/companion/assistant` in Chrome on a machine with a mic, press **Mic off** to start listening, speak "what is compute", and confirm the transcript is sent as a `voice` turn and is **not** recorded unless voice consent is on.
+1. **Browser voice end-to-end.** Chrome's SpeechRecognition needs a real microphone and Google's speech service, and neither exists in headless CI. To test: open `/device-bridge-mobile/assistant` in Chrome on a machine with a mic, press **Mic off** to start listening, speak "what is compute", and confirm the transcript is sent as a `voice` turn and is **not** recorded unless voice consent is on.
 2. **Prediction quality on real behavior.** The math is unit-tested on constructed signals with known answers. Whether predictions are useful depends on weeks of your real usage. To validate: turn Learn Mode on for 2–3 weeks, then check `/predict` top-1 accuracy against the baseline it reports.
 3. **Chat answer quality.** NEX picks the local model through GhostRelay. On this box the live check was answered by `moondream2` (a small vision model), because only `moondream2`, `qwen2.5:0.5b` and `nomic-embed-text` are installed. To improve: install a stronger local text model (e.g. Mistral 7B / Llama 3.1 8B) or configure a remote route with `privacy=remote-ok`.
 4. **Destructive commands that actually execute.** `purge_context` and `heimdall_approve_restart` have no NEX handler yet, so even with a valid Commander token NEX reports "no handler". Nothing is faked. To test real execution: implement the handlers in `lib/nex/tools.ts` with audit logging, then mint a token with `COMMANDER_TOKEN_SECRET` set.

@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "Device Bridge — Singular/ty Command Hub",
   description:
     "Installable phone companion: share this device's camera, microphone, and telemetry with your Command Hub over WebRTC. Authorized operators only.",
-  manifest: "/companion/manifest.webmanifest",
+  manifest: "/device-bridge-mobile/manifest.webmanifest",
   applicationName: "Device Bridge",
   appleWebApp: {
     capable: true,
@@ -16,10 +16,10 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/companion/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/companion/icon-512.png", sizes: "512x512", type: "image/png" },
+      { url: "/device-bridge-mobile/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/device-bridge-mobile/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
-    apple: [{ url: "/companion/icon-192.png", sizes: "192x192" }],
+    apple: [{ url: "/device-bridge-mobile/icon-192.png", sizes: "192x192" }],
   },
 }
 

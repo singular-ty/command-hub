@@ -4,8 +4,8 @@ import { Header } from "@/components/layout/header"
 import { AssistantConsole } from "@/components/companion-assistant/AssistantConsole"
 
 /**
- * /companion/assistant — Companion Assistant Phase 1 (chat · console · browser voice · Learn Mode).
- * /companion stays the Device Bridge landing page (add-only).
+ * /device-bridge-mobile/assistant — Companion Assistant Phase 1 (chat · console · browser voice · Learn Mode).
+ * Moved from /companion/assistant with the rest of the Device Bridge family; /companion is the Companion AI chat.
  * Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
  */
 export const dynamic = "force-dynamic"

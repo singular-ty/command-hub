@@ -1,10 +1,10 @@
 {
   "version": 1,
   "description": "SHA-256 pins of verified-real Command Hub files. Update ONLY with `npm run verify:integrity -- --update-baseline --reason \"…\"` in the same commit as an authorized change.",
-  "generated_at_et": "2026-11-28 02:30:11 ET (UTC-05:00)",
+  "generated_at_et": "2026-11-29 14:00:28 ET (UTC-05:00)",
   "updated_by": "singularity-defense",
-  "base_commit": "dd57459858c9bca7dfc5dbc5d8ab0e953664fedb",
-  "reason": "security batch 2026-11-27: pin security core (auth, Commander/scoped tokens, CSRF/CSP, audit log, heal gate, SHDL policy, handshake, sensor ingest + response lane, route-auth inventory)",
+  "base_commit": "d1b2c14",
+  "reason": "t1366u operator request: Device Bridge PWA moved /companion -> /device-bridge-mobile; middleware keeps camera/mic/geo self-origin on the new path (and mic on /companion for the Companion AI chat)",
   "files": {
     "app/ai-autonomy-tests/page.tsx": "bb02286885d46be192895117acd924610e790eb173f91f325956b93307fadd97",
     "app/api/adb/[deviceId]/battery/route.ts": "b33903c425a3f2852cbf5f2763cdaea140754271dbad7be0c921cdfa0f96ff51",
@@ -97,7 +97,7 @@
     "lib/shdl/core/http.ts": "14d78932cc2be9c494f373d97b60e447ab58ff2ee677ed110910fc9033910b60",
     "lib/status/simulated-routes.ts": "b80ae7c0d3395b2fa7ffeb683b9ab238f9df3790da115387472483fd8ecfe077",
     "lib/truth-lens/pattern-tone.ts": "440cddbd36250926007649f312a54f408b64ba38a5c58f7731a90ba0f4bf90cf",
-    "middleware.ts": "1efe6f4b7a237c504d4659058f512655651af6af83d842879ba8ac9752e52e8a",
+    "middleware.ts": "377ee2fe01579ca61c143d7289ff168a81e72664630ceacb0164dcbdf79728ab",
     "public/registry/modules.json": "9d6c101d925c4c8f8228c3bd490783b9179309328caec56e3249b8ed0e66d844",
     "scripts/hub-start.sh": "e23c60e2f2bf0483177846a68007a0771e70aafec7f4829f9d818a53fc3acdae",
     "scripts/integrity/anti-mock-tripwire.mjs": "c9d6228df36723898d5d2054a9f088f07615a829dbc7161c2813fa00e0ce56c8",
