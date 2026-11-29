@@ -112,6 +112,15 @@ export class LeftHemisphere {
   childrenOf(parentId: string) {
     return [...this.graph.values()].filter((t) => t.parentId === parentId)
   }
+  /** Forget task objects/results a constellation created (return-to-self). */
+  release(ids: string[]): number {
+    let n = 0
+    for (const id of ids) {
+      if (this.graph.delete(id)) n++
+      this.results.delete(id)
+    }
+    return n
+  }
 }
 
 /** Task-mode style labels only — not medical/chakra healing. Same table as Kotlin defaultLanes(). */
@@ -202,6 +211,23 @@ export class RightHemisphere {
 
   getLane(id: string) {
     return this.lanes.get(id) ?? null
+  }
+  baseHzMap(): Map<string, number> {
+    return new Map(this.base)
+  }
+  /** Return-to-self for lanes: snap Hz back to base and zero drift. Returns lane ids touched. */
+  rebaseline(ids?: string[] | null): string[] {
+    const touched: string[] = []
+    for (const [id, cur] of this.lanes) {
+      if (ids && !ids.includes(id)) continue
+      const b = this.base.get(id)
+      if (b === undefined) continue
+      if (cur.hz !== b || cur.drift !== 0) {
+        this.lanes.set(id, { ...cur, hz: b, drift: 0 })
+        touched.push(id)
+      }
+    }
+    return touched.sort()
   }
   listLanes() {
     return [...this.lanes.values()].sort((a, b) => a.id.localeCompare(b.id))

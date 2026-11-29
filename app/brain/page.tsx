@@ -12,6 +12,7 @@ import Link from "next/link"
 import { AlertTriangle, Brain, CheckCircle2, Cpu, RefreshCw, Send, Trash2, Zap, Activity } from "lucide-react"
 import { Sidebar } from "@/components/layout/sidebar"
 import { Header } from "@/components/layout/header"
+import { ConstellationPanel } from "@/components/brain/ConstellationPanel"
 
 type Entry = {
   id: string
@@ -426,6 +427,7 @@ export default function BrainPage() {
               ))}
             </div>
           </section>
+          <ConstellationPanel headers={headers} />
         </main>
       </div>
     </div>

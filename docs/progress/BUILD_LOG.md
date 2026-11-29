@@ -1578,3 +1578,24 @@ Branch: `fix/security-batch-2026-11-27` off private `main` @ `c25c7e0`. Provenan
 - F6: engine modules imported by `run_heimdall.py` are not pinned; the interpreter is hashed then exec'd by path (the venv path is needed for site-packages).
 - The operator allowlist and lane ledger are signed with the local audit key; a local attacker who can read `local-data/secrets` can re-sign. The witness mirror from the architecture doc is the intended mitigation (deferred).
 - Network-intelligence panels fetch `api.ipify.org` / `ipapi.co` from the browser; F13 now blocks that unless `HUB_CSP_CONNECT_EXTRA` allows them.
+
+---
+
+## 2026-11-29 07:15 America/Los_Angeles — brain coroutines refit · anti-drift · frequency bands · constellations + return-to-self
+
+Branch: `feat/brain-antidrift-constellation` (off `singular-ty/command-hub` main `4cddf78`); engines branch of the same name off `539be7c`.
+Requested by S3v3n (t1286u). Not merged, not deployed. The live :3100 container was not touched.
+
+- Kotlin engine: LeftHemisphere refit (bounded inbox and backpressure, limitedParallelism workers, CompletableDeferred results, supervised; `post_task` awaits the real result); RightHemisphere confined dispatcher plus `rebaseline()`; new `FrequencyPulseScheduler`, `AntiDriftMonitor`, `ConstellationMaker` (supervised coroutine workers, cancel+join return-to-self, `runInterruptible` model calls); new jar actions; `--sched-fixture`.
+- Hub: `lib/constellation/*` (TS port), `/api/brain/constellation`, `/brain` panel, `LeftHemisphere.release`, `RightHemisphere.rebaseline/baseHzMap`, `ANTIDRIFT_AUDIT_FILE` in `.env.example`.
+- Docs: `docs/CONSTELLATIONS_ANTIDRIFT.md`.
+
+| Surface | Status | Notes |
+| --- | --- | --- |
+| Hemisphere coroutines (Kotlin) | TESTED | 21 Kotlin tests (8 existing + 13 new) |
+| Frequency bands → SWRR | TESTED | TS = Kotlin pick-for-pick (fixture from jar) |
+| Anti-drift | TESTED | claim/secret/constraint/baseline/scope/runaway/lane/governor gates |
+| Constellation deploy + return-to-self | TESTED | unit + live route smoke (dev server, BRAIN_MODEL_MODE=off) |
+| Real Ollama answers inside a constellation | DESIGNED/UNTESTED here | no Ollama on the build box; run once GB-77 lands |
+| Hub abort of in-flight Ollama call | PARTIAL | reported as activeAfter>0; needs AbortSignal in lib/llm |
+| RunPod executor tier | PLANNED | — |
