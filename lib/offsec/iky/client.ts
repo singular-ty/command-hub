@@ -23,9 +23,28 @@ const TASK_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const USERNAME = /^[A-Za-z0-9._-]{1,64}$/
 const EMAIL = /^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,24}$/
 
-function isPrivateHost(host: string): boolean {
+/**
+ * Container-network names that resolve only inside the operator's own Docker setup:
+ * `iky-backend` is the docker-compose.iky.yml service, `host.docker.internal` is Docker Desktop's
+ * host alias. Extra single-label names can be added with IKY_API_HOST_ALLOW (comma-separated).
+ */
+export const IKY_CONTAINER_HOSTS = ["iky-backend", "host.docker.internal"] as const
+const SINGLE_LABEL = /^[a-z0-9](?:[a-z0-9_-]{0,62})$/
+
+export function isAllowedContainerHost(host: string, env: Record<string, string | undefined> = process.env): boolean {
+  const h = host.toLowerCase()
+  if ((IKY_CONTAINER_HOSTS as readonly string[]).includes(h)) return true
+  const extra = (env.IKY_API_HOST_ALLOW || "")
+    .split(",")
+    .map((x) => x.trim().toLowerCase())
+    .filter((x) => SINGLE_LABEL.test(x))
+  return extra.includes(h)
+}
+
+function isPrivateHost(host: string, env: Record<string, string | undefined> = process.env): boolean {
   const h = host.replace(/^\[|\]$/g, "").toLowerCase()
   if (h === "localhost" || h === "::1") return true
+  if (isAllowedContainerHost(h, env)) return true
   const m = h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/)
   if (!m) return false
   const [a, b] = [Number(m[1]), Number(m[2])]
@@ -41,7 +60,7 @@ export function ikyBaseUrl(env: Record<string, string | undefined> = process.env
     return { ok: false, error: "IKY_API_URL is not a valid URL" }
   }
   if (u.protocol !== "http:" && u.protocol !== "https:") return { ok: false, error: "IKY_API_URL must be http(s)" }
-  if (!isPrivateHost(u.hostname)) return { ok: false, error: "IKY_API_URL must point at loopback or a private-LAN host (iKy is run by the operator, not a third party)" }
+  if (!isPrivateHost(u.hostname, env)) return { ok: false, error: "IKY_API_URL must point at loopback, a private-LAN host, or the operator's own container network (iky-backend / host.docker.internal); iKy is run by the operator, not a third party" }
   return { ok: true, url: u.origin }
 }
 
