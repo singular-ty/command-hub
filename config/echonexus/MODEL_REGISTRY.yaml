@@ -1,0 +1,108 @@
+# EchoNexus Prime 42 — MODEL_REGISTRY (interchangeable model population)
+# Merged 2026-11-29 from the GPT-recovered master architecture (t1350u) into Command Hub.
+# Status is NOT declared here: /api/echonexus probes the live Ollama on the active node and marks each
+# entry present / missing. Nothing here claims a model is installed. No model is permanent.
+# Edit freely; parsed by lib/echonexus/yaml-lite.ts (2-space indent, no tabs, no anchors).
+version: 1
+active_node: g18-strix
+default_local: huihui_ai/qwen3-abliterated:14b
+roles:
+  REASON:
+    capability: reasoning
+    prefer: [huihui_ai/qwen3-abliterated:30b-a3b-instruct-2507-q4_K_M, huihui_ai/mistral-small-abliterated:24b, huihui_ai/qwen3-abliterated:14b]
+  CODE:
+    capability: code
+    prefer: [huihui_ai/qwen3-abliterated:30b-a3b-instruct-2507-q4_K_M, huihui_ai/qwen3-abliterated:14b, huihui_ai/mistral-small-abliterated:24b]
+  CHAT:
+    capability: text
+    prefer: [huihui_ai/qwen3-abliterated:14b, huihui_ai/mistral-small-abliterated:24b]
+  VISION:
+    capability: vision
+    prefer: [mistral-small3.2:24b, qwen3.8:27b]
+  AUDIO:
+    capability: speech-to-text
+    prefer: [whisper]
+    note: Speech runs through the voice/phone stack (Whisper STT, ElevenLabs TTS), not Ollama.
+  IMAGE:
+    capability: image-generation
+    prefer: []
+    note: No local Stable Diffusion runtime is installed on G18. PLANNED.
+  TRAIN:
+    capability: text
+    prefer: []
+    note: Training is not a chat route. Σ3D-SYMTRAIN glyph packs train on CUDA via engines symtrain/python/train_cuda.py; LoRA via ~/unsloth-env.
+  EMBED:
+    capability: embedding
+    prefer: [nomic-embed-text:latest]
+models:
+  - name: huihui_ai/qwen3-abliterated:14b
+    family: qwen3
+    roles: [CHAT, CODE, REASON]
+    runtime: ollama
+    license_note: open weights, abliterated (refusal direction removed)
+  - name: huihui_ai/qwen3-abliterated:30b-a3b-instruct-2507-q4_K_M
+    family: qwen3-moe
+    roles: [REASON, CODE]
+    runtime: ollama
+    license_note: open weights, abliterated MoE (3B active)
+  - name: huihui_ai/mistral-small-abliterated:24b
+    family: mistral-small
+    roles: [REASON, CHAT, CODE]
+    runtime: ollama
+    license_note: open weights, abliterated
+  - name: mistral-small3.2:24b
+    family: mistral-small
+    roles: [VISION, CHAT]
+    runtime: ollama
+  - name: qwen3.8:27b
+    family: qwen3
+    roles: [VISION, REASON]
+    runtime: ollama
+  - name: nomic-embed-text:latest
+    family: nomic
+    roles: [EMBED]
+    runtime: ollama
+# Historical roster recovered from 2025 planning sessions (t1350u §02). Documentation only: these are
+# reference families, not installed models and not current picks. Swap any of them in by adding a
+# `models:` entry above and pulling it into Ollama.
+historical_roster:
+  - name: LLaMA 2
+    role: General-purpose local inference
+  - name: Mistral 7B
+    role: Primary lightweight reasoning node
+  - name: Mixtral 8x7B
+    role: Mixture-of-experts processing
+  - name: DPO-tuned Mixtral
+    role: Preference-aligned experimentation
+  - name: Dolphin-Mixtral
+    role: Alternative instruction tuning
+  - name: Yi-34B
+    role: Large-model reasoning
+  - name: Phi-2
+    role: Compact inference
+  - name: TinyLLaMA
+    role: Low-resource edge nodes
+  - name: Zephyr 7B
+    role: Conversational inference
+  - name: Nous Hermes
+    role: Instruction following and agents
+  - name: MythoMax
+    role: Creative and narrative generation
+  - name: Code Llama
+    role: Software engineering
+  - name: DeepSeek-Coder 6.7B
+    role: Code generation and analysis
+  - name: LLaVA
+    role: Multimodal image understanding
+  - name: MiniCPM-V 4.5
+    role: Compact multimodal vision
+  - name: MiniCPM-o 2.6
+    role: Omni-modal experimentation
+  - name: Whisper
+    role: Speech recognition
+  - name: Bark
+    role: Voice generation
+  - name: Tortoise TTS
+    role: Voice synthesis
+  - name: Stable Diffusion
+    role: Image generation

@@ -1,0 +1,55 @@
+# EchoNexus Prime 42 — NODE_REGISTRY
+# Active hardware as of 2026-11-29. Retired nodes are kept as history (t1350u §04), never probed.
+# Live reachability comes from /api/echonexus probes (Ollama on this node, pods via tunnel), not from this file.
+version: 1
+active:
+  - id: g18-strix
+    label: ASUS ROG Strix G18 G815LW
+    role: primary brainstem (inference, CommandHub, Σ3D-SYMTRAIN CUDA training, BlackFrame host)
+    gpu: NVIDIA GeForce RTX 5080 Laptop GPU 16GB
+    ram_gb: 32
+    os: Windows 11 + WSL2 Ubuntu 24.04 + Docker Desktop
+    runtimes: [ollama, docker, cuda]
+    services:
+      - name: command-hub
+        port: 3100
+      - name: ollama
+        port: 11434
+        url_from_container: http://host.docker.internal:11434
+      - name: ghostlight-vault
+      - name: open-webui
+      - name: searxng
+    worker_roles: [REASON, CODE, CHAT, VISION, EMBED, TRAIN]
+  - id: sigpod-mesh
+    label: SigPod / RunPod mesh (on demand)
+    role: optional elastic GPU, operator-supplied keys only, free_only + caps, ssh -L tunnel only
+    gpu: per pod
+    runtimes: [ollama-over-tunnel, runpod-serverless]
+    worker_roles: [REASON, CODE, VISION, AUDIO, IMAGE, TRAIN, EMBED]
+    policy: No account creation, no burner accounts, no free-tier farming. One operator, operator-supplied keys.
+retired:
+  - id: echonexus-prime-42
+    label: ASUS Z790 / RTX 4070 / EndeavourOS tower
+    was: primary inference, GPU experimentation, BlackFrame, CommandHub, symbolic training
+    status: retired (replaced by g18-strix)
+  - id: p16-maverick
+    label: ThinkPad P16 Gen 2
+    was: isolated dev/testing, recovery, later planned brainstem
+    status: retired
+  - id: heimdallr-p14
+    label: ThinkPad P14s Gen 5 (ECHO-14)
+    was: portable orchestration and field inference
+    status: retired
+  - id: ghostroot-t7
+    label: Samsung T7 Shield
+    was: encrypted archives, portable knowledge base, backups
+    status: retired (knowledge now in Ghostlight Vault + hub local-data)
+  - id: echocomm-pi
+    label: Raspberry Pi Zero
+    was: message relay, heartbeat, edge sync
+    status: retired
+planned:
+  - id: pixel-field
+    label: GrapheneOS field node (Pixel) — Aether-Lite
+    status: PLANNED
+    note: See docs/ECHONEXUS_PRIME42.md §Aether-Lite. Today the hub reaches phones over adb (Phone Suite / Android Lab) and the WRAITH OS Kotlin bridge; no Aether-Lite client is built.

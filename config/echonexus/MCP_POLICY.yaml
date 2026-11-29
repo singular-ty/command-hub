@@ -1,0 +1,62 @@
+# EchoNexus Prime 42 — MCP / GhostRelay bridge policy (enforced by lib/echonexus/bridge-policy.ts)
+# Default deny. Anything not listed here is denied. Every decision is appended to a hash-chained audit log.
+# approval_required = the call returns a pending approval id; the operator approves it once in the hub
+# (POST /api/echonexus {action:"enx.policy.approve"}) and the caller retries with that id.
+# Edit to taste; the hub re-reads this file on change.
+version: 1
+default_access: deny
+discovery: enabled
+scoped_permissions: true
+audit_logging: true
+approval_ttl_seconds: 900
+bridges:
+  vault:
+    description: Ghostlight Vault (archived conversations) + Obsidian vault
+    actions:
+      search: permitted
+      read: permitted
+      write: approval_required
+  filesystem:
+    description: Hub-scoped file access
+    permitted_roots: [local-data/obsidian-vault, local-data/echonexus, docs]
+    actions:
+      read: permitted
+      list: permitted
+      write: approval_required
+      delete: denied
+  git:
+    description: Private repo only (https://github.com/singular-ty/command-hub.git)
+    actions:
+      read: permitted
+      status: permitted
+      commit: approval_required
+      push: approval_required
+  sigil2vec:
+    description: SIGIL2VEC glyph registry + embedding index
+    actions:
+      lookup: permitted
+      search: permitted
+      register: approval_required
+  runpod:
+    description: SigPod / pod-providers (operator keys, free_only, tunnel-only)
+    actions:
+      inspect: permitted
+      deploy: approval_required
+      terminate: approval_required
+      create_account: denied
+  model:
+    description: Heimdall model router (local-first)
+    actions:
+      plan: permitted
+      call_local: permitted
+      call_remote: approval_required
+  web:
+    description: Web browsing via the hub's SearXNG
+    actions:
+      search: permitted
+      fetch: permitted
+  system:
+    description: Host execution
+    actions:
+      arbitrary_execution: denied
+      status: permitted

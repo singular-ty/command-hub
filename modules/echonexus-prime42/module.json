@@ -1,0 +1,13 @@
+{
+  "id": "echonexus-prime42",
+  "name": "EchoNexus Prime 42",
+  "version": "1.0.0",
+  "description": "Recovered EchoNexus Prime 42 architecture merged into the hub: 12-layer live status, Heimdall router (GhostRelay + Harmonic + overflow ladder + pods), inter-AI WhisperMesh chain, GhostRoot knowledge search, default-deny bridge policy with approvals + hash-chained audit, model/node registries, SIGIL2VEC glyph registry.",
+  "route": "/echonexus",
+  "nav": { "label": "EchoNexus Prime 42", "group": "ai", "order": 19, "badge": "new" },
+  "permissions": ["ui", "read", "ai"],
+  "entry": null,
+  "enabled": true,
+  "kind": "route",
+  "lattice_sync": false
+}

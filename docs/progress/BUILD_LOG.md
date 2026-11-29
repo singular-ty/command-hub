@@ -1682,3 +1682,26 @@ Branch: `feat/overflow-ladder` (local worktree `/home/s3v3n/command-hub-overflow
 | /compute UI zoom 67–200% | TESTED | Playwright on the G18: no horizontal overflow, cards aligned, Test ladder click → answer |
 
 Not built on purpose: multi-account rotation, burner accounts, pod create/start from the hub.
+
+## 2026-11-29 10:30 America/Los_Angeles — EchoNexus Prime 42 merged into Command Hub
+
+Requested by S3v3n (t1350u GPT-recovered master architecture, t1351u "merge it all with what we already have"). USER-ORIGINATED design; merged + implemented with Grok Bot. Doc: `docs/ECHONEXUS_PRIME42.md` (12-layer gap map). UI `/echonexus`, API `/api/echonexus`.
+
+- Merged GB-80 `feat/overflow-ladder` (2157d0a) — it was not on main (BUILD_LOG union only conflict).
+- `lib/echonexus/heimdall.ts`: one router over GhostRelay (capability/privacy/resources) + MODEL_REGISTRY role picks + Harmonic PodRegistry + overflow ladder + cloud guests; execution through the Harmonic gateway / ladderChat. No fork of any existing router.
+- `lib/echonexus/bridge-policy.ts` + `config/echonexus/MCP_POLICY.yaml`: default-deny MCP/GhostRelay bridges, single-use operator approvals bound to subject+args, SHA-256 hash-chained audit. Shared contract for GB-84 companion / GB-86 phone (`checkBridge()`).
+- `lib/echonexus/whispermesh-envelope.ts` + `chain.ts`: sealed, parent-linked inter-AI envelopes; planner→reasoner→verifier→synthesizer chain archived to GhostRoot.
+- `lib/echonexus/ghostroot.ts`: read-only search across Ghostlight Vault, Obsidian, SIGIL2VEC, spiral memory, sigils (per-source scores, no blended relevance).
+- `lib/echonexus/sigil-registry.ts`: SIGIL2VEC glyph entities with semver + sha256 integrity (register = bridge approval for agents).
+- `config/echonexus/{MODEL,NODE}_REGISTRY.yaml`: G18 RTX 5080 active, older rigs retired; abliterated roster probed live; historical 20-family roster kept as reference.
+- Add-ins `enx-heimdall`, `enx-bridges`, `enx-ghostroot`, `enx-sigils`, `enx-chain` (one-click), module `echonexus-prime42` (nav).
+
+| Surface | Status | Notes |
+| --- | --- | --- |
+| Heimdall unified router | TESTED | injected-lane tests; live row below |
+| Bridge policy + approvals + audit chain | TESTED | — |
+| WhisperMesh envelope + chain | TESTED | integrity only, not encryption |
+| GhostRoot search | TESTED (markdown) | vault/spiral live row below |
+| Sigil registry | TESTED | — |
+| Σ3D-SYMTRAIN CUDA trainer | see engines `feat/symtrain-cuda` | gate ≥ 0.95 held-out |
+| Omniverse / Isaac Sim, MirrorNet, standalone MCP server, Aether-Lite, ΣC³-L/VANTAS | PLANNED | — |
