@@ -129,8 +129,8 @@ describe("RunPod adapter", () => {
 })
 
 describe("local-first route policy", () => {
-  it("routes local-only to a present local model and never to RunPod", () => {
-    const d = decideRoute({ privacy: "local-only", capability: "text" }, localModels, runpodReady, 10)
+  it("routes local-only to a present local model and never to RunPod", async () => {
+    const d = await decideRoute({ privacy: "local-only", capability: "text" }, localModels, runpodReady, 10)
     expect(d.outcome).toBe("routed_local")
     expect(d.allowedRemote).toBe(false)
     expect(d.chosenTarget).toEqual({
@@ -142,41 +142,41 @@ describe("local-first route policy", () => {
     expect(d.reason).toMatch(/local-first/)
   })
 
-  it("prefers a text-primary model over a vision model for text routes", () => {
+  it("prefers a text-primary model over a vision model for text routes", async () => {
     const moon = present("moondream2:latest", { capabilities: ["vision", "text"] })
     const qwen = present("qwen2.5:0.5b")
     expect(pickLocalModel([moon, qwen], "text")?.name).toBe("qwen2.5:0.5b")
     expect(pickLocalModel([moon], "text")?.name).toBe("moondream2:latest")
     expect(pickLocalModel([moon, qwen], "text", "moondream2")?.name).toBe("moondream2:latest")
     expect(pickLocalModel([moon, qwen], "vision")?.name).toBe("moondream2:latest")
-    const d = decideRoute({ privacy: "local-only", capability: "text" }, [moon, qwen], runpodReady, 10)
+    const d = await decideRoute({ privacy: "local-only", capability: "text" }, [moon, qwen], runpodReady, 10)
     expect(d.chosenTarget?.model).toBe("qwen2.5:0.5b")
   })
 
-  it("honours a local model preference", () => {
+  it("honours a local model preference", async () => {
     const models = [present("qwen2.5:0.5b"), present("phi-2")]
     const picked = pickLocalModel(models, "text", "phi-2")
     expect(picked?.name).toBe("phi-2")
-    const d = decideRoute({ privacy: "local-only", modelPreference: "phi-2" }, models, runpodMissing, 11)
+    const d = await decideRoute({ privacy: "local-only", modelPreference: "phi-2" }, models, runpodMissing, 11)
     expect(d.chosenTarget?.model).toBe("phi-2")
   })
 
-  it("denies local-only when no local model can serve the request", () => {
-    const d = decideRoute({ privacy: "local-only", capability: "vision" }, localModels, runpodReady, 12)
+  it("denies local-only when no local model can serve the request", async () => {
+    const d = await decideRoute({ privacy: "local-only", capability: "vision" }, localModels, runpodReady, 12)
     expect(d.outcome).toBe("policy_denied")
     expect(d.chosenTarget).toBeNull()
     expect(d.reason).toMatch(/local-only/)
   })
 
-  it("stays local-first even when remote is allowed and RunPod is configured", () => {
-    const d = decideRoute({ privacy: "remote-ok", capability: "text" }, localModels, runpodReady, 13)
+  it("stays local-first even when remote is allowed and RunPod is configured", async () => {
+    const d = await decideRoute({ privacy: "remote-ok", capability: "text" }, localModels, runpodReady, 13)
     expect(d.outcome).toBe("routed_local")
     expect(d.allowedRemote).toBe(true)
     expect(d.chosenTarget?.nodeId).toBe(LOCAL_NODE_ID)
   })
 
-  it("attaches the configured RunPod endpoint only when remote is allowed and no local model fits", () => {
-    const d = decideRoute({ privacy: "remote-ok", capability: "vision", modelPreference: "llava" }, localModels, runpodReady, 14)
+  it("attaches the configured RunPod endpoint only when remote is allowed and no local model fits", async () => {
+    const d = await decideRoute({ privacy: "remote-ok", capability: "vision", modelPreference: "llava" }, localModels, runpodReady, 14)
     expect(d.outcome).toBe("routed_remote")
     expect(d.chosenTarget).toEqual({
       nodeId: "runpod-primary",
@@ -187,8 +187,8 @@ describe("local-first route policy", () => {
     expect(d.reason).toMatch(/remote-ok/)
   })
 
-  it("returns not_configured when remote is allowed but no RunPod endpoint is set", () => {
-    const d = decideRoute({ privacy: "remote-ok", capability: "vision" }, localModels, runpodMissing, 15)
+  it("returns not_configured when remote is allowed but no RunPod endpoint is set", async () => {
+    const d = await decideRoute({ privacy: "remote-ok", capability: "vision" }, localModels, runpodMissing, 15)
     expect(d.outcome).toBe("not_configured")
     expect(d.chosenTarget).toBeNull()
     expect(d.reason).toMatch(/not_configured/)
@@ -206,9 +206,9 @@ describe("route log", () => {
     rmSync(dir, { recursive: true, force: true })
   })
 
-  it("records the chosen target and reason, without prompt text", () => {
+  it("records the chosen target and reason, without prompt text", async () => {
     const env = { COMPUTE_FABRIC_DATA_DIR: dir }
-    const decision = routeAndLog(
+    const decision = await routeAndLog(
       { privacy: "local-only", capability: "text", requestId: "req-1" },
       localModels,
       runpodMissing,

@@ -134,7 +134,7 @@ export async function ghostRelayRoute(
   let decision: RouteDecision
 
   if (!req.routeClass) {
-    decision = routeAndLog({ ...req, privacy }, models, runpod, now, hooks?.env)
+    decision = await routeAndLog({ ...req, privacy }, models, runpod, now, hooks?.env)
     if (locked && decision.outcome === "routed_remote") {
       decision = recordRoute(
         {
@@ -152,7 +152,7 @@ export async function ghostRelayRoute(
     const plan = planRouteClass({ ...req, privacy }, models, nodes)
     const hasLocalPreference = Boolean(plan.modelPreference && models.some((m) => m.presence === "present" && m.name === plan.modelPreference))
     if (plan.routeClass === "private") {
-      decision = routeAndLog(
+      decision = await routeAndLog(
         { privacy: "local-only", capability: plan.capability, modelPreference: req.modelPreference, requestId: req.requestId },
         models,
         runpod,
@@ -184,7 +184,7 @@ export async function ghostRelayRoute(
         )
       }
     } else if (hasLocalPreference && plan.routeClass !== "gpu-heavy") {
-      decision = routeAndLog(
+      decision = await routeAndLog(
         { privacy: plan.privacy, capability: plan.capability, modelPreference: plan.modelPreference, requestId: req.requestId },
         models,
         runpod,
@@ -201,7 +201,7 @@ export async function ghostRelayRoute(
         }
       }
     } else if (plan.routeClass === "gpu-heavy" && nodes.some((n) => n.capability?.gpu.present) && plan.modelPreference) {
-      decision = routeAndLog(
+      decision = await routeAndLog(
         { privacy: "local-only", capability: plan.capability, modelPreference: plan.modelPreference, requestId: req.requestId },
         models,
         runpod,
@@ -209,7 +209,7 @@ export async function ghostRelayRoute(
         hooks?.env,
       )
     } else if (plan.remoteFallback !== "none" && plan.privacy === "remote-ok" && !locked) {
-      decision = routeAndLog(
+      decision = await routeAndLog(
         {
           callerId: "ghostrelay",
           privacy: plan.privacy,
@@ -229,7 +229,7 @@ export async function ghostRelayRoute(
       // The class planner already found no suitable local model. Do not let the
       // text local-first picker substitute a different model.
       decision = recordRoute(
-        applyPolicy(
+        await applyPolicy(
           {
             at: now,
             requestId: req.requestId?.trim() || randomUUID(),

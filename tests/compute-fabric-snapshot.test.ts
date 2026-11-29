@@ -76,7 +76,7 @@ describe("fabric snapshot", () => {
   it("includes recorded job history with the route that was actually decided", async () => {
     const env = { COMPUTE_FABRIC_DATA_DIR: dir }
     const job = submitFabricJob({ privacy: "local-only", capability: "vision", id: "job-1" }, env)
-    const route = decideRoute({ privacy: "local-only", capability: "vision" }, [], snapRunpodMissing(), 9)
+    const route = await decideRoute({ privacy: "local-only", capability: "vision" }, [], snapRunpodMissing(), 9)
     attachRouteToJob(job.id, route, "failed", env)
     const snap = await fabricSnapshot(hooks(dir))
     expect(snap.jobs).toHaveLength(1)

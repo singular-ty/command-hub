@@ -9,7 +9,7 @@
  * Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
  */
 import { randomUUID } from "node:crypto"
-import { consultPolicy, defaultPolicy, setPolicyHook as setEnginePolicyHook } from "./engine.mjs"
+import { consultPolicy, defaultPolicy, setPolicyHook as setEnginePolicyHook, setPolicyTimeoutMs } from "./engine.mjs"
 import { LOCAL_NODE_ID } from "./nodes"
 import { resolveProvider } from "./providers"
 import { recordRoute } from "./route-log"
@@ -42,13 +42,13 @@ export interface PolicyDecision {
   reason: string
 }
 
-export type PolicyHook = (request: PolicyRequest) => PolicyDecision
+export type PolicyHook = (request: PolicyRequest) => PolicyDecision | Promise<PolicyDecision>
 
 export function setPolicyHook(fn: PolicyHook | null): void {
   setEnginePolicyHook(fn ? (request) => fn(request as unknown as PolicyRequest) : null)
 }
 
-export { defaultPolicy }
+export { defaultPolicy, setPolicyTimeoutMs }
 
 export interface RouteRequest {
   capability?: ModelCapability
@@ -134,9 +134,9 @@ function providerOf(decision: RouteDecision): string | null {
   return target.runtime
 }
 
-/** Non-allow verdicts drop the target. frozen denies every candidate, including local. */
-export function applyPolicy(decision: RouteDecision, req: RouteRequest): RouteDecision {
-  const policy = consultPolicy({
+/** Non-allow verdicts drop the target. A failed hook is deny, never allow. frozen denies every candidate, including local. */
+export async function applyPolicy(decision: RouteDecision, req: RouteRequest): Promise<RouteDecision> {
+  const policy = await consultPolicy({
     callerId: req.callerId ?? "compute-fabric",
     action: "route",
     providerId: providerOf(decision),
@@ -144,9 +144,11 @@ export function applyPolicy(decision: RouteDecision, req: RouteRequest): RouteDe
     classification: classificationOf(req),
     locality: localityOf(decision),
   })
-  if (!policy || policy.verdict === "allow") return decision
-  const reason =
-    policy.verdict === "frozen"
+  if (policy.verdict === "allow") return decision
+  const failClosed = policy.reason.startsWith("policy hook ")
+  const reason = failClosed
+    ? policy.reason
+    : policy.verdict === "frozen"
       ? `frozen: ${policy.reason}`
       : policy.verdict === "needs-approval"
         ? `needs-approval: ${policy.reason}`
@@ -345,26 +347,26 @@ function localFirstDecision(
   }
 }
 
-export function decideRoute(
+export async function decideRoute(
   req: RouteRequest,
   models: ModelRecord[],
   runpod: RunPodAdapterStatus,
   now = Date.now(),
   localNodeId = LOCAL_NODE_ID,
   env?: Record<string, string | undefined>,
-): RouteDecision {
+): Promise<RouteDecision> {
   const built = req.providerId
     ? pinnedDecision(req, models, runpod, now, localNodeId, env ?? process.env)
     : localFirstDecision(req, models, runpod, now, localNodeId)
   return applyPolicy(built, req)
 }
 
-export function routeAndLog(
+export async function routeAndLog(
   req: RouteRequest,
   models: ModelRecord[],
   runpod: RunPodAdapterStatus,
   now = Date.now(),
   env?: Record<string, string | undefined>,
-): RouteDecision {
-  return recordRoute(decideRoute(req, models, runpod, now, LOCAL_NODE_ID, env), env)
+): Promise<RouteDecision> {
+  return recordRoute(await decideRoute(req, models, runpod, now, LOCAL_NODE_ID, env), env)
 }

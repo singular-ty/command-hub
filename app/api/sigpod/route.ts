@@ -95,7 +95,7 @@ export async function POST(req: Request) {
     const modelPreference = typeof body.modelPreference === "string" ? body.modelPreference : undefined
     const nodes = await listNodes()
     const models = modelsFromNodes(nodes)
-    const decision = routeAndLog(
+    const decision = await routeAndLog(
       {
         privacy,
         capability: capability as "text",

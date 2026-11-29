@@ -10,7 +10,7 @@ import path from "node:path"
 import { executeRouted } from "@/lib/compute-fabric/execute"
 import { modelsFedByRegistry, modelListFromNodes } from "@/lib/compute-fabric/models"
 import { LOCAL_NODE_ID } from "@/lib/compute-fabric/nodes"
-import { decideRoute, defaultPolicy, setPolicyHook, type PolicyRequest } from "@/lib/compute-fabric/policy"
+import { decideRoute, defaultPolicy, setPolicyHook, setPolicyTimeoutMs, type PolicyDecision, type PolicyRequest } from "@/lib/compute-fabric/policy"
 import { listProviders, probeHermes, resolveProvider } from "@/lib/compute-fabric/providers"
 import { listReceipts } from "@/lib/compute-fabric/route-log"
 import { setFabricDataDirForTests } from "@/lib/compute-fabric/store"
@@ -191,7 +191,7 @@ describe("policy hook", () => {
       },
     }
     try {
-      const denied = decideRoute({ privacy: "local-only", capability: "text", callerId: "ghostrelay" }, [present("qwen2.5:0.5b")], { ...runpodReady, configured: false, baseUrl: null, status: "not_configured" }, 5)
+      const denied = await decideRoute({ privacy: "local-only", capability: "text", callerId: "ghostrelay" }, [present("qwen2.5:0.5b")], { ...runpodReady, configured: false, baseUrl: null, status: "not_configured" }, 5)
       expect(denied.outcome).toBe("policy_denied")
       expect(denied.chosenTarget).toBeNull()
       expect(denied.reason).toMatch(/frozen/)
@@ -240,6 +240,126 @@ describe("policy hook", () => {
       rmSync(dir, { recursive: true, force: true })
     }
   })
+})
+
+describe("policy hook fails closed", () => {
+  afterEach(() => {
+    setPolicyHook(null)
+    setPolicyTimeoutMs(null)
+  })
+
+  async function deniedCall(dir: string) {
+    let posts = 0
+    const result = await executeRouted(
+      { messages: [{ role: "user", content: "should-not-send" }], privacy: "local-only", capability: "text", callerId: "test" },
+      {
+        env: { COMPUTE_FABRIC_DATA_DIR: dir, OPENAI_API_KEY: "sk-should-not-be-used" },
+        fetchJson: async () => ({ ok: true, status: 200, body: { models: [{ name: "qwen2.5:0.5b" }] }, latencyMs: 1 }),
+        postJson: async () => {
+          posts += 1
+          return { ok: true, status: 200, body: { message: { content: "allowed" } } }
+        },
+      },
+    )
+    const receipts = listReceipts(10, { COMPUTE_FABRIC_DATA_DIR: dir })
+    return { result, posts, receipts }
+  }
+
+  function withDir(run: (dir: string) => Promise<void>) {
+    return async () => {
+      const dir = mkdtempSync(path.join(tmpdir(), "fail-closed-"))
+      setFabricDataDirForTests(dir)
+      try {
+        await run(dir)
+      } finally {
+        setFabricDataDirForTests(null)
+        rmSync(dir, { recursive: true, force: true })
+      }
+    }
+  }
+
+  it(
+    "denies when the hook throws",
+    withDir(async (dir) => {
+      setPolicyHook(() => {
+        throw new Error("boom")
+      })
+      const { result, posts, receipts } = await deniedCall(dir)
+      expect(result.fetched).toBe(false)
+      expect(result.ok).toBe(false)
+      expect(result.receipt.outcome).toBe("denied")
+      expect(result.receipt.verdict).toBe("deny")
+      expect(result.error).toMatch(/policy hook threw: boom/)
+      expect(posts).toBe(0)
+      expect(receipts.some((r) => r.outcome === "denied")).toBe(true)
+      expect(JSON.stringify(result.receipt)).not.toContain("sk-should-not-be-used")
+    }),
+  )
+
+  it(
+    "denies when the hook rejects",
+    withDir(async (dir) => {
+      setPolicyHook(() => Promise.reject(new Error("nope")))
+      const { result, posts } = await deniedCall(dir)
+      expect(result.fetched).toBe(false)
+      expect(result.receipt.outcome).toBe("denied")
+      expect(result.error).toMatch(/policy hook rejected: nope/)
+      expect(posts).toBe(0)
+    }),
+  )
+
+  it(
+    "denies when the hook exceeds the timeout",
+    withDir(async (dir) => {
+      setPolicyTimeoutMs(40)
+      setPolicyHook(() => new Promise(() => {}))
+      const started = Date.now()
+      const { result, posts } = await deniedCall(dir)
+      expect(Date.now() - started).toBeLessThan(2000)
+      expect(result.fetched).toBe(false)
+      expect(result.receipt.outcome).toBe("denied")
+      expect(result.error).toMatch(/policy hook timed out after 40ms/)
+      expect(posts).toBe(0)
+    }),
+  )
+
+  it(
+    "denies a malformed verdict",
+    withDir(async (dir) => {
+      setPolicyHook(() => ({ allowed: true }) as unknown as PolicyDecision)
+      const { result, posts } = await deniedCall(dir)
+      expect(result.fetched).toBe(false)
+      expect(result.receipt.outcome).toBe("denied")
+      expect(result.receipt.verdict).toBe("deny")
+      expect(result.error).toMatch(/malformed verdict/)
+      expect(posts).toBe(0)
+    }),
+  )
+
+  it(
+    "denies an unknown verdict string",
+    withDir(async (dir) => {
+      setPolicyHook(() => ({ verdict: "permit", reason: "go" }) as unknown as PolicyDecision)
+      const { result, posts } = await deniedCall(dir)
+      expect(result.fetched).toBe(false)
+      expect(result.receipt.outcome).toBe("denied")
+      expect(result.error).toMatch(/unknown verdict: permit/)
+      expect(result.error).not.toBe("go")
+      expect(posts).toBe(0)
+    }),
+  )
+
+  it(
+    "denies a null verdict",
+    withDir(async (dir) => {
+      setPolicyHook(() => null as unknown as PolicyDecision)
+      const { result, posts } = await deniedCall(dir)
+      expect(result.fetched).toBe(false)
+      expect(result.receipt.outcome).toBe("denied")
+      expect(result.error).toMatch(/policy hook returned null/)
+      expect(posts).toBe(0)
+    }),
+  )
 })
 
 describe("adapters through fabric", () => {

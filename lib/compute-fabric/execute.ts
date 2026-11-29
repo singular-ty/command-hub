@@ -68,7 +68,7 @@ export async function executeRouted(req: ExecuteRequest, hooks?: ProbeHooks): Pr
     providerId === "hermes-local" || providerId === "hermes" ? await probeHermes(env, req.fetchImpl) : undefined
   const remotePin = Boolean(providerId) && providerId !== "ollama" && providerId !== "ollama-local" && providerId !== "hermes" && providerId !== "hermes-local"
   const models = req.models ?? (remotePin ? [] : await listModels(hooks))
-  const decision = decideRoute(
+  const decision = await decideRoute(
     {
       capability: req.capability ?? "text",
       privacy: req.privacy,
@@ -135,6 +135,9 @@ export async function executeRouted(req: ExecuteRequest, hooks?: ProbeHooks): Pr
   }
 
   const target = decision.chosenTarget
+  if (decision.reason.startsWith("policy hook ")) {
+    return finish({ outcome: "denied", fetched: false, error: decision.reason, ttftMs: null })
+  }
   if (verdict !== "allow" || !target || (decision.outcome !== "routed_local" && decision.outcome !== "routed_remote")) {
     const outcome: ExecutionReceipt["outcome"] =
       verdict === "frozen" ? "frozen" : verdict === "needs-approval" ? "needs-approval" : decision.outcome === "not_configured" ? "not_configured" : decision.outcome === "runtime_unreachable" ? "runtime_unreachable" : "policy_denied"
