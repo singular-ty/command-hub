@@ -70,9 +70,9 @@ export function ikyModuleInfo(id: string): IkyModuleInfo | undefined {
 }
 
 export const IKY_START_STEPS: string[] = [
-  "git clone https://github.com/kennbroorg/iKy.git && cd iKy",
-  "Docker: just build && just up   (backend on :5000, redis, iKy's own UI on :4300)",
-  "Native: uv venv -p 3.12 .venv && uv pip install -r requirements.txt; run redis-server, then in backend/: celery -A celery_worker.celery worker  and  uvicorn main:app --host 127.0.0.1 --port 5000",
-  "Operator box shortcut: /workspace/tools/iky-start.sh (redis 127.0.0.1:56379, API 127.0.0.1:5000)",
-  "Point the hub at it with IKY_API_URL (default http://127.0.0.1:5000). Only loopback / private-LAN hosts are accepted.",
+  "Docker (default with the hub): scripts/hub-up.sh   — clones https://github.com/kennbroorg/iKy at the pinned commit out of tree, then docker compose -f docker-compose.yml -f docker-compose.iky.yml up -d --build",
+  "Native hub: scripts/iky/install-iky.sh --native, then scripts/hub-start.sh (starts iKy unless --no-iky), or scripts/iky/iky-native.sh start",
+  "Check: scripts/iky/install-iky.sh --check  ·  docker compose -f docker-compose.yml -f docker-compose.iky.yml ps  ·  scripts/iky/iky-native.sh status",
+  "Ports (loopback only): iKy API 127.0.0.1:5000, iKy Redis 127.0.0.1:56379",
+  "Point the hub at it with IKY_API_URL (compose sets http://iky-backend:5000; native default http://127.0.0.1:5000). Only loopback, private-LAN or the operator's container network are accepted.",
 ]
