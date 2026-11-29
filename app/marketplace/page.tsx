@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react"
 import { ShieldCheck, ShieldAlert, ShieldX, Package, RefreshCw, Download, Power, Trash2, ExternalLink } from "lucide-react"
 import { SuiteShell, SuiteNavLink } from "@/components/offsec/suite-shell"
 import { HarmonicAddins } from "@/components/brain/HarmonicAddins"
+import { CompanionAddins } from "@/components/companion-ai/CompanionAddins"
 
 type Sig = { status: string; verified: boolean; keySource: string; detail: string }
 type Entry = {
@@ -153,6 +154,16 @@ export default function MarketplacePage() {
             Already compiled into this hub, so install is a local switch. Cross-hub packs: scripts/harmonic-addins-pack.mjs → scripts/install-addin.mjs.
           </p>
           <HarmonicAddins key={addinsKey} headers={addinHeaders} />
+        </section>
+
+        <section className="rounded border border-cyan-700/50 bg-black/50 p-3 text-xs space-y-2">
+          <div className="text-sm font-semibold">Companion AI twin add-ins (built-in)</div>
+          <p className="text-[color:var(--ghost-dim)]">
+            The local AI twin at /companion as separate add-ins: core chat engine and encrypted glyph memory, knowledge packs (hub, dev playbook, squad, defense, MITRE ATT&amp;CK, humanities, business),
+            sandbox shell/code/labs, web, hub twin, pod pool, curriculum and the phone channel. Every capability stays default-off behind the companion permission layer.
+            Cross-hub packs: scripts/companion-addins-pack.mjs → scripts/install-addin.mjs.
+          </p>
+          <CompanionAddins key={`c${addinsKey}`} headers={addinHeaders} />
         </section>
 
         {loading && <div className="text-xs text-[color:var(--ghost-dim)]">Loading index…</div>}

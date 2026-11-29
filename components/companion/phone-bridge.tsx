@@ -170,7 +170,7 @@ export function PhoneBridge({ mode }: { mode: "landing" | "bridge" }) {
     ticketRef.current = tick
     sessionRef.current = s.id
     saveSeat({ ticket: tick, sessionId: s.id, role: "phone" })
-    setMsg(`Paired. Session ${s.id}. Hub viewer: /companion/hub-view?session=${s.id}`)
+    setMsg(`Paired. Session ${s.id}. Hub viewer: /device-bridge-mobile/hub-view?session=${s.id}`)
     void refreshStatus(token)
   }
 
@@ -318,8 +318,8 @@ export function PhoneBridge({ mode }: { mode: "landing" | "bridge" }) {
           <p className="text-xs leading-relaxed text-[color:var(--ghost-dim)]">
             An installable PWA served by your Command Hub. This phone can stream its camera and mic to the hub
             (a live bodycam on the CCTV wall&apos;s Device Bridge strip and at{" "}
-            <a href="/companion/hub-view" className="underline">
-              /companion/hub-view
+            <a href="/device-bridge-mobile/hub-view" className="underline">
+              /device-bridge-mobile/hub-view
             </a>
             ), push GPS / battery / network telemetry, and trigger safe hub actions. The hub can share its own
             webcam back when one is attached — otherwise the reverse feed honestly says so.
@@ -346,7 +346,7 @@ export function PhoneBridge({ mode }: { mode: "landing" | "bridge" }) {
           />
           <input
             type="text"
-            placeholder="Device label (e.g. Jerry's Pixel)"
+            placeholder="Device label (e.g. Phone 1)"
             value={label}
             onChange={(e) => setLabel(e.target.value)}
             className="ghost-input w-full text-xs"
@@ -447,7 +447,7 @@ export function PhoneBridge({ mode }: { mode: "landing" | "bridge" }) {
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 p-3 text-center text-[color:var(--ghost-faint)]">
               <Camera size={18} />
               <span className="font-mono text-[10px] leading-relaxed">
-                No hub camera. The operator can share one from /companion/hub-view when a webcam is attached.
+                No hub camera. The operator can share one from /device-bridge-mobile/hub-view when a webcam is attached.
               </span>
             </div>
           ) : null}

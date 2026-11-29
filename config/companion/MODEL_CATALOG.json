@@ -1,0 +1,678 @@
+{
+ "version": 1,
+ "generated": "2026-11-29",
+ "sources": {
+  "nova-registry-2026-11-29": "local-ai-research MODEL_REGISTRY.yaml (capabilities read from ollama.com model pages; VRAM fit INFERRED, not benchmarked)",
+  "gpt-roster-t1350u": "EchoNexus Prime 42 GPT architecture, historical model roster (interchangeable population)",
+  "echonexus": "config/echonexus/MODEL_REGISTRY.yaml (merged live at runtime)"
+ },
+ "models": [
+  {
+   "tag": "huihui_ai/gemma-4-abliterated:12b",
+   "label": "gemma4-12b-abliterated",
+   "roles": [
+    "chat_primary"
+   ],
+   "capabilities": [
+    "audio",
+    "thinking",
+    "tools",
+    "vision"
+   ],
+   "capsVerified": true,
+   "sizeGB": 7.6,
+   "contextMax": "128K",
+   "abliterated": true,
+   "fitsVram": true,
+   "runtime": "ollama",
+   "source": "nova-registry-2026-11-29",
+   "control": "gemma4:12b-it-q4_K_M",
+   "note": null
+  },
+  {
+   "tag": "huihui_ai/gemma-4-abliterated:12b-qat",
+   "label": "gemma4-12b-abliterated (alt tag)",
+   "roles": [
+    "chat_primary"
+   ],
+   "capabilities": [
+    "audio",
+    "thinking",
+    "tools",
+    "vision"
+   ],
+   "capsVerified": true,
+   "sizeGB": null,
+   "contextMax": "128K",
+   "abliterated": true,
+   "fitsVram": null,
+   "runtime": "ollama",
+   "source": "nova-registry-2026-11-29",
+   "control": null,
+   "note": null
+  },
+  {
+   "tag": "gemma4:12b-it-q4_K_M",
+   "label": "gemma4-12b-abliterated control (base, not abliterated)",
+   "roles": [
+    "control_baseline"
+   ],
+   "capabilities": [],
+   "capsVerified": false,
+   "sizeGB": null,
+   "contextMax": null,
+   "abliterated": false,
+   "fitsVram": null,
+   "runtime": "ollama",
+   "source": "nova-registry-2026-11-29",
+   "control": null,
+   "note": "base model kept as a quality control next to the abliterated pick"
+  },
+  {
+   "tag": "huihui_ai/qwen3.5-abliterated:9b",
+   "label": "qwen3.5-9b-abliterated",
+   "roles": [
+    "chat_fast"
+   ],
+   "capabilities": [
+    "thinking",
+    "tools",
+    "vision"
+   ],
+   "capsVerified": true,
+   "sizeGB": 6.6,
+   "contextMax": "256K",
+   "abliterated": true,
+   "fitsVram": true,
+   "runtime": "ollama",
+   "source": "nova-registry-2026-11-29",
+   "control": null,
+   "note": null
+  },
+  {
+   "tag": "huihui_ai/qwen3.5-abliterated:9b-q8_0",
+   "label": "qwen3.5-9b-abliterated (alt tag)",
+   "roles": [
+    "chat_fast"
+   ],
+   "capabilities": [
+    "thinking",
+    "tools",
+    "vision"
+   ],
+   "capsVerified": true,
+   "sizeGB": null,
+   "contextMax": "256K",
+   "abliterated": true,
+   "fitsVram": null,
+   "runtime": "ollama",
+   "source": "nova-registry-2026-11-29",
+   "control": null,
+   "note": null
+  },
+  {
+   "tag": "huihui_ai/gemma-4-abliterated:26b",
+   "label": "gemma4-26b-a4b-abliterated",
+   "roles": [
+    "chat_large_offload"
+   ],
+   "capabilities": [
+    "audio",
+    "thinking",
+    "tools",
+    "vision"
+   ],
+   "capsVerified": true,
+   "sizeGB": 18,
+   "contextMax": "256K",
+   "abliterated": true,
+   "fitsVram": false,
+   "runtime": "ollama",
+   "source": "nova-registry-2026-11-29",
+   "control": null,
+   "note": null
+  },
+  {
+   "tag": "huihui_ai/qwen3-coder-abliterated:30b-a3b-instruct-q4_K_M",
+   "label": "qwen3-coder-30b-a3b-abliterated",
+   "roles": [
+    "coding_primary_offload"
+   ],
+   "capabilities": [],
+   "capsVerified": false,
+   "sizeGB": 19,
+   "contextMax": "256K",
+   "abliterated": true,
+   "fitsVram": false,
+   "runtime": "ollama",
+   "source": "nova-registry-2026-11-29",
+   "control": "qwen3-coder:30b",
+   "note": null
+  },
+  {
+   "tag": "huihui_ai/qwen3-coder-abliterated:30b-a3b-instruct-q3_K_M",
+   "label": "qwen3-coder-30b-a3b-abliterated (alt tag)",
+   "roles": [
+    "coding_primary_offload"
+   ],
+   "capabilities": [],
+   "capsVerified": false,
+   "sizeGB": null,
+   "contextMax": "256K",
+   "abliterated": true,
+   "fitsVram": null,
+   "runtime": "ollama",
+   "source": "nova-registry-2026-11-29",
+   "control": null,
+   "note": null
+  },
+  {
+   "tag": "qwen3-coder:30b",
+   "label": "qwen3-coder-30b-a3b-abliterated control (base, not abliterated)",
+   "roles": [
+    "control_baseline"
+   ],
+   "capabilities": [],
+   "capsVerified": false,
+   "sizeGB": null,
+   "contextMax": null,
+   "abliterated": false,
+   "fitsVram": null,
+   "runtime": "ollama",
+   "source": "nova-registry-2026-11-29",
+   "control": null,
+   "note": "base model kept as a quality control next to the abliterated pick"
+  },
+  {
+   "tag": "huihui_ai/Qwen3.8-abliterated:27b-q3_K",
+   "label": "qwen3.8-27b-abliterated-q3",
+   "roles": [
+    "coding_and_reasoning_in_vram"
+   ],
+   "capabilities": [
+    "thinking",
+    "tools",
+    "vision"
+   ],
+   "capsVerified": true,
+   "sizeGB": 14,
+   "contextMax": "256K",
+   "abliterated": true,
+   "fitsVram": "borderline",
+   "runtime": "ollama",
+   "source": "nova-registry-2026-11-29",
+   "control": "qwen3.8:27b",
+   "note": null
+  },
+  {
+   "tag": "qwen3.8:27b",
+   "label": "qwen3.8-27b-abliterated-q3 control (base, not abliterated)",
+   "roles": [
+    "control_baseline"
+   ],
+   "capabilities": [
+    "thinking",
+    "tools",
+    "vision"
+   ],
+   "capsVerified": true,
+   "sizeGB": 18,
+   "contextMax": null,
+   "abliterated": false,
+   "fitsVram": null,
+   "runtime": "ollama",
+   "source": "nova-registry-2026-11-29",
+   "control": null,
+   "note": "base model kept as a quality control next to the abliterated pick"
+  },
+  {
+   "tag": "huihui_ai/qwen3.5-abliterated:9b-OmniCoder",
+   "label": "qwen3.5-9b-omnicoder-abliterated",
+   "roles": [
+    "coding_fast"
+   ],
+   "capabilities": [
+    "thinking",
+    "tools",
+    "vision"
+   ],
+   "capsVerified": true,
+   "sizeGB": 6.4,
+   "contextMax": "256K",
+   "abliterated": true,
+   "fitsVram": true,
+   "runtime": "ollama",
+   "source": "nova-registry-2026-11-29",
+   "control": null,
+   "note": null
+  },
+  {
+   "tag": "huihui_ai/gpt-oss-abliterated:20b",
+   "label": "gpt-oss-20b-abliterated",
+   "roles": [
+    "reasoning_primary"
+   ],
+   "capabilities": [
+    "thinking",
+    "tools"
+   ],
+   "capsVerified": true,
+   "sizeGB": 14,
+   "contextMax": "128K",
+   "abliterated": true,
+   "fitsVram": true,
+   "runtime": "ollama",
+   "source": "nova-registry-2026-11-29",
+   "control": null,
+   "note": null
+  },
+  {
+   "tag": "huihui_ai/Qwen3.8-abliterated:27b",
+   "label": "qwen3.8-27b-abliterated-q4",
+   "roles": [
+    "reasoning_best_offload"
+   ],
+   "capabilities": [
+    "thinking",
+    "tools",
+    "vision"
+   ],
+   "capsVerified": true,
+   "sizeGB": 18,
+   "contextMax": "256K",
+   "abliterated": true,
+   "fitsVram": false,
+   "runtime": "ollama",
+   "source": "nova-registry-2026-11-29",
+   "control": null,
+   "note": null
+  },
+  {
+   "tag": "huihui_ai/Qwen3.6-abliterated:35b-a3b",
+   "label": "qwen3.6-35b-a3b-abliterated",
+   "roles": [
+    "reasoning_moe_offload"
+   ],
+   "capabilities": [
+    "thinking",
+    "tools",
+    "vision"
+   ],
+   "capsVerified": true,
+   "sizeGB": 24,
+   "contextMax": "256K",
+   "abliterated": true,
+   "fitsVram": false,
+   "runtime": "ollama",
+   "source": "nova-registry-2026-11-29",
+   "control": null,
+   "note": null
+  },
+  {
+   "tag": "huihui_ai/deepseek-r1-abliterated:14b",
+   "label": "deepseek-r1-14b-abliterated",
+   "roles": [
+    "reasoning_legacy"
+   ],
+   "capabilities": [
+    "thinking"
+   ],
+   "capsVerified": true,
+   "sizeGB": 9.0,
+   "contextMax": "128K",
+   "abliterated": true,
+   "fitsVram": true,
+   "runtime": "ollama",
+   "source": "nova-registry-2026-11-29",
+   "control": null,
+   "note": "1+ year old; superseded by Qwen3.x/gpt-oss; keep only as fallback"
+  },
+  {
+   "tag": "mistral-small3.2:24b",
+   "label": "mistral-small3.2-24b",
+   "roles": [
+    "current_hermes_model"
+   ],
+   "capabilities": [
+    "tools",
+    "vision"
+   ],
+   "capsVerified": true,
+   "sizeGB": 15,
+   "contextMax": "128K",
+   "abliterated": false,
+   "fitsVram": "borderline/no with useful ctx (INFERRED)",
+   "runtime": "ollama",
+   "source": "nova-registry-2026-11-29",
+   "control": null,
+   "note": null
+  },
+  {
+   "tag": "llama2-uncensored:7b",
+   "label": "LLaMA 2 (GPT t1350u roster)",
+   "roles": [
+    "chat"
+   ],
+   "capabilities": [],
+   "capsVerified": false,
+   "sizeGB": null,
+   "contextMax": null,
+   "abliterated": true,
+   "fitsVram": null,
+   "runtime": "ollama",
+   "source": "gpt-roster-t1350u",
+   "control": "llama2:7b",
+   "note": "uncensored fine-tune preferred over base llama2:7b"
+  },
+  {
+   "tag": "dolphin-mistral:7b",
+   "label": "Mistral 7B (GPT t1350u roster)",
+   "roles": [
+    "chat"
+   ],
+   "capabilities": [],
+   "capsVerified": false,
+   "sizeGB": null,
+   "contextMax": null,
+   "abliterated": true,
+   "fitsVram": null,
+   "runtime": "ollama",
+   "source": "gpt-roster-t1350u",
+   "control": "mistral:7b",
+   "note": "Dolphin (uncensored) variant preferred over base mistral:7b"
+  },
+  {
+   "tag": "dolphin-mixtral:8x7b",
+   "label": "Mixtral 8x7B / Dolphin-Mixtral (GPT t1350u roster)",
+   "roles": [
+    "chat"
+   ],
+   "capabilities": [],
+   "capsVerified": false,
+   "sizeGB": null,
+   "contextMax": null,
+   "abliterated": true,
+   "fitsVram": null,
+   "runtime": "ollama",
+   "source": "gpt-roster-t1350u",
+   "control": "mixtral:8x7b",
+   "note": "26 GB: CPU offload on 16 GB VRAM; Dolphin (uncensored) variant"
+  },
+  {
+   "tag": "nous-hermes2-mixtral:8x7b",
+   "label": "DPO-tuned Mixtral (GPT t1350u roster)",
+   "roles": [
+    "chat"
+   ],
+   "capabilities": [],
+   "capsVerified": false,
+   "sizeGB": null,
+   "contextMax": null,
+   "abliterated": false,
+   "fitsVram": null,
+   "runtime": "ollama",
+   "source": "gpt-roster-t1350u",
+   "control": null,
+   "note": "Nous Hermes 2 Mixtral DPO; 26 GB: CPU offload"
+  },
+  {
+   "tag": "yi:34b",
+   "label": "Yi-34B (GPT t1350u roster)",
+   "roles": [
+    "chat"
+   ],
+   "capabilities": [],
+   "capsVerified": false,
+   "sizeGB": null,
+   "contextMax": null,
+   "abliterated": false,
+   "fitsVram": null,
+   "runtime": "ollama",
+   "source": "gpt-roster-t1350u",
+   "control": null,
+   "note": "19 GB: partial offload"
+  },
+  {
+   "tag": "dolphin-phi:2.7b",
+   "label": "Phi-2 (GPT t1350u roster)",
+   "roles": [
+    "chat_tiny"
+   ],
+   "capabilities": [],
+   "capsVerified": false,
+   "sizeGB": null,
+   "contextMax": null,
+   "abliterated": true,
+   "fitsVram": null,
+   "runtime": "ollama",
+   "source": "gpt-roster-t1350u",
+   "control": "phi:2.7b",
+   "note": "Dolphin (uncensored) Phi-2; base is phi:2.7b"
+  },
+  {
+   "tag": "tinyllama:1.1b",
+   "label": "TinyLLaMA (GPT t1350u roster)",
+   "roles": [
+    "chat_tiny"
+   ],
+   "capabilities": [],
+   "capsVerified": false,
+   "sizeGB": null,
+   "contextMax": null,
+   "abliterated": false,
+   "fitsVram": null,
+   "runtime": "ollama",
+   "source": "gpt-roster-t1350u",
+   "control": null,
+   "note": null
+  },
+  {
+   "tag": "zephyr:7b",
+   "label": "Zephyr 7B (GPT t1350u roster)",
+   "roles": [
+    "chat"
+   ],
+   "capabilities": [],
+   "capsVerified": false,
+   "sizeGB": null,
+   "contextMax": null,
+   "abliterated": false,
+   "fitsVram": null,
+   "runtime": "ollama",
+   "source": "gpt-roster-t1350u",
+   "control": null,
+   "note": null
+  },
+  {
+   "tag": "nous-hermes2:10.7b",
+   "label": "Nous Hermes (GPT t1350u roster)",
+   "roles": [
+    "chat"
+   ],
+   "capabilities": [],
+   "capsVerified": false,
+   "sizeGB": null,
+   "contextMax": null,
+   "abliterated": false,
+   "fitsVram": null,
+   "runtime": "ollama",
+   "source": "gpt-roster-t1350u",
+   "control": null,
+   "note": "Nous Research Hermes 2 (Solar 10.7B)"
+  },
+  {
+   "tag": "hf.co/TheBloke/MythoMax-L2-13B-GGUF:Q4_K_M",
+   "label": "MythoMax (GPT t1350u roster)",
+   "roles": [
+    "chat_creative"
+   ],
+   "capabilities": [],
+   "capsVerified": false,
+   "sizeGB": null,
+   "contextMax": null,
+   "abliterated": false,
+   "fitsVram": null,
+   "runtime": "ollama",
+   "source": "gpt-roster-t1350u",
+   "control": null,
+   "note": "not in the Ollama library: pulled straight from the Hugging Face GGUF"
+  },
+  {
+   "tag": "codellama:7b",
+   "label": "Code Llama (GPT t1350u roster)",
+   "roles": [
+    "coding"
+   ],
+   "capabilities": [],
+   "capsVerified": false,
+   "sizeGB": null,
+   "contextMax": null,
+   "abliterated": false,
+   "fitsVram": null,
+   "runtime": "ollama",
+   "source": "gpt-roster-t1350u",
+   "control": null,
+   "note": null
+  },
+  {
+   "tag": "deepseek-coder:6.7b",
+   "label": "DeepSeek-Coder 6.7B (GPT t1350u roster)",
+   "roles": [
+    "coding"
+   ],
+   "capabilities": [],
+   "capsVerified": false,
+   "sizeGB": null,
+   "contextMax": null,
+   "abliterated": false,
+   "fitsVram": null,
+   "runtime": "ollama",
+   "source": "gpt-roster-t1350u",
+   "control": null,
+   "note": null
+  },
+  {
+   "tag": "llava:7b",
+   "label": "LLaVA (GPT t1350u roster)",
+   "roles": [
+    "vision"
+   ],
+   "capabilities": [
+    "vision"
+   ],
+   "capsVerified": false,
+   "sizeGB": null,
+   "contextMax": null,
+   "abliterated": false,
+   "fitsVram": null,
+   "runtime": "ollama",
+   "source": "gpt-roster-t1350u",
+   "control": null,
+   "note": null
+  },
+  {
+   "tag": "minicpm-v:8b",
+   "label": "MiniCPM-V (GPT t1350u roster)",
+   "roles": [
+    "vision"
+   ],
+   "capabilities": [
+    "vision"
+   ],
+   "capsVerified": false,
+   "sizeGB": null,
+   "contextMax": null,
+   "abliterated": false,
+   "fitsVram": null,
+   "runtime": "ollama",
+   "source": "gpt-roster-t1350u",
+   "control": null,
+   "note": "library tag is MiniCPM-V 2.6; a 4.5 tag in the Ollama library is UNVERIFIED"
+  },
+  {
+   "tag": null,
+   "label": "Whisper (GPT t1350u roster)",
+   "roles": [
+    "speech-to-text"
+   ],
+   "capabilities": [],
+   "capsVerified": false,
+   "sizeGB": null,
+   "contextMax": null,
+   "abliterated": false,
+   "fitsVram": null,
+   "runtime": "external",
+   "source": "gpt-roster-t1350u",
+   "control": null,
+   "note": "runs in the phone/voice stack (faster-whisper sidecar), not Ollama"
+  },
+  {
+   "tag": null,
+   "label": "Bark (GPT t1350u roster)",
+   "roles": [
+    "text-to-speech"
+   ],
+   "capabilities": [],
+   "capsVerified": false,
+   "sizeGB": null,
+   "contextMax": null,
+   "abliterated": false,
+   "fitsVram": null,
+   "runtime": "external",
+   "source": "gpt-roster-t1350u",
+   "control": null,
+   "note": "PLANNED: no local runtime installed; voice uses ElevenLabs"
+  },
+  {
+   "tag": null,
+   "label": "Tortoise TTS (GPT t1350u roster)",
+   "roles": [
+    "text-to-speech"
+   ],
+   "capabilities": [],
+   "capsVerified": false,
+   "sizeGB": null,
+   "contextMax": null,
+   "abliterated": false,
+   "fitsVram": null,
+   "runtime": "external",
+   "source": "gpt-roster-t1350u",
+   "control": null,
+   "note": "PLANNED: no local runtime installed"
+  },
+  {
+   "tag": null,
+   "label": "MiniCPM-o 2.6 (GPT t1350u roster)",
+   "roles": [
+    "omni (audio+vision)"
+   ],
+   "capabilities": [],
+   "capsVerified": false,
+   "sizeGB": null,
+   "contextMax": null,
+   "abliterated": false,
+   "fitsVram": null,
+   "runtime": "external",
+   "source": "gpt-roster-t1350u",
+   "control": null,
+   "note": "PLANNED: no Ollama tag verified; needs a vLLM/llama.cpp runtime"
+  },
+  {
+   "tag": null,
+   "label": "Stable Diffusion (GPT t1350u roster)",
+   "roles": [
+    "image-generation"
+   ],
+   "capabilities": [],
+   "capsVerified": false,
+   "sizeGB": null,
+   "contextMax": null,
+   "abliterated": false,
+   "fitsVram": null,
+   "runtime": "external",
+   "source": "gpt-roster-t1350u",
+   "control": null,
+   "note": "PLANNED: no local SD runtime on G18 (EchoNexus IMAGE role)"
+  }
+ ]
+}

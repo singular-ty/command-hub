@@ -27,13 +27,13 @@ describe("black-aurora invites", () => {
   })
 
   it("creates an 8-char code and soft-checks active", () => {
-    const r = createInvite({ label: "zerocipher/Jerry", maxUses: 1 })
+    const r = createInvite({ label: "teammate-1", maxUses: 1 })
     expect(r.ok).toBe(true)
     if (!r.ok) return
     expect(r.code.length).toBe(8)
     const soft = softCheck(r.code)
     expect(soft.ok).toBe(true)
-    expect(soft.invite?.label).toBe("zerocipher/Jerry")
+    expect(soft.invite?.label).toBe("teammate-1")
   })
 
   it("verify enforces single-use", () => {

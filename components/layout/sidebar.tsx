@@ -177,8 +177,14 @@ const navigationItems: NavItem[] = [
     status: "new",
   },
   {
-    title: "Device Bridge",
+    title: "Companion AI",
     href: "/companion",
+    icon: Brain,
+    status: "new",
+  },
+  {
+    title: "Device Bridge (mobile)",
+    href: "/device-bridge-mobile",
     icon: Camera,
     status: "new",
   },

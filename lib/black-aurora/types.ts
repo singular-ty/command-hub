@@ -16,7 +16,7 @@ export type InviteAuditEvent = {
 export type Invite = {
   /** Opaque invite code (A-Z0-9), displayed as GhostNode::<CODE> */
   code: string
-  /** Operator note — who this invite is for (e.g. "zerocipher/Jerry") */
+  /** Operator note — who this invite is for (e.g. "teammate-1") */
   label: string
   /** Instructions shown after successful verify (install steps, welcome text) */
   instructions: string

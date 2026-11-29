@@ -24,7 +24,7 @@ Authorized, lawful use only — see [LEGAL.md](./LEGAL.md). Written authorizatio
 | Ghostlight Vault | `/vault` | Search a local ChatGPT export. MCP + REST for GPT and other AI nodes. See [docs/GHOSTLIGHT_VAULT.md](docs/GHOSTLIGHT_VAULT.md). |
 | Help | `/help` | In-hub docs index |
 | Termux companion | `companions/termux` (phone client @ `:8788`) | Talks to a remote hub; not a phone-hosted Next.js build |
-| Device Bridge PWA | `/companion` · `/companion/bridge` · `/companion/hub-view` | Phone ↔ hub WebRTC cam/mic + telemetry; install to home screen |
+| Device Bridge PWA | `/device-bridge-mobile` · `/device-bridge-mobile/bridge` · `/device-bridge-mobile/hub-view` | Phone ↔ hub WebRTC cam/mic + telemetry; install to home screen |
 | WIP Lab | `/offsec/lab` | Honest non-functional shells |
 
 Command builders only **render text** for you to copy into your own authorized terminal. The hub does not auto-run exploits.
@@ -49,11 +49,11 @@ It pings `/api/modules`, `/api/audit/timeline`, and `/api/offsec/attack-navigato
 
 ## Device Bridge (hub-served PWA)
 
-The recommended phone sensor path. Served by the hub at `/companion` (installable PWA) so the phone can **Add to Home Screen** and stream its own camera, mic, and telemetry to `/companion/hub-view`. Live sessions also appear as a strip on the [CCTV wall](/intelligence/cctv) — they link to the hub seat rather than opening a second WebRTC peer (the bridge is 1:1).
+The recommended phone sensor path. Served by the hub at `/device-bridge-mobile` (installable PWA) so the phone can **Add to Home Screen** and stream its own camera, mic, and telemetry to `/device-bridge-mobile/hub-view`. Live sessions also appear as a strip on the [CCTV wall](/intelligence/cctv) — they link to the hub seat rather than opening a second WebRTC peer (the bridge is 1:1).
 
-**Install.** Open `https://<hub-host>/companion` on the phone (HTTPS required for `getUserMedia`; `http://localhost` is fine for lab). Android Chrome: menu → Add to Home Screen. iOS Safari: Share → Add to Home Screen.
+**Install.** Open `https://<hub-host>/device-bridge-mobile` on the phone (HTTPS required for `getUserMedia`; `http://localhost` is fine for lab). Android Chrome: menu → Add to Home Screen. iOS Safari: Share → Add to Home Screen.
 
-**Pair.** Set `HUB_API_TOKEN` (and `SECURE_MODE=1` on a shared host). Paste the same token into the Pair field, label the device, create a session. The page stores a short-lived session **ticket** (not the hub token) for SSE signaling. On the desktop, open `/companion/hub-view`, authorize, and take the seat. Then start the bodycam on the phone.
+**Pair.** Set `HUB_API_TOKEN` (and `SECURE_MODE=1` on a shared host). Paste the same token into the Pair field, label the device, create a session. The page stores a short-lived session **ticket** (not the hub token) for SSE signaling. On the desktop, open `/device-bridge-mobile/hub-view`, authorize, and take the seat. Then start the bodycam on the phone.
 
 **Honest limits.** No TURN server (same LAN / Tailscale usually works; symmetric NAT will fail). Signaling is SSE+POST in a single Node process. Safe remote actions only (presence heartbeat, in-hub module prompt — the phone will not auto-navigate and drop the call). This is your device talking to your hub, behind the browser's own permission prompts. Full write-up: [docs/COMPANION_BRIDGE.md](./docs/COMPANION_BRIDGE.md).
 
@@ -378,7 +378,7 @@ Routes: `/black-aurora` → `/black-aurora/verify` → `/black-aurora/drop/[code
 ### Operator: mint a code
 
 1. Set `HUB_API_TOKEN` (and ideally `SECURE_MODE=1`) in `.env.local`.
-2. Open `/black-aurora/admin`, paste the token, fill recipient label (e.g. `zerocipher/Jerry`) + optional instructions / expiry / max-uses.
+2. Open `/black-aurora/admin`, paste the token, fill recipient label (e.g. `teammate-1`) + optional instructions / expiry / max-uses.
 3. **GENERATE CODE** → copy the invite message (code + drop URL).
 4. Send that to the tester. Revoke anytime from the same page.
 
@@ -387,7 +387,7 @@ API equivalent:
 ```bash
 curl -s -X POST http://127.0.0.1:3100/api/black-aurora/invites \
   -H "Authorization: Bearer $HUB_API_TOKEN" -H "Content-Type: application/json" \
-  -d '{"action":"create","label":"zerocipher/Jerry","expiresInHours":168,"maxUses":1}'
+  -d '{"action":"create","label":"teammate-1","expiresInHours":168,"maxUses":1}'
 ```
 
 ### Tester: verify + download

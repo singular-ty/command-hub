@@ -1,0 +1,314 @@
+{
+  "defaults": {
+    "version": "1.0.0",
+    "sdkVersion": "1.0.0",
+    "publisher": "Singular/ty Defense Solutions, LLC",
+    "license": "UNLICENSED",
+    "kind": "route",
+    "entry": null,
+    "lattice_sync": false,
+    "category": "companion",
+    "route": "/companion"
+  },
+  "addins": [
+    {
+      "id": "companion-ai-core",
+      "name": "Companion AI twin (core chat + encrypted glyph memory)",
+      "description": "Keyboard/voice chat with the local abliterated model through the Harmonic Resonance gateway; AES-256-GCM encrypted Fourier spiral memory; learned-answers ledger; computed tone; per-capability permission layer with audit log.",
+      "permissions": [
+        "ai",
+        "read",
+        "ui"
+      ],
+      "requires": [],
+      "hostRequires": [
+        "harmonic-sigil2vec",
+        "harmonic-spiral-memory"
+      ],
+      "actions": [
+        "message",
+        "status",
+        "grant",
+        "revoke_all",
+        "decide",
+        "forget"
+      ],
+      "installer": null,
+      "files": [
+        "lib/companion-ai/config.ts",
+        "lib/companion-ai/persona.ts",
+        "lib/companion-ai/router.ts",
+        "lib/companion-ai/memory.ts",
+        "lib/companion-ai/tone.ts",
+        "lib/companion-ai/permissions.ts",
+        "lib/companion-ai/actions.ts",
+        "lib/companion-ai/engine.ts",
+        "lib/companion-ai/knowledge.ts",
+        "lib/companion-ai/core/bm25.mjs",
+        "lib/companion-ai/core/scrub.mjs",
+        "lib/companion-ai/core/corpus.mjs",
+        "lib/companion-ai/addins.ts",
+        "lib/companion-ai/addins.manifest.json",
+        "app/api/companion/ai/route.ts",
+        "app/companion/page.tsx",
+        "components/companion-ai/CompanionChat.tsx",
+        "components/companion-ai/CompanionOps.tsx",
+        "components/companion-ai/markdown.tsx",
+        "components/companion-ai/Orb.tsx",
+        "components/companion-ai/ndjson.ts",
+        "components/companion-ai/ModelsBridges.tsx",
+        "lib/companion-ai/model-catalog.ts",
+        "lib/companion-ai/bridges.ts",
+        "config/companion/MODEL_CATALOG.json",
+        "components/companion-ai/types.ts",
+        "components/companion-ai/companion.css",
+        "lib/companion-ai/hub.ts",
+        "lib/companion-ai/sandbox.ts",
+        "lib/companion-ai/web.ts",
+        "lib/companion-ai/pod-pool.ts",
+        "lib/companion-ai/auth.ts",
+        "lib/companion-ai/curriculum.ts",
+        "lib/companion-ai/core/mitre.mjs",
+        "scripts/companion/build-corpus.mjs",
+        "scripts/companion/bench-models.mjs",
+        "scripts/companion/train_qlora.py"
+      ],
+      "status": "RUNNABLE"
+    },
+    {
+      "id": "companion-knowledge-hub",
+      "name": "Knowledge: Command Hub",
+      "description": "All hub docs, module manifests, marketplace index and page routes — PII-scrubbed, BM25-indexed.",
+      "permissions": [
+        "read",
+        "ai"
+      ],
+      "requires": [
+        "companion-ai-core"
+      ],
+      "actions": [],
+      "installer": "pack:hub",
+      "files": [],
+      "status": "RUNNABLE"
+    },
+    {
+      "id": "companion-knowledge-devplaybook",
+      "name": "Knowledge: Hub dev playbook",
+      "description": "Repo map, architecture, conventions, blackframe/porcelain design system, how to add pages/routes/modules/add-ins, testing, honest labels, git rules.",
+      "permissions": [
+        "read",
+        "ai"
+      ],
+      "requires": [
+        "companion-ai-core"
+      ],
+      "actions": [],
+      "installer": "pack:devplaybook",
+      "files": [
+        "knowledge/companion/devplaybook/01-repo-map.md",
+        "knowledge/companion/devplaybook/02-conventions.md",
+        "knowledge/companion/devplaybook/03-design-system.md",
+        "knowledge/companion/devplaybook/04-how-to.md"
+      ],
+      "status": "RUNNABLE"
+    },
+    {
+      "id": "companion-knowledge-squad",
+      "name": "Knowledge: Grok squad bots",
+      "description": "Purposes of EchoNexus, NEX, Heimdall, AXIOS, Truth Lens, Nova Prime, Kairos Forge, Veximir, Ohm Sentinel, Ghostlight, Shadowvox — sourced; gaps marked, never invented.",
+      "permissions": [
+        "read",
+        "ai"
+      ],
+      "requires": [
+        "companion-ai-core"
+      ],
+      "actions": [],
+      "installer": "pack:squad",
+      "files": [
+        "knowledge/companion/squad/squad-bots.md"
+      ],
+      "status": "RUNNABLE"
+    },
+    {
+      "id": "companion-knowledge-defense",
+      "name": "Knowledge: defense, offsec, OSINT, SS7 & Shadow Brokers (defensive)",
+      "description": "Defensive study of SS7 attacks and Shadow Brokers tooling (how they work + how to defend), offsec method for authorized labs, blue-team staples, OSINT tradecraft.",
+      "permissions": [
+        "read",
+        "ai"
+      ],
+      "requires": [
+        "companion-ai-core"
+      ],
+      "actions": [],
+      "installer": "pack:defense",
+      "files": [
+        "knowledge/companion/defense/ss7-defense.md",
+        "knowledge/companion/defense/shadow-brokers-defense.md",
+        "knowledge/companion/defense/offsec-cyber.md",
+        "knowledge/companion/defense/osint.md"
+      ],
+      "status": "RUNNABLE"
+    },
+    {
+      "id": "companion-knowledge-mitre",
+      "name": "Knowledge: MITRE ATT&CK enterprise",
+      "description": "Downloads the official enterprise-attack STIX bundle from github.com/mitre/cti and indexes techniques, threat-actor groups, software, mitigations, campaigns and tactics.",
+      "permissions": [
+        "read",
+        "ai"
+      ],
+      "requires": [
+        "companion-ai-core"
+      ],
+      "actions": [],
+      "installer": "mitre",
+      "files": [],
+      "status": "RUNNABLE"
+    },
+    {
+      "id": "companion-knowledge-humanities",
+      "name": "Knowledge: language, culture, psychology, science",
+      "description": "Logograms, morphemes, etymology, culture, philosophy, history, human-behaviour patterns and science essentials.",
+      "permissions": [
+        "read",
+        "ai"
+      ],
+      "requires": [
+        "companion-ai-core"
+      ],
+      "actions": [],
+      "installer": "pack:humanities",
+      "files": [
+        "knowledge/companion/humanities/language-logograms.md",
+        "knowledge/companion/humanities/culture-philosophy-history.md",
+        "knowledge/companion/humanities/human-psychology-patterns.md",
+        "knowledge/companion/humanities/science.md"
+      ],
+      "status": "RUNNABLE"
+    },
+    {
+      "id": "companion-knowledge-business",
+      "name": "Knowledge: market research, sales, investor/CEO",
+      "description": "'Most for least' operator: market sizing, sales metrics, unit economics, frugality, investing education (tested numbers only).",
+      "permissions": [
+        "read",
+        "ai"
+      ],
+      "requires": [
+        "companion-ai-core"
+      ],
+      "actions": [],
+      "installer": "pack:business",
+      "files": [
+        "knowledge/companion/business/investor-ceo.md"
+      ],
+      "status": "RUNNABLE"
+    },
+    {
+      "id": "companion-sandbox",
+      "name": "Companion sandbox (shell, code, labs, dev worktree)",
+      "description": "Dedicated hardened container: bash, PowerShell (pwsh), cmd-compat; write+run python/node/bash; isolated lab workspaces; read/patch/test/commit code in the companion dev worktree (never pushes). Needs the companion-sandbox compose service.",
+      "permissions": [
+        "ops",
+        "dev"
+      ],
+      "requires": [
+        "companion-ai-core"
+      ],
+      "actions": [],
+      "installer": "sandbox",
+      "files": [
+        "deploy/companion-sandbox/Dockerfile",
+        "deploy/companion-sandbox/runner.mjs"
+      ],
+      "status": "RUNNABLE"
+    },
+    {
+      "id": "companion-web",
+      "name": "Companion web (search, visit, read)",
+      "description": "SearXNG (self-hosted) search with DuckDuckGo HTML fallback; public-URL fetch and read with SSRF guard.",
+      "permissions": [
+        "read"
+      ],
+      "requires": [
+        "companion-ai-core"
+      ],
+      "actions": [],
+      "installer": null,
+      "files": [],
+      "status": "RUNNABLE"
+    },
+    {
+      "id": "companion-hub-twin",
+      "name": "Companion hub twin (pages, data, SignalFrame/WhisperMesh)",
+      "description": "Hub awareness (every page, module, health, activity), hub data read/write (secrets excluded), SignalFrame/WhisperMesh read incl. operator's outgoing messages, post + window-control relay.",
+      "permissions": [
+        "read",
+        "messaging",
+        "ops"
+      ],
+      "requires": [
+        "companion-ai-core"
+      ],
+      "actions": [],
+      "installer": null,
+      "files": [],
+      "status": "RUNNABLE"
+    },
+    {
+      "id": "companion-pod-pool",
+      "name": "Companion pod pool (off-box GPU)",
+      "description": "Operator-supplied provider keys only (Runpod/Vast/Akash), cheapest-first ladder, free_only spend gate + hard cap ledger, tunnel-only, max-hours auto-teardown, every launch audited.",
+      "permissions": [
+        "ops"
+      ],
+      "requires": [
+        "companion-ai-core"
+      ],
+      "actions": [],
+      "installer": null,
+      "files": [],
+      "status": "PARTIAL"
+    },
+    {
+      "id": "companion-curriculum",
+      "name": "Companion Socratic curriculum",
+      "description": "Graded lessons and puzzles (rubric, sandboxed code tests, Socratic and tool-use checks), retry with lesson learned, lessons stored to encrypted glyph memory, questions filed for the operator.",
+      "permissions": [
+        "ai",
+        "dev"
+      ],
+      "requires": [
+        "companion-ai-core"
+      ],
+      "actions": [
+        "curriculum_run"
+      ],
+      "installer": null,
+      "files": [
+        "knowledge/companion/curriculum/README.md"
+      ],
+      "status": "RUNNABLE"
+    },
+    {
+      "id": "companion-phone-channel",
+      "name": "Companion phone/SMS control channel",
+      "description": "Control API for the phone build: POST /api/companion/ai/channel (x-webhook-secret = COMPANION_CHANNEL_TOKEN) — same brain and memory by call/text; approvals by phone need the operator PIN; grants never change by phone.",
+      "permissions": [
+        "messaging",
+        "ai"
+      ],
+      "requires": [
+        "companion-ai-core"
+      ],
+      "actions": [],
+      "installer": null,
+      "files": [
+        "app/api/companion/ai/channel/route.ts"
+      ],
+      "status": "PARTIAL"
+    }
+  ]
+}

@@ -41,10 +41,10 @@ describe("companion store", () => {
   })
 
   it("creates a session and issues a raw ticket that hashes back", () => {
-    const r = createSession({ role: "phone", label: "Jerry's Pixel" })
+    const r = createSession({ role: "phone", label: "Phone 1" })
     expect(r.ok).toBe(true)
     if (!r.ok) return
-    expect(r.session.label).toBe("Jerry's Pixel")
+    expect(r.session.label).toBe("Phone 1")
     expect(r.session.id.startsWith("db_")).toBe(true)
     expect(r.session.lattice_sync).toBe(false)
     expect(r.ticket.length).toBe(64)
@@ -182,7 +182,7 @@ describe("companion store", () => {
 
 describe("safeHubPath", () => {
   it("allows in-hub relative paths only", () => {
-    expect(safeHubPath("/companion/hub-view")).toBe("/companion/hub-view")
+    expect(safeHubPath("/device-bridge-mobile/hub-view")).toBe("/device-bridge-mobile/hub-view")
     expect(safeHubPath("/offsec?x=1")).toBe("/offsec?x=1")
     expect(safeHubPath("https://evil.test")).toBeNull()
     expect(safeHubPath("//evil.test")).toBeNull()
@@ -206,10 +206,10 @@ describe("companion actions", () => {
   })
 
   it("heartbeats into SignalFrame presence", () => {
-    const r = runCompanionAction({ action: "heartbeat", name: "Jerry phone" })
+    const r = runCompanionAction({ action: "heartbeat", name: "Phone 1" })
     expect(r.ok).toBe(true)
     if (r.ok) {
-      expect((r.operator as { name: string }).name).toBe("Jerry phone")
+      expect((r.operator as { name: string }).name).toBe("Phone 1")
     }
   })
 

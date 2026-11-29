@@ -59,7 +59,7 @@ export function BodycamStrip() {
           <Smartphone size={12} />
           Device Bridge bodycams
         </div>
-        <Link href="/companion/hub-view" className="font-mono text-[10px] text-[color:var(--ghost-dim)] underline-offset-2 hover:underline">
+        <Link href="/device-bridge-mobile/hub-view" className="font-mono text-[10px] text-[color:var(--ghost-dim)] underline-offset-2 hover:underline">
           Open viewer
         </Link>
       </div>
@@ -73,7 +73,7 @@ export function BodycamStrip() {
           {rows.map((s) => (
             <li key={s.id}>
               <Link
-                href={`/companion/hub-view?session=${encodeURIComponent(s.id)}`}
+                href={`/device-bridge-mobile/hub-view?session=${encodeURIComponent(s.id)}`}
                 className="flex items-center justify-between gap-2 rounded border border-[color:var(--ghost-line)] px-3 py-2 text-xs hover:border-[color:var(--ghost-line-strong)]"
               >
                 <div className="min-w-0">
