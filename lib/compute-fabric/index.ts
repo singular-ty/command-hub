@@ -108,6 +108,7 @@ export {
   routeAndLog,
   applyPolicy,
   setPolicyHook,
+  setPolicyTimeoutMs,
 } from "./policy"
 export type { RouteRequest, PolicyRequest, PolicyDecision, PolicyHook } from "./policy"
 

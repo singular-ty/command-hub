@@ -39,10 +39,10 @@ describe("job schema", () => {
     expect(job.provenance).toEqual({ sourceNodeId: null, model: null, routeRequestId: null, decidedAt: null })
   })
 
-  it("records provenance from the route decision and does not invent a remote target", () => {
+  it("records provenance from the route decision and does not invent a remote target", async () => {
     const env = { COMPUTE_FABRIC_DATA_DIR: dir }
     const job = submitFabricJob({ id: "job-2", privacy: "remote-ok", capability: "vision" }, env)
-    const route = decideRoute({ privacy: "remote-ok", capability: "vision", requestId: "req-9" }, [], runpodMissing, 42)
+    const route = await decideRoute({ privacy: "remote-ok", capability: "vision", requestId: "req-9" }, [], runpodMissing, 42)
     const updated = attachRouteToJob(job.id, route, "failed", env)
     expect(route.outcome).toBe("not_configured")
     expect(updated?.status).toBe("failed")
