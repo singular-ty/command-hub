@@ -18,6 +18,21 @@ services:
       - NODE_ENV=production
       - PORT=3100
       - SECURE_MODE=1
+      # Health probe defaults. Ollama is on the host, not in this compose file.
+      - STACK_HEALTH_OLLAMA_HOST=host.docker.internal
+      - STACK_HEALTH_OLLAMA_PORT=11434
+      - STACK_HEALTH_HUB_PORT=3100
+    # Linux Docker does not define host.docker.internal unless this is set.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # Liveness: the process answered GET /api/health. `overall` in the body is the
+    # stack status; a down Ollama/Whisper does not fail this check.
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3100/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
     # Persist local-first stores (engagements, CCTV layouts, IDS history,
     # marketplace state, Heimdall eyes-only logs) across restarts.
     volumes:
@@ -26,7 +41,12 @@ services:
     # DIMM Drive (shm-quota backend) lives in /dev/shm; Docker's default is 64M, which makes the
     # drive useless. 2g lets dimmctl create up to a 2 GB RAM cache (it caps itself to this size).
     shm_size: "2gb"
-    restart: unless-stopped
+    # Crash restart only (non-zero exit). Cap: 5 attempts. dockerd waits 100ms
+    # before the first retry and doubles that delay each time, capped at 1 minute.
+    # A container that stays up for at least 10 seconds resets the attempt counter.
+    # After 5 failed attempts it stays stopped until an operator starts it.
+    # An unhealthy healthcheck does not by itself restart the container.
+    restart: on-failure:5
 volumes:
   hub-data:
   hub-local-data:

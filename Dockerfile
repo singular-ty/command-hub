@@ -31,6 +31,9 @@ RUN mkdir -p data local-data && \
     useradd -m hub && chown -R hub:hub /app
 USER hub
 EXPOSE 3100
-HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:3100/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+# Same liveness as compose: GET /api/health must answer. Timeout covers the
+# parallel probes (default 2s each). Restart policy and the 5-attempt cap live
+# in docker-compose.yml (on-failure:5, dockerd delay cap 1 minute).
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:3100/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 CMD ["npx", "next", "start", "-H", "0.0.0.0", "-p", "3100"]

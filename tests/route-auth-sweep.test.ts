@@ -13,7 +13,12 @@ import { inventory } from "../scripts/security/route-auth-inventory.mjs"
 
 type Row = { route: string; file: string; handlers: Record<string, "AUTH" | "PUBLIC" | "OPEN"> }
 const ROOT = path.resolve(__dirname, "..")
-const PUBLIC_ALLOWED = new Set(["/api/black-aurora/download", "/api/black-aurora/verify", "/api/signalframe/session"])
+const PUBLIC_ALLOWED = new Set([
+  "/api/black-aurora/download",
+  "/api/black-aurora/verify",
+  "/api/signalframe/session",
+  "/api/health",
+])
 
 const SWEPT = [
   "app/api/adb/devices/route.ts",

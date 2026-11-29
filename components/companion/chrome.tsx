@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { Radio, Smartphone } from "lucide-react"
 import type { ReactNode } from "react"
+import { StackHealthIndicator } from "./stack-health-indicator"
 
 export function CompanionShell({
   title,
@@ -26,7 +27,10 @@ export function CompanionShell({
             </div>
             {eyebrow ? <div className="truncate text-[10px] text-[color:var(--ghost-dim)]">{eyebrow}</div> : null}
           </div>
-          <div className="flex shrink-0 items-center gap-1.5">{trailing}</div>
+          <div className="flex shrink-0 flex-col items-end gap-0.5">
+            <StackHealthIndicator />
+            {trailing ? <div className="flex items-center gap-1.5">{trailing}</div> : null}
+          </div>
         </div>
       </div>
       <div className="mx-auto max-w-lg space-y-3 p-3 pb-10">{children}</div>

@@ -1,10 +1,10 @@
 {
   "version": 1,
   "description": "SHA-256 pins of verified-real Command Hub files. Update ONLY with `npm run verify:integrity -- --update-baseline --reason \"…\"` in the same commit as an authorized change.",
-  "generated_at_et": "2026-11-28 02:30:11 ET (UTC-05:00)",
-  "updated_by": "singularity-defense",
-  "base_commit": "dd57459858c9bca7dfc5dbc5d8ab0e953664fedb",
-  "reason": "security batch 2026-11-27: pin security core (auth, Commander/scoped tokens, CSRF/CSP, audit log, heal gate, SHDL policy, handshake, sensor ingest + response lane, route-auth inventory)",
+  "generated_at_et": "2026-11-29 14:18:19 ET (UTC-05:00)",
+  "updated_by": "Cursor Agent",
+  "base_commit": "5f0afc15cf27f00ec2207fdeeb3e659a30425d20",
+  "reason": "Authorize GET /api/health as a public local-stack liveness route",
   "files": {
     "app/ai-autonomy-tests/page.tsx": "bb02286885d46be192895117acd924610e790eb173f91f325956b93307fadd97",
     "app/api/adb/[deviceId]/battery/route.ts": "b33903c425a3f2852cbf5f2763cdaea140754271dbad7be0c921cdfa0f96ff51",
@@ -107,6 +107,6 @@
     "tests/anti-mock-tripwire.test.ts": "b307203f06f0656aee03ae7861e8a31b069426173e1116fab94038425df30987",
     "tests/investigator.test.ts": "d3e0f03fdaa771ae2d0427e1b96023808b52589c4e58271c106032b098367e93",
     "tests/no-fake-values.test.ts": "a104039f2860a6a99268df67cb65bac17e53eb7423909735a054981d978d5be0",
-    "tests/route-auth-sweep.test.ts": "b7859aee00c5bcf1604894b3df7e63aed1fdbf0f9d905914f3bf0fc6e2b66541"
+    "tests/route-auth-sweep.test.ts": "1026d46e911426781ee24b58e4903146a52df8cd9d51b181360e42fae7c7aedb"
   }
 }

@@ -39,6 +39,14 @@ bash start.sh
 
 The hub host must listen on a reachable interface: `npx next start -H 0.0.0.0 -p 3100`. Details: [companions/termux/README.md](./companions/termux/README.md).
 
+## Local stack health
+
+`GET /api/health` probes the local AI stack and returns `online`, `degraded`, or `offline` per service, with latency and a last-checked time. The companion header (`/companion` and `/companion/assistant`) polls it every 15 seconds. Full thresholds, ports, and the container restart cap: [docs/STACK_HEALTH.md](./docs/STACK_HEALTH.md).
+
+**Cursor weekly quota is a manual flag.** This repo does not call a Cursor API to read that quota. Set `CLOUD_QUOTA_EXHAUSTED=1` or `CURSOR_WEEKLY_QUOTA=0` when the quota is used up. The mesh scheduler then skips paid cloud seats (Modal, RunPod, Vast.ai) instead of queueing them. Unset, or a positive `CURSOR_WEEKLY_QUOTA`, does not skip. You have to change the flag yourself when the quota resets.
+
+Credit: Christian Wilford (s3v3n), Singular/ty Defense Solutions, LLC.
+
 ## Device Bridge (phone PWA)
 
 A hub-served, installable PWA at **`/companion`** — the recommended way to use a phone as a sensor for the hub. The phone streams camera and mic over WebRTC, pushes GPS / battery / network telemetry, and can trigger safe hub actions. The hub can share a webcam back when one is attached.

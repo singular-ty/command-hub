@@ -3,6 +3,8 @@
  * Combo-lock: do not dual-schedule the same Operator seat.
  * Jobs/pods are perishable; identities are not.
  * scheduleJob is a no-op until creds (dry-run by default).
+ * Paid seats (credits / payg / spot) are skipped, not queued, when
+ * CLOUD_QUOTA_EXHAUSTED is set or CURSOR_WEEKLY_QUOTA is 0.
  * HOLD_VYRNA_UNSYNC · lattice_sync: false
  */
 
@@ -19,8 +21,9 @@ import {
   envKeysPresentFor,
 } from "./providers"
 import { readLedger, scoreRemaining, getEntry } from "./quotaLedger"
+import { isPaidCloudTier, readCloudQuota } from "@/lib/cloud-quota"
 
-export type MeshJobStatus = "dry-run" | "queued" | "locked" | "rejected" | "noop-awaiting-creds"
+export type MeshJobStatus = "dry-run" | "queued" | "locked" | "rejected" | "noop-awaiting-creds" | "skipped-quota"
 
 export type MeshJob = {
   id: string
@@ -241,9 +244,12 @@ export function scheduleJob(opts: {
   title?: string
   action?: string
   body?: unknown
+  /** Test/override map. Omitted → process.env CLOUD_QUOTA_EXHAUSTED / CURSOR_WEEKLY_QUOTA. */
+  quotaEnv?: Record<string, string | undefined>
 }): {
   ok: boolean
   job?: MeshJob
+  skipped?: boolean
   error?: string
   status?: number
   hold: typeof HOLD
@@ -286,6 +292,24 @@ export function scheduleJob(opts: {
   }
 
   const provider = dry.pick.provider
+  const quota = readCloudQuota(opts.quotaEnv)
+  if (isPaidCloudTier(provider.tier) && quota.exhausted) {
+    const job: MeshJob = {
+      ...dry.job,
+      status: "skipped-quota",
+      comboLocked: false,
+      note: quota.reason,
+    }
+    return {
+      ok: true,
+      skipped: true,
+      job,
+      status: 200,
+      hold: HOLD,
+      lattice_sync: false,
+      forbidsBurnerAccounts: true,
+    }
+  }
   const envPresent = envKeysPresentFor(provider)
   const data = readLocks()
   if (data.locks[provider.id]) {
