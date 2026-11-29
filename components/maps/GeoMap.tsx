@@ -467,7 +467,7 @@ export default function GeoMap({
       </div>
 
       <div className="pointer-events-none absolute left-3 top-3 z-10 flex flex-col items-start gap-2">
-        <div className="flex items-center gap-2 ghost-glass border-[color:var(--ghost-line-strong)] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[color:var(--ghost-ink)]">
+        <div className="flex items-center gap-2 border border-[color:var(--ghost-line-strong)] bg-black/80 backdrop-blur px-2 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[color:var(--ghost-ink)]">
           <span>KEPLER · INTEL SURFACE</span>
           <span className="flex items-center gap-1 text-emerald-300">
             <span className="geomap-live-dot" />
@@ -500,7 +500,7 @@ export default function GeoMap({
       </div>
 
       {!compact && (
-        <div className="absolute right-12 top-3 z-10 w-72 max-h-[calc(100%-4.5rem)] overflow-auto ghost-glass ghost-brackets rounded-sm p-3 font-mono text-[11px] text-[color:var(--ghost-dim)]">
+        <div className="absolute right-12 top-3 z-10 w-72 max-h-[calc(100%-4.5rem)] overflow-auto rounded-sm border border-[color:var(--ghost-line)] bg-black/85 p-3 font-mono text-[11px] text-[color:var(--ghost-dim)] backdrop-blur">
           <div className="ghost-label mb-2">Data packs</div>
           {manifest.map((p) => (
             <div key={p.id} className="mb-2">
