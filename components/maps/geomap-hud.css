@@ -1,11 +1,12 @@
 /* Ghostlight HUD chrome for the shared GeoMap surface. Overlay only — does not capture pointer events. */
 
 .geomap-surface {
-  --gl-cyan: rgba(0, 229, 255, 0.85);
-  --gl-cyan-dim: rgba(0, 229, 255, 0.35);
-  --gl-void: #05070d;
+  /* hub tokens (docs/DESIGN_SYSTEM.md): the HUD no longer carries a private cyan palette */
+  --gl-cyan: var(--ghost-accent);
+  --gl-cyan-dim: var(--ghost-line-strong);
+  --gl-void: var(--ghost-bg);
   background: var(--gl-void);
-  box-shadow: inset 0 0 80px rgba(0, 40, 70, 0.35), 0 0 24px rgba(0, 229, 255, 0.06);
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.45);
 }
 
 .geomap-hud {
@@ -30,7 +31,7 @@
     to bottom,
     transparent 0px,
     transparent 2px,
-    rgba(0, 229, 255, 0.35) 3px,
+    rgba(185, 198, 207, 0.35) 3px,
     transparent 4px
   );
   mix-blend-mode: screen;
@@ -49,7 +50,7 @@
   border-color: var(--gl-cyan);
   border-style: solid;
   border-width: 0;
-  filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.45));
+  filter: drop-shadow(0 0 6px rgba(185, 198, 207, 0.45));
 }
 .geomap-bracket.tl { top: 8px; left: 8px; border-top-width: 2px; border-left-width: 2px; }
 .geomap-bracket.tr { top: 8px; right: 8px; border-top-width: 2px; border-right-width: 2px; }
@@ -69,8 +70,8 @@
 .geomap-crosshair::after {
   content: "";
   position: absolute;
-  background: rgba(0, 229, 255, 0.7);
-  box-shadow: 0 0 6px rgba(0, 229, 255, 0.4);
+  background: rgba(185, 198, 207, 0.7);
+  box-shadow: 0 0 6px rgba(185, 198, 207, 0.4);
 }
 .geomap-crosshair::before {
   left: 50%;
@@ -92,7 +93,7 @@
   top: 50%;
   width: 5px;
   height: 5px;
-  border: 1px solid rgba(0, 229, 255, 0.8);
+  border: 1px solid rgba(185, 198, 207, 0.8);
   transform: translate(-50%, -50%);
 }
 
@@ -114,10 +115,10 @@
 .geomap-mode-switch {
   display: inline-flex;
   overflow: hidden;
-  border: 1px solid rgba(0, 229, 255, 0.4);
+  border: 1px solid rgba(185, 198, 207, 0.4);
   background: rgba(5, 7, 13, 0.86);
   backdrop-filter: blur(8px);
-  box-shadow: 0 0 16px rgba(0, 229, 255, 0.08);
+  box-shadow: 0 0 16px rgba(185, 198, 207, 0.08);
 }
 .geomap-mode-switch button {
   padding: 4px 10px;
@@ -126,7 +127,7 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: rgba(148, 163, 184, 0.9);
-  border-right: 1px solid rgba(0, 229, 255, 0.18);
+  border-right: 1px solid rgba(185, 198, 207, 0.18);
   background: transparent;
   transition: color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
@@ -135,7 +136,7 @@
 }
 .geomap-mode-switch button[data-active="true"] {
   color: #e8ffff;
-  background: rgba(0, 229, 255, 0.18);
-  box-shadow: inset 0 0 12px rgba(0, 229, 255, 0.35), 0 0 10px rgba(0, 229, 255, 0.25);
-  text-shadow: 0 0 8px rgba(0, 229, 255, 0.7);
+  background: rgba(185, 198, 207, 0.18);
+  box-shadow: inset 0 0 12px rgba(185, 198, 207, 0.35), 0 0 10px rgba(185, 198, 207, 0.25);
+  text-shadow: 0 0 8px rgba(185, 198, 207, 0.7);
 }
