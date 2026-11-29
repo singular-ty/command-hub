@@ -39,7 +39,7 @@ beforeEach(() => {
   seq = 1
 })
 afterEach(() => {
-  for (const k of ["HEIMDALL_SENSOR_REGISTRY", "HEIMDALL_SENSOR_STATE", "AUDIT_LOG_DIR", "AUDIT_LOG_HMAC_KEY", "HEIMDALL_SENSOR_BURST"]) delete process.env[k]
+  for (const k of ["HEIMDALL_SENSOR_REGISTRY", "HEIMDALL_SENSOR_STATE", "AUDIT_LOG_DIR", "AUDIT_LOG_HMAC_KEY", "HEIMDALL_SENSOR_BURST", "HEIMDALL_SENSOR_RATE_PER_SEC"]) delete process.env[k]
   fs.rmSync(dir, { recursive: true, force: true })
 })
 
@@ -112,6 +112,8 @@ describe("signed sensor ingest (§5.3)", () => {
     const { POST } = await import("@/app/api/security/sensor/ingest/route")
     expect((await POST(signed(JSON.stringify(event({ summary: "x".repeat(40_000) }))))).status).toBe(413)
     process.env.HEIMDALL_SENSOR_BURST = "2"
+    // Default refill is 20 tokens/sec. A slow runner can earn a token between posts and slip the burst.
+    process.env.HEIMDALL_SENSOR_RATE_PER_SEC = "0.001"
     _resetSensorBucketsForTests()
     const codes: number[] = []
     for (let i = 0; i < 5; i++) {
