@@ -346,7 +346,7 @@ export function PhoneBridge({ mode }: { mode: "landing" | "bridge" }) {
           />
           <input
             type="text"
-            placeholder="Device label (e.g. Jerry's Pixel)"
+            placeholder="Device label (e.g. Phone 1)"
             value={label}
             onChange={(e) => setLabel(e.target.value)}
             className="ghost-input w-full text-xs"

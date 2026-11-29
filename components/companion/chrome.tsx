@@ -35,10 +35,9 @@ export function CompanionShell({
         <span className="text-[color:var(--ghost-dim)]">your</span> Command Hub. Use only on devices and hubs
         you operate. Not a covert implant.
         <br />
-        Christian Wilford (s3v3n), AI Architect, Offensive Security Enthusiast, Founder of Singular/ty Defense
-        Solutions, LLC.
+        Singular/ty Command Hub.
         <div className="mt-2 flex justify-center gap-3 text-[10px]">
-          <Link href="/companion" className="text-[color:var(--ghost-dim)] underline-offset-2 hover:underline">
+          <Link href="/companion/devices" className="text-[color:var(--ghost-dim)] underline-offset-2 hover:underline">
             Phone
           </Link>
           <Link href="/companion/bridge" className="text-[color:var(--ghost-dim)] underline-offset-2 hover:underline">

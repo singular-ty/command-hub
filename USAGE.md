@@ -378,7 +378,7 @@ Routes: `/black-aurora` → `/black-aurora/verify` → `/black-aurora/drop/[code
 ### Operator: mint a code
 
 1. Set `HUB_API_TOKEN` (and ideally `SECURE_MODE=1`) in `.env.local`.
-2. Open `/black-aurora/admin`, paste the token, fill recipient label (e.g. `zerocipher/Jerry`) + optional instructions / expiry / max-uses.
+2. Open `/black-aurora/admin`, paste the token, fill recipient label (e.g. `teammate-1`) + optional instructions / expiry / max-uses.
 3. **GENERATE CODE** → copy the invite message (code + drop URL).
 4. Send that to the tester. Revoke anytime from the same page.
 
@@ -387,7 +387,7 @@ API equivalent:
 ```bash
 curl -s -X POST http://127.0.0.1:3100/api/black-aurora/invites \
   -H "Authorization: Bearer $HUB_API_TOKEN" -H "Content-Type: application/json" \
-  -d '{"action":"create","label":"zerocipher/Jerry","expiresInHours":168,"maxUses":1}'
+  -d '{"action":"create","label":"teammate-1","expiresInHours":168,"maxUses":1}'
 ```
 
 ### Tester: verify + download

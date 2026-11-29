@@ -26,7 +26,42 @@ services:
     # DIMM Drive (shm-quota backend) lives in /dev/shm; Docker's default is 64M, which makes the
     # drive useless. 2g lets dimmctl create up to a 2 GB RAM cache (it caps itself to this size).
     shm_size: "2gb"
+    networks:
+      - default
+      - companion
     restart: unless-stopped
+  # Companion AI sandbox (docs/COMPANION.md): the companion's own shell/code/lab box. Internal network only (no
+  # internet), unprivileged, read-only rootfs, no docker socket. Token comes from .env.companion-sandbox
+  # (SANDBOX_TOKEN=<same value as COMPANION_SANDBOX_TOKEN in .env.local>, chmod 600, never committed).
+  companion-sandbox:
+    build: ./deploy/companion-sandbox
+    image: command-hub-companion-sandbox:latest
+    container_name: companion-sandbox
+    env_file:
+      - path: .env.companion-sandbox
+        required: false
+    user: "1000:1000"
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 3g
+    pids_limit: 512
+    cpus: 4
+    volumes:
+      - companion-work:/work
+      - ${COMPANION_DEV_REPO:-companion-repo}:/repo
+    networks:
+      - companion
+    restart: unless-stopped
+networks:
+  companion:
+    internal: true
 volumes:
   hub-data:
   hub-local-data:
+  companion-work:
+  companion-repo:

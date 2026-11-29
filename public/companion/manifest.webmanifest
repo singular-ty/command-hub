@@ -2,7 +2,7 @@
   "name": "Singular/ty Device Bridge",
   "short_name": "Device Bridge",
   "description": "Phone ↔ Command Hub camera, microphone, and telemetry companion. Authorized operators only.",
-  "start_url": "/companion",
+  "start_url": "/companion/devices",
   "scope": "/companion/",
   "display": "standalone",
   "orientation": "any",

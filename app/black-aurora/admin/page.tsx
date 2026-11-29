@@ -176,7 +176,7 @@ export default function BlackAuroraAdminPage() {
           <input
             value={label}
             onChange={(e) => setLabel(e.target.value)}
-            placeholder="Recipient label (e.g. zerocipher/Jerry)"
+            placeholder="Recipient label (e.g. teammate-1)"
             className="w-full bg-black border border-white/30 px-3 py-2 font-mono text-sm text-white focus:border-white focus:outline-none rounded-none"
           />
           <textarea
