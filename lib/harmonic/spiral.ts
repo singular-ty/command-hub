@@ -15,6 +15,7 @@ import fs from "node:fs"
 import path from "node:path"
 import type { GlyphKind, GlyphNode, GlyphRole } from "./compiler"
 import { resonance, type HarmonicSignature, type Resonance } from "./signature"
+import type { LatticeCoord } from "./lattice"
 
 export const SPIRAL_SCHEMA = "harmonic.spiral-memory/v1" as const
 
@@ -33,6 +34,7 @@ export type MemoryEntry = {
   model: string | null
   callId: string | null
   lane: string | null
+  lattice?: LatticeCoord
 }
 
 export type RecallWeights = { resonance: number; phase: number; recency: number }
@@ -50,6 +52,8 @@ export type RecallHit = {
   phase: number
   recency: number
   spiral: { theta: number; turnsAgo: number; x: number; y: number }
+  lattice: LatticeCoord | null
+  signals7: number[] | null
 }
 
 const r4 = (x: number) => Math.round(x * 10000) / 10000
@@ -132,6 +136,7 @@ export class SpiralMemory {
         model: meta.model ?? null,
         callId: meta.callId ?? null,
         lane: meta.lane ?? null,
+        lattice: n.lattice,
       })
       added++
     }
@@ -158,12 +163,18 @@ export class SpiralMemory {
       const phase = (1 + Math.cos(sp.theta - qTheta)) / 2
       const recency = Math.exp((-Math.LN2 * Math.max(0, now - e.atMs)) / this.halfLifeMs)
       const score = (w.resonance * res.score + w.phase * phase + w.recency * recency) / tot
-      hits.push({ id: e.id, text: e.text, logoform: e.logoform, role: e.role, provider: e.provider, atMs: e.atMs, score: r4(score), resonance: res, phase: r4(phase), recency: r4(recency), spiral: sp })
+      hits.push({ id: e.id, text: e.text, logoform: e.logoform, role: e.role, provider: e.provider, atMs: e.atMs, score: r4(score), resonance: res, phase: r4(phase), recency: r4(recency), spiral: sp, lattice: e.lattice ?? null, signals7: e.lattice?.signals7 ?? null })
     }
     return hits
       .filter((h) => h.score >= (opts.minScore ?? 0))
       .sort((a, b) => b.score - a.score)
       .slice(0, Math.max(1, Math.min(opts.k ?? 5, 50)))
+  }
+
+  /** Newest `limit` entries (optionally one embedder), oldest first. */
+  list(opts: { embedderId?: string; limit?: number } = {}): MemoryEntry[] {
+    const xs = opts.embedderId ? this.entries.filter((e) => e.embedderId === opts.embedderId) : this.entries
+    return xs.slice(-Math.max(1, Math.min(opts.limit ?? 400, 5000)))
   }
 
   clear() {

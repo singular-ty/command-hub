@@ -1639,3 +1639,19 @@ Branch: `feat/compute-pay-phone` (off main `4cddf78`). Requested by S3v3n (t1304
 | JMP SMS (XMPP) | PARTIAL | not_configured until JMP creds |
 | Silent.link order status | PARTIAL | not_configured until token |
 | AI voice over SIP | PLANNED | needs SIP UA + TTS/STT |
+
+## 2026-11-29 — Harmonic Resonance AI phase 1b: 7×7 orthogonal lattice + Echo Sync phases
+
+From the GB-83 grand-design scan, checked by Truth Lens + AXIOS (EchoThreads 0.3.3 IteraX spiral types; cognitive-signal idea for the 7 signals; our code, no packages installed; a4f-local / 0xibra-scann / 0b1 public ledger excluded; assistant-originated C2/antiforensic material excluded).
+`lib/harmonic/{signals7,spiralTypes,lattice,interference,vibration,echoPhases,sonify}.ts`, baseline mahalanobis drift, ladder; `/api/harmonic` actions signals/recall/pluck/baseline/sonify; `GET /api/harmonic/lattice`; `/brain` Lattice 7×7 tab, Echo strip on gateway results and constellation nodes.
+
+| Surface | Status | Notes |
+| --- | --- | --- |
+| Seven signals / spiral types | TESTED | heuristics, not validated |
+| Lattice resonance / grid / spectrum | TESTED | computed only |
+| Interference re-rank | TESTED | seeded fixture only |
+| Vibration pluck | TESTED | — |
+| Baseline drift (mahalanobis + embedding) | TESTED | reported, not gating |
+| Echo Sync phases | TESTED | lifecycle labels |
+| Sonify | EXPERIMENTAL | off by default |
+| Mesh / Kotlin LatticeBridge / GPU adapters | PLANNED | phase 2+ |

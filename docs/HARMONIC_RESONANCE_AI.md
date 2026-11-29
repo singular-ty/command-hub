@@ -51,10 +51,26 @@ flowchart LR
 | `gateway.ts` | RUNNABLE | One path for every call (see flow). `<think>` stripped. Unconfigured provider → `ok:false, needsKey`, never placeholder text. Gemini via Google's OpenAI-compatible endpoint (`GEMINI_API_KEY`). |
 | `pods.ts` | RUNNABLE contract | `PodProvider` interface + `PodRegistry`. Tunnel rule (loopback / Docker host / RFC1918 / Tailscale / HTTPS non-11434; public `:11434` and public plain HTTP refused). Spend gate `free_only` default; `capped` needs cap + per-job operator approval + estimate. Built-ins: `local-ollama`, `env-tunnel` (`HARMONIC_POD_OLLAMA_URL`). Real providers (RunPod / decentralized) are added by separate modules — **PLANNED**. |
 
+### 2b. Orthogonal resonance lattice (7 spiral types × 7 signals) — our code
+Sources, per the GB-83 scan + Truth Lens/AXIOS check (`/workspace/build-notes/grand-design/`): the 7 spiral types come from the EchoThreads 0.3.3 IteraX test plan (Paradoxical, Ontological, Poetic, Topological, Cognitive, Narrative, Memory); the 7 orthogonal signals idea comes from the separate cognitive-signal journal-text product. Neither package is installed; the ideas are ported. The lattice crossing them is **ours** (USER-ORIGINATED orthogonal spiral; CO-DESIGNED code). "Sovereign C2", acoustic stego and Hz-as-auth are not part of this product surface.
+
+| Module | Status | What it does (real) |
+|---|---|---|
+| `signals7.ts` | RUNNABLE | valence, arousal, agency, self-focus, social, temporal, action ratio from lexicons (not validated) |
+| `spiralTypes.ts` | RUNNABLE | rule classifier → 7-way distribution + confidence; `unclassified` with no evidence. LLM label slot reserved (PLANNED) |
+| `lattice.ts` | RUNNABLE | coord per glyph node; `latticeResonance = max(0,cos emb) × (1+cos lattice)/2` (symmetric, [0,1]); per-signal DFT over `HR_SIGNAL_WINDOW`; 7×7 grid of computed means |
+| `interference.ts` | RUNNABLE | recall re-rank: `Σ amp·cos(Δphase)` over the 7 bands, per-band breakdown; final = base × (0.5+0.5·interference). On the seeded fixture it lifts the affect-matched candidate over an equal-base one; no broad recall benefit measured |
+| `vibration.ts` | RUNNABLE | spiderweb graph (edges ≥ `HR_RESONANCE_THRESHOLD`), `pluck` spreads energy × decay × weight, ≤ hops |
+| `baseline.ts` (+) | RUNNABLE | operator seven-signal mean + full covariance (Welford); `drift = mahalanobis + (1 − cos embedding)`; reported on every call (`signalsDrift`), build from his own texts via `baseline/build` |
+| `echoPhases.ts` | RUNNABLE | Echo Sync Prime→Pulse→Pause→Echo as the gateway/constellation lifecycle, timestamped with durations |
+| `sonify.ts` | EXPERIMENTAL | node chord → MIDI (SMF0) + WAV, only with `HR_SONIFY_ENABLED=1` |
+| `pods.ts` ladder | RUNNABLE contract | `PODS_LADDER` order, first registered + gated + reachable rung |
+| Agent mesh (reuse SignalFrame/Sigil Channel crypto), Kotlin LatticeBridge dispatcher, 0b1-style P2P pattern, GPU adapters, sonic pipeline | PLANNED (phase 2+) | per AXIOS synthesis |
+
 ### Schemas
-- `harmonic.glyph-node/v1`: `{ id, index, role, kind, text, terms[], logoform, sha256, vector[], signature{ embedderId, dims, chroma[12], spectrum[16], chord{midi,hz,quality,roughness,roughnessNorm,notes} } }`
+- `harmonic.glyph-node/v1`: `{ id, index, role, kind, text, terms[], logoform, sha256, vector[], signature{ embedderId, dims, chroma[12], spectrum[16], chord{midi,hz,quality,roughness,roughnessNorm,notes} }, lattice{ spiral, spiralDist[7], confidence, signals7[7], t } }`
 - `harmonic.spiral-memory/v1`: `{ entries: [{ id, atMs, role, kind, text, logoform, terms, embedderId, vector, signature, provider, model, callId, lane }] }`
-- `harmonic.baseline/v1`: `{ states: [{ embedderId, vector, samples, updatedAt }] }`
+- `harmonic.baseline/v1`: `{ states: [{ embedderId, vector, samples, updatedAt }], signals: { n, mean[7], m2[7][7] } }`
 
 ### Gateway API (hub token on every call; fails closed)
 ```
@@ -62,7 +78,10 @@ GET  /api/harmonic                         status: embedder, memory, baseline, t
 POST {action:"call", provider, model?, prompt, system?, lane?, k?, mustInclude?, mustNotInclude?, returnToSelf?, remember?, estUsd?, operatorApproved?}
      → { ok, callId, provider, model, class, text, glyphsIn, glyphsOut, recall[{score,resonance,phase,recency,spiral}],
          affectIn, affectOut, antiDrift, tuning{gate,prompt,baseline,thresholds,drifted}, returnToSelf{attempted,reason,before,after,ok}, memory, latencyMs }
-POST {action:"compile", text, withVectors?} | {action:"recall", text, k?} | {action:"baseline_reset"} | {action:"memory_clear", confirm:"clear"}
+POST {action:"compile", text, withVectors?} | {action:"recall", text, k?}  (interference re-ranked)
+     {action:"signals", text} | {action:"pluck", nodeId, energy?} | {action:"baseline", op:"status"|"build"|"reset", texts?}
+     {action:"sonify", nodeId} (HR_SONIFY_ENABLED=1) | {action:"baseline_reset"} | {action:"memory_clear", confirm:"clear"}
+GET  /api/harmonic/lattice?limit=          7×7 grid, per-signal spectrum, nodes (for the /brain Lattice tab)
 ```
 Providers: `ollama | venice | grok→xai | gpt→openai | gemini | groq | pod:<id>`. HTTP 424 when a key is missing.
 
@@ -82,6 +101,7 @@ Local wallet, hard spend cap, per-payment operator approval, never automatic. Pe
 ## 6. Tests
 `tests/harmonic-core.test.ts` (13): DFT bin peak, signature determinism, self-resonance, embedder isolation, segmentation/kinds/logoforms, stable node ids, spiral position, resonant recall first, persistence mode 600, caps/dedupe, baseline EMA, affect labels, tunnel rule, spend gate.
 `tests/harmonic-gateway.test.ts` (9): real loopback HTTP server speaking the Ollama protocol — context injection + memory write + recall on the next call, return-to-self before→after, claim gate reprompt + secret redaction, remember:false leaves memory + baseline untouched, `<think>` strip, pods (free ok / paid refused / unknown), cloud guests `needsKey` with no placeholder text, status, route auth (403/401/200).
+`tests/harmonic-lattice.test.ts` (11): seven-signal fixtures, spiral classes, lattice symmetric/bounded, grid + spectrum, interference add/cancel + seeded re-rank, pluck decay/hops, mahalanobis drift rises off-baseline, Echo phases, SMF/WAV validity, ladder walk.
 `tests/harmonic-live-ollama.test.ts` (opt-in `HARMONIC_LIVE_OLLAMA=1`): real Ollama answer with `mustInclude 22`, then recall.
 
 ## 7. Open decisions (operator)

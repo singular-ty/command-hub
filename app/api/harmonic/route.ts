@@ -3,14 +3,18 @@ export const runtime = "nodejs"
 
 import { NextResponse } from "next/server"
 import { requireHubAuth } from "@/lib/security/api-auth"
-import { getHarmonicGateway } from "@/lib/harmonic"
+import { centroid, classifySpiral, getHarmonicGateway, latticeCoord, pluck, signalsRecord, signals7, SIGNALS_LABEL, sonifyEnabled, writeSonification } from "@/lib/harmonic"
 
 /**
  * /api/harmonic — Harmonic Resonance AI universal model gateway (phase 1). Hub token required on every call.
  * GET                                  status: embedder, spiral memory, baseline, provider key presence, pods, spend gate
  * POST { action:"call", provider, model?, prompt, system?, lane?, k?, mustInclude?, mustNotInclude?, returnToSelf?, remember? }
  *      { action:"compile", text }      glyph nodes (vectors omitted unless withVectors:true)
- *      { action:"recall", text, k? }   spiral-memory recall with per-term scores
+ *      { action:"recall", text, k? }   spiral-memory recall, interference re-ranked, per-term scores
+ *      { action:"signals", text }      seven signals + spiral type + lattice coord
+ *      { action:"pluck", nodeId, energy? }  vibration subgraph over spiral memory
+ *      { action:"baseline", op:"status"|"build"|"reset", texts? }   operator baseline (build from his own texts)
+ *      { action:"sonify", nodeId }     EXPERIMENTAL MIDI + WAV of a node's chord (HR_SONIFY_ENABLED=1)
  *      { action:"baseline_reset" } | { action:"memory_clear", confirm:"clear" }
  * Providers: ollama | venice | grok(xai) | gpt(openai) | gemini | groq | pod:<id>.
  * Resonance = measured similarity (not truth). Affect = computed state (felt:false). Frequencies are labels, never auth.
@@ -63,6 +67,40 @@ export async function POST(req: Request) {
       case "recall": {
         if (typeof body.text !== "string") return NextResponse.json({ ok: false, ...H, error: "text_required" }, { status: 400 })
         return NextResponse.json({ ok: true, ...H, ...(await gw.recall(body.text, Math.min(Number(body.k) || 5, 25))) })
+      }
+      case "signals": {
+        if (typeof body.text !== "string") return NextResponse.json({ ok: false, ...H, error: "text_required" }, { status: 400 })
+        const text = body.text.slice(0, 20000)
+        return NextResponse.json({ ok: true, ...H, label: SIGNALS_LABEL, signals: signalsRecord(signals7(text)), spiral: classifySpiral(text), lattice: latticeCoord(text) })
+      }
+      case "pluck": {
+        if (typeof body.nodeId !== "string") return NextResponse.json({ ok: false, ...H, error: "nodeId_required" }, { status: 400 })
+        const start = gw.memory.list({ limit: 5000 }).find((e) => e.id === body.nodeId)
+        if (!start) return NextResponse.json({ ok: false, ...H, error: "unknown node" }, { status: 404 })
+        const nodes = gw.memory.list({ embedderId: start.embedderId, limit: 400 }).filter((e) => e.lattice).map((e) => ({ id: e.id, vector: e.vector, lattice: e.lattice!, logoform: e.logoform }))
+        if (!nodes.some((n) => n.id === start.id) && start.lattice) nodes.push({ id: start.id, vector: start.vector, lattice: start.lattice, logoform: start.logoform })
+        const energy = Number.isFinite(body.energy) ? Math.max(0, Math.min(10, Number(body.energy))) : 1
+        return NextResponse.json({ ...H, ...pluck(nodes, start.id, energy) })
+      }
+      case "baseline": {
+        const op = String(body.op ?? "status")
+        if (op === "build") {
+          const texts: string[] = Array.isArray(body.texts) ? body.texts.filter((t: unknown) => typeof t === "string" && t.trim()).slice(0, 500) : []
+          if (!texts.length) return NextResponse.json({ ok: false, ...H, error: "texts_required" }, { status: 400 })
+          for (const t of texts) {
+            const c = await gw.compile(t.slice(0, 8000))
+            if (c.nodes.length) gw.baseline.update(c.embedderId, centroid(c.nodes))
+            gw.baseline.updateSignals(t.slice(0, 8000), false)
+          }
+          gw.baseline.persist()
+        } else if (op === "reset") gw.baseline.reset()
+        return NextResponse.json({ ok: true, ...H, baseline: gw.baseline.summary(), signals: gw.baseline.signalsSummary() })
+      }
+      case "sonify": {
+        if (!sonifyEnabled()) return NextResponse.json({ ok: false, ...H, error: "HR_SONIFY_ENABLED is not 1" }, { status: 409 })
+        const e = gw.memory.list({ limit: 5000 }).find((x) => x.id === body.nodeId)
+        if (!e) return NextResponse.json({ ok: false, ...H, error: "unknown node" }, { status: 404 })
+        return NextResponse.json({ ok: true, ...H, chord: e.signature.chord, files: writeSonification(e.id, [e.signature.chord.midi]) })
       }
       case "baseline_reset":
         gw.baseline.reset()

@@ -14,6 +14,7 @@
 import crypto from "node:crypto"
 import type { Embedder } from "@/lib/brain-hemisphere/embedder"
 import { signatureOf, type HarmonicSignature } from "./signature"
+import { latticeCoord, type LatticeCoord } from "./lattice"
 
 export const GLYPH_NODE_SCHEMA = "harmonic.glyph-node/v1" as const
 export const MAX_NODES = 64
@@ -34,6 +35,8 @@ export type GlyphNode = {
   sha256: string
   vector: number[]
   signature: HarmonicSignature
+  /** 7×7 lattice coordinate: spiral type × seven signals (lattice.ts) */
+  lattice: LatticeCoord
 }
 
 const STOP = new Set(
@@ -102,6 +105,7 @@ export async function compileGlyphNodes(text: string, embedder: Embedder, role: 
     return { kind, body, terms, logoform: logoformOf(kind, terms) }
   })
   const vectors = await embedder.embed(items.map((i) => i.body))
+  const now = Date.now()
   const nodes = items.map((it, index) => {
     const sha256 = crypto.createHash("sha256").update(`${role}\u0000${it.body}`).digest("hex")
     const vector = vectors[index]
@@ -117,6 +121,7 @@ export async function compileGlyphNodes(text: string, embedder: Embedder, role: 
       sha256,
       vector,
       signature: signatureOf(vector, embedder.id),
+      lattice: latticeCoord(it.body, now),
     } satisfies GlyphNode
   })
   return { embedderId: embedder.id, embedderKind: embedder.kind, nodes }

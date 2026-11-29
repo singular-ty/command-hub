@@ -1,5 +1,12 @@
 /** Harmonic Resonance AI (phase 1) — see docs/HARMONIC_RESONANCE_AI.md. */
 export * from "./signature"
+export * from "./signals7"
+export * from "./spiralTypes"
+export * from "./lattice"
+export * from "./interference"
+export * from "./vibration"
+export * from "./echoPhases"
+export * from "./sonify"
 export * from "./compiler"
 export * from "./affect"
 export * from "./spiral"

@@ -7,6 +7,7 @@
  */
 import { useCallback, useEffect, useState } from "react"
 import { Network, RotateCcw, Play, ShieldCheck } from "lucide-react"
+import { phaseForNodeStatus } from "@/lib/harmonic/echoPhases"
 
 const EXAMPLE = JSON.stringify(
   {
@@ -111,7 +112,7 @@ export function ConstellationPanel({ headers }: { headers: () => Record<string, 
                 {report.nodes.map((n) => (
                   <div key={n.id} className="rounded border border-zinc-800 p-1.5">
                     <div className="font-mono">
-                      {n.id} <span className="text-zinc-500">[{n.band}]</span> {n.status} · {n.attempts} att · {Math.round(n.latencyMs)} ms {n.error ? `· ${n.error}` : ""}
+                      {n.id} <span className="text-zinc-500">[{n.band}]</span> <span className="text-violet-300" title="Echo Sync phase (lifecycle label)">{phaseForNodeStatus(n.status, n.attempts)}</span> {n.status} · {n.attempts} att · {Math.round(n.latencyMs)} ms {n.error ? `· ${n.error}` : ""}
                       {n.drift.length > 0 && <span className="text-amber-400"> · drift {n.drift.map((d) => `${d.check}:${d.action}`).join(",")}</span>}
                     </div>
                     {n.output && <div className="mt-0.5 whitespace-pre-wrap text-zinc-400">{n.output.slice(0, 400)}</div>}

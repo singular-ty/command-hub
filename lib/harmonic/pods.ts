@@ -93,7 +93,26 @@ export class PodRegistry {
     return [...this.providers.values()]
   }
   mode(): "free_only" | "capped" {
-    return process.env.HARMONIC_SPEND_GATE?.trim().toLowerCase() === "capped" ? "capped" : "free_only"
+    const m = (process.env.HARMONIC_SPEND_GATE || process.env.SPEND_GATE_MODE || "").trim().toLowerCase()
+    return m === "capped" ? "capped" : "free_only"
+  }
+  /** Ladder order from PODS_LADDER (default local-ollama first); unknown rung names are reported, never invented. */
+  ladder(): Array<{ rung: string; registered: boolean }> {
+    const names = (process.env.PODS_LADDER?.trim() || "local-ollama").split(",").map((x) => x.trim()).filter(Boolean)
+    return names.map((rung) => ({ rung, registered: this.providers.has(rung) }))
+  }
+  /** First rung that is registered, passes the tunnel + spend gates, and reports reachable. */
+  async pickRung(job: { estUsd?: number | null; operatorApproved?: boolean } = {}) {
+    const tried: Array<{ rung: string; reason: string }> = []
+    for (const { rung, registered } of this.ladder()) {
+      if (!registered) { tried.push({ rung, reason: "not_registered" }); continue }
+      const gate = this.authorize(rung, job)
+      if (!gate.ok) { tried.push({ rung, reason: gate.reason }); continue }
+      const st = await this.get(rung)!.status()
+      if (!st.reachable) { tried.push({ rung, reason: `unreachable:${st.detail}` }); continue }
+      return { rung, tried }
+    }
+    return { rung: null, tried }
   }
   capUsd(): number | null {
     const n = Number(process.env.HARMONIC_SPEND_CAP_USD)

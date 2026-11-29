@@ -476,3 +476,5 @@ Full suite: `npx vitest run` — 186 files passed, 1 skipped; 1516 tests passed,
 | tests/compute-pay-phone.test.ts (19 offline + 2 live) | 21/21 pass on G18 (LIVE_NET=1) |
 | tsc --noEmit | 0 errors |
 | full vitest | all pass except tests/truth-lens-hub.test.ts strict-attestation case (pre-existing, unrelated to this branch) |
+| 2026-11-29 11:10 | Harmonic lattice (`lib/harmonic` 7×7) | seven-signal fixtures; spiral classes + unclassified; lattice resonance symmetric/bounded; grid + DFT spectrum; interference add/cancel + seeded re-rank lifts affect-matched candidate; pluck decay/hops/unknown; mahalanobis+embedding drift rises off-baseline; Echo phases; SMF/WAV validity + id guard; ladder walk + SPEND_GATE_MODE | 11/11 `tests/harmonic-lattice.test.ts` | TESTED | Validate signals on his real archives; recall benefit on a labelled set |
+| 2026-11-29 11:10 | `/api/harmonic` lattice actions + `GET /api/harmonic/lattice` | signals, baseline build, lattice 401/200 grid 7×7, pluck from a stored node, sonify 409 when disabled; echo phases + interference + signalsDrift on calls | 9/9 `tests/harmonic-gateway.test.ts` | TESTED | Browser pass of the Lattice tab on G18 |
