@@ -11,7 +11,7 @@ import { HarmonicGateway, stripThink } from "@/lib/harmonic/gateway"
 import { latestVerifiedTrainedPack } from "@/lib/compute-fabric/trained-packs"
 import { resolveCompanionConfig } from "./config"
 import { getCompanionMemory, type CompanionMemory } from "./memory"
-import { PERSONA_DIRECTIVES, codeTaskHint } from "./persona"
+import { personaDirectives, codeTaskHint } from "./persona"
 import { estimateTone, type VoiceSignals } from "./tone"
 import { searchKnowledge } from "./knowledge"
 import { laneFor, pickModel, type Lane } from "./router"
@@ -142,7 +142,7 @@ export async function companionTurn(input: TurnInput): Promise<TurnResult> {
   const sym = symtrainGate()
   const growth = mem.growth()
   const system = [
-    PERSONA_DIRECTIVES,
+    personaDirectives(lane === "dev" ? "build" : undefined),
     lane === "dev" ? codeTaskHint() : "",
     `Channel: ${channel}. Operator tone estimate (computed): ${tone.label} (valence ${tone.valence}, arousal ${tone.arousal}). Match their energy; if they seem frustrated, be brief and concrete.`,
     `Your growth so far (measured): ${growth.glyphMemories} glyph memories, ${growth.distinctGlyphs} distinct glyphs, ${growth.answersLearned} answers learned, ${growth.questionsAsked} questions asked.`,

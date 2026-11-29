@@ -33,7 +33,10 @@ export interface CompanionConfig {
 }
 
 export function companionDataDir(env: Env = process.env): string {
-  return env.COMPANION_DATA_DIR?.trim() || path.join(process.cwd(), "local-data", "companion")
+  // Persistent-volume layout: $COMPANION_STATE_DIR/companion holds spiral.enc / sessions.enc / learned.enc (identity
+  // and learned memory survive image rebuilds). COMPANION_DATA_DIR still wins when set explicitly.
+  const st = env.COMPANION_STATE_DIR?.trim()
+  return env.COMPANION_DATA_DIR?.trim() || (st ? path.join(st, "companion") : path.join(process.cwd(), "local-data", "companion"))
 }
 
 export function resolveCompanionConfig(env: Env = process.env): CompanionConfig {
