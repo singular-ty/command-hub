@@ -468,3 +468,11 @@ Full suite: `npx vitest run` — 186 files passed, 1 skipped; 1516 tests passed,
 | 2026-11-29 07:16 PT | Constellation · LIVE Ollama on G18 (WSL worktree, Windows Ollama :11434, `huihui_ai/qwen3-abliterated:14b`) | 4-node graph plan→(port ∥ root)→wrap; mustInclude "22" / "PermitRootLogin" | 1/1 `tests/constellation-live-ollama.test.ts` (opt-in `CONSTELLATION_LIVE_OLLAMA=1`): COMPLETE, both model nodes first attempt, no drift, 16.6 s wall (parallel), returnToSelf ok activeAfter 0 | TESTED live | Larger graphs; unloadModels on a dedicated Ollama |
 | 2026-11-29 10:45 | Harmonic core (`lib/harmonic`) | DFT bin peak; signature determinism; self-resonance 1; embedder mismatch throws; segmentation/kinds/logoforms; stable node ids; spiral position; resonant recall ranks first; persistence mode 600; cap + dedupe; baseline EMA; affect felt:false; tunnel rule (public :11434 refused); spend gate free_only/capped | 13/13 `tests/harmonic-core.test.ts` | TESTED | Recall accuracy on a labelled set with nomic-embed-text |
 | 2026-11-29 10:45 | Harmonic gateway + `/api/harmonic` | Loopback Ollama-protocol server: context injection, memory write + recall next call, return-to-self before→after (off-tune → re-anchored), claim-gate reprompt + secret redaction, `<think>` strip, pod free ok / paid refused / unknown, cloud guests needsKey with empty text, status names-only, route 403/401/200 | 9/9 `tests/harmonic-gateway.test.ts` (incl. remember:false leaves memory + baseline untouched) | TESTED | Live cloud calls once keys exist; live G18 Ollama (opt-in `HARMONIC_LIVE_OLLAMA=1`) |
+
+## Compute · Pay · Phone (2026-11-29 07:52 America/Los_Angeles)
+
+| Test | Result |
+| --- | --- |
+| tests/compute-pay-phone.test.ts (19 offline + 2 live) | 21/21 pass on G18 (LIVE_NET=1) |
+| tsc --noEmit | 0 errors |
+| full vitest | all pass except tests/truth-lens-hub.test.ts strict-attestation case (pre-existing, unrelated to this branch) |

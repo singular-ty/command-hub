@@ -1618,3 +1618,24 @@ Requested by S3v3n (t1299u–t1306u). USER-ORIGINATED design; CO-DESIGNED + impl
 | Cloud guests | PARTIAL | code path real; no keys present → needsKey |
 | Pod interface + gates | TESTED | providers PLANNED (separate worker) |
 | LoRA (phase 2), SYMTRAIN/pods (phase 3), Monero wallet | PLANNED | — |
+## 2026-11-29 07:52 America/Los_Angeles — Compute · Pay · Phone (pods behind spend cap, Monero wallet, phone privacy)
+
+Branch: `feat/compute-pay-phone` (off main `4cddf78`). Requested by S3v3n (t1304u, t1306u). Doc: `docs/COMPUTE_PAY_PHONE.md`. UI: `/compute-pay-phone`.
+
+- `lib/pod-providers/*`: Runpod REST v2, Vast.ai v0, and Akash Console API adapters; spend gate (same allow file as the overflow ladder, budget required) + hard cap ledger + reaper; tunnel-only (22/tcp only, Ollama on pod loopback, ssh -L command generated).
+- `lib/monero-wallet/*`: loopback-only monero-wallet-rpc client (RFC 2617 digest), fresh subaddress receive, send = pending request + human re-typed approval + per-payment/daily caps (off by default), vendor XMR/crypto list.
+- `lib/phone-privacy/*`: provider matrix (Silent.link, JMP.chat, MySudo, Hushed), consent/TCPA guard (consent, written for marketing, STOP revocation, 08–21 local, daily cap, disclosure), JMP SMS over XMPP (`@xmpp/client` dep added), Silent.link order status.
+- APIs: `/api/pods`, `/api/xmr`, `/api/phone-privacy` (hub auth). Sidebar entry. `.env.example` names only.
+
+| Surface | Status | Notes |
+| --- | --- | --- |
+| Pod spend gate + cap ledger + reaper | TESTED | temp ledgers, clock hook |
+| Tunnel-only specs (Runpod/Vast/Akash) | TESTED | spec level |
+| Vast offers / Akash price feed | TESTED live | LIVE_NET=1 on G18 |
+| Pod create→ssh→destroy (all 3) | PARTIAL | built to official API docs; not run live (no keys) |
+| Akash uact↔USD | UNVERIFIED | 1 ACT≈$1, 600 blocks/h assumed |
+| Monero RPC digest + caps + approval | TESTED | loopback digest peer; RFC 2617 vector; live wallet not attached |
+| Consent/TCPA guard | TESTED | |
+| JMP SMS (XMPP) | PARTIAL | not_configured until JMP creds |
+| Silent.link order status | PARTIAL | not_configured until token |
+| AI voice over SIP | PLANNED | needs SIP UA + TTS/STT |
