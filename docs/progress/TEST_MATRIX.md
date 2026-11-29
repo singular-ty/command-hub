@@ -462,3 +462,11 @@ Full suite: `npx vitest run` — 186 files passed, 1 skipped; 1516 tests passed,
 | 2026-11-28 02:35 | F6 handshake | Interpreter pin; swap-after-check runs the verified bytes; strict marker | 7/7 `tests/heimdall-handshake-route.test.ts` | TESTED | Real engines venv with `HEIMDALL_PYTHON_SHA256` set |
 | 2026-11-28 02:35 | F11 / F14 | Wildcard excludes restricted; plaintext refusal; tag cap | 3/3 `tests/f11-f14-lanes-memory.test.ts` | TESTED | — |
 | 2026-11-28 02:35 | Integrity tripwire | 102 pinned files incl. security core | 9/9 `tests/anti-mock-tripwire.test.ts`; `npm run verify:integrity` OK | TESTED | — |
+
+## Compute · Pay · Phone (2026-11-29 07:52 America/Los_Angeles)
+
+| Test | Result |
+| --- | --- |
+| tests/compute-pay-phone.test.ts (19 offline + 2 live) | 21/21 pass on G18 (LIVE_NET=1) |
+| tsc --noEmit | 0 errors |
+| full vitest | all pass except tests/truth-lens-hub.test.ts strict-attestation case (pre-existing, unrelated to this branch) |
