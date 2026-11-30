@@ -7,7 +7,7 @@ import { isHubAuthorized, requireHubAuth } from "@/lib/security/api-auth"
 import { loopbackTrusted } from "@/lib/companion-ai/auth"
 import { resolveCompanionConfig } from "@/lib/companion-ai/config"
 import { companionTurn, symtrainGate } from "@/lib/companion-ai/engine"
-import { getCompanionMemory } from "@/lib/companion-ai/memory"
+import { getCompanionMemory, MemoryIntegrityError } from "@/lib/companion-ai/memory"
 import { CAPABILITIES, isCapability, readGrants, revokeAll, setGrant, type GrantMode } from "@/lib/companion-ai/permissions"
 import { decide, readActions } from "@/lib/companion-ai/actions"
 import { knowledgeStatus } from "@/lib/companion-ai/knowledge"
@@ -44,14 +44,30 @@ import { ladderStatus } from "@/lib/overflow-ladder/ladder"
  */
 /** Chat-level guard: hub token, or loopback-trust (see lib/companion-ai/auth.ts); otherwise requireHubAuth's refusal. */
 function chatGuard(req: Request, surface: string): { ok: true; via: "token" | "loopback" } | { ok: false; res: NextResponse } {
-  if (isHubAuthorized(req)) return { ok: true, via: "token" }
-  if (loopbackTrusted(req)) return { ok: true, via: "loopback" }
-  const denied = requireHubAuth(req, { surface, requireInSecureMode: true })
-  return denied ? { ok: false, res: denied } : { ok: true, via: "token" }
+  const via: "token" | "loopback" | null = isHubAuthorized(req) ? "token" : loopbackTrusted(req) ? "loopback" : null
+  if (!via) {
+    const denied = requireHubAuth(req, { surface, requireInSecureMode: true })
+    if (denied) return { ok: false, res: denied }
+  }
+  // authorised callers only: fail closed if the encrypted memory cannot be read (423, reason, no secrets)
+  const locked = memoryLocked()
+  if (locked) return { ok: false, res: locked }
+  return { ok: true, via: via ?? "token" }
 }
 
 function json(d: Record<string, unknown>, status = 200) {
   return NextResponse.json({ ...d, hold: "HOLD_VYRNA_UNSYNC", lattice_sync: false }, { status, headers: { "Cache-Control": "no-store" } })
+}
+
+/** Fail-closed memory check: an unreadable encrypted store → 423 with the reason (no secret values). */
+function memoryLocked(): NextResponse | null {
+  try {
+    getCompanionMemory()
+    return null
+  } catch (e) {
+    if (e instanceof MemoryIntegrityError) return json({ ok: false, error: "memory_integrity", code: e.code, store: e.store, detail: `Companion memory is locked: ${e.code} on ${e.store}. Nothing was overwritten; an unreadable copy was quarantined. Check COMPANION_MEMORY_KEY / memory.key, then restart.` }, 423)
+    throw e
+  }
 }
 
 export async function GET(req: Request) {

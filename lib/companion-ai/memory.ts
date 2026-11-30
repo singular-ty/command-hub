@@ -16,19 +16,47 @@ import { companionDataDir } from "./config"
 
 type Env = Record<string, string | undefined>
 
+/**
+ * P0 memory integrity: an encrypted store that exists but cannot be read (wrong/missing key, truncated, tampered,
+ * garbage) is an ERROR, never empty memory. The unreadable file is quarantine-copied (<file>.corrupt-<ts>, original
+ * untouched) and nothing is written back. Only a missing file means "empty".
+ */
+export class MemoryIntegrityError extends Error {
+  constructor(readonly code: "decrypt_failed" | "parse_failed" | "key_missing", readonly store: string, readonly quarantine: string | null) {
+    super(`companion memory integrity: ${code} on ${store}${quarantine ? ` (quarantine copy ${path.basename(quarantine)})` : ""}; refusing to read it as empty or overwrite it`)
+    this.name = "MemoryIntegrityError"
+  }
+}
+
+function quarantineCopy(file: string): string | null {
+  try {
+    const q = `${file}.corrupt-${new Date().toISOString().replace(/[:.]/g, "-")}`
+    fs.copyFileSync(file, q, fs.constants.COPYFILE_EXCL)
+    fs.chmodSync(q, 0o600)
+    return q
+  } catch {
+    return null
+  }
+}
+
+const SEALED_STORES = ["spiral.enc", "sessions.enc", "learned.enc", "threads.enc", "anchors.enc", "sigil-state.enc"]
+
 export function memoryKey(env: Env = process.env): { key: Buffer; source: "env" | "file" } {
   const raw = env.COMPANION_MEMORY_KEY?.trim()
   if (raw) {
     const key = /^[0-9a-fA-F]{64}$/.test(raw) ? Buffer.from(raw, "hex") : crypto.scryptSync(raw, "companion-ai/memory/v1", 32)
     return { key, source: "env" }
   }
-  const f = path.join(companionDataDir(env), "memory.key")
-  try {
+  const dir = companionDataDir(env)
+  const f = path.join(dir, "memory.key")
+  if (fs.existsSync(f)) {
     const b = Buffer.from(fs.readFileSync(f, "utf8").trim(), "hex")
     if (b.length === 32) return { key: b, source: "file" }
-  } catch {
-    /* generate */
+    throw new MemoryIntegrityError("key_missing", "memory.key", null)
   }
+  // never generate a fresh key over existing encrypted stores: that would make them unreadable forever
+  const existing = SEALED_STORES.find((n) => fs.existsSync(path.join(dir, n)))
+  if (existing) throw new MemoryIntegrityError("key_missing", existing, null)
   fs.mkdirSync(path.dirname(f), { recursive: true, mode: 0o700 })
   const key = crypto.randomBytes(32)
   fs.writeFileSync(f, key.toString("hex"), { mode: 0o600 })
@@ -56,11 +84,20 @@ function writeSealed(file: string, value: unknown, key: Buffer) {
   fs.renameSync(tmp, file)
 }
 
-function readSealed<T>(file: string, key: Buffer, fallback: T): T {
+/** Missing file → fallback (truly empty). Present but unreadable → quarantine copy + MemoryIntegrityError. */
+export function readSealed<T>(file: string, key: Buffer, fallback: T): T {
+  if (!fs.existsSync(file)) return fallback
+  const raw = fs.readFileSync(file, "utf8")
+  let plain: string
   try {
-    return JSON.parse(open(fs.readFileSync(file, "utf8"), key)) as T
+    plain = open(raw, key)
   } catch {
-    return fallback
+    throw new MemoryIntegrityError("decrypt_failed", path.basename(file), quarantineCopy(file))
+  }
+  try {
+    return JSON.parse(plain) as T
+  } catch {
+    throw new MemoryIntegrityError("parse_failed", path.basename(file), quarantineCopy(file))
   }
 }
 

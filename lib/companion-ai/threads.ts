@@ -7,7 +7,7 @@ import crypto from "node:crypto"
 import fs from "node:fs"
 import path from "node:path"
 import { companionDataDir } from "./config"
-import { memoryKey, open, seal } from "./memory"
+import { memoryKey, readSealed, seal } from "./memory"
 
 export interface ThreadMessage {
   id: string
@@ -39,12 +39,10 @@ const MAX_MESSAGES = 600
 function file() {
   return path.join(companionDataDir(), "threads.enc")
 }
+/** Missing store → []. Unreadable store → MemoryIntegrityError (never [] — a later save would overwrite it). */
 function load(): Thread[] {
-  try {
-    return JSON.parse(open(fs.readFileSync(file(), "utf8"), memoryKey().key)) as Thread[]
-  } catch {
-    return []
-  }
+  if (!fs.existsSync(file())) return []
+  return readSealed<Thread[]>(file(), memoryKey().key, [])
 }
 function save(ts: Thread[]) {
   const f = file()

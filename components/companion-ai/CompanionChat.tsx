@@ -102,7 +102,7 @@ export function CompanionChat() {
     try {
       const r = await fetch("/api/companion/ai", { headers: hdr(), cache: "no-store" })
       const d = await r.json()
-      if (!r.ok || d.ok === false) throw new Error(d.error || `HTTP ${r.status}`)
+      if (!r.ok || d.ok === false) throw new Error(d.detail || d.error || `HTTP ${r.status}`)
       setStatus(d)
       setThreads(d.threads ?? [])
       setErr(null)
@@ -237,7 +237,7 @@ export function CompanionChat() {
         if (r.status === 401 || r.status === 403) throw new Error("Not authorized — open http://127.0.0.1:3100/companion on the hub machine, or add the hub token in Ops → settings.")
         if (!r.ok || !r.body) {
           const d = await r.json().catch(() => ({}))
-          throw new Error(d.error || `HTTP ${r.status}`)
+          throw new Error(d.detail || d.error || `HTTP ${r.status}`)
         }
         const reader = r.body.getReader()
         const dec = new TextDecoder()
