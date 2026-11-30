@@ -23,12 +23,48 @@ type AnchorRow = {
   dominantHz: number | null
   cymatic: { grid: number; energy: number[]; sandFraction: number; symmetryMean: number } | null
   spiral: { theta: number; periodMs: number; recall: Array<{ logoform: string; theta: number; turnsAgo: number; score: number }> }
-  lattice: { cell: { row: number; col: number; spiral: string; signal: string; value: number } | null }
+  lattice: { cell: { row: number; col: number; spiral: string; signal: string; value: number } | null; vector14: number[] }
   lane: { id: string; drift: number | null; calibrated: boolean } | null
   glyphs: string[]
   placement: Placement
 }
-type Payload = { ok: boolean; error?: string; detail?: string; latest: SigilState | null; store: { initialized: boolean; count: number }; anchors: AnchorRow[]; returnToSelf: { anchorId: string | null; distance: number | null } }
+type RecallRow = { anchorId: string; name: string; glyphs: string[]; lane: string | null; memories: string[]; setAt: number }
+type Payload = { ok: boolean; error?: string; detail?: string; latest: SigilState | null; store: { initialized: boolean; count: number }; anchors: AnchorRow[]; recall: RecallRow | null; returnToSelf: { anchorId: string | null; source: string | null; distance: number | null } }
+
+/** (1 − cos(a, b)) / 2 over the two measured 14-d lattice vectors; null if either is all-zero (same formula as the server). */
+function latticeDistance(a: number[] | undefined, b: number[] | undefined): number | null {
+  if (!a || !b || a.length !== b.length || !a.length) return null
+  let dot = 0, na = 0, nb = 0
+  for (let i = 0; i < a.length; i++) { dot += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i] }
+  if (!na || !nb) return null
+  return Math.round(((1 - dot / Math.sqrt(na * nb)) / 2) * 10000) / 10000
+}
+
+/** Current state vs a selected star — measured values only; "—" where nothing was measured. */
+function ComparePanel({ cur, star, refId }: { cur: SigilState | null; star: AnchorRow; refId: string | null }) {
+  const curMem = new Set((cur?.spiral.points ?? []).map((p) => p.logoform))
+  const starMem = new Set(star.spiral.recall.map((m) => m.logoform))
+  const both = [...curMem].filter((m) => starMem.has(m))
+  const onlyNow = [...curMem].filter((m) => !starMem.has(m))
+  const onlyStar = [...starMem].filter((m) => !curMem.has(m))
+  const d = latticeDistance(cur?.lattice.vector14, star.lattice.vector14)
+  const row = (k: string, a: string, b: string) => (
+    <div className="grid grid-cols-[72px_1fr_1fr] gap-2"><span className="text-[color:var(--ghost-faint)]">{k}</span><span>{a}</span><span>{b}</span></div>
+  )
+  return (
+    <div className="space-y-1 border-t border-[color:var(--ghost-line)] pt-2" data-testid="compare-panel">
+      <div className="ghost-label">Compare · now vs star</div>
+      {row("", "now", "star")}
+      {row("state", cur?.affect?.state ?? "—", star.affect?.state ?? "—")}
+      {row("lane", cur?.lane ? `C³-L/${cur.lane.id}` : "—", star.lane ? `C³-L/${star.lane.id}` : "—")}
+      {row("drift", cur?.lane?.drift != null ? String(cur.lane.drift) : "—", star.lane?.drift != null ? String(star.lane.drift) : "—")}
+      {row("lattice", cur?.lattice.cell ? `(${cur.lattice.cell.row + 1},${cur.lattice.cell.col + 1})` : "—", star.lattice.cell ? `(${star.lattice.cell.row + 1},${star.lattice.cell.col + 1})` : "—")}
+      <div>lattice distance now↔star: {d ?? "—"}{refId === star.id ? " · this star is the drift reference" : ""}</div>
+      <div>recall set: {both.length} shared · {onlyNow.length} only now · {onlyStar.length} only star</div>
+      {onlyStar.length ? <div className="text-[color:var(--ghost-faint)]">star-only: {onlyStar.slice(0, 6).join(" ")}</div> : null}
+    </div>
+  )
+}
 
 function PlateSvg({ c, px = 160 }: { c: NonNullable<AnchorRow["cymatic"]>; px?: number }) {
   const cell = px / c.grid
@@ -164,6 +200,19 @@ export function Constellation3D() {
     return best?.id ?? null
   }
   const a = data?.anchors.find((x) => x.id === sel) ?? null
+  const [actNote, setActNote] = useState("")
+  const act = async (action: "recall" | "set_reference" | "recall_clear", id?: string) => {
+    setActNote("")
+    try {
+      const tok = localStorage.getItem("hub-api-token") || ""
+      const r = await fetch("/api/companion/sigil", { method: "POST", headers: { "content-type": "application/json", ...(tok ? { authorization: `Bearer ${tok}` } : {}) }, body: JSON.stringify({ action, id }) })
+      const d = await r.json().catch(() => ({}))
+      setActNote(d.ok ? (action === "recall" ? "Recalled: the companion carries this star's snapshot into its next turns." : action === "recall_clear" ? "Recall cleared." : "Drift reference set to this star.") : `Refused: ${d.detail ?? d.error ?? `HTTP ${r.status}`}`)
+      void load()
+    } catch (e) {
+      setActNote(`Refused: ${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
 
   return (
     <div className="grid min-h-0 gap-3 min-[1100px]:grid-cols-[minmax(0,1fr)_320px]">
@@ -212,7 +261,15 @@ export function Constellation3D() {
             <div>lane {a.lane ? `C³-L/${a.lane.id} · drift ${a.lane.drift ?? "—"}${a.lane.calibrated ? "" : " (calibrating)"}` : "—"}</div>
             <div>spiral θ {a.spiral.theta} · {a.spiral.recall.length} recalled</div>
             <div className="flex flex-wrap gap-1">{a.glyphs.map((g, i) => <span key={i} className="ghost-chip">{g}</span>)}</div>
-            {data?.returnToSelf.anchorId === a.id ? <div>latest anchor · return-to-self distance from now: {data.returnToSelf.distance ?? "—"}</div> : null}
+            {data?.returnToSelf.anchorId === a.id ? <div>drift reference ({data.returnToSelf.source}) · distance from now: {data.returnToSelf.distance ?? "—"}</div> : null}
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              <button type="button" className="ghost-btn" data-on="true" onClick={() => void act("recall", a.id)} data-testid="star-recall">Recall</button>
+              <button type="button" className="ghost-btn" onClick={() => void act("set_reference", a.id)} data-testid="star-reference">Set as anti-drift anchor</button>
+              {data?.recall ? <button type="button" className="ghost-btn" onClick={() => void act("recall_clear")}>Clear recall</button> : null}
+            </div>
+            {actNote ? <div role="status">{actNote}</div> : null}
+            {data?.recall ? <div className="text-[color:var(--ghost-faint)]">active recall: {data.recall.name}</div> : null}
+            <ComparePanel cur={data?.latest ?? null} star={a} refId={data?.returnToSelf.anchorId ?? null} />
           </div>
         ) : (
           <div className="space-y-2">

@@ -1735,3 +1735,5 @@ The companion brain answers and places phone calls and SMS through a Twilio line
 - Bridges (EchoNexus `checkBridge()` runs in-process as the second gate): vault, filesystem, git, sigil2vec, model and web are RUNNABLE. runpod is PARTIAL (no operator pod keys). system is PARTIAL (status only).
 - Hermes Agent: not reachable at `http://host.docker.internal:8642/v1` (nothing is listening on :8642 in WSL). It stays out of the picker until it is reachable, and its tools are labelled PARTIAL.
 - Deploy tree = main f77beb0 + fix/gb76-home-shell + wt-phone-live 982db3f + GB-76 uncommitted WIP (globals.css, sidebar). It is a superset of the 11:18 EchoNexus image. Rollback: `docker image tag command-hub:pre-companion-chat command-hub:latest` and recreate.
+
+- 2026-11-29 feat/companion-fixes: P0 fail-closed companion memory (423 + quarantine), encrypted header-state persistence (sigil, C3-L calibration, drift reference, recall), 96x96 display plate + DPR canvases, star Recall / Set as anti-drift anchor / Compare.

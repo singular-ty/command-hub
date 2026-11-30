@@ -37,3 +37,30 @@ Stars are placed with x = (col−3) + 0.3·cos θ, z = (row−3) + 0.3·sin θ, 
 - C³-L lane state and the "latest" sigil are per-process: they reset when the container restarts. After a restart, the header shows "no reply since hub start" until the next reply.
 - signals7 and spiral-type rules are lexicon heuristics and have not been validated.
 - The anchor's anti-drift baseline is not re-registered after a restart. That is PLANNED and would need persisting reply text, which is avoided on purpose.
+
+## Companion fixes (feat/companion-fixes)
+- **P0 memory integrity (IMPLEMENTED + TESTED).** `lib/companion-ai/memory.ts`:
+  - An encrypted store that exists but can't be read (wrong key, truncated, tampered, or garbage inside the envelope) throws `MemoryIntegrityError`. It is never read as empty and never written back.
+  - The unreadable file is copied to `<store>.corrupt-<timestamp>`; the original is left untouched.
+  - If encrypted stores exist and the key is missing, the store is locked instead of generating a fresh key.
+  - Only a missing file counts as empty. `threads.enc` follows the same rule.
+  - `/api/companion/ai` answers **423** with the reason code and store name, never secret values. The chat UI shows the message.
+- **Header persistence (IMPLEMENTED + TESTED).** `sigil-state.enc` is saved and restored on boot. It uses the same AES-256-GCM, HKDF-derived key and the same fail-closed rules as the anchor store. It holds:
+  - the latest sigil and reply (encrypted, the same way sessions.enc already stores turn text);
+  - C³-L lane calibration (`C3L.calibrationSnapshot` / `restoreCalibration`, restored only into the same embedder);
+  - the anti-drift reference (re-registered as AntiDriftMonitor baseline `companion:anchor` on boot);
+  - the active star recall.
+
+  An unreadable state file locks the header (423) and blocks writes.
+- **Display plate (IMPLEMENTED).**
+  - The expanded panel draws the same chord at 96×96. The header icon stays on 32×32 with a wider sand band (full sand at E ≤ 0.02, fading out by 0.10).
+  - Both canvases scale with devicePixelRatio.
+  - Affect values still come from the 32-grid pattern.
+- **Star recall (IMPLEMENTED; route TESTED).** On /constellation a star has three actions:
+  - **Recall** adds that star's snapshot (name, glyphs, C³-L lane, lattice cell, computed state, recalled memory logoforms) to the companion system context as reference data until cleared.
+  - **Set as anti-drift anchor** makes the star the drift reference. It uses the star's lattice vector; stars keep a reply hash, not the text, so no text baseline is registered.
+  - **Compare** shows now vs the star: state, lane, drift, lattice cell, lattice distance (1 − cos)/2, and the recall-set diff. All values are measured.
+- **PLANNED:**
+  - project field on stars (no project is measured today);
+  - compare panel inside /brain (it lives on /constellation in this slice);
+  - recall by spiral-memory entry id (stars store recalled logoforms, not entry ids).
