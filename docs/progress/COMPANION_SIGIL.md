@@ -36,7 +36,7 @@ Stars are placed with x = (col−3) + 0.3·cos θ, z = (row−3) + 0.3·sin θ, 
 ## PLANNED / limits
 - C³-L lane state and the "latest" sigil are per-process: they reset when the container restarts. After a restart, the header shows "no reply since hub start" until the next reply.
 - signals7 and spiral-type rules are lexicon heuristics and have not been validated.
-- The anchor's anti-drift baseline is not re-registered after a restart. That is PLANNED and would need persisting reply text, which is avoided on purpose.
+- The Mark Star anti-drift baseline (reply text) now persists encrypted in sigil-state.enc and is re-registered on boot (see Companion fixes below). A star picked via "Set as anti-drift anchor" carries only its lattice vector.
 
 ## Companion fixes (feat/companion-fixes)
 - **P0 memory integrity (IMPLEMENTED + TESTED).** `lib/companion-ai/memory.ts`:
