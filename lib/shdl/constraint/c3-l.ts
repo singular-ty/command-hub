@@ -83,6 +83,11 @@ export type LaneRuntimeState = {
   lastObservedAtMs: number | null
 }
 
+export type C3LSnapshot = {
+  embedderId: string
+  lanes: Array<{ id: string; calVecs: number[][]; spreadDrifts: number[]; centroid: number[] | null; spread: number | null; window: number[]; observations: number; recenters: number; lastObservedAtMs: number | null }>
+}
+
 type LaneState = {
   lane: CognitiveLane
   calVecs: number[][]
@@ -146,6 +151,34 @@ export class C3L {
       this.states.set(lane.id, { lane, calVecs: [], spreadDrifts: [], centroid: null, spread: null, window: [], observations: 0, recenters: 0, lastObservedAtMs: null })
     }
     if (!this.states.has(this.defaultLane)) throw new Error(`c3l_default_lane_missing:${this.defaultLane}`)
+  }
+
+  /** Serializable calibration state (companion header persistence). Restorable only into the same embedder. */
+  calibrationSnapshot(): C3LSnapshot {
+    return {
+      embedderId: this.embedderId,
+      lanes: [...this.states.entries()].map(([id, s]) => ({ id, calVecs: s.calVecs, spreadDrifts: s.spreadDrifts, centroid: s.centroid, spread: s.spread, window: s.window, observations: s.observations, recenters: s.recenters, lastObservedAtMs: s.lastObservedAtMs })),
+    }
+  }
+
+  /** Restore a snapshot taken by calibrationSnapshot(). Different embedder / unknown lanes are skipped. Returns lanes restored. */
+  restoreCalibration(snap: C3LSnapshot | null | undefined): number {
+    if (!snap || snap.embedderId !== this.embedderId || !Array.isArray(snap.lanes)) return 0
+    let n = 0
+    for (const l of snap.lanes) {
+      const s = this.states.get(l.id)
+      if (!s) continue
+      s.calVecs = l.calVecs ?? []
+      s.spreadDrifts = l.spreadDrifts ?? []
+      s.centroid = l.centroid ?? null
+      s.spread = l.spread ?? null
+      s.window = l.window ?? []
+      s.observations = l.observations ?? 0
+      s.recenters = l.recenters ?? 0
+      s.lastObservedAtMs = l.lastObservedAtMs ?? null
+      n++
+    }
+    return n
   }
 
   getLane(id: string): CognitiveLane | null {

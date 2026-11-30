@@ -23,6 +23,7 @@ import { computePattern, cymaticFromTone } from "@/lib/sigil-channel/encoding/cy
 import { NOTE_NAMES, A4_HZ } from "@/lib/sigil-channel/encoding/tone"
 import { C3L } from "@/lib/shdl/constraint/c3-l"
 import { localEmbedder } from "@/lib/brain-hemisphere/embedder"
+import { readSigilStateDoc, writeSigilStateDoc, SIGIL_STATE_SCHEMA, type DriftReference } from "./anchors"
 
 export const SIGIL_SCHEMA = "companion.sigil/v1" as const
 export const SIGIL_GRID = 32
@@ -143,10 +144,69 @@ export function latticeDistance(a: number[], b: number[]): number | null {
 }
 
 // ------------------------------------------------------------------ C³-L lane tracker (in-memory, per process)
-const G = globalThis as unknown as { __companionSigil?: { c3l: C3L; latest: SigilState | null; latestReply: string | null } }
-function holder() {
-  if (!G.__companionSigil) G.__companionSigil = { c3l: new C3L({ embedder: localEmbedder }), latest: null, latestReply: null }
+export type RecallInjection = { anchorId: string; name: string; glyphs: string[]; lane: string | null; cell: string | null; affect: string | null; memories: string[]; setAt: number }
+type Holder = { c3l: C3L; latest: SigilState | null; latestReply: string | null; reference: DriftReference | null; recall: RecallInjection | null; integrityError: string | null; restoredLanes: number }
+const G = globalThis as unknown as { __companionSigil?: Holder }
+
+/** Boot: restore the persisted header state (encrypted, fail-closed). An unreadable store locks persistence. */
+function holder(): Holder {
+  if (!G.__companionSigil) {
+    const h: Holder = { c3l: new C3L({ embedder: localEmbedder }), latest: null, latestReply: null, reference: null, recall: null, integrityError: null, restoredLanes: 0 }
+    try {
+      const doc = readSigilStateDoc()
+      if (doc) {
+        h.latest = doc.latest
+        h.latestReply = doc.latestReply
+        h.reference = doc.reference
+        h.recall = (doc.recall as RecallInjection | null) ?? null
+        h.restoredLanes = h.c3l.restoreCalibration(doc.c3l as Parameters<C3L["restoreCalibration"]>[0])
+        if (h.reference?.baselineKey && h.reference.baselineText) reRegisterBaseline(h.reference.baselineKey, h.reference.baselineText)
+      }
+    } catch (e) {
+      h.integrityError = e instanceof Error ? e.message : String(e)
+    }
+    G.__companionSigil = h
+  }
   return G.__companionSigil
+}
+
+function reRegisterBaseline(key: string, text: string) {
+  import("@/lib/constellation")
+    .then(({ getConstellationService }) => getConstellationService().antiDrift.acceptBaseline(key, text))
+    .catch(() => undefined)
+}
+
+/** Persist the header state. Never writes while the store is unreadable (fail closed). */
+export function persistSigilState(): { ok: boolean; error: string | null } {
+  const h = holder()
+  if (h.integrityError) return { ok: false, error: h.integrityError }
+  try {
+    writeSigilStateDoc({ schema: SIGIL_STATE_SCHEMA, savedAt: Date.now(), latest: h.latest, latestReply: h.latestReply, c3l: h.c3l.calibrationSnapshot(), reference: h.reference, recall: h.recall })
+    return { ok: true, error: null }
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : String(e) }
+  }
+}
+export function sigilIntegrityError(): string | null {
+  return holder().integrityError
+}
+export function sigilRestoredLanes(): number {
+  return holder().restoredLanes
+}
+export function getDriftReference(): DriftReference | null {
+  return holder().reference
+}
+export function setDriftReference(r: DriftReference | null) {
+  holder().reference = r
+  if (r?.baselineKey && r.baselineText) reRegisterBaseline(r.baselineKey, r.baselineText)
+  return persistSigilState()
+}
+export function getRecallInjection(): RecallInjection | null {
+  return holder().recall
+}
+export function setRecallInjection(r: RecallInjection | null) {
+  holder().recall = r
+  return persistSigilState()
 }
 export function resetSigilForTests() {
   G.__companionSigil = undefined
@@ -266,6 +326,7 @@ export function setLatestSigil(s: SigilState, reply: string) {
   const h = holder()
   h.latest = s
   h.latestReply = reply
+  persistSigilState()
 }
 export function getLatestSigil(): SigilState | null {
   return holder().latest

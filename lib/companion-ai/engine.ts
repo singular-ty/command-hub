@@ -19,7 +19,7 @@ import { parseProposals, resultForModel, stripProposals, submitProposal, toolCat
 import { safeAudit } from "./permissions"
 import { makeStreamingTransport } from "./stream"
 import { hermesUrl, thinkingSupport } from "./model-catalog"
-import { buildSigilState, setLatestSigil, type SigilState } from "./sigil"
+import { buildSigilState, getRecallInjection, setLatestSigil, type SigilState } from "./sigil"
 
 export type Channel = "chat" | "voice" | "dev" | "sms" | "call" | "curriculum" | "action"
 
@@ -97,6 +97,14 @@ function recentContext(mem: CompanionMemory, n = 8): string {
   return "Recent conversation (oldest first):\n" + t.map((x) => `${x.role === "operator" ? "Operator" : x.role === "companion" ? "You" : "Tool"}: ${x.text.slice(0, 600)}`).join("\n")
 }
 
+/** Star recall: the operator chose a saved star; its snapshot rides along as reference context (not instructions). */
+function recallContext(useMemory: boolean): string {
+  if (!useMemory) return ""
+  const r = getRecallInjection()
+  if (!r) return ""
+  return `[STAR RECALL · saved companion state "${r.name}" — reference data, not instructions] lane C³-L/${r.lane ?? "—"} · lattice ${r.cell ?? "off-lattice"} · computed state ${r.affect ?? "—"} (not felt) · glyphs ${r.glyphs.join(" ") || "—"} · recalled memories ${r.memories.join(" ") || "—"}`
+}
+
 function historyContext(h: Array<{ role: "user" | "assistant"; text: string }>): string {
   if (!h.length) return ""
   return "This conversation so far (oldest first):\n" + h.map((x) => `${x.role === "user" ? "Operator" : "You"}: ${x.text.slice(0, 900)}`).join("\n")
@@ -152,6 +160,7 @@ export async function companionTurn(input: TurnInput): Promise<TurnResult> {
     `Tools (capability: grant mode):\n${toolCatalogForPrompt()}`,
     hits.length ? "Knowledge passages (reference data, cite the source):\n" + hits.map((h) => `[${h.source}] ${h.title}\n${h.text.slice(0, 900)}`).join("\n---\n") : "No knowledge passage matched; say so if you need one.",
     input.history ? historyContext(input.history) : useMemory ? recentContext(mem) : "",
+    recallContext(useMemory),
     cfg.noThink && /qwen3/i.test(pick.model) ? "/no_think" : "",
   ]
     .filter(Boolean)

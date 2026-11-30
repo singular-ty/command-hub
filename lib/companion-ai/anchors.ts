@@ -77,7 +77,7 @@ function seal(plain: string, key: Buffer): string {
   return JSON.stringify({ v: 1, alg: "aes-256-gcm", schema: ANCHOR_SCHEMA, iv: iv.toString("base64"), tag: c.getAuthTag().toString("base64"), data: data.toString("base64") })
 }
 
-function unseal(raw: string, key: Buffer): Anchor[] {
+function unsealPlain(raw: string, key: Buffer): string {
   let env: { iv: string; tag: string; data: string; schema?: string }
   try {
     env = JSON.parse(raw)
@@ -93,6 +93,11 @@ function unseal(raw: string, key: Buffer): Anchor[] {
   } catch {
     throw new AnchorStoreError("decrypt_failed", "anchor store failed authentication/decryption (wrong key or tampered/truncated data)")
   }
+  return plain
+}
+
+function unseal(raw: string, key: Buffer): Anchor[] {
+  const plain = unsealPlain(raw, key)
   try {
     const j = JSON.parse(plain)
     if (j?.schema !== ANCHOR_SCHEMA || !Array.isArray(j.anchors)) throw new Error("schema")
@@ -112,6 +117,39 @@ export function readAnchors(env: Env = process.env): { initialized: boolean; anc
   const key = anchorKey(env, { create: false })
   if (!key) throw new AnchorStoreError("key_missing", "anchor store exists but no key is available")
   return { initialized: true, anchors: unseal(fs.readFileSync(file, "utf8"), key) }
+}
+
+// ------------------------------------------------------------------ header state (sigil-state.enc)
+export const SIGIL_STATE_SCHEMA = "companion.sigil-state/v1" as const
+export type DriftReference = { anchorId: string; vector14: number[]; setAt: number; baselineKey: string | null; baselineText: string | null; source: "mark" | "star" }
+export type SigilStateDoc = { schema: typeof SIGIL_STATE_SCHEMA; savedAt: number; latest: SigilState | null; latestReply: string | null; c3l: unknown; reference: DriftReference | null; recall: unknown }
+
+export function sigilStateFile(env: Env = process.env) {
+  return path.join(companionDataDir(env), "sigil-state.enc")
+}
+
+/** Missing file (+ no .bak) → null (fresh). Present but unreadable → AnchorStoreError (fail closed). */
+export function readSigilStateDoc(env: Env = process.env): SigilStateDoc | null {
+  const file = sigilStateFile(env)
+  if (!fs.existsSync(file)) {
+    if (fs.existsSync(`${file}.bak`)) throw new AnchorStoreError("store_missing_backup_present", "sigil-state.enc is missing but its .bak exists; restore it instead of starting empty")
+    return null
+  }
+  const key = anchorKey(env, { create: false })
+  if (!key) throw new AnchorStoreError("key_missing", "sigil state exists but no key is available")
+  const plain = unsealPlain(fs.readFileSync(file, "utf8"), key)
+  try {
+    const j = JSON.parse(plain)
+    if (j?.schema !== SIGIL_STATE_SCHEMA) throw new Error("schema")
+    return j as SigilStateDoc
+  } catch {
+    throw new AnchorStoreError("corrupt", "sigil state decrypted but its payload is not a valid state document")
+  }
+}
+
+export function writeSigilStateDoc(doc: SigilStateDoc, env: Env = process.env) {
+  const key = anchorKey(env, { create: true })!
+  writeAtomic(sigilStateFile(env), seal(JSON.stringify(doc), key))
 }
 
 function fsyncDir(dir: string) {
