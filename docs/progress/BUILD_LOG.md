@@ -1735,3 +1735,17 @@ The companion brain answers and places phone calls and SMS through a Twilio line
 - Bridges (EchoNexus `checkBridge()` runs in-process as the second gate): vault, filesystem, git, sigil2vec, model and web are RUNNABLE. runpod is PARTIAL (no operator pod keys). system is PARTIAL (status only).
 - Hermes Agent: not reachable at `http://host.docker.internal:8642/v1` (nothing is listening on :8642 in WSL). It stays out of the picker until it is reachable, and its tools are labelled PARTIAL.
 - Deploy tree = main f77beb0 + fix/gb76-home-shell + wt-phone-live 982db3f + GB-76 uncommitted WIP (globals.css, sidebar). It is a superset of the 11:18 EchoNexus image. Rollback: `docker image tag command-hub:pre-companion-chat command-hub:latest` and recreate.
+
+## 2026-11-29 18:20 America/Los_Angeles ? page overhaul Phase 1 (feat/page-overhaul)
+
+Branch: `feat/page-overhaul` off `feat/companion-harmonic-sigil` (46abf43), worktree `~/wt-page-overhaul`. Fast-forwarded `feat/setup-tokens` (3145793: `scripts/setup-tokens.sh`, `scripts/deploy-all.sh`, `docs/hub/tokens.md`, `tests/setup-tokens-script.test.ts`) first. Progress: `docs/progress/PAGE_OVERHAUL.md`. Live :3100 and candidates :3197/:3199 were not touched. No candidate image this round.
+
+### Shipped
+
+- Deleted pages: `/intelligence/signal`, `/intelligence/secure`, `/intelligence/recruit`, `/database-setup` (and their sidebar / command-palette / app-shell / intel-index nav entries). No exclusive API routes. No redirects yet (Phase 2).
+- Stopped (left in place, reported): `/intelligence/sigint` (integrity-pinned page); `/intelligence/messages` and `/file-browser` page files (pinned `tests/no-fake-values.test.ts` requires them) ? those two were removed from nav only. Pinned `lib/modules/registry.ts`, `public/registry/modules.json`, and `app/page.tsx` nav entries were not edited.
+- User-visible `HOLD_VYRNA_UNSYNC` / Vyrna copy relabeled **Sync Hold**. Guard flag name unchanged. Poetic "Venice pulse: BAYED overnight" status replaced with plain "held" wording. `/evidence-explorer` already had no coherence/consciousness/resonance-mode wording.
+
+### Tests
+
+typecheck pass; integrity 102/102 pins match; `tests/route-auth-sweep.test.ts` 74/74 pass.

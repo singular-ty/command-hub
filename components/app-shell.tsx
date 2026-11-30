@@ -17,7 +17,7 @@ import {
   SidebarMenuButton,
   SidebarTrigger,
   SidebarInset,
-  SidebarRail,
+  SidebarRail
 } from '@/components/ui/sidebar'
 import { CommandPalette } from '@/components/command-palette'
 import { Toaster } from '@/components/ui/toaster'
@@ -57,7 +57,7 @@ import {
   MessageSquare,
   Users,
   Flame,
-  Monitor,
+  Monitor
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ThemeToggle } from '@/components/theme-toggle'
@@ -65,7 +65,7 @@ import { Button } from '@/components/ui/button'
 import {
   Collapsible,
   CollapsibleContent,
-  CollapsibleTrigger,
+  CollapsibleTrigger
 } from '@/components/ui/collapsible'
 
 const navGroups = [
@@ -77,8 +77,8 @@ const navGroups = [
       { name: 'SignalFrame', href: '/signalframe', icon: Satellite },
       { name: 'Phone Suite', href: '/phone-suite', icon: Phone },
       { name: 'Terminal', href: '/terminal', icon: Terminal },
-      { name: 'Evidence Explorer', href: '/evidence-explorer', icon: Archive },
-    ],
+      { name: 'Evidence Explorer', href: '/evidence-explorer', icon: Archive }
+    ]
   },
   {
     label: 'Intelligence',
@@ -89,12 +89,10 @@ const navGroups = [
       { name: 'Shodan', href: '/intelligence/shodan', icon: Globe },
       { name: 'CCTV', href: '/intelligence/cctv', icon: Camera },
       { name: 'SIGINT', href: '/intelligence/sigint', icon: Radio },
-      { name: 'Signal Analysis', href: '/intelligence/signal', icon: Activity },
-      { name: 'Messages', href: '/intelligence/messages', icon: MessageSquare },
       { name: 'Map', href: '/intelligence/map', icon: Map },
       { name: 'Kepler', href: '/intelligence/kepler', icon: Activity },
-      { name: 'Recruitment', href: '/intelligence/recruitment', icon: Users },
-    ],
+      { name: 'Recruitment', href: '/intelligence/recruitment', icon: Users }
+    ]
   },
   {
     label: 'Security & Ops',
@@ -102,25 +100,22 @@ const navGroups = [
       { name: 'Network Security', href: '/network-security', icon: Network },
       { name: 'Threat Analysis', href: '/threat-analysis', icon: AlertTriangle },
       { name: 'Vault Streams', href: '/intelligence/vault-streams', icon: Lock },
-      { name: 'Secure Comms', href: '/intelligence/secure', icon: Shield },
       { name: 'Heimdal Terminal', href: '/heimdal-terminal', icon: Shield },
       { name: 'Recon', href: '/recon', icon: Eye },
       { name: 'Truth Lens', href: '/truth-lens', icon: Eye },
-      { name: 'AXIOS // Command Deck', href: '/axios', icon: Eye },
-    ],
+      { name: 'AXIOS // Command Deck', href: '/axios', icon: Eye }
+    ]
   },
   {
     label: 'Infrastructure',
     items: [
       { name: 'Database Health', href: '/database-health', icon: Database },
-      { name: 'Database Setup', href: '/database-setup', icon: Server },
-      { name: 'File Browser', href: '/file-browser', icon: FileSearch },
       { name: 'File Explorer', href: '/file-explorer', icon: FolderOpen },
       { name: 'Terminal Dashboard', href: '/terminal-dashboard', icon: Cpu },
       { name: 'Visualizations', href: '/visualizations', icon: BarChart3 },
       { name: 'Reports', href: '/reports', icon: FileText },
-      { name: 'Obsidian Vault', href: '/obsidian-vault', icon: HardDrive },
-    ],
+      { name: 'Obsidian Vault', href: '/obsidian-vault', icon: HardDrive }
+    ]
   },
   {
     label: 'Tools & Config',
@@ -134,9 +129,9 @@ const navGroups = [
       { name: 'Beastwagon', href: '/beastwagon', icon: Flame },
       { name: 'Sacred Hall', href: '/sacred-hall', icon: Flame },
       { name: 'JSON Manager', href: '/json-manager', icon: Database },
-      { name: 'Markdown Editor', href: '/markdown-editor', icon: FileText },
-    ],
-  },
+      { name: 'Markdown Editor', href: '/markdown-editor', icon: FileText }
+    ]
+  }
 ]
 
 interface AppShellProps {

@@ -234,7 +234,7 @@ export async function GET(req: NextRequest) {
       },
       {
         id: "venice_pulse",
-        status: "BAYED",
+        status: "held",
         note: "Paste FULL_RECALL VENICE_PULSE_SCRIPT when Operator wakes (todo 111)",
       },
       {
@@ -276,7 +276,7 @@ export async function GET(req: NextRequest) {
       },
       gaps_vs_brief,
       venice: {
-        pulse: "BAYED overnight — Operator paste in morning",
+        pulse: "Held — waiting for the operator recall script",
         deepLink: "/venice",
         note: "No paid burns overnight; Venice only if Operator-owned key already wired",
         pulse_script:

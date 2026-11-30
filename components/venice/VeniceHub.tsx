@@ -378,7 +378,7 @@ export default function VeniceHub() {
             models: {status.modelsReachable ? `reachable (${status.models.length})` : "unreachable"}
           </Badge>
           <Badge variant="outline" className="font-mono text-xs border-amber-500/40 text-amber-300">
-            HOLD_VYRNA_UNSYNC
+            Sync Hold
           </Badge>
           {activePack ? (
             <Badge variant="outline" className="font-mono text-xs border-violet-500/50 text-violet-200">

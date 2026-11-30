@@ -151,7 +151,7 @@ export default function BeastOperatorTwin() {
     <div className="mx-auto flex max-w-6xl flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="outline" className="font-mono text-xs border-amber-500/40 text-amber-300">
-          HOLD_VYRNA_UNSYNC
+          Sync Hold
         </Badge>
         <Badge variant="outline" className="font-mono text-xs border-cyan-500/40 text-cyan-300">
           local vault retrieval only
@@ -175,7 +175,7 @@ export default function BeastOperatorTwin() {
 
       <p className="text-xs text-dark-600 font-mono leading-relaxed">
         Operator Twin v1 answers in S3v3n&apos;s pattern using <strong>local chat vault retrieval</strong> only —
-        no cloud twin training upload, no Vyrna lattice sync. Not a full persona clone.
+        no cloud twin training upload, no lattice sync. Not a full persona clone.
         {status?.honest ? ` ${status.honest}` : ""}
       </p>
 

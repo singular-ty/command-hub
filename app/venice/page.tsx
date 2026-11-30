@@ -19,7 +19,7 @@ export default function VenicePage() {
             /venice
           </Badge>
           <Badge variant="outline" className="font-mono text-xs border-amber-500/40 text-amber-300">
-            HOLD_VYRNA_UNSYNC
+            Sync Hold
           </Badge>
           <Link
             href="/reclaim"

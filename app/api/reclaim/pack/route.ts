@@ -17,22 +17,22 @@ const PACK_CATALOG: Record<
   FULL_RECALL: {
     dir: "FULL_RECALL_2026-09-24",
     label: "FULL_RECALL_2026-09-24",
-    venice_pulse: "BAYED overnight — Operator paste in morning",
+    venice_pulse: "Held — waiting for the operator recall script",
   },
   FULL_RECALL_2026_09_24: {
     dir: "FULL_RECALL_2026-09-24",
     label: "FULL_RECALL_2026-09-24",
-    venice_pulse: "BAYED overnight — Operator paste in morning",
+    venice_pulse: "Held — waiting for the operator recall script",
   },
   GPT_REBUILD_LOCAL: {
     dir: "GPT_REBUILD_LOCAL_2026-09-24",
     label: "GPT_REBUILD_LOCAL_2026-09-24",
-    venice_pulse: "BAYED — use FULL_RECALL VENICE_PULSE_SCRIPT (todo 111)",
+    venice_pulse: "Held — use the operator recall script",
   },
   GPT_REBUILD_LOCAL_2026_09_24: {
     dir: "GPT_REBUILD_LOCAL_2026-09-24",
     label: "GPT_REBUILD_LOCAL_2026-09-24",
-    venice_pulse: "BAYED — use FULL_RECALL VENICE_PULSE_SCRIPT (todo 111)",
+    venice_pulse: "Held — use the operator recall script",
   },
 }
 

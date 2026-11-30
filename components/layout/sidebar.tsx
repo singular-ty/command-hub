@@ -60,7 +60,7 @@ import {
   Menu,
   X,
   PhoneCall,
-  Server,
+  Server
 } from "lucide-react"
 import { NetworkIntelligencePanel } from "@/components/system/network-intelligence-panel"
 import { SystemControlPanel } from "@/components/system/system-control-panel"
@@ -79,120 +79,114 @@ const navigationItems: NavItem[] = [
     title: "Launch",
     href: "/",
     icon: Activity,
-    status: "active",
+    status: "active"
   },
   {
     title: "Command Hub",
     href: "/command-hub",
     icon: Home,
-    status: "active",
+    status: "active"
   },
   {
     title: "Security IDS",
     href: "/command-hub#ids",
     icon: ShieldCheck,
-    status: "critical",
+    status: "critical"
   },
   {
     title: "Operator Twin",
     href: "/operator-twin",
     icon: User,
-    status: "new",
+    status: "new"
   },
   {
     title: "AI Ops Hub",
     href: "/ai-hub",
     icon: Brain,
-    status: "new",
+    status: "new"
   },
   {
     title: "Venice",
     href: "/venice",
     icon: Sparkles,
-    status: "new",
+    status: "new"
   },
   {
     title: "SoundCheck",
     href: "/soundcheck",
     icon: AudioLines,
     status: "new",
-    badge: "STUB",
+    badge: "STUB"
   },
   {
     title: "Triadic Local AI",
     href: "/triadic",
     icon: Cpu,
     status: "new",
-    badge: "HOLD",
+    badge: "HOLD"
   },
   {
     title: "Voice Bus",
     href: "/voice",
     icon: Mic,
     status: "new",
-    badge: "P3",
+    badge: "P3"
   },
   {
     title: "Hands-free",
     href: "/handsfree",
     icon: Hand,
     status: "new",
-    badge: "P4",
+    badge: "P4"
   },
   {
     title: "Business Tech",
     href: "/soundcheck",
     icon: Package,
-    status: "new",
+    status: "new"
   },
   {
     title: "Reclaim",
     href: "/reclaim",
     icon: Eye,
     status: "new",
-    badge: "HOLD",
+    badge: "HOLD"
   },
   {
     title: "Heimdallr",
     href: "/reclaim",
     icon: Shield,
-    status: "new",
+    status: "new"
   },
   {
     title: "Eye of Truth",
     href: "/reclaim",
     icon: Eye,
-    status: "new",
+    status: "new"
   },
   {
     title: "Terminal",
     href: "/terminal",
     icon: Terminal,
-    status: "active",
-  },
-  {
-    title: "File Browser",
-    href: "/file-browser",
-    icon: FolderOpen,
-    status: "new",
+    status: "active"
   },
   {
     title: "Phone Suite (Graphene/ADB)",
     href: "/phone-suite",
     icon: Smartphone,
-    status: "new",
+    status: "new"
   },
   {
     title: "Companion AI",
     href: "/companion",
     icon: Brain,
-    status: "new",
+    status: "new"
   },
   {
     title: "Device Bridge (mobile)",
     href: "/device-bridge-mobile",
     icon: Camera,
-    status: "new",
+    status: "new"
   },
   {
     title: "Intelligence",
@@ -202,119 +196,100 @@ const navigationItems: NavItem[] = [
         title: "Intel Graph (primary)",
         href: "/intelligence/graph",
         icon: Network,
-        status: "new",
+        status: "new"
       },
       {
         title: "Kanban Investigator",
         href: "/intelligence/investigator",
         icon: Crosshair,
-        status: "new",
+        status: "new"
       },
       {
         title: "Connector Mesh",
         href: "/intelligence/graph?view=connectors",
         icon: Network,
-        status: "new",
+        status: "new"
       },
       {
         title: "Intel Timeline",
         href: "/intelligence/graph?view=timeline",
         icon: Network,
-        status: "new",
+        status: "new"
       },
       {
         title: "OSINT Dashboard",
         href: "/intelligence/osint",
-        icon: Search,
+        icon: Search
       },
       {
         title: "Threat Intel Hub",
         href: "/intelligence/threat-intel",
         icon: ShieldCheck,
-        status: "new",
+        status: "new"
       },
       {
         title: "CCTV Viewer",
         href: "/intelligence/cctv",
-        icon: Camera,
+        icon: Camera
       },
       {
         title: "Shodan Interface",
         href: "/intelligence/shodan",
-        icon: Radar,
+        icon: Radar
       },
       {
         title: "DB Search Suite",
         href: "/intelligence/db-search",
         icon: Database,
-        status: "new",
+        status: "new"
       },
       {
         title: "Hunter Dashboard",
         href: "/intelligence/hunter",
-        icon: Crosshair,
+        icon: Crosshair
       },
       {
         title: "SIGINT Console",
         href: "/intelligence/sigint",
-        icon: Radio,
-      },
-      {
-        title: "Signal Analysis",
-        href: "/intelligence/signal",
-        icon: Activity,
-      },
-      {
-        title: "Secure Messages",
-        href: "/intelligence/messages",
-        icon: MessageSquare,
+        icon: Radio
       },
       {
         title: "Recruitment",
         href: "/intelligence/recruitment",
-        icon: Users,
+        icon: Users
       },
       {
         title: "Kepler Map",
         href: "/intelligence/kepler",
-        icon: Map,
+        icon: Map
       },
       {
         title: "Vault Streams",
         href: "/intelligence/vault-streams",
-        icon: HardDrive,
+        icon: HardDrive
       },
       {
         title: "Map View",
         href: "/intelligence/map",
-        icon: Map,
-      },
-      {
-        title: "Secure Comms",
-        href: "/intelligence/secure",
-        icon: ShieldCheck,
-      },
-      {
-        title: "Recruit",
-        href: "/intelligence/recruit",
-        icon: Users,
-      },
-    ],
+        icon: Map
+      }
+      
+    ]
   },
   {
     title: "Network Security",
     href: "/network-security",
-    icon: Network,
+    icon: Network
   },
   {
     title: "Threat Analysis",
     href: "/threat-analysis",
-    icon: AlertTriangle,
+    icon: AlertTriangle
   },
   {
     title: "Visualizations",
     href: "/visualizations",
-    icon: BarChart3,
+    icon: BarChart3
   },
   {
     title: "Testing & Config",
@@ -323,40 +298,35 @@ const navigationItems: NavItem[] = [
       {
         title: "Test Harness",
         href: "/test-harness",
-        icon: TestTube,
+        icon: TestTube
       },
       {
         title: "Integration Tests",
         href: "/integration-tests",
-        icon: Layers,
+        icon: Layers
       },
       {
         title: "System Config",
         href: "/system-config",
-        icon: Wrench,
+        icon: Wrench
       },
       {
         title: "Setup Guide",
         href: "/setup-guide",
-        icon: FileText,
-      },
-      {
-        title: "Database Setup",
-        href: "/database-setup",
-        icon: Database,
+        icon: FileText
       },
       {
         title: "Database Health",
         href: "/database-health",
-        icon: Shield,
-      },
-    ],
+        icon: Shield
+      }
+    ]
   },
   {
     title: "SignalFrame",
     href: "/signalframe",
     icon: Satellite,
-    status: "beta",
+    status: "beta"
   },
   {
     title: "Off-Sec Suite",
@@ -381,37 +351,37 @@ const navigationItems: NavItem[] = [
       { title: "Threat Field", href: "/offsec/threat-field", icon: Activity, status: "new" },
       { title: "Deception Mesh", href: "/offsec/deception", icon: ShieldAlert, status: "new" },
       { title: "RE Workbench", href: "/offsec/reverse-engineering", icon: Cpu, status: "new" },
-      { title: "WIP Lab", href: "/offsec/lab", icon: Wrench, status: "beta" },
-    ],
+      { title: "WIP Lab", href: "/offsec/lab", icon: Wrench, status: "beta" }
+    ]
   },
   {
     title: "Black Aurora Labs",
     href: "/black-aurora",
     icon: Key,
-    status: "new",
+    status: "new"
   },
   {
     title: "Documentation",
     href: "/docs",
     icon: BookOpen,
-    status: "new",
+    status: "new"
   },
   {
     title: "Help / Docs",
     href: "/help",
-    icon: BookOpen,
+    icon: BookOpen
   },
   {
     title: "Evidence Explorer",
     href: "/evidence-explorer",
     icon: Archive,
-    status: "new",
+    status: "new"
   },
   {
     title: "Ghostlight Vault",
     href: "/vault",
     icon: Database,
-    status: "new",
+    status: "new"
   },
   {
     title: "Terminals & Bridges",
@@ -422,8 +392,8 @@ const navigationItems: NavItem[] = [
       { title: "Reclaim / Heimdallr", href: "/reclaim", icon: Eye, status: "new" },
       { title: "Linux Terminal", href: "/linux-terminal", icon: Terminal },
       { title: "Command Prompt", href: "/command-prompt", icon: Terminal },
-      { title: "Graphene Bridge", href: "/graphene-bridge", icon: Network },
-    ],
+      { title: "Graphene Bridge", href: "/graphene-bridge", icon: Network }
+    ]
   },
   {
     title: "Ops Modules",
@@ -466,24 +436,24 @@ const navigationItems: NavItem[] = [
       { title: "Bounty / Disclosure", href: "/bounty", icon: Bug, status: "new" },
       { title: "Legacy Modules", href: "/legacy-modules", icon: Layers },
       { title: "Hub", href: "/hub", icon: Home },
-      { title: "Dashboard", href: "/dashboard", icon: BarChart3 },
-    ],
+      { title: "Dashboard", href: "/dashboard", icon: BarChart3 }
+    ]
   },
   {
     title: "Terminal Dashboard",
     href: "/terminal-dashboard",
-    icon: Cpu,
+    icon: Cpu
   },
   {
     title: "Reports",
     href: "/reports",
-    icon: FileText,
+    icon: FileText
   },
   {
     title: "Settings",
     href: "/settings",
-    icon: Settings,
-  },
+    icon: Settings
+  }
 ]
 
 export function Sidebar() {

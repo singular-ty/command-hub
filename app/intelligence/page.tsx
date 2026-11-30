@@ -11,43 +11,28 @@ const modules = [
   {
     title: "CCTV Surveillance",
     route: "/intelligence/cctv",
-    description: "Monitor security camera feeds and alerts",
+    description: "Monitor security camera feeds and alerts"
   },
   {
     title: "OSINT Operations",
     route: "/intelligence/osint",
-    description: "Open-source intelligence gathering and analysis",
+    description: "Open-source intelligence gathering and analysis"
   },
   {
     title: "Shodan Scanner",
     route: "/intelligence/shodan",
-    description: "Internet-wide device and vulnerability scanning",
+    description: "Internet-wide device and vulnerability scanning"
   },
   {
     title: "Kepler Geospatial",
     route: "/intelligence/hunter",
-    description: "Advanced geospatial intelligence and mapping",
-  },
-  {
-    title: "Signal Intelligence",
-    route: "/intelligence/signal",
-    description: "Radio frequency monitoring and analysis",
-  },
-  {
-    title: "Recruitment Analysis",
-    route: "/intelligence/recruit",
-    description: "Talent identification and assessment",
-  },
-  {
-    title: "Secure Messaging",
-    route: "/intelligence/secure",
-    description: "Encrypted communications platform",
+    description: "Advanced geospatial intelligence and mapping"
   },
   {
     title: "Vault Streams",
     route: "/intelligence/vault-streams",
-    description: "Monitor and analyze vault activity logs",
-  },
+    description: "Monitor and analyze vault activity logs"
+  }
 ]
 
 export default function IntelligenceDashboard() {

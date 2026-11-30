@@ -323,7 +323,7 @@ export default function PhotonQuditPage() {
             <Out v={sim} />
           </Panel>
 
-          <p className="text-[11px] text-zinc-600">Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC. HOLD_VYRNA_UNSYNC · lattice_sync: false.</p>
+          <p className="text-[11px] text-zinc-600">Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC. Sync Hold · lattice sync off.</p>
         </main>
       </div>
     </div>

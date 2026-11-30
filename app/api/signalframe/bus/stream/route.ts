@@ -82,7 +82,7 @@ export async function GET(req: Request) {
           channel,
           bus: busStatus(),
           principal: { id: g.principal.id, kind: g.principal.kind },
-          note: "Same-origin multi-tab reconnect. Not live mesh / Vyrna lattice.",
+          note: "Same-origin multi-tab reconnect. Not live mesh / lattice sync.",
           store: {
             count: teamBusStatus().count,
             encryptionAvailable: teamBusStatus().encryptionAvailable,

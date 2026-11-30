@@ -304,7 +304,7 @@ export default function SigPodPage() {
 
           <p className="flex items-center gap-2 text-[10px] text-zinc-600">
             <Activity className="h-3 w-3" />
-            Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC. HOLD_VYRNA_UNSYNC · lattice_sync: false
+            Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC. Sync Hold · lattice sync off
           </p>
         </main>
       </div>

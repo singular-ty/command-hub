@@ -284,7 +284,7 @@ export async function POST(req: Request) {
           "Local panel/Twin briefly unavailable — still in defensive Dev Operator mode.",
           "Sigma-lane chose TOKEN_FALLBACK; panel unavailable.",
           "Actions: create_module_stub, propose_patch, hive_status, open_module_bay, correction.",
-          "HOLD_VYRNA_UNSYNC · lattice_sync: false · no exploit generation.",
+          "Sync Hold · lattice sync off · no exploit generation.",
           "",
           `Retrieved lessons: ${retrieved.lessons.length}`,
           `You said: ${message.slice(0, 400)}`,

@@ -85,7 +85,7 @@ const BUSINESS_MODULES: Array<{
     blurb: "Bayed overnight · reclaim path preferred. Not a live lattice claim.",
     href: "/venice",
     icon: Sparkles,
-    badge: "BAYED",
+    badge: "held",
   },
   {
     id: "reclaim",
@@ -175,7 +175,7 @@ export default function SoundCheckPanel() {
         <TechCardContent className="space-y-3">
           <div className="flex flex-wrap gap-2">
             <Badge variant="outline" className="font-mono text-xs border-amber-500/40 text-amber-300">
-              HOLD_VYRNA_UNSYNC
+              Sync Hold
             </Badge>
             <Badge variant="outline" className="font-mono text-xs border-rose-500/40 text-rose-300">
               lattice_sync: false
@@ -317,7 +317,7 @@ export default function SoundCheckPanel() {
                     className={cn(
                       "font-mono text-[9px] tracking-wider",
                       mod.badge === "LIVE" && "border-emerald-500/40 text-emerald-300",
-                      mod.badge === "BAYED" && "border-amber-500/40 text-amber-300",
+                      mod.badge === "held" && "border-amber-500/40 text-amber-300",
                       mod.badge === "HOLD" && "border-rose-500/40 text-rose-300",
                     )}
                   >

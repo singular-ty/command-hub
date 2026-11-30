@@ -97,7 +97,7 @@ export function SingularityHub() {
                   <Badge className="bg-gray-700">STUB</Badge>
                 </div>
                 <p className="text-[10px] font-mono text-gray-500 pt-1">
-                  Lattice badges are symbolic UI — not live health probes. HOLD_VYRNA_UNSYNC.
+                  Lattice badges are symbolic UI — not live health probes. Sync Hold.
                 </p>
                 <div className="border-t border-gray-800 pt-3 mt-3">
                   <div className="text-xs text-gray-500 mb-2">ACTIVE FREQUENCIES</div>

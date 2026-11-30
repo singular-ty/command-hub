@@ -184,7 +184,7 @@ export default function BeastAIOpsHub() {
               BEAST AI OPS HUB
             </h1>
             <p className="text-xs text-dark-600 font-mono">
-              Provider board · engines · prompt router · HOLD_VYRNA_UNSYNC
+              Provider board · engines · prompt router · Sync Hold
             </p>
           </div>
         </div>

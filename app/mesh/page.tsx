@@ -144,7 +144,7 @@ export default function MeshPage() {
               forbidsBurnerAccounts
             </Badge>
             <Badge variant="outline" className="border-violet-700/50 font-mono text-[10px] text-violet-300">
-              {data?.hold || "HOLD_VYRNA_UNSYNC"}
+              Sync Hold
             </Badge>
             <Badge variant="outline" className="border-gray-600 font-mono text-[10px] text-gray-400">
               lattice_sync: false

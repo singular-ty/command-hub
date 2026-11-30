@@ -15,7 +15,7 @@ const LINKS: Array<{ href: string; title: string; blurb: string; external?: bool
   { href: "/intelligence/cctv", title: "CCTV Wall", blurb: "Multi-feed wall with per-tile recon metadata." },
   { href: "/device-bridge-mobile", title: "Device Bridge", blurb: "Installable PWA: phone cam/mic/telemetry ↔ hub over WebRTC." },
   { href: "/operator", title: "Operator view", blurb: "Mobile/tablet field deck." },
-  { href: "/dev-operator", title: "Dev Operator", blurb: "Defensive coding assistant (HOLD_VYRNA_UNSYNC)." },
+  { href: "/dev-operator", title: "Dev Operator", blurb: "Defensive coding assistant (Sync Hold)." },
   { href: "/compute", title: "Compute / AI Pool", blurb: "Multi-backend router, job queue, warm-pool, honest performance surface." },
   { href: "/sigpod", title: "SigPod / Compute Fabric", blurb: "Local-first node and model registry, route log, artifact provenance, attachable RunPod endpoint." },
   { href: "/vault", title: "Ghostlight Vault", blurb: "Search a local ChatGPT export. MCP + REST for GPT and other AI nodes." },

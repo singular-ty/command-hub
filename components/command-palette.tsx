@@ -10,7 +10,7 @@ import {
   CommandItem,
   CommandList,
   CommandSeparator,
-  CommandShortcut,
+  CommandShortcut
 } from '@/components/ui/command'
 import {
   LayoutDashboard,
@@ -47,7 +47,7 @@ import {
   MessageSquare,
   Users,
   Flame,
-  Monitor,
+  Monitor
 } from 'lucide-react'
 
 interface CommandPaletteProps {
@@ -66,8 +66,8 @@ const routes = [
       { name: 'Device Bridge', href: '/device-bridge-mobile', icon: Smartphone },
       { name: 'Bridge viewer', href: '/device-bridge-mobile/hub-view', icon: Camera },
       { name: 'Terminal', href: '/terminal', icon: Terminal },
-      { name: 'Evidence Explorer', href: '/evidence-explorer', icon: Archive, shortcut: 'E' },
-    ],
+      { name: 'Evidence Explorer', href: '/evidence-explorer', icon: Archive, shortcut: 'E' }
+    ]
   },
   {
     group: 'Intelligence',
@@ -78,12 +78,10 @@ const routes = [
       { name: 'Shodan Scanner', href: '/intelligence/shodan', icon: Globe },
       { name: 'CCTV Router', href: '/intelligence/cctv', icon: Camera },
       { name: 'SIGINT Console', href: '/intelligence/sigint', icon: Radio },
-      { name: 'Signal Analysis', href: '/intelligence/signal', icon: Activity },
-      { name: 'Secure Messages', href: '/intelligence/messages', icon: MessageSquare },
       { name: 'Map View', href: '/intelligence/map', icon: Map },
       { name: 'Kepler Analysis', href: '/intelligence/kepler', icon: Activity },
-      { name: 'Recruitment', href: '/intelligence/recruitment', icon: Users },
-    ],
+      { name: 'Recruitment', href: '/intelligence/recruitment', icon: Users }
+    ]
   },
   {
     group: 'Security & Ops',
@@ -91,25 +89,22 @@ const routes = [
       { name: 'Network Security', href: '/network-security', icon: Network },
       { name: 'Threat Analysis', href: '/threat-analysis', icon: AlertTriangle },
       { name: 'Vault Streams', href: '/intelligence/vault-streams', icon: Lock },
-      { name: 'Secure Comms', href: '/intelligence/secure', icon: Shield },
       { name: 'Heimdal Terminal', href: '/heimdal-terminal', icon: Shield },
       { name: 'Recon', href: '/recon', icon: Eye },
       { name: 'Truth Lens', href: '/truth-lens', icon: Eye },
-      { name: 'AXIOS // Command Deck', href: '/axios', icon: Eye },
-    ],
+      { name: 'AXIOS // Command Deck', href: '/axios', icon: Eye }
+    ]
   },
   {
     group: 'Infrastructure',
     items: [
       { name: 'Database Health', href: '/database-health', icon: Database },
-      { name: 'Database Setup', href: '/database-setup', icon: Server },
-      { name: 'File Browser', href: '/file-browser', icon: FileSearch },
       { name: 'File Explorer', href: '/file-explorer', icon: FolderOpen },
       { name: 'Terminal Dashboard', href: '/terminal-dashboard', icon: Cpu },
       { name: 'Visualizations', href: '/visualizations', icon: BarChart3 },
       { name: 'Reports', href: '/reports', icon: FileText },
-      { name: 'Obsidian Vault', href: '/obsidian-vault', icon: HardDrive },
-    ],
+      { name: 'Obsidian Vault', href: '/obsidian-vault', icon: HardDrive }
+    ]
   },
   {
     group: 'Tools & Config',
@@ -123,9 +118,9 @@ const routes = [
       { name: 'Beastwagon', href: '/beastwagon', icon: Flame },
       { name: 'Sacred Hall', href: '/sacred-hall', icon: Flame },
       { name: 'JSON Manager', href: '/json-manager', icon: Database },
-      { name: 'Markdown Editor', href: '/markdown-editor', icon: FileText },
-    ],
-  },
+      { name: 'Markdown Editor', href: '/markdown-editor', icon: FileText }
+    ]
+  }
 ]
 
 export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {

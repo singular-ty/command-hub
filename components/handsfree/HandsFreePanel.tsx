@@ -464,7 +464,7 @@ export default function HandsFreePanel() {
         <AlertTriangle className="h-5 w-5 text-rose-300 shrink-0 mt-0.5" />
         <div className="min-w-0 flex-1 space-y-1">
           <div className="font-mono text-sm text-rose-200 font-semibold">
-            HOLD_VYRNA_UNSYNC · lattice_sync: false · BROWSER-LOCAL nav · no Grok clone
+            Sync Hold · lattice sync off · BROWSER-LOCAL nav · no Grok clone
           </div>
           <p className="text-xs text-dark-600 font-mono">
             Speech stays in-tab · multiplex uses local APIs only · Venice = STUB/link · prompts

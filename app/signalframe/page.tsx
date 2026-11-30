@@ -18,7 +18,7 @@ export default function SignalFramePage() {
           <BusModeChip />
           <span className="ghost-chip">seat: axios · twin-rag</span>
           <span className="ghost-chip">lattice_sync: false</span>
-          <span className="ghost-chip">hold_vyrna_unsync</span>
+          <span className="ghost-chip">Sync Hold</span>
           <Link href="/reclaim" className="ghost-btn ml-auto">
             Reclaim / Eye of Truth
           </Link>

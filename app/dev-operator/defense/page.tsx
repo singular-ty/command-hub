@@ -82,7 +82,7 @@ export default function DefenseProposalsPage() {
           </div>
           <p className="text-xs text-[color:var(--ghost-dim)]">
             The Dev Operator watches Heimdall (IDS + deception) and drafts <b>defensive</b> hardening proposals for your
-            review. Proposals are <b>never auto-applied</b>. Defensive only · HOLD_VYRNA_UNSYNC · no exploit generation.
+            review. Proposals are <b>never auto-applied</b>. Defensive only · Sync Hold · no exploit generation.
           </p>
         </header>
 

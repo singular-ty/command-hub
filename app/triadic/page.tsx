@@ -169,7 +169,7 @@ export default function TriadicPage() {
             /triadic
           </Badge>
           <Badge variant="outline" className="font-mono text-xs border-amber-500/40 text-amber-300">
-            HOLD_VYRNA_UNSYNC
+            Sync Hold
           </Badge>
           <Badge variant="outline" className="font-mono text-xs border-amber-600/50 text-amber-200">
             lattice_sync: false

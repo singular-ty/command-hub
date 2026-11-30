@@ -16,7 +16,7 @@ export default function DevOperatorPage() {
   const [items, setItems] = useState<ChatItem[]>([
     {
       role: "system",
-      text: "Local Dev Operator AI ready. Defensive hub development only — modules, patches, hive intel, Privacy Fortress. HOLD_VYRNA_UNSYNC · lattice_sync: false. No exploit generation.",
+      text: "Local Dev Operator AI ready. Defensive hub development only — modules, patches, hive intel, Privacy Fortress. Sync Hold · lattice sync off. No exploit generation.",
     },
   ])
   const [draft, setDraft] = useState("")
@@ -194,7 +194,7 @@ export default function DevOperatorPage() {
           ...prev,
           {
             role: "system",
-            text: `Sigma retune → ${laneId} · Δt=0 · ${st.hzCombo || ""} · HOLD_VYRNA_UNSYNC`,
+            text: `Sigma retune → ${laneId} · Δt=0 · ${st.hzCombo || ""} · Sync Hold`,
             source: "sigma-lane",
           },
         ])
@@ -319,7 +319,7 @@ export default function DevOperatorPage() {
           <div id="sigma-lane" className="scroll-mt-4">
             <TechPanel
               title="SIGMA LANE"
-              subtitle="SYMBOLIC_FAST FIRST · FREQUENCY STATE MACHINE · HOLD_VYRNA_UNSYNC"
+              subtitle="SYMBOLIC_FAST FIRST · FREQUENCY STATE MACHINE · Sync Hold"
               cornerAccent
               borderAccent
             >

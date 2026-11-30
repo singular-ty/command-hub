@@ -73,7 +73,7 @@ export async function GET(req: NextRequest) {
         bytes: result.bytes,
         content: result.content,
         venice_pulse:
-          "BAYED — paste VENICE_PULSE_SCRIPT when Operator wakes — not auto",
+          "Held — waiting for the operator recall script (not automatic)",
         generatedAt: new Date().toISOString(),
       })
     }
@@ -113,7 +113,7 @@ export async function GET(req: NextRequest) {
       reclaim: "/reclaim",
       fullRecall: "/workspace/venice-vault/packs/FULL_RECALL_2026-09-24/",
       venice_pulse:
-        "BAYED — paste VENICE_PULSE_SCRIPT when Operator wakes — not auto",
+        "Held — waiting for the operator recall script (not automatic)",
       note: "Local character packs only. Not live on Venice.ai cloud. No marketplace scrape.",
       generatedAt: new Date().toISOString(),
     })

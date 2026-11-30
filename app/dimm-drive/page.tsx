@@ -89,7 +89,7 @@ export default function DimmDrivePage() {
             /dimm-drive
           </Badge>
           <Badge variant="outline" className="font-mono text-xs border-amber-500/40 text-amber-300">
-            HOLD_VYRNA_UNSYNC
+            Sync Hold
           </Badge>
           <Badge
             variant="outline"
