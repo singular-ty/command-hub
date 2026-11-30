@@ -41,7 +41,7 @@ function drawPlate(c: HTMLCanvasElement, s: SigilState | null) {
     for (let j = 0; j < N; j++)
       for (let i = 0; i < N; i++) {
         const e = cym.energy[j * N + i] ?? 1
-        const sand = Math.max(0, 1 - e / 0.12)
+        const sand = Math.max(0, Math.min(1, (0.06 - e) / 0.04))
         if (sand <= 0) continue
         ctx.globalAlpha = sand
         ctx.fillRect(i * cell, j * cell, Math.ceil(cell), Math.ceil(cell))

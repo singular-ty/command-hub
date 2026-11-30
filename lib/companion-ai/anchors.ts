@@ -155,7 +155,7 @@ export function cymaticSvg(energy: number[], grid: number, px = 128): string {
   for (let j = 0; j < grid; j++)
     for (let i = 0; i < grid; i++) {
       const e = energy[j * grid + i] ?? 1
-      const sand = Math.max(0, 1 - e / 0.12) // E < 0.12 of max → visible sand, fully white at E = 0
+      const sand = Math.max(0, Math.min(1, (0.06 - e) / 0.04)) // E < 0.12 of max → visible sand, fully white at E = 0
       if (sand <= 0) continue
       cells.push(`<rect x="${(i * c).toFixed(2)}" y="${(j * c).toFixed(2)}" width="${c.toFixed(2)}" height="${c.toFixed(2)}" fill-opacity="${sand.toFixed(2)}"/>`)
     }

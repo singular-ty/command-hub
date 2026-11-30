@@ -35,7 +35,7 @@ function PlateSvg({ c, px = 160 }: { c: NonNullable<AnchorRow["cymatic"]>; px?: 
   const rects = []
   for (let j = 0; j < c.grid; j++)
     for (let i = 0; i < c.grid; i++) {
-      const sand = Math.max(0, 1 - (c.energy[j * c.grid + i] ?? 1) / 0.12)
+      const sand = Math.max(0, Math.min(1, (0.06 - (c.energy[j * c.grid + i] ?? 1)) / 0.04))
       if (sand > 0) rects.push(<rect key={j * c.grid + i} x={i * cell} y={j * cell} width={cell} height={cell} fillOpacity={sand} />)
     }
   return (
