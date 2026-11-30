@@ -45,7 +45,7 @@ describe("current repo", () => {
   it("passes Rule A against the committed baseline and Rule B with zero matches", () => {
     const baseline = JSON.parse(fs.readFileSync(path.join(ROOT, "docs/progress/INTEGRITY_BASELINE.json"), "utf8"))
     expect(Object.keys(baseline.files).length).toBeGreaterThanOrEqual(40)
-    for (const must of ["app/page.tsx", "hooks/useRealPhoneSuite.ts", "app/intelligence/sigint/page.tsx", "app/ai-autonomy-tests/page.tsx", "components/terminal/network-map.tsx", "components/CommandHub/PhoneSuite.tsx", "app/api/adb/logcat/route.ts", "app/obsidian-vault/page.tsx", "lib/status/simulated-routes.ts", "components/truth-lens/shared.tsx", "scripts/offsec-lab/sentinel.py", "scripts/truth-lens/engagement.py", "lib/offsec/android-lab/adb.ts"]) {
+    for (const must of ["app/page.tsx", "hooks/useRealPhoneSuite.ts", "app/ai-autonomy-tests/page.tsx", "components/terminal/network-map.tsx", "components/CommandHub/PhoneSuite.tsx", "app/api/adb/logcat/route.ts", "app/obsidian-vault/page.tsx", "lib/status/simulated-routes.ts", "components/truth-lens/shared.tsx", "scripts/offsec-lab/sentinel.py", "scripts/truth-lens/engagement.py", "lib/offsec/android-lab/adb.ts"]) {
       expect(baseline.files[must], must).toMatch(/^[0-9a-f]{64}$/)
     }
     expect(tw.ruleA(ROOT, baseline)).toEqual([])

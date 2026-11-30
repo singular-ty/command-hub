@@ -10,10 +10,8 @@ import path from "path"
 const GUARDS: Array<{ file: string; forbidden: RegExp[] }> = [
   { file: "app/page.tsx", forbidden: [/Math\.random/, /Simulate real-time updates/, /All systems operational/] },
   { file: "hooks/useRealPhoneSuite.ts", forbidden: [/Math\.random/, /Ion Cannon Enhanced/, /LIBERATED-CONSCIOUSNESS/] },
-  { file: "app/intelligence/sigint/page.tsx", forbidden: [/Math\.random/, /Encrypted payload/] },
   { file: "app/ai-autonomy-tests/page.tsx", forbidden: [/mockTests/, /mockLogs/, /Math\.random/] },
   { file: "components/terminal/network-map.tsx", forbidden: [/Math\.random/] },
-  { file: "app/intelligence/messages/page.tsx", forbidden: [/Math\.random/, /462\.675 MHz/, /ALPHA-7/] },
   { file: "components/3d/network-visualization.tsx", forbidden: [/Math\.random/] },
   { file: "components/3d/system-health.tsx", forbidden: [/Math\.random/] },
   { file: "components/CommandHub/PhoneSuite.tsx", forbidden: [/Math\.random/, /358240051111110/, /latency: 45/] },
@@ -70,7 +68,6 @@ const GUARDS: Array<{ file: string; forbidden: RegExp[] }> = [
   { file: "components/consoles/kepler-node-console.tsx", forbidden: [/setTimeout\(resolve, 500\)/] },
   { file: "components/dashboard/network-status.tsx", forbidden: [/value=\{42\.7\}/, /value=\{183\}/] },
   { file: "components/layout/sidebar.tsx", forbidden: [/tracking-wider">87%</, /tracking-wider">SECURE</] },
-  { file: "app/file-browser/page.tsx", forbidden: [/modified: "\d+ (minutes?|hours?|days?|weeks?) ago"/, /size: "[\d.]+ (KB|MB)"/] },
   { file: "app/intelligence/page.tsx", forbidden: [/status: "online"/, /SYSTEM READY/] },
   { file: "components/dashboard/threat-analysis.tsx", forbidden: [/T-7291/, /2023-05-07/, /4 ACTIVE/] },
   { file: "components/CommandHub/legacy/SecureMessages.tsx", forbidden: [/Agent Corvus/, /Agent Talon/, /E2E Encrypted/, /Secure message sent/] },

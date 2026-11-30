@@ -83,3 +83,12 @@ Deferred to Phases 7?8.
 
 Full suite not run this round (Phase 1 only). No candidate image, no screenshots this round.
 
+## Approved pin follow-up (user t1462u, 2026-11-29 18:20 PT)
+
+User explicitly approved updating the integrity locks for the Phase 1 stopped items.
+
+- Deleted `/intelligence/sigint` (page + SIGINT nav), `/intelligence/messages`, and `/file-browser` (page + loading).
+- `tests/no-fake-values.test.ts`: removed only the three guards that read those deleted files; every other assertion is unchanged (including the simulated-routes forbidden pattern for `/intelligence/sigint`).
+- `lib/modules/registry.ts`, `public/registry/modules.json`, and `app/page.tsx` were inspected: they contain none of the deleted Phase 1 routes, so those pins were left untouched.
+- `app/api/engines/heimdall/handshake/route.ts`: kept `hold: "HOLD_VYRNA_UNSYNC"` (flag/API contract), added `hold_label: "Sync Hold"` on all three JSON responses, and removed the Vyrna wording from the comment. Auth/guard logic unchanged.
+- Integrity baseline: removed the pin for `app/intelligence/sigint/page.tsx` and re-pinned only the files changed for this follow-up (`tests/no-fake-values.test.ts`, `tests/anti-mock-tripwire.test.ts`, `scripts/integrity/anti-mock-tripwire.mjs`, `app/api/engines/heimdall/handshake/route.ts`). `VERIFIED_REAL_ROUTES` / banned-pattern rules were not changed.

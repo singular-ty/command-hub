@@ -34,7 +34,6 @@ const HERE = path.dirname(fileURLToPath(import.meta.url))
 export const PINNED = [
   "app/page.tsx",
   "hooks/useRealPhoneSuite.ts",
-  "app/intelligence/sigint/page.tsx",
   "app/ai-autonomy-tests/page.tsx",
   "components/terminal/network-map.tsx",
   "components/CommandHub/PhoneSuite.tsx",

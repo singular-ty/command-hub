@@ -88,7 +88,6 @@ const navGroups = [
       { name: 'Hunter', href: '/intelligence/hunter', icon: Target },
       { name: 'Shodan', href: '/intelligence/shodan', icon: Globe },
       { name: 'CCTV', href: '/intelligence/cctv', icon: Camera },
-      { name: 'SIGINT', href: '/intelligence/sigint', icon: Radio },
       { name: 'Map', href: '/intelligence/map', icon: Map },
       { name: 'Kepler', href: '/intelligence/kepler', icon: Activity },
       { name: 'Recruitment', href: '/intelligence/recruitment', icon: Users }

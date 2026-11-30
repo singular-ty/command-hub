@@ -249,11 +249,6 @@ const navigationItems: NavItem[] = [
         icon: Crosshair
       },
       {
-        title: "SIGINT Console",
-        href: "/intelligence/sigint",
-        icon: Radio
-      },
-      {
         title: "Recruitment",
         href: "/intelligence/recruitment",
         icon: Users

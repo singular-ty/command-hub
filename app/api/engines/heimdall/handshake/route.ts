@@ -177,13 +177,13 @@ async function handshakeHandler(req: Request) {
   const denied = requireHubAuth(req, { surface: "heimdall-handshake", requireInSecureMode: true })
   if (denied) return denied
   if (inFlight) {
-    return NextResponse.json({ ok: false, error: "handshake_in_progress", hold: "HOLD_VYRNA_UNSYNC", lattice_sync: false }, { status: 429 })
+    return NextResponse.json({ ok: false, error: "handshake_in_progress", hold: "HOLD_VYRNA_UNSYNC", hold_label: "Sync Hold", lattice_sync: false }, { status: 429 })
   }
   inFlight = true
   try {
     const result = await runHandshake()
     const payload = extractJson(result.stdout)
-    // Force honesty — never claim Vyrna / lattice online
+    // Force honesty — never claim lattice online
     if (payload) {
       payload.lattice_sync = false
     }
@@ -191,7 +191,7 @@ async function handshakeHandler(req: Request) {
       ok: result.ok,
       engine: "heimdall",
       mode: "handshake",
-      hold: "HOLD_VYRNA_UNSYNC",
+      hold: "HOLD_VYRNA_UNSYNC", hold_label: "Sync Hold",
       lattice_sync: false,
       status:
         (payload?.status as string) ||
@@ -225,7 +225,7 @@ async function handshakeHandler(req: Request) {
     return NextResponse.json(
       {
         ok: false,
-        hold: "HOLD_VYRNA_UNSYNC",
+        hold: "HOLD_VYRNA_UNSYNC", hold_label: "Sync Hold",
         lattice_sync: false,
         error: message.replace(/sk-[a-zA-Z0-9_-]+/g, "[redacted]"),
       },

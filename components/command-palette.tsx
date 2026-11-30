@@ -77,7 +77,6 @@ const routes = [
       { name: 'Hunter Module', href: '/intelligence/hunter', icon: Target },
       { name: 'Shodan Scanner', href: '/intelligence/shodan', icon: Globe },
       { name: 'CCTV Router', href: '/intelligence/cctv', icon: Camera },
-      { name: 'SIGINT Console', href: '/intelligence/sigint', icon: Radio },
       { name: 'Map View', href: '/intelligence/map', icon: Map },
       { name: 'Kepler Analysis', href: '/intelligence/kepler', icon: Activity },
       { name: 'Recruitment', href: '/intelligence/recruitment', icon: Users }
