@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest"
 /** /companion and /intelligence/hunter must use hub chrome only (docs/DESIGN_SYSTEM.md). Additive guard. */
 const ROOT = path.resolve(__dirname, "..")
 const read = (f: string) => fs.readFileSync(path.join(ROOT, f), "utf8")
-const COMPANION = ["CompanionChat.tsx", "CompanionOps.tsx", "CompanionAddins.tsx", "ModelsBridges.tsx", "markdown.tsx", "Orb.tsx"].map((f) => `components/companion-ai/${f}`)
+const COMPANION = ["CompanionChat.tsx", "CompanionOps.tsx", "CompanionAddins.tsx", "ModelsBridges.tsx", "markdown.tsx", "Orb.tsx", "HarmonicSigil.tsx"].map((f) => `components/companion-ai/${f}`)
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{FF0B}]/u
 
 describe("companion + hunter hub chrome", () => {

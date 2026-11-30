@@ -31,3 +31,5 @@ export type Health = {
   hermes?: { reachable: boolean; url: string; models: string[]; tools: "PARTIAL"; error: string | null; note: string }
 }
 
+
+export type { SigilState } from "@/lib/companion-ai/sigil"

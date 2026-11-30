@@ -16,7 +16,8 @@ import { Markdown, visibleReply } from "./markdown"
 import { Orb, type OrbState } from "./Orb"
 import { parseNdjsonChunk } from "./ndjson"
 import { CompanionOps, type OpsPanel } from "./CompanionOps"
-import type { Action, Health, Status, ThreadMessage, ThreadSummary } from "./types"
+import type { Action, Health, SigilState, Status, ThreadMessage, ThreadSummary } from "./types"
+import { HarmonicSigil, sigilMarker } from "./HarmonicSigil"
 
 const AUTH_STORAGE_ID = "hub-api-token"
 const PREF_KEY = "companion-ai-prefs"
@@ -53,6 +54,9 @@ export function CompanionChat() {
   const [renaming, setRenaming] = useState<string | null>(null)
   const [renameText, setRenameText] = useState("")
   const [err, setErr] = useState<string | null>(null)
+  const [sigil, setSigil] = useState<SigilState | null>(null)
+  const [marking, setMarking] = useState(false)
+  const [markNote, setMarkNote] = useState("")
   const abortRef = useRef<AbortController | null>(null)
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const inputRef = useRef<HTMLTextAreaElement | null>(null)
@@ -106,6 +110,29 @@ export function CompanionChat() {
       setErr(e instanceof Error ? e.message : String(e))
     }
   }, [hdr])
+  const loadSigil = useCallback(async () => {
+    try {
+      const r = await fetch("/api/companion/sigil", { headers: hdr(), cache: "no-store" })
+      const d = await r.json()
+      if (r.ok && d.ok) setSigil((cur) => d.latest ?? cur)
+      else if (d.error) setMarkNote(`anchor store: ${d.error}`)
+    } catch {
+      /* status error shown elsewhere */
+    }
+  }, [hdr])
+  const markStar = useCallback(async () => {
+    setMarking(true)
+    setMarkNote("")
+    try {
+      const r = await fetch("/api/companion/sigil", { method: "POST", headers: hdr(), body: JSON.stringify({ action: "mark" }) })
+      const d = await r.json().catch(() => ({}))
+      setMarkNote(d.ok ? `Star marked: ${d.anchor.name} · ${d.total} in constellation` : `Not marked: ${d.detail ?? d.error ?? `HTTP ${r.status}`}`)
+    } catch (e) {
+      setMarkNote(`Not marked: ${e instanceof Error ? e.message : String(e)}`)
+    } finally {
+      setMarking(false)
+    }
+  }, [hdr])
   const loadHealth = useCallback(async () => {
     try {
       const r = await fetch("/api/companion/ai?health=1", { headers: hdr(), cache: "no-store" })
@@ -127,9 +154,10 @@ export function CompanionChat() {
   useEffect(() => {
     void loadStatus()
     void loadHealth()
+    void loadSigil()
     const t = setInterval(() => void loadHealth(), 20_000)
     return () => clearInterval(t)
-  }, [loadStatus, loadHealth])
+  }, [loadStatus, loadHealth, loadSigil])
 
   // open the remembered/active thread
   useEffect(() => {
@@ -241,6 +269,8 @@ export function CompanionChat() {
                 ok: res.ok || (Boolean(e.stopped) && Boolean(res.reply)),
                 meta: { model: res.model, lane: res.lane, provider: pickProvider, memory: res.memory?.used, knowledge: res.knowledge.map((k) => k.source), recall: res.recall.length, tone: res.tone?.label, glyphs: res.glyphsOut.map((g) => g.logoform).slice(0, 8), latencyMs: res.latencyMs, tokPerSec: res.stream?.tokPerSec ?? null, actions: res.actions.map((a) => ({ id: a.id, tool: a.tool, status: a.status, reason: a.reason })), stopped: Boolean(e.stopped), error: res.error },
               }
+              const sg = (e.result as { sigil?: SigilState | null }).sigil
+              if (sg) setSigil(sg)
               relayControls(res.actions ?? [])
               if (res.actions?.some((a) => a.status === "pending")) {
                 setShowOps(true)
@@ -386,9 +416,13 @@ export function CompanionChat() {
 
       <section className="ghost-glass ghost-brackets flex min-h-0 flex-col overflow-hidden rounded-sm" data-testid="chat-panel">
         <header className="ghost-titlebar flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2">
-          <Orb state={orb} size={22} />
+          <HarmonicSigil s={sigil} onMark={() => void markStar()} marking={marking} markNote={markNote} />
           <div className="min-w-0">
-            <div className="hub-wireframe-title truncate">{s?.config.name ?? "Companion"}</div>
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+              <div className="hub-wireframe-title truncate">{s?.config.name ?? "Companion"}</div>
+              <span className="truncate font-mono text-[10px] text-[color:var(--ghost-dim)]" data-testid="sigil-marker" data-activity={orb} title="computed state (simulated, not felt) · C³-L lane · 7×7 lattice cell · lane drift">{sigilMarker(sigil)}{orb !== "idle" ? ` · ${orb}` : ""}</span>
+              {(sigil?.glyphsOut ?? []).slice(0, 4).map((g, i) => <span key={i} className="ghost-chip font-mono !py-0 !text-[10px]" title="glyph marking its place on the drift plane">{g}</span>)}
+            </div>
             <div className="flex items-center gap-1.5 font-mono text-[10px] text-[color:var(--ghost-dim)]" data-testid="model-health">
               <span className={`inline-block h-2 w-2 rounded-full ${health ? (online ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.45)]" : "bg-[color:var(--ghost-danger)]") : "bg-[color:var(--ghost-faint)]"}`} />
               {!health ? "checking local model…" : online ? `Ollama online · ${health.ollama.latencyMs} ms · ${installed.length} models` : `Ollama offline — ${health.ollama.error ?? "unreachable"}`}

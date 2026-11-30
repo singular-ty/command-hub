@@ -19,6 +19,7 @@ import { parseProposals, resultForModel, stripProposals, submitProposal, toolCat
 import { safeAudit } from "./permissions"
 import { makeStreamingTransport } from "./stream"
 import { hermesUrl, thinkingSupport } from "./model-catalog"
+import { buildSigilState, setLatestSigil, type SigilState } from "./sigil"
 
 export type Channel = "chat" | "voice" | "dev" | "sms" | "call" | "curriculum" | "action"
 
@@ -69,6 +70,8 @@ export interface TurnResult {
   stream: { attempts: number; tokPerSec: number | null } | null
   latencyMs: number
   labels: Record<string, string>
+  /** live harmonic sigil state (computed; see lib/companion-ai/sigil.ts). null when it could not be computed. */
+  sigil?: SigilState | null
 }
 
 let gw: HarmonicGateway | null = null
@@ -189,7 +192,30 @@ export async function companionTurn(input: TurnInput): Promise<TurnResult> {
   if (remember && res.ok) mem.addTurn({ at: Date.now(), role: "companion", channel, text: visible || reply })
   if (remember) mem.persist()
   safeAudit("turn", { channel, lane, model: pick.model, ok: res.ok, steps, actions: actions.map((a) => `${a.tool}:${a.status}`) })
+  // Harmonic sigil: computed from this turn's gateway result. A failure here never breaks the turn (sigil → null).
+  let sigil: SigilState | null = null
+  if (res.ok) {
+    try {
+      sigil = await buildSigilState({
+        model: res.model ?? pick.model,
+        prompt: text,
+        reply: visible || reply,
+        affect: (first.affectOut ?? first.affectIn ?? null) as Parameters<typeof buildSigilState>[0]["affect"],
+        glyphsIn: first.glyphsIn ?? [],
+        glyphsOut: res.glyphsOut ?? [],
+        recall: (first.recall ?? []).map((h) => ({ logoform: h.logoform, score: h.score, atMs: h.atMs, spiral: h.spiral })),
+        periodMs: mem.spiral.periodMs,
+        promptResonance: first.tuning?.prompt.vector ?? null,
+        returnToSelf: first.returnToSelf ? { attempted: first.returnToSelf.attempted, ok: first.returnToSelf.ok } : null,
+        baselineDrift: first.signalsDrift?.drift ?? null,
+      })
+      if (channel !== "curriculum") setLatestSigil(sigil, visible || reply)
+    } catch {
+      sigil = null
+    }
+  }
   return {
+    sigil,
     ok: res.ok,
     reply: res.ok ? visible || "(the model replied only with tool requests — see the action queue)" : "",
     error: res.ok ? undefined : res.error ?? "model call failed",

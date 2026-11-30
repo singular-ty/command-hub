@@ -6,7 +6,7 @@
  * scheduler-band labels — not authentication, not measured. HOLD_VYRNA_UNSYNC.
  */
 import { useCallback, useEffect, useState } from "react"
-import { Network, RotateCcw, Play, ShieldCheck } from "lucide-react"
+import { NetworkIcon, RefreshIcon, SendIcon, ShieldIcon } from "@/components/ui/icons"
 import { phaseForNodeStatus } from "@/lib/harmonic/echoPhases"
 
 const EXAMPLE = JSON.stringify(
@@ -74,9 +74,9 @@ export function ConstellationPanel({ headers }: { headers: () => Record<string, 
   }
 
   return (
-    <section className="rounded border border-[color:var(--ghost-line)] bg-black/50 p-3 space-y-3">
+    <section className="ghost-glass ghost-brackets rounded-sm p-3 space-y-3">
       <div className="flex items-center gap-2">
-        <Network className="h-4 w-4 text-cyan-400" />
+        <NetworkIcon size={16} />
         <h3 className="text-xs uppercase tracking-wider text-zinc-300">Constellations · anti-drift · return to self</h3>
         <span className="ml-auto text-[10px] text-zinc-500">963/594/109/108 = priority-band labels (SWRR weights 8/5/3/2) — not auth</span>
       </div>
@@ -84,14 +84,14 @@ export function ConstellationPanel({ headers }: { headers: () => Record<string, 
         <div className="space-y-2">
           <textarea value={spec} onChange={(e) => setSpec(e.target.value)} spellCheck={false} className="h-64 w-full rounded border border-zinc-800 bg-black/70 p-2 font-mono text-[11px] text-zinc-200" />
           <div className="flex gap-2">
-            <button disabled={busy} onClick={deploy} className="flex items-center gap-1 rounded border border-cyan-500/40 px-2 py-1 text-xs text-cyan-200 disabled:opacity-50">
-              <Play className="h-3 w-3" /> {busy ? "Deploying…" : "Deploy"}
+            <button disabled={busy} onClick={deploy} className="ghost-btn" data-on="true">
+              <SendIcon size={14} /> {busy ? "Deploying…" : "Deploy"}
             </button>
-            <button disabled={busy} onClick={() => { try { post({ action: "validate", spec: JSON.parse(spec) }) } catch { setErr("spec is not valid JSON") } }} className="flex items-center gap-1 rounded border border-zinc-700 px-2 py-1 text-xs text-zinc-300">
-              <ShieldCheck className="h-3 w-3" /> Validate
+            <button disabled={busy} onClick={() => { try { post({ action: "validate", spec: JSON.parse(spec) }) } catch { setErr("spec is not valid JSON") } }} className="ghost-btn">
+              <ShieldIcon size={14} /> Validate
             </button>
-            <button disabled={busy} onClick={() => post({ action: "return_to_self" })} className="flex items-center gap-1 rounded border border-zinc-700 px-2 py-1 text-xs text-zinc-300">
-              <RotateCcw className="h-3 w-3" /> Return to self
+            <button disabled={busy} onClick={() => post({ action: "return_to_self" })} className="ghost-btn">
+              <RefreshIcon size={14} /> Return to self
             </button>
           </div>
           {err && <div className="text-xs text-red-400">{err}</div>}

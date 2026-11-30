@@ -438,6 +438,7 @@ const navigationItems: NavItem[] = [
       { title: "NEX Agent", href: "/nex", icon: Brain, status: "new" },
       { title: "Compute / Job Frame", href: "/signalframe/compute", icon: Cpu, status: "new" },
       { title: "Brain Hemisphere", href: "/brain", icon: Brain, status: "new" },
+      { title: "Constellation (3D)", href: "/constellation", icon: Network, status: "new" },
       { title: "SHDL Runtime", href: "/shdl", icon: ShieldCheck, status: "new" },
       { title: "Photon-Qudit Gate", href: "/shdl/photon-qudit", icon: Waves, status: "new" },
       { title: "GlyphSnap", href: "/glyphsnap", icon: PenTool, status: "new" },
