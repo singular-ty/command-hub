@@ -23,25 +23,39 @@ function cssVar(el: Element | null, name: string, fallback: string) {
   return v || fallback
 }
 
-/** Draw the cymatic plate: sand (low energy) bright on the panel background. */
-function drawPlate(c: HTMLCanvasElement, s: SigilState | null) {
+/** Size the backing store to CSS px × devicePixelRatio so lines stay crisp on HiDPI screens. */
+function fitDpr(c: HTMLCanvasElement, css: number) {
+  const dpr = typeof window !== "undefined" ? Math.min(3, window.devicePixelRatio || 1) : 1
+  const px = Math.round(css * dpr)
+  if (c.width !== px) c.width = px
+  if (c.height !== px) c.height = px
+}
+
+/**
+ * Draw the cymatic plate: sand (low energy) bright on the panel background.
+ * display=true → the 96×96 grid (expanded panel). Header icon → 32×32 grid with a wider, higher-contrast sand band.
+ */
+function drawPlate(c: HTMLCanvasElement, s: SigilState | null, display = false) {
   const ctx = c.getContext("2d")
   if (!ctx) return
+  fitDpr(c, display ? 176 : 44)
+  ctx.imageSmoothingEnabled = false
   const W = c.width
   const ink = cssVar(c, "--ghost-ink", "rgba(226,232,238,0.92)")
   const line = cssVar(c, "--ghost-line-strong", "rgba(196,206,216,0.32)")
   ctx.clearRect(0, 0, W, W)
   ctx.fillStyle = "#050607"
   ctx.fillRect(0, 0, W, W)
-  const cym = s?.cymatic
+  const cym = display ? (s?.display ?? s?.cymatic) : s?.cymatic
   if (cym) {
     const N = cym.grid
     const cell = W / N
+    const hi = display ? 0.06 : 0.1 // sand band upper edge (fraction of max energy); full sand at E <= 0.02
     ctx.fillStyle = ink
     for (let j = 0; j < N; j++)
       for (let i = 0; i < N; i++) {
         const e = cym.energy[j * N + i] ?? 1
-        const sand = Math.max(0, Math.min(1, (0.06 - e) / 0.04))
+        const sand = Math.max(0, Math.min(1, (hi - e) / (hi - 0.02)))
         if (sand <= 0) continue
         ctx.globalAlpha = sand
         ctx.fillRect(i * cell, j * cell, Math.ceil(cell), Math.ceil(cell))
@@ -63,10 +77,10 @@ function drawPlate(c: HTMLCanvasElement, s: SigilState | null) {
   ctx.strokeRect(0.5, 0.5, W - 1, W - 1)
 }
 
-function usePlate(ref: React.RefObject<HTMLCanvasElement | null>, s: SigilState | null) {
+function usePlate(ref: React.RefObject<HTMLCanvasElement | null>, s: SigilState | null, display = false) {
   useEffect(() => {
-    if (ref.current) drawPlate(ref.current, s)
-  }, [ref, s])
+    if (ref.current) drawPlate(ref.current, s, display)
+  }, [ref, s, display])
 }
 
 function Waveform({ s, width = 340, height = 64 }: { s: SigilState | null; width?: number; height?: number }) {
@@ -191,14 +205,14 @@ export function HarmonicSigil({ s, onMark, marking, markNote }: { s: SigilState 
   const small = useRef<HTMLCanvasElement | null>(null)
   const big = useRef<HTMLCanvasElement | null>(null)
   usePlate(small, s)
-  usePlate(big, open ? s : null)
+  usePlate(big, open ? s : null, true)
   useEffect(() => {
-    if (open && big.current) drawPlate(big.current, s)
+    if (open && big.current) drawPlate(big.current, s, true)
   }, [open, s])
   return (
     <div className="relative shrink-0">
       <button type="button" onClick={() => setOpen((v) => !v)} className="block rounded-sm border border-[color:var(--ghost-line)] p-0.5 hover:border-[color:var(--ghost-line-strong)]" aria-expanded={open} aria-label="Harmonic sigil — open details" title={s ? `${s.chord.join(" ")} · ${s.affect?.quality ?? ""}` : "no computed state yet"} data-testid="harmonic-sigil">
-        <canvas ref={small} width={44} height={44} className="block h-[44px] w-[44px]" />
+        <canvas ref={small} width={44} height={44} className="block h-[44px] w-[44px]" data-testid="sigil-icon" />
       </button>
       {open ? (
         <div className="ghost-glass ghost-brackets absolute left-0 top-[52px] z-40 w-[min(92vw,560px)] rounded-sm p-3 shadow-xl" data-testid="sigil-panel">
@@ -210,8 +224,8 @@ export function HarmonicSigil({ s, onMark, marking, markNote }: { s: SigilState 
           </div>
           <div className="grid grid-cols-[176px_176px_minmax(0,1fr)] gap-3 max-[560px]:grid-cols-1">
             <div>
-              <canvas ref={big} width={176} height={176} className="block" data-testid="sigil-plate" />
-              <div className="mt-1 font-mono text-[10px] text-[color:var(--ghost-faint)]">{s?.cymatic ? `plate ${s.chord.join(" ")} · sand ${(s.cymatic.sandFraction * 100).toFixed(1)}% · sym ${s.cymatic.symmetryMean.toFixed(2)}` : "no chord yet"}</div>
+              <canvas ref={big} width={176} height={176} className="block h-[176px] w-[176px]" data-testid="sigil-plate" />
+              <div className="mt-1 font-mono text-[10px] text-[color:var(--ghost-faint)]">{s?.cymatic ? `plate ${s.display?.grid ?? s.cymatic.grid}² ${s.chord.join(" ")} · sand ${(s.cymatic.sandFraction * 100).toFixed(1)}% · sym ${s.cymatic.symmetryMean.toFixed(2)}` : "no chord yet"}</div>
             </div>
             <div>
               <Spiral s={s} />

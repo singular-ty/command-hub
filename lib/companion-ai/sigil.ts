@@ -27,6 +27,7 @@ import { readSigilStateDoc, writeSigilStateDoc, SIGIL_STATE_SCHEMA, type DriftRe
 
 export const SIGIL_SCHEMA = "companion.sigil/v1" as const
 export const SIGIL_GRID = 32
+export const SIGIL_DISPLAY_GRID = 96
 
 const r3 = (x: number) => Math.round(x * 1000) / 1000
 const r4 = (x: number) => Math.round(x * 10000) / 10000
@@ -57,6 +58,8 @@ export type SigilState = {
   /** frequency of the highest-amplitude plate mode (the chord root, amp 1.0) */
   dominantHz: number | null
   cymatic: { grid: number; energy: number[]; sandFraction: number; symmetryMean: number; modes: Array<{ m: number; n: number; noteHz: number; modeHz: number; detuneCents: number }> } | null
+  /** same chord and plate model at 96×96 for the expanded panel (display only; affect uses the 32-grid values) */
+  display: { grid: number; energy: number[]; sandFraction: number } | null
   spiral: { periodMs: number; now: { theta: number; x: number; y: number }; points: Array<{ logoform: string; score: number; atMs: number; theta: number; turnsAgo: number; x: number; y: number }> }
   lattice: { rows: string[]; cols: string[]; cells: number[][]; cell: LatticeCell | null; nodes: number; vector14: number[] }
   lane: {
@@ -262,6 +265,7 @@ export async function buildSigilState(inp: SigilInput, c3l?: C3L): Promise<Sigil
   const a = inp.affect
   const chord = Array.isArray(a?.chord) ? a!.chord!.map(String) : []
   const cym = chord.length ? cymaticFromChord(chord) : null
+  const disp = cym ? cymaticFromChord(chord, SIGIL_DISPLAY_GRID) : null
   const freqs = cym ? cym.modes.map((m) => m.noteHz) : []
   const amps = cym ? cym.amplitudes : []
   let dom: number | null = null
@@ -296,6 +300,7 @@ export async function buildSigilState(inp: SigilInput, c3l?: C3L): Promise<Sigil
     amplitudes: amps,
     dominantHz: dom,
     cymatic: cym ? { grid: cym.grid, energy: cym.energy, sandFraction: cym.sandFraction, symmetryMean: cym.symmetryMean, modes: cym.modes } : null,
+    display: disp ? { grid: disp.grid, energy: disp.energy.map((e) => Math.round(e * 100) / 100), sandFraction: disp.sandFraction } : null,
     spiral: {
       periodMs: inp.periodMs,
       now: { theta: now.theta, x: now.x, y: now.y },
