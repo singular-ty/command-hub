@@ -15,7 +15,7 @@ export const TWIN_INDEX_DIR =
 export const TWIN_CHUNKS_PATH = path.join(TWIN_INDEX_DIR, "chunks.jsonl")
 export const TWIN_META_PATH = path.join(TWIN_INDEX_DIR, "meta.json")
 
-export const VAULT_ROOTS: Array<{ id: string; root: string; label: string }> = [
+export const VAULT_ROOTS: Array<{ id: string; root: string; label: string; code?: boolean }> = [
   { id: "chatgpt", root: `${VAULT_BASE}/chatgpt-vault`, label: "ChatGPT vault" },
   { id: "grok", root: `${VAULT_BASE}/grok-vault`, label: "Grok vault" },
   { id: "gemini", root: `${VAULT_BASE}/gemini-vault`, label: "Gemini vault" },
@@ -31,7 +31,18 @@ export const VAULT_ROOTS: Array<{ id: string; root: string; label: string }> = [
     root: `${VAULT_BASE}/singular-ty-engines/prompts`,
     label: "Engines prompts",
   },
+  // GB-77 (2026-11-29): the hub's own source, so Dev Operator retrieval can cite real files
+  // when proposing UI/UX/backend/marketplace changes. Retrieval index only — not training.
+  // TWIN_HUB_CODE_ROOT overrides; set TWIN_HUB_CODE_ROOT=off to exclude.
+  ...(process.env.TWIN_HUB_CODE_ROOT === "off"
+    ? []
+    : [{ id: "hub-code", root: process.env.TWIN_HUB_CODE_ROOT || process.cwd(), label: "Command Hub code", code: true }]),
 ]
+
+const CODE_EXT = new Set([".ts", ".tsx", ".js", ".mjs", ".cjs", ".py", ".kt", ".css", ".sql", ".sh", ".md", ".json", ".yml", ".yaml", ".toml"])
+const CODE_SKIP_DIR = new Set(["local-data", "data", "legacy", "public", "coverage", "dist", "build", "out", "target", "test-results", "playwright-report", "gen", "fixtures"])
+const MAX_CODE_FILES = 3000
+const CODE_SKIP_FILES = new Set(["package-lock.json", "pnpm-lock.yaml", "yarn.lock"])
 
 const TEXT_EXT = new Set([
   ".md",
@@ -69,7 +80,7 @@ const MAX_FILE_BYTES = 400_000
 const MAX_CHUNK_CHARS = 1800
 const MAX_CHUNKS_PER_FILE = 8
 const MAX_FILES_PER_ROOT = 400
-const MAX_TOTAL_CHUNKS = 6000
+const MAX_TOTAL_CHUNKS = 20000
 const DEFAULT_TOP_K = 6
 
 export interface TwinChunk {
@@ -132,13 +143,14 @@ export function redactSecrets(text: string): string {
     .join("\n")
 }
 
-function shouldSkipFile(filePath: string, name: string): boolean {
+function shouldSkipFile(filePath: string, name: string, exts: Set<string> = TEXT_EXT): boolean {
   const lower = name.toLowerCase()
+  if (exts === CODE_EXT && CODE_SKIP_FILES.has(name)) return true
   if (SKIP_FILE_NAMES.has(name) || lower.startsWith(".env")) return true
   if (lower.includes("credential") && lower.endsWith(".json")) return true
   if (lower.includes("reclaim_keys")) return true
   const ext = path.extname(name).toLowerCase()
-  if (!TEXT_EXT.has(ext)) return true
+  if (!exts.has(ext)) return true
   // skip huge binary-masquerading exports
   try {
     const st = fs.statSync(filePath)
@@ -238,7 +250,7 @@ function chunkText(text: string, maxChars = MAX_CHUNK_CHARS, maxChunks = MAX_CHU
   return chunks
 }
 
-function walkFiles(root: string, limit: number): string[] {
+function walkFiles(root: string, limit: number, code = false): string[] {
   const out: string[] = []
   const stack = [root]
   while (stack.length && out.length < limit) {
@@ -259,9 +271,10 @@ function walkFiles(root: string, limit: number): string[] {
       const full = path.join(dir, name)
       if (ent.isDirectory()) {
         if (SKIP_DIR.has(name)) continue
+        if (code && CODE_SKIP_DIR.has(name)) continue
         stack.push(full)
       } else if (ent.isFile()) {
-        if (!shouldSkipFile(full, name)) out.push(full)
+        if (!shouldSkipFile(full, name, code ? CODE_EXT : TEXT_EXT)) out.push(full)
       }
     }
   }
@@ -292,7 +305,7 @@ export function buildTwinIndex(opts?: { force?: boolean }): TwinMeta {
     let files = 0
     let vaultChunks = 0
     if (exists) {
-      const fileList = walkFiles(vault.root, MAX_FILES_PER_ROOT)
+      const fileList = vault.code ? walkFiles(vault.root, MAX_CODE_FILES, true) : walkFiles(vault.root, MAX_FILES_PER_ROOT)
       for (const filePath of fileList) {
         if (chunks.length >= MAX_TOTAL_CHUNKS) break
         if (isCamtasiaOrTranscript(filePath)) {
@@ -437,18 +450,33 @@ export function searchTwin(query: string, topK = DEFAULT_TOP_K): TwinSourceHit[]
   const chunks = loadChunks()
   if (!chunks.length) return []
 
+  // GB-77 (2026-11-29): IDF weighting so rare, specific terms (e.g. "sidebar") outrank
+  // words that appear in every chunk once the hub-code root made the index ~20k chunks.
+  const hays = chunks.map((c) => (c.title + " " + c.path + " " + c.text).toLowerCase())
+  const idf = new Map<string, number>()
+  for (const t of tokens) {
+    let df = 0
+    for (const h of hays) if (h.includes(t)) df++
+    idf.set(t, Math.log((chunks.length + 1) / (df + 1)))
+  }
   const scored: TwinSourceHit[] = []
-  for (const c of chunks) {
-    const hay = (c.title + " " + c.path + " " + c.text).toLowerCase()
+  for (let i = 0; i < chunks.length; i++) {
+    const c = chunks[i]
+    const hay = hays[i]
     let score = 0
     for (const t of tokens) {
       if (hay.includes(t)) {
-        score += 1
+        const w = idf.get(t) ?? 1
+        score += w
         // title/path boost
-        if (c.title.toLowerCase().includes(t)) score += 1.5
-        if (c.path.toLowerCase().includes(t)) score += 0.75
+        if (c.title.toLowerCase().includes(t)) score += 1.5 * w
+        if (c.path.toLowerCase().includes(t)) score += 0.75 * w
+        // exact file-name stem match (e.g. "sidebar" -> components/layout/sidebar.tsx)
+        const stem = path.basename(c.path).toLowerCase().replace(/\.[a-z0-9]+$/, "")
+        if (stem === t) score += 4 * w
       }
     }
+    score = Math.round(score * 100) / 100
     if (score > 0) {
       scored.push({
         vault: c.vault,

@@ -1446,3 +1446,10 @@ html[data-theme="light"] .wire-frame {
     transition: none;
   }
 }
+
+/* GB-76 (2026-11-29): lucide icons in flex rows (sidebar nav, tiles, headers) were being
+   flex-shrunk to 8–15px wide next to long labels + badges, so icons squashed and labels
+   started at different x positions. Icons keep their intrinsic square size. */
+.hub-shell svg.lucide {
+  flex-shrink: 0;
+}
