@@ -19,7 +19,6 @@ import { parseUpload } from "@/lib/data-packs/parse-upload"
 import "maplibre-gl/dist/maplibre-gl.css"
 import "mapbox-gl/dist/mapbox-gl.css"
 import "./geomap-hud.css"
-import { CloseIcon } from "@/components/ui/icons"
 
 export type GeoMapProps = {
   /** Packs enabled on first render (ids from public/data-packs/manifest.json). */
@@ -447,7 +446,7 @@ export default function GeoMap({
   const threatLine = `CRIT ${threats.critical} · HIGH ${threats.high} · MED ${threats.medium} · LOW ${threats.low}${threats.untyped ? ` · UNTYPED ${threats.untyped}` : ""}`
 
   return (
-    <div className={`geomap-surface relative w-full overflow-hidden rounded-sm border border-[color:var(--ghost-line)] bg-[color:var(--ghost-bg)] ${className}`} style={{ height }} data-testid="geo-map">
+    <div className={`geomap-surface relative w-full overflow-hidden rounded-sm border border-cyan-500/30 bg-[#05070d] ${className}`} style={{ height }} data-testid="geo-map">
       {/* Mapbox/MapLibre add position:relative to the map element, so size it from an absolute wrapper. */}
       <div className="absolute inset-0">
         <div ref={container} style={{ width: "100%", height: "100%" }} />
@@ -467,7 +466,7 @@ export default function GeoMap({
       </div>
 
       <div className="pointer-events-none absolute left-3 top-3 z-10 flex flex-col items-start gap-2">
-        <div className="flex items-center gap-2 border border-[color:var(--ghost-line-strong)] bg-black/80 backdrop-blur px-2 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[color:var(--ghost-ink)]">
+        <div className="flex items-center gap-2 border border-cyan-500/40 bg-[#05070d]/85 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-cyan-200 backdrop-blur">
           <span>KEPLER · INTEL SURFACE</span>
           <span className="flex items-center gap-1 text-emerald-300">
             <span className="geomap-live-dot" />
@@ -484,7 +483,7 @@ export default function GeoMap({
                 window.localStorage.setItem("geomap-basemap", next ? "maplibre" : "mapbox")
                 window.location.reload()
               }}
-              className="ghost-btn bg-black/70 backdrop-blur"
+              className="border border-cyan-500/25 bg-[#05070d]/80 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-slate-400 backdrop-blur hover:border-cyan-400/50 hover:text-cyan-200"
             >
               {preferFree ? "use mapbox" : "use free basemap"}
             </button>
@@ -500,15 +499,15 @@ export default function GeoMap({
       </div>
 
       {!compact && (
-        <div className="absolute right-12 top-3 z-10 w-72 max-h-[calc(100%-4.5rem)] overflow-auto rounded-sm border border-[color:var(--ghost-line)] bg-black/85 p-3 font-mono text-[11px] text-[color:var(--ghost-dim)] backdrop-blur">
-          <div className="ghost-label mb-2">Data packs</div>
+        <div className="absolute right-12 top-3 z-10 w-72 max-h-[calc(100%-4.5rem)] overflow-auto rounded-sm border border-cyan-500/30 bg-[#05070d]/92 p-3 font-mono text-[11px] text-slate-300 backdrop-blur">
+          <div className="mb-2 text-[10px] uppercase tracking-[0.16em] text-cyan-300">Data packs</div>
           {manifest.map((p) => (
             <div key={p.id} className="mb-2">
               <label className="flex cursor-pointer items-start gap-2">
-                <input type="checkbox" className="mt-0.5 accent-[color:var(--ghost-accent)]" checked={enabled.has(p.id)} onChange={() => setEnabled((s) => toggle(s, p.id))} />
+                <input type="checkbox" className="mt-0.5 accent-cyan-400" checked={enabled.has(p.id)} onChange={() => setEnabled((s) => toggle(s, p.id))} />
                 <span>
-                  <span className="text-[color:var(--ghost-ink)]">{p.name}</span>
-                  <span className="block text-[10px] text-[color:var(--ghost-faint)]">
+                  <span className="text-cyan-50">{p.name}</span>
+                  <span className="block text-[10px] text-slate-500">
                     {p.license} · {p.features ?? "?"} features{p.updated ? ` · cached ${p.updated.slice(0, 10)}` : ""}
                     {loaded[p.id]?.mode === "live" ? " · LIVE" : ""}
                     {busy === p.id ? " · loading…" : ""}
@@ -517,38 +516,38 @@ export default function GeoMap({
                 </span>
               </label>
               {p.live && enabled.has(p.id) && (
-                <label className="ml-6 mt-0.5 flex cursor-pointer items-center gap-1 text-[10px] text-[color:var(--ghost-dim)]">
-                  <input type="checkbox" className="accent-[color:var(--ghost-accent)]" checked={live.has(p.id)} onChange={() => setLive((s) => toggle(s, p.id))} /> fetch live from source
+                <label className="ml-6 mt-0.5 flex cursor-pointer items-center gap-1 text-[10px] text-slate-400">
+                  <input type="checkbox" className="accent-cyan-400" checked={live.has(p.id)} onChange={() => setLive((s) => toggle(s, p.id))} /> fetch live from source
                 </label>
               )}
             </div>
           ))}
           {collections.map((c) => (
-            <div key={c.id} className="mb-1 text-[10px] text-[color:var(--ghost-dim)]">
+            <div key={c.id} className="mb-1 text-[10px] text-cyan-300/80">
               ● {c.label} ({c.data.features.length})
             </div>
           ))}
-          <div className="mt-3 border-t border-[color:var(--ghost-line)] pt-2">
-            <div className="ghost-label mb-1">Load your own</div>
+          <div className="mt-3 border-t border-cyan-500/20 pt-2">
+            <div className="mb-1 text-[10px] uppercase tracking-[0.16em] text-violet-300">Load your own</div>
             <input
               type="file"
               accept=".geojson,.json,.csv,.tsv"
               data-testid="geo-upload"
-              className="block w-full text-[10px] file:mr-2 file:rounded-sm file:border file:border-[color:var(--ghost-line)] file:bg-transparent file:px-2 file:py-0.5 file:font-mono file:uppercase file:text-[color:var(--ghost-dim)]"
+              className="block w-full text-[10px] file:mr-2 file:rounded-sm file:border file:border-violet-400/40 file:bg-violet-500/10 file:px-2 file:py-0.5 file:text-violet-200"
               onChange={(e) => {
                 const f = e.target.files?.[0]
                 if (f) onFile(f)
                 e.currentTarget.value = ""
               }}
             />
-            <div className="mt-1 text-[10px] text-[color:var(--ghost-faint)]">GeoJSON, JSON array, or CSV with lat/lng columns. Stays in your browser.</div>
+            <div className="mt-1 text-[10px] text-slate-500">GeoJSON, JSON array, or CSV with lat/lng columns. Stays in your browser.</div>
             {uploads.map((u) => (
-              <div key={u.id} className="mt-1 flex items-center justify-between text-[10px] text-[color:var(--ghost-dim)]">
+              <div key={u.id} className="mt-1 flex items-center justify-between text-[10px] text-violet-200">
                 <span className="truncate">
                   ● {u.label} ({u.data.features.length})
                 </span>
-                <button type="button" className="ghost-icon-btn danger" aria-label={`Remove ${u.label}`} onClick={() => setUploads((x) => x.filter((y) => y.id !== u.id))}>
-                  <CloseIcon size={14} />
+                <button type="button" className="text-slate-500 hover:text-rose-300" onClick={() => setUploads((x) => x.filter((y) => y.id !== u.id))}>
+                  ✕
                 </button>
               </div>
             ))}
@@ -558,42 +557,42 @@ export default function GeoMap({
 
       {hover && (
         <div
-          className="pointer-events-none absolute z-20 max-w-xs rounded-sm border border-[color:var(--ghost-line-strong)] bg-black/90 px-2 py-1 font-mono text-[10px] text-[color:var(--ghost-ink)]"
+          className="pointer-events-none absolute z-20 max-w-xs rounded-sm border border-cyan-400/50 bg-[#05070d]/95 px-2 py-1 font-mono text-[10px] text-slate-200 shadow-[0_0_18px_rgba(0,229,255,0.18)]"
           style={{ left: hover.x + 12, top: hover.y + 12 }}
         >
-          <div className="text-[color:var(--ghost-ink)]">{hover.p.name}</div>
-          {hover.p.headline && <div className="text-[color:var(--ghost-dim)]">{hover.p.headline}</div>}
-          {hover.p.malware && <div className="text-[color:var(--ghost-dim)]">malware: {hover.p.malware}</div>}
-          {hover.p.time && <div className="text-[color:var(--ghost-dim)]">{new Date(hover.p.time).toLocaleString()}</div>}
+          <div className="text-cyan-200">{hover.p.name}</div>
+          {hover.p.headline && <div className="text-slate-400">{hover.p.headline}</div>}
+          {hover.p.malware && <div className="text-slate-400">malware: {hover.p.malware}</div>}
+          {hover.p.time && <div className="text-slate-400">{new Date(hover.p.time).toLocaleString()}</div>}
           {hover.p.severity && <div className="uppercase tracking-wider text-amber-300/90">threat: {hover.p.severity}</div>}
           {hover.p.location_precision && hover.p.location_precision !== "polygon" && <div className="text-amber-300/80">location: {hover.p.location_precision}-level</div>}
-          {hover.p._layer && <div className="text-[color:var(--ghost-faint)]">{hover.p._layer}</div>}
+          {hover.p._layer && <div className="text-slate-500">{hover.p._layer}</div>}
         </div>
       )}
 
       {err && (
-        <div className="absolute bottom-10 left-3 z-20 max-w-md rounded-sm border border-rose-500/40 bg-black/90 px-2 py-1 font-mono text-[10px] text-rose-200">
+        <div className="absolute bottom-10 left-3 z-20 max-w-md rounded-sm border border-rose-500/40 bg-[#05070d]/90 px-2 py-1 font-mono text-[10px] text-rose-200">
           {err}{" "}
-          <button type="button" className="ghost-icon-btn ml-1 align-middle" aria-label="Dismiss" onClick={() => setErr(null)}>
-            <CloseIcon size={14} />
+          <button type="button" className="ml-1 text-slate-400" onClick={() => setErr(null)}>
+            ✕
           </button>
         </div>
       )}
 
       <div
-        className="pointer-events-none absolute bottom-2 left-3 right-40 z-10 flex flex-wrap items-center gap-x-3 gap-y-0.5 rounded-sm border border-[color:var(--ghost-line)] bg-black/80 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-[color:var(--ghost-dim)] backdrop-blur"
+        className="pointer-events-none absolute bottom-2 left-3 right-40 z-10 flex flex-wrap items-center gap-x-3 gap-y-0.5 rounded-sm border border-cyan-500/30 bg-[#05070d]/85 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-cyan-300"
         data-testid="geo-status"
       >
         <span>{basemapLabel}</span>
-        <span className="text-[color:var(--ghost-faint)]">·</span>
+        <span className="text-cyan-500/60">·</span>
         <span>DECK.GL {MODE_LABEL[mode]}</span>
-        <span className="text-[color:var(--ghost-faint)]">·</span>
+        <span className="text-cyan-500/60">·</span>
         <span>
           {points.length} PTS · {polygons.length} AREAS
         </span>
-        <span className="text-[color:var(--ghost-faint)]">·</span>
+        <span className="text-cyan-500/60">·</span>
         <span>{dataMode}</span>
-        <span className="text-[color:var(--ghost-faint)]">·</span>
+        <span className="text-cyan-500/60">·</span>
         <span className="normal-case tracking-wide text-amber-200/90">{threatLine}</span>
       </div>
     </div>

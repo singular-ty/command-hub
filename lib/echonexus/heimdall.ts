@@ -43,8 +43,6 @@ export interface HeimdallPlan {
   requestId: string
   role: WorkerRole
   capability: ModelCapability
-  /** capability actually sent to GhostRelay (text when the registry names the role model) */
-  relayCapability: ModelCapability
   privacy: PrivacyPolicy
   lockedPrivate: boolean
   registryPick: string | null
@@ -138,15 +136,10 @@ export async function planRoute(req: HeimdallRequest, deps?: HeimdallDeps): Prom
   const registryPick = reg ? pickForRole(reg, role, probe.models) : null
   const explicitLocalModel = req.model && (!req.provider || req.provider === "ollama") ? req.model : undefined
 
-  // GhostRelay tags capabilities from model-name heuristics (e.g. only "mixtral" ⇒ reasoning,
-  // "*coder*" ⇒ code). When the operator registry names a probed-present model for the role, the
-  // registry is the role authority, so the relay is asked for plain "text" with that preference.
-  const relayCapability: ModelCapability =
-    registryPick && !explicitLocalModel && (capability === "reasoning" || capability === "code") ? "text" : capability
   // 1) local (GhostRelay decides capability/resources; registry supplies the role preference)
   let ghostrelay: HeimdallPlan["ghostrelay"] = null
   try {
-    const { decision } = await d.route({ privacy: "local-only", capability: relayCapability, modelPreference: explicitLocalModel ?? registryPick ?? undefined, contextTags: req.contextTags, requestId })
+    const { decision } = await d.route({ privacy: "local-only", capability, modelPreference: explicitLocalModel ?? registryPick ?? undefined, contextTags: req.contextTags, requestId })
     ghostrelay = { outcome: decision.outcome, reason: decision.reason, chosenTarget: decision.chosenTarget }
     const model = decision.outcome === "routed_local" ? decision.chosenTarget?.model ?? null : null
     candidates.push({ lane: "local", provider: "ollama", model: model ?? registryPick, costTier: "free", leavesMachine: false, ok: decision.outcome === "routed_local" && Boolean(model), reason: decision.outcome === "routed_local" ? `ghostrelay:${decision.reason}` : `ghostrelay:${decision.outcome}:${decision.reason}` })
@@ -196,7 +189,6 @@ export async function planRoute(req: HeimdallRequest, deps?: HeimdallDeps): Prom
     requestId,
     role,
     capability,
-    relayCapability,
     privacy,
     lockedPrivate,
     registryPick,

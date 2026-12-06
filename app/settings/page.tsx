@@ -8,7 +8,6 @@ import { TechButton } from "@/components/ui/tech-button"
 import { GridItem, GridLayout } from "@/components/ui/grid-layout"
 import { Badge } from "@/components/ui/badge"
 import { ThemeToggle } from "@/components/theme-toggle"
-import { HubTokenField } from "@/components/security/hub-token-field"
 
 export default function SettingsPage() {
   return (
@@ -17,9 +16,6 @@ export default function SettingsPage() {
       <div className="hub-shell-main">
         <Header title="SYSTEM SETTINGS" />
         <main className="hub-shell-scroll p-6">
-          <div className="mb-6">
-            <HubTokenField />
-          </div>
           <Window title="CONFIGURATION" icon={<SettingsIcon size={16} />} variant="glass" size="full" className="mb-6">
             <GridLayout className="gap-6">
               <GridItem colSpan={2}>

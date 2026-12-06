@@ -8,7 +8,8 @@
  * Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC. Implemented with Grok Bot.
  */
 import { useCallback, useEffect, useState } from "react"
-import { HubModuleShell } from "@/components/layout/hub-module-shell"
+import { Sidebar } from "@/components/layout/sidebar"
+import { Header } from "@/components/layout/header"
 
 type Any = Record<string, any>
 const TABS = ["Layers", "Router", "Chain", "GhostRoot", "Bridges", "Registries", "Sigils", "Add-ins"] as const
@@ -92,7 +93,11 @@ export default function EchoNexusPage() {
   const ctxTags = privateTag ? ["private"] : []
 
   return (
-    <HubModuleShell title="EchoNexus Prime 42" mainClassName="space-y-4">
+    <div className="hub-shell flex bg-black text-[color:var(--ghost-ink)]">
+      <Sidebar />
+      <div className="hub-shell-main">
+        <Header title="EchoNexus Prime 42" />
+        <main className="hub-shell-scroll ghost-grid-bg min-h-0 flex-1 overflow-auto p-4 space-y-4">
           <div className="rounded border border-cyan-500/30 bg-cyan-500/5 p-3 text-xs text-cyan-100/90">
             Your recovered EchoNexus Prime 42 architecture, mapped onto what this hub actually runs on the G18 (RTX 5080). Local-first: PRIVATE context never leaves the machine. Status labels come from live checks plus the 2026-11-29 gap map. Similarity scores are not truth, and frequency/resonance labels are metaphors, not auth.
           </div>
@@ -267,6 +272,8 @@ export default function EchoNexusPage() {
               </div>
             </Box>
           )}
-    </HubModuleShell>
+        </main>
+      </div>
+    </div>
   )
 }

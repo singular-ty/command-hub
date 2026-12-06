@@ -6,8 +6,6 @@
  * HOLD_VYRNA_UNSYNC · lattice_sync: false
  */
 
-import { executeRouted } from "@/lib/compute-fabric/execute"
-import type { ProbeHooks } from "@/lib/compute-fabric/probe"
 import {
   discoverBackends,
   apiKeyPresent,
@@ -367,50 +365,173 @@ async function invokeBackend(
 }
 
 /**
- * Provider choice goes through compute-fabric. Pool helpers above stay for
- * health and concurrency display; they do not pick a paid provider.
- * A remote backend is used only when preferBackendId names one.
+ * Route a chat completion through the pool.
+ * Speculative policy races N backends; first success wins; losers are abandoned
+ * (inFlight still decremented via finally).
  */
-export async function routeChat(req: ChatRequest, hooks?: ProbeHooks): Promise<ChatResponse> {
+export async function routeChat(req: ChatRequest): Promise<ChatResponse> {
+  const backends = discoverBackends()
   const policy: RouterPolicy = req.policy || defaultPolicy
-  const prefer = req.preferBackendId
-  const remotePref = prefer === "runpod-primary" || prefer === "runpod" || prefer === "openai-compat" || prefer === "openai-compatible"
-  const providerId =
-    prefer === "runpod-primary" || prefer === "runpod"
-      ? "runpod"
-      : prefer === "openai-compat" || prefer === "openai-compatible"
-        ? "openai-compatible"
-        : prefer === "local-ollama"
-          ? "ollama-local"
-          : undefined
-  const result = await executeRouted(
-    {
-      messages: buildMessages(req),
-      model: req.model,
-      privacy: remotePref ? "remote-ok" : "local-only",
-      providerId,
-      capability: "text",
-      timeoutMs: req.timeoutMs,
-      callerId: "compute",
-      temperature: req.temperature,
-      maxTokens: req.maxTokens,
-    },
-    hooks,
+
+  if (backends.length === 0) {
+    return {
+      ok: false,
+      text: "",
+      backendId: null,
+      model: null,
+      latencyMs: 0,
+      policy,
+      error: "no compute backend configured",
+      degraded: true,
+      hold: HOLD,
+      lattice_sync: false,
+    }
+  }
+
+  // Refresh stale unknown health opportunistically (non-blocking if recently checked).
+  await Promise.all(
+    backends
+      .filter((b) => {
+        const s = getState(b.id)
+        return s.health === "unknown" || s.lastCheckedAt == null || Date.now() - s.lastCheckedAt > 60_000
+      })
+      .map((b) => probeBackend(b)),
   )
+
+  if (policy === "speculative" || (req.speculativeCount && req.speculativeCount > 1)) {
+    const n = req.speculativeCount ?? Math.min(2, backends.length)
+    const ranked = rankBackendsForSpeculative(backends, getState, n)
+    if (ranked.length === 0) {
+      return noBackendResponse(policy)
+    }
+    if (ranked.length === 1) {
+      const r = await invokeBackend(ranked[0]!, req)
+      return {
+        ok: r.ok,
+        text: r.text,
+        backendId: ranked[0]!.id,
+        model: r.model,
+        latencyMs: r.latencyMs,
+        policy,
+        speculative: false,
+        error: r.error,
+        degraded: backends.length === 1,
+        hold: HOLD,
+        lattice_sync: false,
+      }
+    }
+    // Race: first ok wins
+    const result = await raceFirstOk(ranked, req)
+    return { ...result, policy, speculative: true, hold: HOLD, lattice_sync: false }
+  }
+
+  // Try primary then failover through remaining eligible backends.
+  const tried = new Set<string>()
+  let lastErr = "no eligible backend"
+  let lastLatency = 0
+  const maxAttempts = Math.min(backends.length, 4)
+  for (let i = 0; i < maxAttempts; i++) {
+    const pick = selectBackend(
+      backends.filter((b) => !tried.has(b.id)),
+      getState,
+      policy,
+      i === 0 ? req.preferBackendId : undefined,
+    )
+    if (!pick) break
+    tried.add(pick.id)
+    const r = await invokeBackend(pick, req)
+    lastLatency = r.latencyMs
+    if (r.ok) {
+      return {
+        ok: true,
+        text: r.text,
+        backendId: pick.id,
+        model: r.model,
+        latencyMs: r.latencyMs,
+        policy,
+        degraded: backends.length === 1,
+        hold: HOLD,
+        lattice_sync: false,
+      }
+    }
+    lastErr = r.error || "backend failed"
+  }
+
   return {
-    ok: result.ok,
-    text: result.text,
-    backendId: result.receipt.providerId,
-    model: result.receipt.model,
-    latencyMs: result.receipt.totalMs,
+    ok: false,
+    text: "",
+    backendId: null,
+    model: null,
+    latencyMs: lastLatency,
     policy,
-    error: result.error ?? undefined,
-    degraded: !result.ok,
+    error: lastErr,
+    degraded: true,
     hold: HOLD,
     lattice_sync: false,
   }
 }
 
+async function raceFirstOk(
+  backends: ComputeBackend[],
+  req: ChatRequest,
+): Promise<Omit<ChatResponse, "policy" | "speculative" | "hold" | "lattice_sync">> {
+  return new Promise((resolve) => {
+    let remaining = backends.length
+    let settled = false
+    let lastErr = "all speculative backends failed"
+    let lastLatency = 0
+    for (const b of backends) {
+      void invokeBackend(b, req).then((r) => {
+        lastLatency = r.latencyMs
+        if (settled) {
+          remaining -= 1
+          return
+        }
+        if (r.ok) {
+          settled = true
+          resolve({
+            ok: true,
+            text: r.text,
+            backendId: b.id,
+            model: r.model,
+            latencyMs: r.latencyMs,
+            degraded: false,
+          })
+          return
+        }
+        lastErr = r.error || lastErr
+        remaining -= 1
+        if (remaining === 0 && !settled) {
+          settled = true
+          resolve({
+            ok: false,
+            text: "",
+            backendId: null,
+            model: null,
+            latencyMs: lastLatency,
+            error: lastErr,
+            degraded: true,
+          })
+        }
+      })
+    }
+  })
+}
+
+function noBackendResponse(policy: RouterPolicy): ChatResponse {
+  return {
+    ok: false,
+    text: "",
+    backendId: null,
+    model: null,
+    latencyMs: 0,
+    policy,
+    error: "no healthy compute backend (all down, circuit-open, or at concurrency cap)",
+    degraded: true,
+    hold: HOLD,
+    lattice_sync: false,
+  }
+}
 
 /** Warm-pool: hit /api/tags or send a tiny completion to load model weights. */
 export async function warmBackend(backendId?: string): Promise<{
@@ -418,10 +539,7 @@ export async function warmBackend(backendId?: string): Promise<{
   warmed: string[]
   errors: Record<string, string>
 }> {
-  const backends = discoverBackends().filter((b) => (!backendId || b.id === backendId) && b.kind === "ollama")
-  if (backendId && !backends.length) {
-    return { ok: false, warmed: [], errors: { [backendId]: "only local Ollama is warmed here; paid backends are not called" } }
-  }
+  const backends = discoverBackends().filter((b) => !backendId || b.id === backendId)
   const warmed: string[] = []
   const errors: Record<string, string> = {}
   for (const b of backends) {

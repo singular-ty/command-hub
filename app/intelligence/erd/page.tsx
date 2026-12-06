@@ -12,7 +12,7 @@ export default function ERDPage() {
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header title="LIAM ERD / DATABASE STRUCTURE VISUALIZATION" />
         <div className="flex-1 p-6 overflow-hidden">
-          <Window title="INVESTIGATION MATRIX" variant="glass" docked className="w-full h-full">
+          <Window title="INVESTIGATION MATRIX" variant="glass" className="w-full h-full">
             <div className="w-full h-full overflow-hidden">
               <LiamERD />
             </div>

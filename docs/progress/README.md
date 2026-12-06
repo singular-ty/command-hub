@@ -37,7 +37,6 @@ Each system also carries three tags (see `registry/project_registry.schema.json`
 | [`MOCK_INVENTORY.md`](./MOCK_INVENTORY.md) | Every fake/mock/demo/random/hardcoded-metric code path, whether a user can reach it, and the real replacement. |
 | [`AI_ROLE_MAP.md`](./AI_ROLE_MAP.md) | Design-intent roles for each AI system, tagged with current maturity. |
 | [`registry/project_registry.json`](./registry/project_registry.json) | Machine-readable registry (one entry per system). |
-| [`LOCAL_AI_STATUS.md`](./LOCAL_AI_STATUS.md) | Truth Lens honesty audit of the local AI push (runnable claims vs code + live `:3100`). |
 | `registry/project_registry.schema.json` | JSON Schema for the registry. |
 | `registry/validate_registry.py` | Validator: schema + duplicate ids + banned wording + secret scan + "TESTED needs test evidence". |
 

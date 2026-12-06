@@ -85,16 +85,9 @@ def engagement(a: dict) -> dict:
            "strict_glyph_attest": eng.strict_default(),
            "research_path": "never uses the engagement option (build_headers(engagement=False))"}
     if a.get("check"):
-        keyring = None
-        if a.get("glyph_token"):
-            try:
-                keyring = eng.verify_ring()
-            except ImportError:
-                # Verifier deps (e.g. numpy) missing: no keyring, check_ladder fails closed.
-                keyring = None
         g = eng.check_ladder(stage1_enabled=eng.env_stage1(), scope=a.get("scope"), target=a.get("target", ""),
                              attestation=a.get("attestation", ""), glyph_token=a.get("glyph_token") or None,
-                             keyring=keyring)
+                             keyring=eng.verify_ring() if a.get("glyph_token") else None)
         out["gate"] = {"allowed": g.allowed, "stage": g.stage, "reason": g.reason, "scope_id": g.scope_id}
     return out
 
@@ -113,9 +106,6 @@ def main(argv=None) -> int:
         return 0
     except (ValueError, KeyError, TypeError) as e:
         print(json.dumps({"ok": False, "op": argv[0], "error": str(e)}))
-        return 1
-    except Exception as e:
-        print(json.dumps({"ok": False, "op": argv[0], "error": f"{type(e).__name__}: {e}"}))
         return 1
 
 

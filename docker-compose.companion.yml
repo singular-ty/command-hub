@@ -1,0 +1,16 @@
+# G18 local overlay for the Companion AI (untracked). Dev clone at /home/s3v3n/companion-dev, read-only node_modules, hub on the SearXNG network.
+services:
+  hub:
+    networks:
+      - default
+      - companion
+      - g18-local-ai
+  companion-sandbox:
+    volumes:
+      - companion-work:/work
+      - /home/s3v3n/companion-dev:/repo
+      - /home/s3v3n/command-hub/node_modules:/repo/node_modules:ro
+networks:
+  g18-local-ai:
+    external: true
+    name: g18-local-ai_default

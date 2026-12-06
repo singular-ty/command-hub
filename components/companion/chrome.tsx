@@ -37,13 +37,13 @@ export function CompanionShell({
         <br />
         Singular/ty Command Hub.
         <div className="mt-2 flex justify-center gap-3 text-[10px]">
-          <Link href="/device-bridge-mobile" className="text-[color:var(--ghost-dim)] underline-offset-2 hover:underline">
+          <Link href="/companion/devices" className="text-[color:var(--ghost-dim)] underline-offset-2 hover:underline">
             Phone
           </Link>
-          <Link href="/device-bridge-mobile/bridge" className="text-[color:var(--ghost-dim)] underline-offset-2 hover:underline">
+          <Link href="/companion/bridge" className="text-[color:var(--ghost-dim)] underline-offset-2 hover:underline">
             Bridge
           </Link>
-          <Link href="/device-bridge-mobile/hub-view" className="text-[color:var(--ghost-dim)] underline-offset-2 hover:underline">
+          <Link href="/companion/hub-view" className="text-[color:var(--ghost-dim)] underline-offset-2 hover:underline">
             Hub view
           </Link>
           <Link href="/intelligence/cctv" className="text-[color:var(--ghost-dim)] underline-offset-2 hover:underline">

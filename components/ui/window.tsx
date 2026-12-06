@@ -20,8 +20,6 @@ interface WindowProps {
   resizable?: boolean
   draggable?: boolean
   initialPosition?: { x: number; y: number }
-  /** In-flow page panel (not a floating overlay). Defaults to true for size "full"/"fullscreen". */
-  docked?: boolean
 }
 
 export function Window({
@@ -38,11 +36,7 @@ export function Window({
   resizable = true,
   draggable = true,
   initialPosition = { x: 100, y: 100 },
-  docked,
 }: WindowProps) {
-  // GB-76 (2026-11-29): page-embedded windows (settings/reports/terminal/erd) rendered as
-  // position:fixed z-50 at (100,100) and covered the sidebar and the page's own controls.
-  const isDocked = docked ?? (size === "full" || size === "fullscreen")
   const [position, setPosition] = useState(initialPosition)
   const [isDragging, setIsDragging] = useState(false)
   const [isMaximized, setIsMaximized] = useState(false)
@@ -50,7 +44,7 @@ export function Window({
   const windowRef = useRef<HTMLDivElement>(null)
 
   const handleMouseDown = (e: React.MouseEvent) => {
-    if (!draggable || isMaximized || isDocked) return
+    if (!draggable || isMaximized) return
 
     setIsDragging(true)
     const rect = windowRef.current?.getBoundingClientRect()
@@ -113,7 +107,6 @@ export function Window({
 
   const getSizeStyles = () => {
     if (isMaximized) return "w-[100dvw] h-[100dvh] max-w-[100dvw] max-h-[100dvh]"
-    if (isDocked) return "w-full max-w-full"
 
     switch (size) {
       case "small":
@@ -134,15 +127,13 @@ export function Window({
     <div
       ref={windowRef}
       className={cn(
-        isDocked && !isMaximized
-          ? "relative border rounded-lg shadow-2xl flex flex-col overflow-hidden min-w-0"
-          : "fixed border rounded-lg shadow-2xl z-50 flex flex-col overflow-hidden max-w-[100dvw] max-h-[100dvh]",
+        "fixed border rounded-lg shadow-2xl z-50 flex flex-col overflow-hidden max-w-[100dvw] max-h-[100dvh]",
         getVariantStyles(),
         getSizeStyles(),
         isDragging && "cursor-move",
         className,
       )}
-      style={isMaximized ? { top: 0, left: 0 } : isDocked ? undefined : { top: position.y, left: position.x }}
+      style={isMaximized ? { top: 0, left: 0 } : { top: position.y, left: position.x }}
     >
       {/* Window Header */}
       <div

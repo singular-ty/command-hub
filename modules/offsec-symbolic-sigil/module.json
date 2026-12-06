@@ -1,0 +1,10 @@
+{
+  "id": "offsec-privacy-enhanced",
+  "name": "Privacy-Enhanced",
+  "version": "1.0.0",
+  "description": "Enhances Privacy Fortress with persistent data and advanced configurations, offering long-term protection during extended engagements.",
+  "route": "/offsec/privacy-enhanced",
+  "permissions": ["ui", "read", "privacy", "ops"],
+  "entry": "/offsec/privacy-enhanced",
+  "lattice_sync": false
+}

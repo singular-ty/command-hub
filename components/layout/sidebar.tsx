@@ -76,12 +76,6 @@ interface NavItem {
 
 const navigationItems: NavItem[] = [
   {
-    title: "Launch",
-    href: "/",
-    icon: Activity,
-    status: "active",
-  },
-  {
     title: "Command Hub",
     href: "/command-hub",
     icon: Home,
@@ -189,8 +183,8 @@ const navigationItems: NavItem[] = [
     status: "new",
   },
   {
-    title: "Device Bridge (mobile)",
-    href: "/device-bridge-mobile",
+    title: "Device Bridge",
+    href: "/companion/devices",
     icon: Camera,
     status: "new",
   },
@@ -388,12 +382,6 @@ const navigationItems: NavItem[] = [
     title: "Black Aurora Labs",
     href: "/black-aurora",
     icon: Key,
-    status: "new",
-  },
-  {
-    title: "Documentation",
-    href: "/docs",
-    icon: BookOpen,
     status: "new",
   },
   {
@@ -646,11 +634,11 @@ export function Sidebar() {
         />
 
         <item.icon size={16} className={cn("relative z-10", itemIsActive ? "text-dark-700" : "text-dark-500")} />
-        <span className="relative z-10 min-w-0 flex-1 font-mono tracking-wide leading-tight break-words">{item.title}</span>
+        <span className="relative z-10 font-mono tracking-wide">{item.title}</span>
         {item.status && (
           <span
             className={cn(
-              "px-1.5 py-0.5 text-xs rounded font-mono font-bold tracking-wider shrink-0 relative z-10",
+              "px-1.5 py-0.5 text-xs rounded font-mono font-bold tracking-wider ml-auto relative z-10",
               item.status === "new" && "bg-dark-300/20 text-dark-600 border border-dark-400/30",
               item.status === "beta" && "bg-dark-300/20 text-dark-600 border border-dark-400/30",
               item.status === "active" && "bg-dark-300/20 text-dark-600 border border-dark-400/30",
@@ -661,7 +649,7 @@ export function Sidebar() {
           </span>
         )}
         {item.badge && (
-          <span className="shrink-0 bg-accent-red-500/20 text-accent-red-500 px-1.5 py-0.5 text-xs rounded font-mono font-bold border border-accent-red-500/30 relative z-10">
+          <span className="ml-auto bg-accent-red-500/20 text-accent-red-500 px-1.5 py-0.5 text-xs rounded font-mono font-bold border border-accent-red-500/30 relative z-10">
             {item.badge}
           </span>
         )}
@@ -756,10 +744,7 @@ export function Sidebar() {
           </div>
 
           {/* Navigation */}
-          {/* GB-76: one body column; on short viewports (high zoom) the whole body scrolls so
-              INTELLIGENCE / NODE STATUS never squeeze or sit over the nav list (see globals.css). */}
-          <div className="hub-sidebar-body scrollbar-thin">
-          <div className="hub-sidebar-nav overscroll-contain py-4 scrollbar-thin">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain py-4 scrollbar-thin">
             <div className="px-4 mb-3 text-xs font-mono font-bold text-dark-500 uppercase tracking-widest">
               NAVIGATION
             </div>
@@ -767,7 +752,7 @@ export function Sidebar() {
           </div>
 
           {/* Intelligence Panels Toggle */}
-          <div className="shrink-0 px-4 pt-3 pb-2 border-t border-dark-300/30">
+          <div className="px-4 pb-2">
             <div className="px-4 mb-3 text-xs font-mono font-bold text-dark-500 uppercase tracking-widest">
               INTELLIGENCE
             </div>
@@ -819,7 +804,7 @@ export function Sidebar() {
           </div>
 
           {/* User Status Panel */}
-          <div className="shrink-0 px-4 pb-4">
+          <div className="px-4 pb-4">
             <div className="relative bg-black/60 backdrop-blur-sm rounded-sm p-4 border border-dark-300/40 overflow-hidden Z77-LOCKCHAIN">
               {/* Glass overlay */}
               <div className="absolute inset-0 bg-gradient-to-br from-dark-300/10 via-transparent to-dark-400/5" />
@@ -855,7 +840,6 @@ export function Sidebar() {
                 </div>
               </div>
             </div>
-          </div>
           </div>
         </div>
       </aside>

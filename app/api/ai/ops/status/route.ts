@@ -7,7 +7,6 @@ import {
   getEngineBoard,
   probeOllama,
   type ProviderStatus,
-  OLLAMA_BASE,
 } from "@/lib/ai/ops-router"
 import { requireHubAuth } from "@/lib/security/api-auth"
 
@@ -50,7 +49,7 @@ export async function GET(req: Request) {
       providers,
       ollama: {
         online: ollama.online,
-        base: OLLAMA_BASE,
+        base: "http://127.0.0.1:11434",
         tags: ollama.tags,
         detail: ollama.detail,
       },

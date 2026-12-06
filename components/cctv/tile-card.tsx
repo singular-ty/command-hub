@@ -51,7 +51,7 @@ export function TileCard({
 
   const preview = useMemo(() => {
     if (tile.meta.network.protocol === "bodycam") {
-      const href = tile.meta.network.streamUrl || (tile.webcamDeviceId ? `/device-bridge-mobile/hub-view?session=${tile.webcamDeviceId}` : "/device-bridge-mobile/hub-view")
+      const href = tile.meta.network.streamUrl || (tile.webcamDeviceId ? `/companion/hub-view?session=${tile.webcamDeviceId}` : "/companion/hub-view")
       return (
         <div className="flex h-full flex-col items-center justify-center gap-1 p-2 text-center font-mono text-[10px] text-[color:var(--ghost-faint)]">
           <span>Device Bridge bodycam</span>

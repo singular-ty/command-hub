@@ -182,7 +182,7 @@ describe("companion store", () => {
 
 describe("safeHubPath", () => {
   it("allows in-hub relative paths only", () => {
-    expect(safeHubPath("/device-bridge-mobile/hub-view")).toBe("/device-bridge-mobile/hub-view")
+    expect(safeHubPath("/companion/hub-view")).toBe("/companion/hub-view")
     expect(safeHubPath("/offsec?x=1")).toBe("/offsec?x=1")
     expect(safeHubPath("https://evil.test")).toBeNull()
     expect(safeHubPath("//evil.test")).toBeNull()

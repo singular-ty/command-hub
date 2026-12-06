@@ -23,7 +23,7 @@ export function PwaRegister() {
     setIosHint(isiOS && isSafari && !standaloneNow)
 
     if ("serviceWorker" in navigator) {
-      void navigator.serviceWorker.register("/device-bridge-mobile/sw.js", { scope: "/device-bridge-mobile/" }).catch(() => {
+      void navigator.serviceWorker.register("/companion/sw.js", { scope: "/companion/" }).catch(() => {
         /* SW is a convenience, not a requirement for the live bridge */
       })
     }

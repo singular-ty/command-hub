@@ -33,23 +33,9 @@ const nextConfig = {
       { source: "/:path*", headers: base },
       { source: "/companion", headers: [allowSensors] },
       { source: "/companion/:path*", headers: [allowSensors] },
-      { source: "/device-bridge-mobile", headers: [allowSensors] },
-      { source: "/device-bridge-mobile/:path*", headers: [allowSensors] },
       { source: "/intelligence/cctv", headers: [allowSensors] },
       { source: "/intelligence/cctv/:path*", headers: [allowSensors] },
       { source: "/companion/sw.js", headers: [{ key: "Service-Worker-Allowed", value: "/companion/" }, { key: "Cache-Control", value: "no-cache" }] },
-      { source: "/device-bridge-mobile/sw.js", headers: [{ key: "Service-Worker-Allowed", value: "/device-bridge-mobile/" }, { key: "Cache-Control", value: "no-cache" }] },
-    ]
-  },
-  // The Device Bridge PWA moved from /companion/* to /device-bridge-mobile/* (/companion is now the Companion AI chat).
-  // Paired phones and saved links use the old sub-paths, so those redirect (query strings such as ?session= are kept).
-  async redirects() {
-    return [
-      { source: "/companion/bridge", destination: "/device-bridge-mobile/bridge", permanent: false },
-      { source: "/companion/hub-view", destination: "/device-bridge-mobile/hub-view", permanent: false },
-      { source: "/companion/assistant", destination: "/device-bridge-mobile/assistant", permanent: false },
-      { source: "/companion/devices", destination: "/device-bridge-mobile", permanent: false },
-      { source: "/companion/manifest.webmanifest", destination: "/device-bridge-mobile/manifest.webmanifest", permanent: false },
     ]
   },
   transpilePackages: [

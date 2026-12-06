@@ -1,0 +1,41 @@
+# G18 local-only override (untracked). Honors .env.local's local-lab intent:
+# loopback-only port + HUB_OPEN_LAB=1 for non-privileged panels. Privileged surfaces
+# need HUB_API_TOKEN (set in .env.local, 2026-11-29). Delete this file to return to SECURE_MODE=1.
+# GB-77 (2026-11-29): engines mounted read-only; Ghostlight Vault sidecar on the compose network.
+services:
+  hub:
+    environment:
+      - SECURE_MODE=1
+      # G18 SYMTRAIN packs live on the host at ~/hub-train (not in git).
+      # The pane lists compute-fabric artifacts; register.py + COMPUTE_FABRIC_DATA_DIR
+      # (default /app/local-data/compute-fabric) must import these after the next compose up.
+      - SYMTRAIN_PACK_DIR=/hub-train
+    volumes:
+      - /home/s3v3n/singular-ty-engines:/engines:ro
+      - /home/s3v3n/singular-ty-engines:/app/local-data/singular-ty-engines:ro
+      - /home/s3v3n/hub-train:/hub-train:ro
+    depends_on:
+      - ghostlight
+  ghostlight:
+    image: python:3.12-slim
+    container_name: ghostlight-vault
+    working_dir: /srv
+    env_file:
+      - path: .env.ghostlight
+        required: true
+    environment:
+      - GHOSTLIGHT_HOST=0.0.0.0
+      - GHOSTLIGHT_PORT=8765
+      - GHOSTLIGHT_ALLOW_REMOTE=1   # container-internal bind only; host publish below is loopback
+      - GHOSTLIGHT_VAULT=/data/vault
+      - PYTHONPATH=/srv/src
+      - PIP_DISABLE_PIP_VERSION_CHECK=1
+    command: ["sh", "-c", "pip install -q --target /data/pylib -r /srv/requirements.txt && PYTHONPATH=/srv/src:/data/pylib python -m ghostlight_vault serve"]
+    volumes:
+      - ./modules/ghostlight-vault:/srv:ro
+      - ghostlight-data:/data
+    ports:
+      - "127.0.0.1:8765:8765"
+    restart: unless-stopped
+volumes:
+  ghostlight-data:

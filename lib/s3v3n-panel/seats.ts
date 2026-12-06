@@ -107,15 +107,7 @@ async function localGenerate(
   const t0 = Date.now()
   const requestId = `panel-${seat}-${randomUUID()}`
   const { decision } = await ghostRelayRoute(
-    {
-      privacy: "local-only",
-      routeClass: "private",
-      capability: "text",
-      contextTags: ["private"],
-      requestId,
-      // GB-77: honor the operator's configured local model instead of the first pulled tag.
-      modelPreference: process.env.LOCAL_LLM_MODEL?.trim() || process.env.OLLAMA_OPS_MODEL?.trim() || undefined,
-    },
+    { privacy: "local-only", routeClass: "private", capability: "text", contextTags: ["private"], requestId },
     ctx.hooks,
   )
   const target = decision.chosenTarget
@@ -138,8 +130,8 @@ async function localGenerate(
   const isOllama = target.runtime === "ollama"
   const url = isOllama ? `${target.baseUrl}/api/chat` : `${target.baseUrl}/v1/chat/completions`
   const body = isOllama
-    ? { model: target.model, messages, stream: false, options: { num_predict: ctx.maxTokens ?? (Number(process.env.PANEL_MAX_TOKENS) || 400) } }
-    : { model: target.model, messages, max_tokens: ctx.maxTokens ?? (Number(process.env.PANEL_MAX_TOKENS) || 400) }
+    ? { model: target.model, messages, stream: false, options: { num_predict: ctx.maxTokens ?? 400 } }
+    : { model: target.model, messages, max_tokens: ctx.maxTokens ?? 400 }
   const res = await post(url, { "content-type": "application/json" }, body, 120_000)
   const b = res.body as { message?: { content?: string }; choices?: Array<{ message?: { content?: string } }> } | null
   const text = isOllama ? b?.message?.content : b?.choices?.[0]?.message?.content

@@ -81,8 +81,6 @@ Envelope = t1350u §11 shape plus `hop`, `payload`, `parent_digest`, `created_at
 
 Current G18 roster (abliterated defaults): `huihui_ai/qwen3-abliterated:14b` (default), `huihui_ai/qwen3-abliterated:30b-a3b-instruct-2507-q4_K_M`, `huihui_ai/mistral-small-abliterated:24b`, vision `mistral-small3.2:24b` / `qwen3.8:27b`, embeddings `nomic-embed-text`. Presence is probed live; the file never claims a model is installed. The 20-family historical roster from 2025 (LLaMA 2 … Stable Diffusion) is kept as reference only. No local Stable Diffusion runtime ⇒ IMAGE role PLANNED; AUDIO is served by the voice/phone stack ⇒ EXTERNAL.
 
-The single catalog is `lib/models/registry.json`. Heimdall reads that file. This YAML is only the routing view. `qwen3.8:27b` is a real Ollama tag (18 GB, Q4_K_M, 256K, thinking/tools/vision) and does not fit in 16 GB VRAM (`offload`). See Model registry below.
-
 Runtimes: Ollama RUNNABLE. LM Studio / llama.cpp / LocalAI / vLLM PLANNED (GhostRelay's openai-compatible adapter can reach one once an endpoint is configured). Frameworks from t1350u §03 (ExLlama, KoboldCpp, CrewAI, AutoGen, …) are not installed and not claimed.
 
 ## Nodes (NODE_REGISTRY.yaml)
@@ -108,100 +106,3 @@ Five built-in add-ins with one-click install (`/echonexus` → Add-ins): `enx-he
 ## Still PLANNED (honest list)
 
 Omniverse/Isaac Sim 3D training environment · ΣC³-L / Σ0–VANTAS / DREAMLATTICE · MirrorNet multi-node replication · standalone MCP server exposing the bridges · LM Studio / llama.cpp / vLLM / LocalAI runtimes · local Stable Diffusion · Aether-Lite client · multi-node BlackFrame.
-
-
-## Model registry
-
-Single source of truth: `lib/models/registry.json`, loaded by `lib/models/registry.ts` (`loadRegistry`, `getInstalledStatus`). `GET /api/models` merges each entry with a live `GET {OLLAMA_HOST}/api/tags` probe. If Ollama is unreachable, `installed` is `unknown` and the error is returned. A model is `installed` only when the tag matches, including a trailing `:latest`. `config/echonexus/MODEL_REGISTRY.yaml` is the routing view Heimdall already used. Heimdall reads the JSON, so editing the YAML does not change routing.
-
-VRAM classes are **estimates** from the published file size against an RTX 5080 laptop (16 GB VRAM, 32 GB RAM) (`fitBasis: "estimated"`). Rough bands: ≤12 GB `fits`, 13–15 GB `tight`, 16–32 GB `offload`, above that `no`. `gpt-oss-abliterated:20b` is 14 GB and is marked `fits` only with context held to about 8–16K. Sizes and badges were read from ollama.com library pages on 2026-11-29. A null tag means the page was missing or the tag was not verified. No tag or size was invented.
-
-Five entries carry a `measured` block from NEX on the G18 (Ollama 0.40.19, RTX 5080 16 GB, 256 output tokens, ctx 4096, think off, mean of 3 runs, 2026-11-29 11:10–11:14 AM PT). Evidence label `OBSERVED@G18`. No other entry has a measured block.
-
-| Tag | GPU | tok/s | TTFT | Notes |
-|---|---:|---:|---:|---|
-| `huihui_ai/qwen3-abliterated:14b` | 100% | 61.4 | 26 ms | One run stalled at 20 s |
-| `huihui_ai/qwen3-abliterated:30b-a3b-instruct-2507-q4_K_M` | 76% | 90.1 | 23 ms | Fastest measured model mostly on the GPU. NEX's pick for chat and coder |
-| `huihui_ai/mistral-small-abliterated:24b` | 95% | 31.8 | 41 ms | Think on returns HTTP 400. Hermes: `/reasoning none` |
-| `mistral-small3.2:24b` | 87% | 21.0 | 60 ms | Think on returns HTTP 400. Hermes: `/reasoning none` |
-| `qwen3.8:27b` | 76% | — | — | Installed on the G18. Not benched |
-
-`supportsThinking` is true only when the library page shows a `thinking` badge. Both Mistral tags above have **no** thinking badge and return HTTP 400 with think on, so `supportsThinking` is false. Hermes must use `/reasoning none` for them. `mistral-small3.2:24b` is vision+tools, 15 GB, Q4_K_M, `vramFit` tight.
-
-### Recommendation (24–32B)
-
-No verified dense 24–32B Q4 abliterated tag fits in 16 GB with useful context.
-
-- Quality pick, partial offload: `ollama pull huihui_ai/Qwen3.8-abliterated:27b` (18 GB, Q4_K_M, 256K, thinking+tools+vision). `recommended: true`.
-- Same model, all-in-VRAM, small context: `ollama pull huihui_ai/Qwen3.8-abliterated:27b-q3_K` (14 GB, Q3_K_M, borderline, about 4–8K estimated).
-- Best fully-in-VRAM reasoning model (20B, not 24–32B): `ollama pull huihui_ai/gpt-oss-abliterated:20b` (14 GB, 128K, thinking+tools). The tag card prints quantization **F16**, not mxfp4. Sibling `:20b-mxfp4` is also listed at 14 GB.
-- Measured speed, not a replacement for the quality pick: `huihui_ai/qwen3-abliterated:30b-a3b-instruct-2507-q4_K_M` was the fastest G18 run that stayed mostly on the GPU (90.1 tok/s, 76% GPU, 23 ms TTFT). NEX's pick for chat and coder.
-
-Hermes doc suggestion only (thinking+tools, fits): `huihui_ai/gemma-4-abliterated:12b` (7.6 GB, 128K). Suggested Ollama env, **not applied by this code**: `OLLAMA_CONTEXT_LENGTH>=32768`, `OLLAMA_FLASH_ATTENTION=1`, `OLLAMA_KV_CACHE_TYPE=q8_0`. `OLLAMA_HOST` stays configurable. Hermes Agent (Nous Research) on Windows is a consumer of `http://{OLLAMA_HOST}/v1`.
-
-Gemma 4 26B abliterated is 18 GB and the Ollama card says **25.8B** parameters, Q4_K_M. A squad note called it MoE with 4B active. That active count is not on the card, so it is not recorded as fact.
-
-### Voice
-
-- STT: faster-whisper `large-v3-turbo` plus Silero VAD (`vad_filter=True` in `scripts/phone-suite/stt_server.py`). Not Whisper base. Not Ollama. Catalog status RUNNABLE because the hub calls the sidecar. The process being up is a live check, not a claim in this file.
-- Local TTS primary: Kokoro-82M. **PLANNED** (no caller in the hub).
-- Local TTS CPU fallback: Piper voice `en_US-lessac-medium`. **PLANNED**.
-- Cloud TTS: ElevenLabs. **EXTERNAL**. `lib/phone-suite/tts.ts` calls it only when `ELEVENLABS_API_KEY` is set and otherwise returns planned.
-- Do not add XTTS-v2 (CPML non-commercial) or F5-TTS weights (CC-BY-NC).
-
-### Tags not verified
-
-- DPO-tuned Mixtral: no 8x7B DPO tag confirmed. `ollamaTag` null. Nearby hits were other shapes (for example a 2x7B laser-dolphin) and were not used.
-- Whisper, Bark, Tortoise TTS, Stable Diffusion: no official library page (404). Not Ollama. Historical rows stay REFERENCE. Live STT is the faster-whisper entry.
-- `library/mythomax` 404. The reference row uses the verified community tag `HammerAI/mythomax-l2:13b-q4_K_M` (7.9 GB).
-- Qwen3-Coder abliterated tag pages show **no** capability badges, so `supportsTools` is UNVERIFIED (not recorded as false, and not recorded as true).
-- Licenses are `apache-2.0` only where the Ollama tag page printed an Apache-2.0 license block. Everything else is UNVERIFIED. OmniCoder's card does print Apache-2.0 and arch `qwen35` at 9.41B; a separate upstream repo was not identified.
-
-### Counts
-
-RUNNABLE 19 · PARTIAL 0 · PLANNED 2 · REFERENCE 20 · EXTERNAL 1. PARTIAL is unused: incomplete voice paths are PLANNED or EXTERNAL, and the historical roster is REFERENCE.
-
-| Name | Role | Ollama tag | Abliterated tag | Size GB | VRAM fit | Status | Thinking |
-|---|---|---|---|---:|---|---|---|
-| Qwen3 14B abliterated | chat | `huihui_ai/qwen3-abliterated:14b` | `huihui_ai/qwen3-abliterated:14b` | 9 | fits | RUNNABLE | yes |
-| Qwen3 30B-A3B abliterated Q4_K_M | chat | `huihui_ai/qwen3-abliterated:30b-a3b-instruct-2507-q4_K_M` | `huihui_ai/qwen3-abliterated:30b-a3b-instruct-2507-q4_K_M` | 19 | offload | RUNNABLE | yes |
-| Mistral Small 24B abliterated | chat | `huihui_ai/mistral-small-abliterated:24b` | `huihui_ai/mistral-small-abliterated:24b-instruct-2501-q4_K_M` | 14 | tight | RUNNABLE | no |
-| Mistral Small 3.2 24B | vision | `mistral-small3.2:24b` | — | 15 | tight | RUNNABLE | no |
-| Qwen3.8 27B | vision | `qwen3.8:27b` | `huihui_ai/Qwen3.8-abliterated:27b` | 18 | offload | RUNNABLE | yes |
-| nomic-embed-text | embedding | `nomic-embed-text:latest` | — | 0.27 | fits | RUNNABLE | no |
-| Gemma 4 12B abliterated | chat | `huihui_ai/gemma-4-abliterated:12b` | `huihui_ai/gemma-4-abliterated:12b` | 7.6 | fits | RUNNABLE | yes |
-| Gemma 4 12B instruct (control) | chat | `gemma4:12b-it-q4_K_M` | `huihui_ai/gemma-4-abliterated:12b` | 8 | fits | RUNNABLE | yes |
-| Qwen3.5 9B abliterated | chat | `huihui_ai/qwen3.5-abliterated:9b` | `huihui_ai/qwen3.5-abliterated:9b` | 6.6 | fits | RUNNABLE | yes |
-| Gemma 4 26B abliterated | chat | `huihui_ai/gemma-4-abliterated:26b` | `huihui_ai/gemma-4-abliterated:26b` | 18 | offload | RUNNABLE | yes |
-| Qwen3-Coder 30B-A3B abliterated Q4_K_M | coder | `huihui_ai/qwen3-coder-abliterated:30b-a3b-instruct-q4_K_M` | `huihui_ai/qwen3-coder-abliterated:30b-a3b-instruct-q4_K_M` | 19 | offload | RUNNABLE | no |
-| Qwen3-Coder 30B-A3B abliterated Q3_K_M | coder | `huihui_ai/qwen3-coder-abliterated:30b-a3b-instruct-q3_K_M` | `huihui_ai/qwen3-coder-abliterated:30b-a3b-instruct-q3_K_M` | 15 | tight | RUNNABLE | no |
-| Qwen3.5 9B OmniCoder abliterated | coder | `huihui_ai/qwen3.5-abliterated:9b-OmniCoder` | `huihui_ai/qwen3.5-abliterated:9b-OmniCoder` | 6.4 | fits | RUNNABLE | yes |
-| gpt-oss 20B abliterated | chat | `huihui_ai/gpt-oss-abliterated:20b` | `huihui_ai/gpt-oss-abliterated:20b` | 14 | fits | RUNNABLE | yes |
-| Qwen3.8 27B abliterated | chat | `huihui_ai/Qwen3.8-abliterated:27b` | `huihui_ai/Qwen3.8-abliterated:27b` | 18 | offload | RUNNABLE | yes |
-| Qwen3.8 27B abliterated Q3_K | chat | `huihui_ai/Qwen3.8-abliterated:27b-q3_K` | `huihui_ai/Qwen3.8-abliterated:27b-q3_K` | 14 | tight | RUNNABLE | yes |
-| Qwen3.6 35B-A3B abliterated | chat | `huihui_ai/Qwen3.6-abliterated:35b-a3b` | `huihui_ai/Qwen3.6-abliterated:35b-a3b` | 24 | offload | RUNNABLE | yes |
-| DeepSeek-R1 14B abliterated | chat | `huihui_ai/deepseek-r1-abliterated:14b` | `huihui_ai/deepseek-r1-abliterated:14b` | 9 | fits | RUNNABLE | yes |
-| faster-whisper large-v3-turbo + Silero VAD | stt | — | — | — | fits | RUNNABLE | no |
-| Kokoro-82M | tts | — | — | — | fits | PLANNED | no |
-| Piper en_US-lessac-medium | tts | — | — | — | fits | PLANNED | no |
-| ElevenLabs | tts | — | — | — | no | EXTERNAL | no |
-| LLaMA 2 | chat | `llama2:7b` | `llama2-uncensored:7b` | 3.8 | fits | REFERENCE | no |
-| Mistral 7B | chat | `mistral:7b` | `dolphin-mistral:7b` | 4.4 | fits | REFERENCE | no |
-| Mixtral 8x7B | chat | `mixtral:8x7b` | `dolphin-mixtral:8x7b` | 26 | offload | REFERENCE | no |
-| DPO-tuned Mixtral | chat | — | — | — | no | REFERENCE | no |
-| Dolphin-Mixtral | chat | `dolphin-mixtral:8x7b` | `dolphin-mixtral:8x7b` | 26 | offload | REFERENCE | no |
-| Yi-34B | chat | `yi:34b` | — | 19 | offload | REFERENCE | no |
-| Phi-2 | chat | `phi:2.7b` | — | 1.6 | fits | REFERENCE | no |
-| TinyLLaMA | chat | `tinyllama:1.1b` | — | 0.62 | fits | REFERENCE | no |
-| Zephyr 7B | chat | `zephyr:7b` | — | 4.1 | fits | REFERENCE | no |
-| Nous Hermes | chat | `nous-hermes:13b` | — | 7.4 | fits | REFERENCE | no |
-| MythoMax | chat | `HammerAI/mythomax-l2:13b-q4_K_M` | — | 7.9 | fits | REFERENCE | no |
-| Code Llama | coder | `codellama:7b` | — | 3.8 | fits | REFERENCE | no |
-| DeepSeek-Coder 6.7B | coder | `deepseek-coder:6.7b` | — | 3.8 | fits | REFERENCE | no |
-| LLaVA | vision | `llava:7b` | — | 4.7 | fits | REFERENCE | no |
-| MiniCPM-V 4.5 | vision | `openbmb/minicpm-v4.5:8b` | — | 6.1 | fits | REFERENCE | no |
-| MiniCPM-o 2.6 | vision | `openbmb/minicpm-o2.6:8b` | — | 5.5 | fits | REFERENCE | no |
-| Whisper | stt | — | — | — | fits | REFERENCE | no |
-| Bark | tts | — | — | — | no | REFERENCE | no |
-| Tortoise TTS | tts | — | — | — | no | REFERENCE | no |
-| Stable Diffusion | image | — | — | — | no | REFERENCE | no |

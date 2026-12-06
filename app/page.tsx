@@ -26,9 +26,6 @@ import {
   MessageSquare,
 } from "lucide-react"
 import Link from "next/link"
-import { Sidebar } from "@/components/layout/sidebar"
-import { Header } from "@/components/layout/header"
-import { HubTokenField } from "@/components/security/hub-token-field"
 import {
   EMPTY_SYS_CARDS,
   sysCardsFromSnapshot,
@@ -49,8 +46,6 @@ export default function HomePage() {
 
   const [recentActivity, setRecentActivity] = useState<HomeActivityRow[]>([])
   const [activityReason, setActivityReason] = useState<string | null>("loading /api/audit/timeline")
-  const [authNeeded, setAuthNeeded] = useState(false)
-  const [pollKey, setPollKey] = useState(0)
 
   const quickActions = [
     {
@@ -153,7 +148,6 @@ export default function HomePage() {
     const pollSlow = async () => {
       const [h, t] = await Promise.all([getJson("/api/heimdall/health"), getJson("/api/audit/timeline?limit=5")])
       if (cancelled) return
-      setAuthNeeded(h.status === 401 || t.status === 401)
       const m = moduleRowsFromHealth(h.body, h.status)
       setActiveModules(m.rows)
       setModulesReason(m.reason)
@@ -170,19 +164,12 @@ export default function HomePage() {
       clearInterval(fast)
       clearInterval(slow)
     }
-  }, [pollKey])
+  }, [])
 
   const fmt = (v: number | null, unit: string) => (v === null ? "—" : `${v}${unit}`)
 
   return (
-    <div className="hub-shell flex bg-dark-base text-dark-800">
-      <Sidebar />
-      <div className="hub-shell-main">
-        <Header title="SINGULARITY HUB — LAUNCH" subtitle="Unified intelligence & security operations · live probes only" />
-        <main className="hub-shell-scroll bg-black grid-bg p-4 sm:p-6 space-y-6">
-          {authNeeded ? (
-            <HubTokenField compact onSaved={() => setPollKey((k) => k + 1)} />
-          ) : null}
+    <div className="min-h-dvh max-w-[100dvw] overflow-x-hidden bg-black grid-bg p-4 sm:p-6 space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -385,8 +372,6 @@ export default function HomePage() {
           Singularity Hub v314 - operations workspace
         </p>
         <p className="font-mono text-xs">⟐ {overallStatus(activeModules)} (Heimdall measured probes) ⟐</p>
-      </div>
-        </main>
       </div>
     </div>
   )

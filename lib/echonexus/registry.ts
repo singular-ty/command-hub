@@ -1,11 +1,10 @@
 /**
- * EchoNexus registries. Model routing comes from lib/models/registry.json (one roster).
- * NODE_REGISTRY.yaml stays in config/echonexus. A model is "present" only when the live Ollama lists it.
+ * EchoNexus registries: MODEL_REGISTRY.yaml, NODE_REGISTRY.yaml (config/echonexus) merged with what the active
+ * node actually reports. A model is "present" only when the live Ollama lists it; the YAML never asserts install.
  * Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC. Implemented with Grok Bot.
  */
 import fs from "node:fs"
 import path from "node:path"
-import { loadRegistry } from "@/lib/models/registry"
 import { parseYamlLite, type YamlValue } from "./yaml-lite"
 
 export const WORKER_ROLES = ["REASON", "CODE", "CHAT", "VISION", "AUDIO", "IMAGE", "TRAIN", "EMBED"] as const
@@ -39,28 +38,29 @@ export function readYamlConfig(file: string, env?: Record<string, string | undef
   return value
 }
 
-/** Built from lib/models/registry.json. MODEL_REGISTRY.yaml is a view of the same routing block, not a second roster. */
+const arr = (v: unknown): string[] => (Array.isArray(v) ? v.map((x) => String(x)) : [])
+
 export function loadModelRegistry(env?: Record<string, string | undefined>): ModelRegistry {
-  const reg = loadRegistry(env)
+  const y = readYamlConfig("MODEL_REGISTRY.yaml", env) as Record<string, any>
+  if (!y || typeof y !== "object" || !y.roles || !Array.isArray(y.models)) throw new Error("MODEL_REGISTRY.yaml: roles + models required")
   const roles = {} as Record<WorkerRole, RoleSpec>
   for (const r of WORKER_ROLES) {
-    const s = reg.routing.roles[r]
-    if (!s) throw new Error(`registry.json routing.roles.${r} required`)
-    roles[r] = { capability: s.capability, prefer: [...s.prefer], ...(s.note ? { note: s.note } : {}) }
+    const s = y.roles[r] ?? {}
+    roles[r] = { capability: String(s.capability ?? "text"), prefer: arr(s.prefer), ...(s.note ? { note: String(s.note) } : {}) }
   }
   return {
-    version: reg.version,
-    active_node: reg.activeNode,
-    default_local: reg.defaultLocal,
+    version: Number(y.version ?? 1),
+    active_node: String(y.active_node ?? ""),
+    default_local: String(y.default_local ?? "huihui_ai/qwen3-abliterated:14b"),
     roles,
-    models: reg.models.filter((m) => m.heimdall).map((m) => ({
-      name: String(m.ollamaTag),
-      family: m.family,
-      roles: (m.workerRoles ?? []).filter((role): role is WorkerRole => (WORKER_ROLES as readonly string[]).includes(role)),
-      runtime: m.runtime,
-      ...(m.licenseNote ? { license_note: m.licenseNote } : {}),
+    models: (y.models as any[]).map((m) => ({
+      name: String(m.name),
+      family: m.family ? String(m.family) : undefined,
+      roles: arr(m.roles).filter((r): r is WorkerRole => (WORKER_ROLES as readonly string[]).includes(r)),
+      runtime: String(m.runtime ?? "ollama"),
+      license_note: m.license_note ? String(m.license_note) : undefined,
     })),
-    historical_roster: reg.models.filter((m) => m.source === "t1350u-historical").map((m) => ({ name: m.name, role: m.rosterRole ?? "" })),
+    historical_roster: Array.isArray(y.historical_roster) ? y.historical_roster.map((h: any) => ({ name: String(h.name), role: String(h.role ?? "") })) : [],
   }
 }
 

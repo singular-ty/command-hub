@@ -7,13 +7,11 @@
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
-import { setEngineDataDir } from "./engine.mjs"
 
 let overrideDir: string | null = null
 
 export function setFabricDataDirForTests(dir: string | null): void {
   overrideDir = dir
-  setEngineDataDir(dir)
 }
 
 export function fabricDataDir(env: Record<string, string | undefined> = process.env): string {
