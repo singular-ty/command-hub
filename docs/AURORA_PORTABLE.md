@@ -125,7 +125,7 @@ Windows wrapper: `scripts\portable\build-portable.ps1 -Out C:\Users\<you>\AURORA
 
 * **Lost stick = rotate keys.** env.enc is only as strong as your passphrase (scrypt slows guessing, it doesn't stop it).
   Use a long passphrase. If the stick is lost, rotate every key that was in env.enc and revoke hub tokens.
-* Hub data on the stick (operators, chats, memories, logs) isn't encrypted by the launcher. For a stick that leaves
+* Hub data on the stick (operators, chats, memories, logs, and the hub's self-generated `app/local-data/secrets`) isn't encrypted by the launcher. For a stick that leaves
   your hands, put the whole AURORA folder in a VeraCrypt container (portable mode) or use a hardware-encrypted drive.
 * The hub binds 127.0.0.1 only, and Ollama does too. `SECURE_MODE=1` and `HUB_OPEN_LAB=0` are forced, and bridge policy stays fail-closed (deny).
 * Decrypted secrets live in the launcher, hub and Ollama process memory while they run. Other programs running as the same user on
@@ -135,6 +135,33 @@ Windows wrapper: `scripts\portable\build-portable.ps1 -Out C:\Users\<you>\AURORA
 * Linux-only hub features (DIMM drive in /dev/shm, bash/python helper scripts, adb, docker sandbox) need those tools on the host.
   They degrade to a "not available" state on Windows and never fake output.
 
-## Test results
+## Test results (G18, 2026-12-06, real run; throwaway test env, not real keys)
 
-See the "Test results" section appended by the build/test run below.
+Build: `build-portable.sh --skip-build` into `C:\Users\<you>\AURORA-portable-staging\AURORA` from WSL. Assembly takes about 3 min,
+and the zip takes another 5. All four upstream archives matched their published SHA-256. `AURORA.cmd verify`: all 7125 files verified (4.9 s).
+
+| | |
+|---|---|
+| Size without models (Windows + Linux runtimes) | 5.63 GB (Node ~0.1 GB, Ollama win ~2.9 GB, Ollama linux ~2.7 GB, app 0.14 GB) |
+| With `huihui_ai/qwen3-abliterated:14b` | ~14.6 GB (with 0.6b too: 15.0 GB) |
+| `pull qwen3-abliterated:0.6b` | 35 s, model blobs + Ollama identity key landed on the stick (`ai/models`, `data/home/.ollama`) |
+| Boot (0.6b on stick) | unlock 0.3 s, Ollama 6.0 s, hub 1.7 s, **total 8.0 s** |
+| Boot (14b, fresh data dir) | unlock 0.3 s, Ollama 14.3 s, hub 1.6 s, **total 16.2 s** |
+| Bind | hub `127.0.0.1:3300`, Ollama `127.0.0.1:11500` only (netstat) |
+| GPU | portable Ollama used CUDA v13 on the RTX 5080 Laptop GPU (16 GB). 14b: 38/41 layers on GPU on that run |
+| First run | owner invite minted, link `http://localhost:3300/boot?invite=...` → 200 Boot page |
+| Login | invite → enroll → TOTP confirm → session cookie (real flow) |
+| Pages (session) | `/`, `/overview`, `/ai`, `/ai/companion`, `/ai/engines`, `/ai/brain`, `/intel`, `/vault`, `/settings` → 200. Unauthenticated `/ops`, `/signal`, `/offsec`, `/dev` → 307 to `/boot?next=...` |
+| `/api/llm/chat` auto, no cloud keys | provider `ollama`, model 14b, "AURORA PORTABLE ONLINE" in 10–16 s (warm) |
+| Companion `/api/companion/ai` | 14b answered (80 s cold incl. model load) |
+| Dev AI builder `/api/dev-operator` | backend `model-connected` to the stick's Ollama. 0.6b: reply in 2–6 s. 14b warm: real module proposal in 46 s. 14b cold: the panel's 2-min budget ran out while the model was loading (two parallel calls), and it returned "Panel returned no text" |
+| Stop | `AURORA.cmd stop` in 0.5 s, ports closed, processes gone, `data/tmp` wiped |
+| Redirected host writes | NVIDIA compute cache → `data/home/AppData/Local/NVIDIA`, Ollama key → `data/home/.ollama` |
+| Burned / host-path filtering | `SHODAN_API_KEY` dropped, `G18_DATA_ROOT=/home/...` dropped, `OLLAMA_BASE_URL=host.docker.internal` overridden |
+
+Not tested here: typing the passphrase by hand (the test used `AURORA_ENV_PASSPHRASE`; the hidden prompt uses Node raw TTY
+mode), the Linux launcher on a real Linux host, and running from an actual USB stick (staging folder on NVMe).
+
+Known quirks (hub, not packaging): qwen3 "thinking" text can leak into dev-operator replies. The dev AI on 14b wants a warm
+model (send one chat first) or a smaller coder model (`qwen2.5-coder-abliterate:7b`). The hub writes its own generated secrets to
+`app/local-data/secrets` (plaintext on the stick, see Security notes).
