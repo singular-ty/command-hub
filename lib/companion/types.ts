@@ -118,15 +118,15 @@ export const COMPANION_LIMITS = {
 
 export const FIELD_MODULES: Array<{ id: string; name: string; path: string }> = [
   { id: "hub-view", name: "Bridge viewer", path: "/device-bridge-mobile/hub-view" },
-  { id: "cctv", name: "CCTV Wall", path: "/intelligence/cctv" },
-  { id: "operator", name: "Operator", path: "/operator" },
+  { id: "cctv", name: "CCTV Wall", path: "/intel/cctv" },
+  { id: "operator", name: "Operator", path: "/overview/workspaces?tab=operator" },
   { id: "offsec", name: "OffSec Arsenal", path: "/offsec" },
-  { id: "signalframe", name: "SignalFrame", path: "/signalframe" },
-  { id: "marketplace", name: "Marketplace", path: "/marketplace" },
-  { id: "workspaces", name: "Workspaces", path: "/workspaces" },
-  { id: "dev-operator", name: "Dev Operator", path: "/dev-operator" },
+  { id: "signalframe", name: "SignalFrame", path: "/signal/frame" },
+  { id: "marketplace", name: "Marketplace", path: "/dev/marketplace" },
+  { id: "workspaces", name: "Workspaces", path: "/overview/workspaces?tab=workspaces" },
+  { id: "dev-operator", name: "Dev Operator", path: "/dev/operator" },
   { id: "android-lab", name: "Android Lab", path: "/offsec/android-lab" },
-  { id: "compute", name: "Compute", path: "/compute" },
-  { id: "help", name: "Help", path: "/help" },
+  { id: "compute", name: "Compute", path: "/ops/compute?tab=pool" },
+  { id: "help", name: "Help", path: "/settings/help" },
   { id: "home", name: "Hub home", path: "/" },
 ]

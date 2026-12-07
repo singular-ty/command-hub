@@ -34,15 +34,15 @@ const HERE = path.dirname(fileURLToPath(import.meta.url))
 export const PINNED = [
   "app/page.tsx",
   "hooks/useRealPhoneSuite.ts",
-  "app/intelligence/sigint/page.tsx",
-  "app/ai-autonomy-tests/page.tsx",
+  "app/intel/signals/_views/sigint.tsx",
+  "app/dev/tests/_views/autonomy.tsx",
   "components/terminal/network-map.tsx",
   "components/CommandHub/PhoneSuite.tsx",
   "components/CommandHub/modules/RealPhoneSuite.tsx",
   "components/CommandHub/phone/PhoneFilesPanel.tsx",
   "components/CommandHub/phone/PhoneLogcatPanel.tsx",
   "components/CommandHub/phone/PhoneAppsPortsPanel.tsx",
-  "app/phone-suite/page.tsx",
+  "app/ops/devices/_views/phone.tsx",
   "lib/graphene/adbTools.ts",
   "lib/phonesuite/adb-route-guard.ts",
   "lib/phonesuite/adb-client.ts",
@@ -52,9 +52,9 @@ export const PINNED = [
   "lib/offsec/android-lab/*.ts",
   "app/offsec/android-lab/page.tsx",
   "app/api/offsec/android-lab/route.ts",
-  "app/obsidian-vault/page.tsx",
+  "app/vault/obsidian/page.tsx",
   "lib/live/vault-view.ts",
-  "app/reports/page.tsx",
+  "app/ops/reports/page.tsx",
   "lib/status/simulated-routes.ts",
   "components/truth-lens/shared.tsx",
   "lib/truth-lens/pattern-tone.ts",
@@ -110,11 +110,11 @@ export const PINNED = [
 
 /** Routes verified real (2026-11-24 audit). Duplicated here on purpose: editing simulated-routes.ts alone cannot bypass Rule B. */
 export const VERIFIED_REAL_ROUTES = [
-  "/beastwagon", "/command-prompt", "/linux-terminal", "/windows-terminal", "/file-explorer", "/conscious-terminal",
-  "/terminal", "/intelligence/cctv", "/intelligence/erd", "/intelligence/osint", "/intelligence/messages",
-  "/intelligence/sigint", "/intelligence/vault-streams", "/legacy-modules", "/system-config", "/obsidian-vault",
-  "/markdown-editor", "/visualizations", "/network-security", "/threat-analysis", "/reports", "/self-healing",
-  "/phone-suite", "/offsec/android-lab", "/ai-autonomy-tests", "/",
+  "/signal/beastwagon", "/dev/terminal?tab=prompt", "/dev/terminal?tab=linux", "/dev/terminal?tab=windows", "/dev/files?tab=explorer", "/dev/terminal?tab=conscious",
+  "/dev/terminal?tab=terminal", "/dev/terminal", "/intel/cctv", "/intel/map?tab=erd", "/intel/osint?tab=osint", "/intel/osint", "/intel/comms?tab=messages", "/intel/comms",
+  "/intel/signals?tab=sigint", "/intel/signals", "/vault/streams", "/dev/legacy-modules", "/settings/system", "/vault/obsidian",
+  "/dev/editors?tab=markdown", "/dev/editors", "/overview/visualizations", "/ops/security?tab=network", "/ops/security", "/ops/security?tab=threats", "/ops/reports", "/ops/security?tab=healing",
+  "/ops/devices?tab=phone", "/ops/devices", "/offsec/android-lab", "/dev/tests?tab=autonomy", "/",
 ]
 
 /** Historical fabrications that were removed. Any return on a live code line is a violation. */

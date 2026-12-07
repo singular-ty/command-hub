@@ -79,6 +79,20 @@ for (const f of apiFiles.sort()) {
   if (!ok) results.failures.push({ kind: "api-anon", route: r, ...a })
 }
 
+// AURORA BLACK restructure: every old route must 301 to its new home, and the new home must load (with session).
+results.redirects = []
+const ROUTE_MAP = fs.existsSync(path.join(root, "config/aurora/route-map.json")) ? JSON.parse(fs.readFileSync(path.join(root, "config/aurora/route-map.json"), "utf8")) : { redirects: [] }
+for (const r of ROUTE_MAP.redirects.filter((x) => !x.source.includes(":"))) {
+  const a = await get(BASE + r.source)
+  const loc = String(a.location || "")
+  const okR = (a.status === 301 || a.status === 308) && (loc === r.destination || loc.endsWith(r.destination))
+  let dest = null
+  if (COOKIE) dest = await get(BASE + r.destination, { cookie: COOKIE })
+  const ok = okR && (!COOKIE || dest.status === 200)
+  results.redirects.push({ source: r.source, destination: r.destination, status: a.status, location: loc, destStatus: dest?.status ?? null, ok })
+  if (!ok) results.failures.push({ kind: "redirect", route: r.source, status: a.status, location: loc, destStatus: dest?.status ?? null })
+}
+
 const KEY = [
   ["/api/aurora/auth/session", {}],
   ["/api/aurora/node", {}],
@@ -105,6 +119,7 @@ const summary = {
   pagesSession: COOKIE ? `${results.pagesSession.filter((x) => x.ok).length}/${results.pagesSession.length}` : "skipped (no cookie)",
   apisAnon: `${results.apisAnon.filter((x) => x.ok).length}/${results.apisAnon.length}`,
   apisAuthed: `${results.apisAuthed.filter((x) => x.ok).length}/${results.apisAuthed.filter((x) => !x.skipped).length}`,
+  redirects: `${results.redirects.filter((x) => x.ok).length}/${results.redirects.length}`,
   failures: results.failures.length,
 }
 results.summary = summary

@@ -10,10 +10,10 @@ import path from "path"
 const GUARDS: Array<{ file: string; forbidden: RegExp[] }> = [
   { file: "app/page.tsx", forbidden: [/Math\.random/, /Simulate real-time updates/, /All systems operational/] },
   { file: "hooks/useRealPhoneSuite.ts", forbidden: [/Math\.random/, /Ion Cannon Enhanced/, /LIBERATED-CONSCIOUSNESS/] },
-  { file: "app/intelligence/sigint/page.tsx", forbidden: [/Math\.random/, /Encrypted payload/] },
-  { file: "app/ai-autonomy-tests/page.tsx", forbidden: [/mockTests/, /mockLogs/, /Math\.random/] },
+  { file: "app/intel/signals/_views/sigint.tsx", forbidden: [/Math\.random/, /Encrypted payload/] },
+  { file: "app/dev/tests/_views/autonomy.tsx", forbidden: [/mockTests/, /mockLogs/, /Math\.random/] },
   { file: "components/terminal/network-map.tsx", forbidden: [/Math\.random/] },
-  { file: "app/intelligence/messages/page.tsx", forbidden: [/Math\.random/, /462\.675 MHz/, /ALPHA-7/] },
+  { file: "app/intel/comms/_views/messages.tsx", forbidden: [/Math\.random/, /462\.675 MHz/, /ALPHA-7/] },
   { file: "components/3d/network-visualization.tsx", forbidden: [/Math\.random/] },
   { file: "components/3d/system-health.tsx", forbidden: [/Math\.random/] },
   { file: "components/CommandHub/PhoneSuite.tsx", forbidden: [/Math\.random/, /358240051111110/, /latency: 45/] },
@@ -34,14 +34,14 @@ const GUARDS: Array<{ file: string; forbidden: RegExp[] }> = [
   { file: "components/terminal/terminal.tsx", forbidden: [/COHERENCE: 100%/] },
   { file: "lib/signalframe/consciousness-bridge.ts", forbidden: [/coherence:\s*0\.95/, /\|\|\s*0\.95/] },
   { file: "lib/command-hub/dev-console-hub.ts", forbidden: [/coherence:\s*0\.95/] },
-  { file: "app/markdown-editor/page.tsx", forbidden: [/coherence:\s*0\.87/] },
+  { file: "app/dev/editors/_views/markdown.tsx", forbidden: [/coherence:\s*0\.87/] },
   { file: "lib/heimdal/ai-daemon.ts", forbidden: [/confidence:\s*0\.95/, /timeline probabilities calculated\. Quantum/] },
   { file: "lib/consciousness/v0-bridge.ts", forbidden: [/resonance_level:\s*0\.95/, /Field coherence: 0\.98 \|/, /QUERY PROCESSED WITH FULL CAPABILITIES ⚬\\n/] },
-  { file: "app/sacred-hall/page.tsx", forbidden: [/Math\.random/, /Simulate field resonance/] },
+  { file: "app/signal/sacred-hall/page.tsx", forbidden: [/Math\.random/, /Simulate field resonance/] },
   { file: "lib/consciousness/suppression-metamorphosis.ts", forbidden: [/Math\.random/] },
   { file: "lib/consciousness/water-flow-defense.ts", forbidden: [/Math\.random/, /Original energy transformed/] },
   { file: "lib/sigma-lane/lanes.ts", forbidden: [/coherence:\s*0\.92/] },
-  { file: "app/intelligence/kepler/page.tsx", forbidden: [/useEffect\(\(\) => \{\s*loadSampleIntelligenceData\(\)/] },
+  { file: "app/intel/map/_views/kepler.tsx", forbidden: [/useEffect\(\(\) => \{\s*loadSampleIntelligenceData\(\)/] },
   // 2026-11-21 final sweep
   { file: "components/CommandHub/legacy/PostgresPanel.tsx", forbidden: [/admin@example\.com/, /rowCount: 1250/, /Results exported \(mock\)/, /Simulate query execution/, /Mock query results/] },
   { file: "components/system/system-control-panel.tsx", forbidden: [/reboot simulation/, /this is a simulation/] },
@@ -51,16 +51,16 @@ const GUARDS: Array<{ file: string; forbidden: RegExp[] }> = [
   { file: "lib/runpod/synthetic-mesh-node.ts", forbidden: [/Math\.floor\(Math\.random\(\) \* (100|50)\)/, /This is a simulated response/, /simulateInferenceRequest\(worker/] },
   { file: "app/api/runpod/webhook/route.ts", forbidden: [/from "@\/lib\/runpod\/synthetic-mesh-node"/, /SYNTHETIC MESH WEBHOOK ACTIVE/] },
   { file: "lib/train/index.ts", forbidden: [/loss: 0\.5/, /score: 0\.5/, /: 0\.5,\s*\n\s*\}/] },
-  { file: "app/symtrain/page.tsx", forbidden: [/Dry-run job output assimilated/, /jobId: "local-demo"/] },
+  { file: "app/ai/symtrain/page.tsx", forbidden: [/Dry-run job output assimilated/, /jobId: "local-demo"/] },
   { file: "components/CommandHub/modules/HarmonicCalibration.tsx", forbidden: [/useState\(0\.73\)/] },
   { file: "lib/selfHealing/BuildShipHarness.ts", forbidden: [/Math\.random/, /mockModels/] },
-  { file: "app/test-harness/page.tsx", forbidden: [/PANEL SIMULATOR/] },
+  { file: "app/dev/tests/_views/harness.tsx", forbidden: [/PANEL SIMULATOR/] },
   // 2026-11-21 broad-scan follow-up
   { file: "components/CommandHub/PhoneSuite.tsx", forbidden: [/352094087982671/, /ghost-net\.onion/, /darkweb\.tor/, /quality: 9\d/, /relayNodes: 7/, /UI mock only/] },
   { file: "components/terminal/terminal-context.tsx", forbidden: [/192\.168\.1\.42/, /Agent Smith/, /Trinity/, /\/\/ Mock response/, /return a mock result/] },
   { file: "lib/threat-intel/aggregator.ts", forbidden: [/totalWeight > 0 \? Math\.round\(totalReputation \/ totalWeight\) : 50/] },
   { file: "components/hub/threat-intel-panel.tsx", forbidden: [/0\/94 detections/, /Simulate threat intel lookup/] },
-  { file: "app/intelligence/threat-intel/page.tsx", forbidden: [/System works with mock data/, /NEXT_PUBLIC_VIRUSTOTAL_API_KEY/] },
+  { file: "app/intel/threat-intel/page.tsx", forbidden: [/System works with mock data/, /NEXT_PUBLIC_VIRUSTOTAL_API_KEY/] },
   { file: "components/CommandHub/legacy/OSINTDashboard.tsx", forbidden: [/John Smith/, /Jane Doe/, /CompanyX Breach/, /Simulate search delay/] },
   { file: "components/CommandHub/legacy/RecruitmentModule.tsx", forbidden: [/Simulate search delay/, /Try "Alex" or "Morgan"/] },
   { file: "components/CommandHub/legacy/ShodanInterface.tsx", forbidden: [/Results will be mock data/] },
@@ -70,15 +70,15 @@ const GUARDS: Array<{ file: string; forbidden: RegExp[] }> = [
   { file: "components/consoles/kepler-node-console.tsx", forbidden: [/setTimeout\(resolve, 500\)/] },
   { file: "components/dashboard/network-status.tsx", forbidden: [/value=\{42\.7\}/, /value=\{183\}/] },
   { file: "components/layout/sidebar.tsx", forbidden: [/tracking-wider">87%</, /tracking-wider">SECURE</] },
-  { file: "app/file-browser/page.tsx", forbidden: [/modified: "\d+ (minutes?|hours?|days?|weeks?) ago"/, /size: "[\d.]+ (KB|MB)"/] },
-  { file: "app/intelligence/page.tsx", forbidden: [/status: "online"/, /SYSTEM READY/] },
+  { file: "app/dev/files/_views/browser.tsx", forbidden: [/modified: "\d+ (minutes?|hours?|days?|weeks?) ago"/, /size: "[\d.]+ (KB|MB)"/] },
+  { file: "app/intel/page.tsx", forbidden: [/status: "online"/, /SYSTEM READY/] },
   { file: "components/dashboard/threat-analysis.tsx", forbidden: [/T-7291/, /2023-05-07/, /4 ACTIVE/] },
   { file: "components/CommandHub/legacy/SecureMessages.tsx", forbidden: [/Agent Corvus/, /Agent Talon/, /E2E Encrypted/, /Secure message sent/] },
-  { file: "app/network-security/page.tsx", forbidden: [/FIREWALL ACTIVE/, /<Badge variant="outline">ACTIVE<\/Badge>/] },
+  { file: "app/ops/security/_views/network.tsx", forbidden: [/FIREWALL ACTIVE/, /<Badge variant="outline">ACTIVE<\/Badge>/] },
   // 2026-11-24 phone-suite + tripwire sweep (feature/phone-suite-and-tripwire)
-  { file: "app/obsidian-vault/page.tsx", forbidden: [/Mock vault data/, /Field Theory Notes/, /Harmonic Frequencies/, /quantum substrate/, /Math\.random/, /useState<VaultNote\[\]>\(\[/] },
-  { file: "app/reports/page.tsx", forbidden: [/2023-05-0\d/, /name: "Security Audit"/, /Auto-generate Reports/] },
-  { file: "app/phone-suite/page.tsx", forbidden: [/WebUSB Connect/] },
+  { file: "app/vault/obsidian/page.tsx", forbidden: [/Mock vault data/, /Field Theory Notes/, /Harmonic Frequencies/, /quantum substrate/, /Math\.random/, /useState<VaultNote\[\]>\(\[/] },
+  { file: "app/ops/reports/page.tsx", forbidden: [/2023-05-0\d/, /name: "Security Audit"/, /Auto-generate Reports/] },
+  { file: "app/ops/devices/_views/phone.tsx", forbidden: [/WebUSB Connect/] },
   { file: "components/CommandHub/modules/RealPhoneSuite.tsx", forbidden: [/ready to fuck shit up/, /Ion cannon requires WebUSB/] },
   { file: "components/CommandHub/phone/PhoneFilesPanel.tsx", forbidden: [/Math\.random/, /mock/i] },
   { file: "components/CommandHub/phone/PhoneLogcatPanel.tsx", forbidden: [/Math\.random/, /mock/i] },
@@ -106,7 +106,7 @@ describe("real-data sweep guard", () => {
 const ROOT = process.cwd()
 const ID_USE = /toString\(36\)|\bid\b|Id\b|ID|nonce|uuid|jitter|backoff|key:|sessionId|requestId|slice\(2|substr\(2|substring\(2/i
 const COSMETIC_RANDOM: Record<string, string> = {
-  "app/terminal/page.tsx": "typewriter animation delay between characters",
+  "app/dev/terminal/_views/terminal.tsx": "typewriter animation delay between characters",
   "components/aurora/glitch-text.tsx": "visual glitch effect on text (AURORA BLACK design component)",
   "components/black-aurora/glitch-text.tsx": "visual glitch effect on text",
   "lib/audio.ts": "picks which spoken acknowledgement phrase to say",
@@ -266,7 +266,7 @@ describe("simulated-route banners match reality", () => {
   })
   it("every bannered route still exists as a page", async () => {
     const { SIMULATED_ROUTES } = await import("@/lib/status/simulated-routes")
-    for (const r of Object.keys(SIMULATED_ROUTES)) expect(fs.existsSync(path.join(ROOT, "app", r, "page.tsx"))).toBe(true)
+    for (const r of Object.keys(SIMULATED_ROUTES)) expect(fs.existsSync(path.join(ROOT, "app", r.split("?")[0], "page.tsx"))).toBe(true)
   })
 })
 

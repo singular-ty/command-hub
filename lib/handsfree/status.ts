@@ -85,7 +85,7 @@ export async function getHandsFreeStatus(): Promise<HandsFreeStatus> {
         : "Twin index not built — POST refresh or query will build on demand",
       api: "POST /api/ai/twin",
       liveCapable: Boolean(twin.indexed),
-      href: "/operator-twin",
+      href: "/ai/assistant",
     },
     axios: {
       id: "axios",
@@ -97,7 +97,7 @@ export async function getHandsFreeStatus(): Promise<HandsFreeStatus> {
         : "Axios engine files missing under singular-ty-engines",
       api: "POST /api/s3v3n-panel { preferSeat: axios }",
       liveCapable: axiosReady,
-      href: "/reclaim",
+      href: "/ops/heimdall?tab=reclaim",
     },
     ollama: {
       id: "ollama",
@@ -109,7 +109,7 @@ export async function getHandsFreeStatus(): Promise<HandsFreeStatus> {
         : `DOWN @ ${OLLAMA_BASE} · ${ollama.detail || "offline"} · POST /api/triadic/ollama-chat will 503`,
       api: "POST /api/triadic/ollama-chat",
       liveCapable: ollama.online,
-      href: "/triadic",
+      href: "/ai/triadic",
     },
     ghostlight: {
       id: "ghostlight",
@@ -121,7 +121,7 @@ export async function getHandsFreeStatus(): Promise<HandsFreeStatus> {
         : "vault.sqlite3 missing — search will fail honestly",
       api: "GET|POST /api/ghostlight/search",
       liveCapable: ghostOk,
-      href: "/signalframe",
+      href: "/signal/frame",
     },
     venice: {
       id: "venice",
@@ -132,7 +132,7 @@ export async function getHandsFreeStatus(): Promise<HandsFreeStatus> {
         "STUB on hands-free multiplex · do not call api.venice.ai · open /venice for Operator-owned chat",
       api: "none (link only)",
       liveCapable: false,
-      href: "/venice",
+      href: "/ai/venice",
     },
   }
 

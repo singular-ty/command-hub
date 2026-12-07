@@ -7,7 +7,7 @@ import path from "node:path"
 import { describe, expect, it } from "vitest"
 import { extractTags, extractWikiLinks, filterNotes, noteTitle, vaultNotes, type VaultItem } from "@/lib/live/vault-view"
 
-const page = fs.readFileSync(path.join(process.cwd(), "app/obsidian-vault/page.tsx"), "utf8")
+const page = fs.readFileSync(path.join(process.cwd(), "app/vault/obsidian/page.tsx"), "utf8")
 
 describe("obsidian-vault page", () => {
   it("fetches /api/live/vault and has an honest unavailable state", () => {

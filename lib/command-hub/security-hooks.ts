@@ -22,7 +22,7 @@ export const COMMAND_HUB_SEC_HOOKS: SecHookSpec[] = [
     status: "stub",
     detail:
       "Hook point for Command Hub intrusion/anomaly signals. Wire to network-security + evidence later. No live IDS ingest yet.",
-    deepLink: "/network-security",
+    deepLink: "/ops/security?tab=network",
     consumesCredentials: false,
   },
   {
@@ -31,7 +31,7 @@ export const COMMAND_HUB_SEC_HOOKS: SecHookSpec[] = [
     status: "planned",
     detail:
       "Placeholder for elevated Command Hub controls (airgap cues, vault lock status). Does not unlock or read secrets.",
-    deepLink: "/command-hub",
+    deepLink: "/overview?tab=command",
     consumesCredentials: false,
   },
   {
@@ -40,7 +40,7 @@ export const COMMAND_HUB_SEC_HOOKS: SecHookSpec[] = [
     status: "stub",
     detail:
       "Provider account deep-links only (ChatGPT / Grok / Venice / v0). Login/session wiring deferred — Twin and Ops never paste keys.",
-    deepLink: "/ai-hub",
+    deepLink: "/ai/engines",
     consumesCredentials: false,
   },
 ]

@@ -19,11 +19,11 @@ export interface AddinCheck {
 }
 
 export const ADDINS = [
-  { id: "voice-pipeline", name: "Voice Pipeline (Whisper STT · ElevenLabs TTS · prosody)", route: "/phone-voice#voice" },
-  { id: "phone-line", name: "AI Phone Line (Twilio voice + SMS, consent/TCPA guard)", route: "/phone-voice#line" },
-  { id: "telecom-defense-pack", name: "Telecom Defense Pack (SS7 threat model, spoof gate, OTP alerts)", route: "/phone-voice#defense" },
-  { id: "esim-assessor", name: "eSIM Assessor (Silent.link status + feasibility)", route: "/phone-voice#esim" },
-  { id: "xmr-checkout", name: "XMR Checkout (XMR direct → swap → pay)", route: "/phone-voice#pay" },
+  { id: "voice-pipeline", name: "Voice Pipeline (Whisper STT · ElevenLabs TTS · prosody)", route: "/ai/voice?tab=phone#voice" },
+  { id: "phone-line", name: "AI Phone Line (Twilio voice + SMS, consent/TCPA guard)", route: "/ai/voice?tab=phone#line" },
+  { id: "telecom-defense-pack", name: "Telecom Defense Pack (SS7 threat model, spoof gate, OTP alerts)", route: "/ai/voice?tab=phone#defense" },
+  { id: "esim-assessor", name: "eSIM Assessor (Silent.link status + feasibility)", route: "/ai/voice?tab=phone#esim" },
+  { id: "xmr-checkout", name: "XMR Checkout (XMR direct → swap → pay)", route: "/ai/voice?tab=phone#pay" },
 ] as const
 
 export async function checkAddins(h?: SuiteHooks): Promise<AddinCheck[]> {

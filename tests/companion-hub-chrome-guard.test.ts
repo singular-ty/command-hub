@@ -10,7 +10,7 @@ const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{FF0B}]/u
 
 describe("companion + hunter hub chrome", () => {
   it("companion components use the hub icon layer, not raw lucide-react", () => {
-    for (const f of [...COMPANION, "app/companion/page.tsx", "app/intelligence/hunter/page.tsx"]) {
+    for (const f of [...COMPANION, "app/ai/companion/page.tsx", "app/intel/map/_views/hunter.tsx"]) {
       expect(read(f), f).not.toMatch(/from\s+["']lucide-react["']/)
     }
     expect(read("components/companion-ai/CompanionChat.tsx")).toMatch(/@\/components\/ui\/icons/)
@@ -30,7 +30,7 @@ describe("companion + hunter hub chrome", () => {
     }
   })
   it("hunter routes through HubModuleShell without a page-local palette", () => {
-    const src = read("app/intelligence/hunter/page.tsx")
+    const src = read("app/intel/map/_views/hunter.tsx")
     expect(src).toMatch(/@\/components\/layout\/hub-module-shell/)
     expect(src).not.toMatch(/#05070d|cyan-|blue-/)
   })

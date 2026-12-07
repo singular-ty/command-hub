@@ -51,7 +51,7 @@ export function getMusicStatus(): MusicStatus {
     },
     sigmaLane: {
       linked: true,
-      href: "/dev-operator#sigma-lane",
+      href: "/dev/operator#sigma-lane",
       carriersHz: [109, 594, 963],
       note: "Engineering UI semantics / Operator IP — not medical claims",
     },

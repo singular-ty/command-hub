@@ -75,9 +75,9 @@ describe("global design tokens", () => {
 
   it("routes companion, docs, and echonexus through HubModuleShell", () => {
     const files = [
-      "app/companion/page.tsx",
+      "app/ai/companion/page.tsx",
       "app/docs/[[...slug]]/page.tsx",
-      "app/echonexus/page.tsx",
+      "app/ai/echonexus/page.tsx",
     ]
     for (const f of files) {
       const src = fs.readFileSync(path.join(ROOT, f), "utf8")

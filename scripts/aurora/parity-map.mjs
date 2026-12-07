@@ -53,6 +53,12 @@ const base = {
 }
 const curFiles = git("ls-files", "--cached", "--others", "--exclude-standard").split("\n").filter(Boolean).filter((f) => fs.existsSync(path.join(root, f)))
 const cur = inventory(curFiles, (p) => (fs.existsSync(path.join(root, p)) ? fs.readFileSync(path.join(root, p), "utf8") : null))
+// AURORA BLACK restructure: the nav now comes from lib/aurora/ia.ts (sidebar renders it).
+if (fs.existsSync(path.join(root, "lib/aurora/ia.ts"))) {
+  const ia = fs.readFileSync(path.join(root, "lib/aurora/ia.ts"), "utf8")
+  cur.nav = [...new Set([...ia.matchAll(/href:\s*"([^"]+)"/g)].map((m) => m[1]))].sort()
+}
+const routeMap = fs.existsSync(path.join(root, "config/aurora/route-map.json")) ? JSON.parse(fs.readFileSync(path.join(root, "config/aurora/route-map.json"), "utf8")) : { redirects: [] }
 
 function diff(a, b, key) {
   const bs = new Set(b.map((x) => (key ? x[key] : x)))
@@ -61,14 +67,23 @@ function diff(a, b, key) {
 }
 // Nav hrefs that next.config.mjs redirects to a nav href still present count as kept (moved, not dropped).
 const nextCfg = fs.existsSync(path.join(root, "next.config.mjs")) ? fs.readFileSync(path.join(root, "next.config.mjs"), "utf8") : ""
-const navRedirects = Object.fromEntries([...nextCfg.matchAll(/source:\s*"([^"]+)",\s*destination:\s*"([^"]+)"/g)].map((m) => [m[1], m[2]]))
+const navRedirects = Object.fromEntries([
+  ...[...nextCfg.matchAll(/source:\s*"([^"]+)",\s*destination:\s*"([^"]+)"/g)].map((m) => [m[1], m[2]]),
+  ...routeMap.redirects.map((r) => [r.source, r.destination]),
+])
+const stripQ = (h) => h.split(/[?#]/)[0] || "/"
+const curRoutes = new Set(cur.pages.map((p) => p.route))
 const d = {
   pages: diff(base.pages, cur.pages, "route"),
   apis: diff(base.apis, cur.apis, "route"),
   modules: diff(base.modules, cur.modules),
   nav: diff(base.nav, cur.nav),
 }
-d.nav.redirected = d.nav.missing.filter((h) => navRedirects[h] && cur.nav.includes(navRedirects[h]))
+const curNavPaths = new Set(cur.nav.map(stripQ))
+d.nav.redirected = d.nav.missing.filter((h) => (navRedirects[stripQ(h)] && curNavPaths.has(stripQ(navRedirects[stripQ(h)]))) || curNavPaths.has(stripQ(h)))
+d.pages.redirected = d.pages.missing.filter((p) => navRedirects[p.route] && (curRoutes.has(stripQ(navRedirects[p.route])) || curRoutes.has(stripQ(navRedirects[p.route]) + "/[[...slug]]")))
+d.pages.missing = d.pages.missing.filter((p) => !d.pages.redirected.includes(p))
+d.pages.kept = [...d.pages.kept, ...d.pages.redirected]
 d.nav.missing = d.nav.missing.filter((h) => !d.nav.redirected.includes(h))
 d.nav.kept = [...d.nav.kept, ...d.nav.redirected]
 
@@ -130,7 +145,7 @@ const md = [
   "",
   "| Old | New | Status |",
   "|---|---|---|",
-  ...base.pages.map((p) => row(p, d.pages.missing.includes(p) ? "MISSING" : "kept")),
+  ...base.pages.map((p) => (d.pages.redirected.includes(p) ? `| \`${p.route}\` | \`${navRedirects[p.route]}\` | moved/merged (301) |` : row(p, d.pages.missing.includes(p) ? "MISSING" : "kept"))),
   ...d.pages.added.map((p) => `| — | \`${p.route}\` | added |`),
   "",
   "## API routes (old → new)",

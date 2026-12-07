@@ -51,7 +51,7 @@ function resolveSpec(from: string, spec: string): string | null {
 // Math.random outside IDs/nonces is only allowed where randomness IS the feature.
 const ID_USE = /toString\(36\)|\bid\b|Id\b|ID|nonce|uuid|jitter|backoff|key:|sessionId|requestId|slice\(2|substr\(2|substring\(2/i
 const RANDOM_BY_DESIGN: Record<string, string> = {
-  "app/terminal/page.tsx": "typewriter delay (cosmetic)",
+  "app/dev/terminal/_views/terminal.tsx": "typewriter delay (cosmetic)",
   "components/aurora/glitch-text.tsx": "visual glitch effect (AURORA BLACK design component)",
   "components/black-aurora/glitch-text.tsx": "visual glitch effect",
   "components/tech-id-card.tsx": "decorative QR-like pattern",

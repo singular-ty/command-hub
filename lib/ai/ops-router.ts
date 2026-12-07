@@ -168,7 +168,7 @@ export function getProviderBoard(): ProviderStatus[] {
       detail: heimdallKey
         ? "HEIMDALL_API_KEY present; engines handshake preferred locally"
         : "Engines local handshake; HOLD_VYRNA_UNSYNC",
-      deepLink: "/heimdal-terminal",
+      deepLink: "/ops/heimdall?tab=terminal",
     },
     {
       id: "v0-bridge",

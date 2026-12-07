@@ -245,7 +245,7 @@ export async function getTriadicStatus() {
         host: dimmHost,
         hold: DIMM_HOLD,
         lattice_sync: false as const,
-        href: "/dimm-drive",
+        href: "/vault/dimm-drive",
       },
       mesh: {
         badge: meshBadge,
@@ -255,12 +255,12 @@ export async function getTriadicStatus() {
         hold: MESH_HOLD,
         lattice_sync: false as const,
         note: "DRY-RUN/STUB — no paid GPU spin from this panel",
-        href: "/mesh",
+        href: "/ops/mesh",
       },
       runpod: {
         badge: "STUB" as ProbeBadge,
         detail: "Use /mesh dry-run schedule · never auto-start paid pods overnight",
-        href: "/mesh",
+        href: "/ops/mesh",
       },
     },
     links: {

@@ -28,7 +28,7 @@ function fixture(): string {
   }
   put("app/page.tsx", 'export default function Home() { return fetch("/api/live/sys") }\n')
   put("hooks/useRealPhoneSuite.ts", 'export const battery = () => fetch("/api/adb/x/battery")\n')
-  put("app/obsidian-vault/page.tsx", 'export default function V() { return fetch("/api/live/vault") }\n')
+  put("app/vault/obsidian/page.tsx", 'export default function V() { return fetch("/api/live/vault") }\n')
   put("lib/status/simulated-routes.ts", 'export const SIMULATED_ROUTES: Record<string, string> = {\n  "/file-browser": "static catalog",\n}\n')
   put("scripts/truth-lens/engagement.py", 'import os\ndef strict():\n    return os.environ.get("TRUTH_LENS_GLYPH_ATTEST", "").strip().lower() not in ("0", "false", "no", "off")\n')
   return dir
@@ -45,7 +45,7 @@ describe("current repo", () => {
   it("passes Rule A against the committed baseline and Rule B with zero matches", () => {
     const baseline = JSON.parse(fs.readFileSync(path.join(ROOT, "docs/progress/INTEGRITY_BASELINE.json"), "utf8"))
     expect(Object.keys(baseline.files).length).toBeGreaterThanOrEqual(40)
-    for (const must of ["app/page.tsx", "hooks/useRealPhoneSuite.ts", "app/intelligence/sigint/page.tsx", "app/ai-autonomy-tests/page.tsx", "components/terminal/network-map.tsx", "components/CommandHub/PhoneSuite.tsx", "app/api/adb/logcat/route.ts", "app/obsidian-vault/page.tsx", "lib/status/simulated-routes.ts", "components/truth-lens/shared.tsx", "scripts/offsec-lab/sentinel.py", "scripts/truth-lens/engagement.py", "lib/offsec/android-lab/adb.ts"]) {
+    for (const must of ["app/page.tsx", "hooks/useRealPhoneSuite.ts", "app/intel/signals/_views/sigint.tsx", "app/dev/tests/_views/autonomy.tsx", "components/terminal/network-map.tsx", "components/CommandHub/PhoneSuite.tsx", "app/api/adb/logcat/route.ts", "app/vault/obsidian/page.tsx", "lib/status/simulated-routes.ts", "components/truth-lens/shared.tsx", "scripts/offsec-lab/sentinel.py", "scripts/truth-lens/engagement.py", "lib/offsec/android-lab/adb.ts"]) {
       expect(baseline.files[must], must).toMatch(/^[0-9a-f]{64}$/)
     }
     expect(tw.ruleA(ROOT, baseline)).toEqual([])
@@ -84,16 +84,16 @@ describe("Rule B — anti-mock / anti-regression scan", () => {
   })
   it("catches the historical mock strings, fabricated randoms, stale banners and glyph flips", () => {
     const dir = fixture()
-    fs.writeFileSync(path.join(dir, "app/obsidian-vault/page.tsx"), 'const notes = ["x"] ; const label = "Mock vault data"\n')
+    fs.writeFileSync(path.join(dir, "app/vault/obsidian/page.tsx"), 'const notes = ["x"] ; const label = "Mock vault data"\n')
     fs.mkdirSync(path.join(dir, "lib/telemetry"), { recursive: true })
     fs.writeFileSync(path.join(dir, "lib/telemetry/battery.ts"), "export const level = 75 + Math.floor(Math.random() * 20)\n")
-    fs.writeFileSync(path.join(dir, "lib/status/simulated-routes.ts"), 'export const SIMULATED_ROUTES: Record<string, string> = {\n  "/intelligence/sigint": "Signal logs are simulated.",\n}\n')
+    fs.writeFileSync(path.join(dir, "lib/status/simulated-routes.ts"), 'export const SIMULATED_ROUTES: Record<string, string> = {\n  "/intel/signals?tab=sigint": "Signal logs are simulated.",\n}\n')
     fs.mkdirSync(path.join(dir, "lib/truth-lens"), { recursive: true })
     fs.writeFileSync(path.join(dir, "lib/truth-lens/env.ts"), 'process.env.TRUTH_LENS_GLYPH_ATTEST = "0"\n')
     fs.writeFileSync(path.join(dir, ".env.example"), "TRUTH_LENS_GLYPH_ATTEST=0\n")
     const rules = tw.ruleB(dir).map((x: { rule: string; file: string }) => `${x.rule}|${x.file}`).sort()
     expect(rules).toEqual([
-      "B:banned-mock|app/obsidian-vault/page.tsx",
+      "B:banned-mock|app/vault/obsidian/page.tsx",
       "B:default-off-flip|.env.example",
       "B:default-off-flip|lib/truth-lens/env.ts",
       "B:fabricated-random|lib/telemetry/battery.ts",
@@ -149,7 +149,7 @@ describe("Rule C — tamper-evident evidence log", () => {
     writeBaseline(dir)
     const ok = spawnSync(process.execPath, [SCRIPT, "--root", dir], { encoding: "utf8" })
     expect(ok.status).toBe(0)
-    const target = path.join(dir, "app/obsidian-vault/page.tsx")
+    const target = path.join(dir, "app/vault/obsidian/page.tsx")
     fs.writeFileSync(target, '// x\nconst label = "Mock vault data"\n')
     const bad = spawnSync(process.execPath, [SCRIPT, "--root", dir], { encoding: "utf8" })
     expect(bad.status).toBe(1)

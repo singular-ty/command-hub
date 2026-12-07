@@ -67,7 +67,7 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 const LIVE_ENTRIES = [
-  ...walk(path.join(ROOT, "app", "signalframe")),
+  ...walk(path.join(ROOT, "app", "signal", "frame")),
   ...walk(path.join(ROOT, "app", "api", "signalframe")),
 ]
 const rel = (f: string) => path.relative(ROOT, f).split(path.sep).join("/")

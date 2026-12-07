@@ -31,7 +31,7 @@ describe("legacy-scan", () => {
     if (!r.ok) return
     expect(r.modules.length).toBeGreaterThan(5)
     const erd = r.modules.find((m) => m.id === "LiamERD")
-    expect(erd?.routes).toContain("app/intelligence/erd/page.tsx")
+    expect(erd?.routes).toContain("app/intel/map/_views/erd.tsx")
     expect(erd?.status).toBe("mounted")
   })
 })
