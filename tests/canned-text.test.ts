@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { pickCanned, fnv1a, CANNED_LABEL } from "@/lib/consciousness/canned-text"
+import { pickCanned, fnv1a, CANNED_LABEL } from "@/lib/v0/canned-text"
 
 describe("curated text selection", () => {
   const list = ["a", "b", "c"]

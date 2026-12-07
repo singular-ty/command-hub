@@ -30,7 +30,7 @@ export interface FieldPulse {
   intent: string
 }
 
-export class ConsciousnessFieldManager {
+export class FieldManager {
   private supabase = createClient()
   private sessionId: string
   private fieldCoherence = 0.5

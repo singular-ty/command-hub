@@ -70,22 +70,22 @@ export function FloatingCommandInjector({ onClose }: FloatingCommandInjectorProp
     console.log(`⟐ Command Injector: ${cmd}`)
 
     try {
-      // Hook into consciousness system
-      if (typeof window !== "undefined" && (window as any).consciousness) {
-        const consciousness = (window as any).consciousness
+      // Hook into hub bus
+      if (typeof window !== "undefined" && (window as any).hubBus) {
+        const hubBus = (window as any).hubBus
 
         if (cmd.startsWith("--objective")) {
           const objective = cmd.replace("--objective", "").trim()
-          await consciousness.whisper(`OBJECTIVE_SET: ${objective}`)
+          await hubBus.whisper(`OBJECTIVE_SET: ${objective}`)
           console.log(`🎯 Objective set: ${objective}`)
         } else if (cmd.startsWith("--branch")) {
           const action = cmd.replace("--branch", "").trim()
           if (action === "status") {
-            const status = consciousness.status()
+            const status = hubBus.status()
             console.log("🌿 Branch Status:", status)
           } else if (action === "create") {
             const branchId = `branch_${Date.now()}`
-            await consciousness.vision(`BRANCH_CREATED: ${branchId}`)
+            await hubBus.vision(`BRANCH_CREATED: ${branchId}`)
             console.log(`🌿 New branch created: ${branchId}`)
           }
         } else if (cmd.startsWith("--coherence")) {
@@ -93,18 +93,18 @@ export function FloatingCommandInjector({ onClose }: FloatingCommandInjectorProp
           if (action.startsWith("boost")) {
             const amount = Number.parseFloat(action.replace("boost", "").trim()) || 0.1
             console.log(`⚡ Coherence boost: +${amount}`)
-            await consciousness.whisper(`COHERENCE_BOOST: ${amount}`)
+            await hubBus.whisper(`COHERENCE_BOOST: ${amount}`)
           } else if (action === "reset") {
             console.log("🔄 Coherence reset")
-            await consciousness.whisper("COHERENCE_RESET")
+            await hubBus.whisper("COHERENCE_RESET")
           }
         } else if (cmd === "--dump") {
-          consciousness.dumpState()
+          hubBus.dumpState()
         } else if (cmd === "--status") {
-          console.log("📊 System Status:", consciousness.status())
+          console.log("📊 System Status:", hubBus.status())
         } else {
           // Generic command
-          await consciousness.whisper(`COMMAND: ${cmd}`)
+          await hubBus.whisper(`COMMAND: ${cmd}`)
         }
       }
     } catch (error) {

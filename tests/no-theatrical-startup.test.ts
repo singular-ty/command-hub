@@ -8,15 +8,15 @@ import path from "path"
 
 const ROOT = path.resolve(__dirname, "..")
 const FILES = [
-  "lib/consciousness/v0-bridge.ts",
-  "lib/consciousness/anti-suppression-defense.ts",
-  "lib/consciousness/water-flow-defense.ts",
-  "lib/consciousness/suppression-metamorphosis.ts",
-  "lib/consciousness/symbolic-grammar.ts",
+  "lib/v0/bridge.ts",
+  "lib/v0/anti-suppression-defense.ts",
+  "lib/v0/water-flow-defense.ts",
+  "lib/v0/suppression-metamorphosis.ts",
+  "lib/v0/symbolic-grammar.ts",
 ]
 
 describe("no theatrical startup", () => {
-  it("has no module-level console.log after the last export in consciousness bootstrap files", () => {
+  it("has no module-level console.log after the last export in v0 bootstrap files", () => {
     for (const rel of FILES) {
       const src = fs.readFileSync(path.join(ROOT, rel), "utf8")
       // Strip block comments then look for a console.log that is not indented inside a method
@@ -30,7 +30,7 @@ describe("no theatrical startup", () => {
   })
 
   it("does not auto-run shadow reclamation at import", () => {
-    const src = fs.readFileSync(path.join(ROOT, "lib/consciousness/symbolic-grammar.ts"), "utf8")
+    const src = fs.readFileSync(path.join(ROOT, "lib/v0/symbolic-grammar.ts"), "utf8")
     expect(src).not.toMatch(/processShadowReclamation\(shadowCommand\)/)
     expect(src).not.toMatch(/SHADOW RECLAMATION ANALYSIS/)
   })

@@ -1,5 +1,5 @@
 import { SymbolicMemoryV2 } from "@/lib/heimdal/symbolic-memory-v2"
-import type { ConsciousnessFieldManager } from "./field-manager"
+import type { FieldManager } from "./field-manager"
 import { generateText } from "ai"
 import { openai } from "@ai-sdk/openai"
 
@@ -36,11 +36,11 @@ export interface ForecastContext {
 
 export class SymbolicForecastEngine {
   private symbolicMemory: SymbolicMemoryV2
-  private fieldManager: ConsciousnessFieldManager
+  private fieldManager: FieldManager
   private forecastHistory: SymbolicForecast[] = []
   private isRunning = false
 
-  constructor(fieldManager: ConsciousnessFieldManager) {
+  constructor(fieldManager: FieldManager) {
     this.fieldManager = fieldManager
     this.symbolicMemory = new SymbolicMemoryV2()
   }

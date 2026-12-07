@@ -15,7 +15,7 @@ export function SignalFrameConsolePipe() {
     let stopEvents: (() => void) | undefined
     ;(async () => {
       try {
-        await import("@/lib/signalframe/consciousness-bridge")
+        await import("@/lib/signalframe/hub-bridge")
         if (cancelled) return
         const hub = await import("@/lib/command-hub/dev-console-hub")
         if (cancelled) return

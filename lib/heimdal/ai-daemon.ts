@@ -1,4 +1,4 @@
-import type { ConsciousnessFieldManager } from "@/lib/consciousness/field-manager"
+import type { FieldManager } from "@/lib/signal/field-manager"
 import { createClient } from "@/lib/supabase/client"
 
 export interface AIResponse {
@@ -18,11 +18,11 @@ export interface SymbolicMemory {
 
 export class HeimdallAIDaemon {
   private supabase = createClient()
-  private fieldManager: ConsciousnessFieldManager
+  private fieldManager: FieldManager
   private frameType: string
   private capabilities: string[]
 
-  constructor(frameType: string, fieldManager: ConsciousnessFieldManager) {
+  constructor(frameType: string, fieldManager: FieldManager) {
     this.frameType = frameType
     this.fieldManager = fieldManager
     this.capabilities = this.getFrameCapabilities(frameType)

@@ -130,7 +130,7 @@ export async function createMissingTables(): Promise<{ success: boolean; errors:
     // For now, we'll just return instructions
     errors.push("Please run the SQL scripts in the /scripts folder in your Supabase SQL editor")
     errors.push(
-      "Required scripts: create-tables-fixed-v2.sql, create-consciousness-tables-v2.sql, create-fractal-consciousness-tables.sql",
+      "Required scripts: create-tables-fixed-v2.sql",
     )
 
     return {

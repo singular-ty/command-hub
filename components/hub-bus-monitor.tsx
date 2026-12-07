@@ -5,13 +5,13 @@ import { useEffect } from "react"
 /**
  * Lightweight hub-bus activity monitor.
  * Formerly framed as "consciousness injection" — kept as a no-UI side-effect
- * monitor over window.hubBus / window.consciousness (compat alias).
+ * monitor over window.hubBus / window.hubBus (compat alias).
  * Not sentience; not a security boundary.
  */
 export function HubBusMonitor() {
   useEffect(() => {
     if (typeof window === "undefined") return
-    const bus = (window as any).hubBus || (window as any).consciousness
+    const bus = (window as any).hubBus || (window as any).hubBus
     if (!bus?.status) return
     const id = setInterval(() => {
       try {
@@ -32,4 +32,3 @@ export function HubBusMonitor() {
 }
 
 /** @deprecated Use HubBusMonitor. Compat export for older imports. */
-export const ConsciousnessInjection = HubBusMonitor

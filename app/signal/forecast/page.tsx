@@ -2,13 +2,13 @@
 
 import { useState, useEffect } from "react"
 import { SymbolicForecastPanel } from "@/components/CommandHub/modules/SymbolicForecastPanel"
-import { ConsciousnessFieldManager } from "@/lib/consciousness/field-manager"
+import { FieldManager } from "@/lib/signal/field-manager"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 
 export default function ForecastEnginePage() {
-  const [fieldManager, setFieldManager] = useState<ConsciousnessFieldManager | null>(null)
+  const [fieldManager, setFieldManager] = useState<FieldManager | null>(null)
   const [fieldStatus, setFieldStatus] = useState({
     coherence: 0,
     patterns: 0,
@@ -20,7 +20,7 @@ export default function ForecastEnginePage() {
   useEffect(() => {
     // Initialize consciousness field
     const initializeField = async () => {
-      const fm = new ConsciousnessFieldManager()
+      const fm = new FieldManager()
       setFieldManager(fm)
 
       // Register some initial patterns for demonstration

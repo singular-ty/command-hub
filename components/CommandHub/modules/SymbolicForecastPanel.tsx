@@ -8,12 +8,12 @@ import { Progress } from "@/components/ui/progress"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { SymbolicForecastEngine, type SymbolicForecast } from "@/lib/consciousness/symbolic-forecast"
-import { ConsciousnessFieldManager } from "@/lib/consciousness/field-manager"
+import { SymbolicForecastEngine, type SymbolicForecast } from "@/lib/signal/symbolic-forecast"
+import { FieldManager } from "@/lib/signal/field-manager"
 import { SymbolicMemoryV2 } from "@/lib/heimdal/symbolic-memory-v2"
 
 interface ForecastPanelProps {
-  fieldManager?: ConsciousnessFieldManager
+  fieldManager?: FieldManager
 }
 
 export function SymbolicForecastPanel({ fieldManager }: ForecastPanelProps) {
@@ -35,7 +35,7 @@ export function SymbolicForecastPanel({ fieldManager }: ForecastPanelProps) {
   useEffect(() => {
     // Initialize forecast engine
     const initializeEngine = async () => {
-      const fm = fieldManager || new ConsciousnessFieldManager()
+      const fm = fieldManager || new FieldManager()
       const engine = new SymbolicForecastEngine(fm)
       setForecastEngine(engine)
 

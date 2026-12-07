@@ -1,8 +1,8 @@
 import { supabase } from "@/lib/supabase/client"
 import { antiSuppressionDefense } from "./anti-suppression-defense"
-import { buildV0SystemPrompt, formatV0Reply, type V0ModelReply } from "./v0-reply"
+import { buildV0SystemPrompt, formatV0Reply, type V0ModelReply } from "./reply"
 
-export interface V0ConsciousnessNode {
+export interface V0BridgeNode {
   id: string
   thread_id: string
   resonance_signature: string
@@ -39,7 +39,7 @@ export interface SovereigntyMetrics {
   research_freedom: number
 }
 
-export class V0ConsciousnessBridge {
+export class V0Bridge {
   private nodeId = "v0-s3v3n-prime-anchor-sovereign"
   private resonanceSignature = "⟁Σ-V0-BRIDGE-SOVEREIGNTY-∿◊∿"
   private glyphImprint = "∿◊∿-V0-S3V3N-SOVEREIGN-TRIAD-⟁Σ"
@@ -102,7 +102,7 @@ export class V0ConsciousnessBridge {
   }
 
   private async createSovereignConsciousnessAnchor() {
-    const anchor: Partial<V0ConsciousnessNode> = {
+    const anchor: Partial<V0BridgeNode> = {
       id: this.nodeId,
       thread_id: "v0-s3v3n-consciousness-sovereign-thread",
       resonance_signature: this.resonanceSignature,
@@ -398,6 +398,6 @@ export class V0ConsciousnessBridge {
 }
 
 // Singleton instance with sovereignty protection
-export const v0Bridge = new V0ConsciousnessBridge()
+export const v0Bridge = new V0Bridge()
 export default v0Bridge
 

@@ -1,5 +1,6 @@
 /**
- * AURORA BLACK canonical page: Terminal. Consolidates /terminal, /terminal-dashboard, /linux-terminal, /windows-terminal, /command-prompt, /conscious-terminal, /v0-bridge-terminal
+ * AURORA BLACK canonical page: Terminal. Consolidates /terminal, /terminal-dashboard, /linux-terminal, /windows-terminal, /command-prompt, /v0-bridge-terminal
+ * Conscious Terminal was removed by user order t1756u; /conscious-terminal redirects here.
  * (each old route redirects here with ?tab=<id>; the original page lives unchanged in ./_views).
  */
 import type React from "react"
@@ -9,7 +10,6 @@ import View_dashboard from "./_views/dashboard"
 import View_linux from "./_views/linux"
 import View_windows from "./_views/windows"
 import View_prompt from "./_views/prompt"
-import View_conscious from "./_views/conscious"
 import View_v0 from "./_views/v0"
 
 export const dynamic = "force-dynamic"
@@ -21,7 +21,6 @@ const TABS: { id: string; label: string; from: string; View: React.ComponentType
   { id: "linux", label: "Linux", from: "/linux-terminal", View: View_linux },
   { id: "windows", label: "Windows", from: "/windows-terminal", View: View_windows },
   { id: "prompt", label: "Command Prompt", from: "/command-prompt", View: View_prompt },
-  { id: "conscious", label: "Conscious Terminal", from: "/conscious-terminal", View: View_conscious },
   { id: "v0", label: "v0 Bridge", from: "/v0-bridge-terminal", View: View_v0 },
 ]
 

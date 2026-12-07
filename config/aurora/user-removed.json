@@ -1,0 +1,27 @@
+{
+  "order": "t1756u",
+  "reason": "user-ordered removal t1756u: remove the conscious terminal and all consciousness feature surfaces. Forecast/v0/Heimdall engines were relocated, not dropped.",
+  "pages": [
+    "app/conscious-terminal/page.tsx"
+  ],
+  "apis": [
+    "app/api/consciousness/v0/route.ts"
+  ],
+  "modules": [
+    "lib/consciousness"
+  ],
+  "nav": [],
+  "relocated": {
+    "lib/consciousness/field-manager.ts": "lib/signal/field-manager.ts",
+    "lib/consciousness/symbolic-forecast.ts": "lib/signal/symbolic-forecast.ts",
+    "lib/consciousness/v0-bridge.ts": "lib/v0/bridge.ts",
+    "lib/consciousness/v0-reply.ts": "lib/v0/reply.ts",
+    "lib/consciousness/canned-text.ts": "lib/v0/canned-text.ts",
+    "lib/consciousness/anti-suppression-defense.ts": "lib/v0/anti-suppression-defense.ts",
+    "lib/consciousness/water-flow-defense.ts": "lib/v0/water-flow-defense.ts",
+    "lib/consciousness/suppression-metamorphosis.ts": "lib/v0/suppression-metamorphosis.ts",
+    "lib/consciousness/symbolic-grammar.ts": "lib/v0/symbolic-grammar.ts",
+    "lib/signalframe/consciousness-bridge.ts": "lib/signalframe/hub-bridge.ts",
+    "components/terminal/v0-consciousness-terminal.tsx": "components/terminal/v0-bridge-terminal.tsx"
+  }
+}

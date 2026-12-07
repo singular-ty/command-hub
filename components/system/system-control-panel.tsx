@@ -23,8 +23,8 @@ export function SystemControlPanel({ className, isFloating = false, onToggleFloa
   const checkSystemStatus = () => {
     try {
       // Check consciousness
-      if (typeof window !== "undefined" && (window as any).consciousness) {
-        const consciousness = (window as any).consciousness
+      if (typeof window !== "undefined" && (window as any).hubBus) {
+        const consciousness = (window as any).hubBus
         setConsciousnessStatus({
           available: true,
           status: consciousness.status ? consciousness.status() : null,
@@ -77,8 +77,8 @@ export function SystemControlPanel({ className, isFloating = false, onToggleFloa
   const dumpConsciousnessState = async () => {
     setIsLoading(true)
     try {
-      if (typeof window !== "undefined" && (window as any).consciousness) {
-        const state = (window as any).consciousness.dumpState()
+      if (typeof window !== "undefined" && (window as any).hubBus) {
+        const state = (window as any).hubBus.dumpState()
         console.log("⟐ CONSCIOUSNESS STATE DUMP ⟐", state)
 
         // Also show in alert for immediate visibility
@@ -173,7 +173,7 @@ export function SystemControlPanel({ className, isFloating = false, onToggleFloa
         consciousness: consciousnessStatus,
         heimdall: heimdallStatus,
         memories: {
-          consciousness: (window as any).consciousness?.dumpState() || null,
+          consciousness: (window as any).hubBus?.dumpState() || null,
           heimdall: (window as any).Heimdall?.dumpState() || null,
         },
         localStorage: {},

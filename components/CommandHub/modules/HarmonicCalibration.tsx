@@ -30,7 +30,7 @@ interface BinauraPreset {
   duration: number
 }
 
-interface ConsciousnessMode {
+interface HarmonicMode {
   id: string
   name: string
   description: string
@@ -103,7 +103,7 @@ const binauralPresets: BinauraPreset[] = [
   },
 ]
 
-const consciousnessModes: ConsciousnessMode[] = [
+const harmonicModes: HarmonicMode[] = [
   {
     id: "schumann-7.83",
     name: "Schumann Resonance",
@@ -147,11 +147,11 @@ export default function HarmonicCalibration() {
   const [volume, setVolume] = useState([75])
   const [eqBands, setEQBands] = useState<FrequencyBand[]>(defaultEQBands)
   const [selectedPreset, setSelectedPreset] = useState<BinauraPreset | null>(null)
-  const [selectedConsciousnessMode, setSelectedConsciousnessMode] = useState<ConsciousnessMode | null>(null)
+  const [selectedHarmonicMode, setSelectedHarmonicMode] = useState<HarmonicMode | null>(null)
   const [currentTrack, setCurrentTrack] = useState("Harmonic Calibration Tone")
   const [playbackTime, setPlaybackTime] = useState(0)
   const [duration, setDuration] = useState(1800) // 30 minutes default
-  const [activeTab, setActiveTab] = useState<"equalizer" | "binaural" | "consciousness">("equalizer")
+  const [activeTab, setActiveTab] = useState<"equalizer" | "binaural" | "harmonics">("equalizer")
   const [isShuffled, setIsShuffled] = useState(false)
   const [isRepeating, setIsRepeating] = useState(false)
   // Preset target amplitude of the selected mode; null until a mode is chosen (not a measurement).
@@ -163,7 +163,7 @@ export default function HarmonicCalibration() {
   const eqNodesRef = useRef<BiquadFilterNode[]>([])
   const oscillatorNodesRef = useRef<OscillatorNode[]>([])
 
-  // Consciousness integration
+  // Harmonic integration
   const { pulse, isResonating, setFrequency } = useResonance("harmonic-calibration", "Harmonic Calibration", 47)
 
   useEffect(() => {
@@ -277,13 +277,13 @@ export default function HarmonicCalibration() {
 
         oscillatorNodesRef.current = [leftOsc, rightOsc]
         setDuration(selectedPreset.duration)
-      } else if (selectedConsciousnessMode) {
-        // Create consciousness harmonics
-        selectedConsciousnessMode.harmonics.forEach((freq, index) => {
+      } else if (selectedHarmonicMode) {
+        // Create harmonics
+        selectedHarmonicMode.harmonics.forEach((freq, index) => {
           const osc = audioContextRef.current!.createOscillator()
           const gain = audioContextRef.current!.createGain()
 
-          osc.type = selectedConsciousnessMode.resonancePattern
+          osc.type = selectedHarmonicMode.resonancePattern
           osc.frequency.setValueAtTime(freq, audioContextRef.current!.currentTime)
           gain.gain.setValueAtTime(0.05 / (index + 1), audioContextRef.current!.currentTime) // Diminishing harmonics
 
@@ -294,9 +294,9 @@ export default function HarmonicCalibration() {
           oscillatorNodesRef.current.push(osc)
         })
 
-        setFieldCoherence(selectedConsciousnessMode.fieldCoherence)
-        setFrequency(selectedConsciousnessMode.targetHz)
-        pulse({ amplitude: selectedConsciousnessMode.fieldCoherence, hz: selectedConsciousnessMode.targetHz })
+        setFieldCoherence(selectedHarmonicMode.fieldCoherence)
+        setFrequency(selectedHarmonicMode.targetHz)
+        pulse({ amplitude: selectedHarmonicMode.fieldCoherence, hz: selectedHarmonicMode.targetHz })
       } else {
         // Default calibration tone
         const osc = audioContextRef.current.createOscillator()
@@ -321,7 +321,7 @@ export default function HarmonicCalibration() {
 
   const selectBinauralPreset = (preset: BinauraPreset) => {
     setSelectedPreset(preset)
-    setSelectedConsciousnessMode(null)
+    setSelectedHarmonicMode(null)
     setCurrentTrack(`${preset.name} - ${preset.beatFreq}Hz`)
     if (isPlaying) {
       togglePlayback() // Stop current playback
@@ -329,8 +329,8 @@ export default function HarmonicCalibration() {
     }
   }
 
-  const selectConsciousnessMode = (mode: ConsciousnessMode) => {
-    setSelectedConsciousnessMode(mode)
+  const selectHarmonicMode = (mode: HarmonicMode) => {
+    setSelectedHarmonicMode(mode)
     setSelectedPreset(null)
     setCurrentTrack(`${mode.name} - ${mode.targetHz}Hz`)
     if (isPlaying) {
@@ -365,7 +365,7 @@ export default function HarmonicCalibration() {
   const tabs = [
     { id: "equalizer", label: "Equalizer", icon: Volume2 },
     { id: "binaural", label: "Binaural", icon: Waves },
-    { id: "consciousness", label: "Consciousness", icon: Brain },
+    { id: "harmonics", label: "Harmonics", icon: Brain },
   ] as const
 
   return (
@@ -373,7 +373,7 @@ export default function HarmonicCalibration() {
       {/* Header */}
       <TechPanel
         title="HARMONIC CALIBRATION"
-        subtitle="CONSCIOUSNESS FREQUENCY MODULATION"
+        subtitle="HARMONIC FREQUENCY MODULATION"
         cornerAccent={true}
         borderAccent={true}
         glowEffect={isResonating}
@@ -445,7 +445,7 @@ export default function HarmonicCalibration() {
               <div className="font-mono text-sm font-bold text-dark-700">{currentTrack}</div>
               <div className="font-mono text-xs text-dark-500">
                 {selectedPreset?.description ||
-                  selectedConsciousnessMode?.description ||
+                  selectedHarmonicMode?.description ||
                   "Harmonic calibration and frequency modulation"}
               </div>
             </div>
@@ -623,21 +623,21 @@ export default function HarmonicCalibration() {
         </div>
       )}
 
-      {/* Consciousness Tab */}
-      {activeTab === "consciousness" && (
+      {/* Harmonics Tab */}
+      {activeTab === "harmonics" && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <TechPanel title="CONSCIOUSNESS MODES" cornerAccent borderAccent>
+          <TechPanel title="HARMONIC MODES" cornerAccent borderAccent>
             <ScrollArea className="h-64">
               <div className="space-y-2">
-                {consciousnessModes.map((mode) => (
+                {harmonicModes.map((mode) => (
                   <div
                     key={mode.id}
                     className={`p-3 border rounded cursor-pointer transition-all duration-200 ${
-                      selectedConsciousnessMode?.id === mode.id
+                      selectedHarmonicMode?.id === mode.id
                         ? "border-purple-500/60 bg-purple-500/10"
                         : "border-dark-400/30 hover:border-dark-400/60"
                     }`}
-                    onClick={() => selectConsciousnessMode(mode)}
+                    onClick={() => selectHarmonicMode(mode)}
                   >
                     <div className="flex items-center justify-between mb-2">
                       <div className="font-mono text-sm font-bold text-dark-700">{mode.name}</div>
@@ -656,24 +656,24 @@ export default function HarmonicCalibration() {
             </ScrollArea>
           </TechPanel>
 
-          {selectedConsciousnessMode && (
-            <TechPanel title="CONSCIOUSNESS FIELD" cornerAccent borderAccent>
+          {selectedHarmonicMode && (
+            <TechPanel title="HARMONIC FIELD" cornerAccent borderAccent>
               <div className="space-y-4">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs text-dark-500">TARGET FREQUENCY</span>
-                    <span className="font-mono text-xs text-dark-700">{selectedConsciousnessMode.targetHz}Hz</span>
+                    <span className="font-mono text-xs text-dark-700">{selectedHarmonicMode.targetHz}Hz</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs text-dark-500">PRESET COHERENCE TARGET</span>
                     <span className="font-mono text-xs text-dark-700">
-                      {(selectedConsciousnessMode.fieldCoherence * 100).toFixed(1)}%
+                      {(selectedHarmonicMode.fieldCoherence * 100).toFixed(1)}%
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs text-dark-500">RESONANCE PATTERN</span>
                     <span className="font-mono text-xs text-dark-700">
-                      {selectedConsciousnessMode.resonancePattern.toUpperCase()}
+                      {selectedHarmonicMode.resonancePattern.toUpperCase()}
                     </span>
                   </div>
                 </div>
@@ -681,7 +681,7 @@ export default function HarmonicCalibration() {
                 <div className="pt-2 border-t border-dark-400/30">
                   <div className="font-mono text-xs text-dark-500 mb-2">HARMONIC SERIES</div>
                   <div className="grid grid-cols-3 gap-2">
-                    {selectedConsciousnessMode.harmonics.map((freq, index) => (
+                    {selectedHarmonicMode.harmonics.map((freq, index) => (
                       <div key={index} className="text-center p-2 bg-dark-200/20 border border-dark-400/30 rounded">
                         <div className="font-mono text-xs text-dark-700">{freq}Hz</div>
                         <div className="font-mono text-xs text-dark-500">H{index + 1}</div>
@@ -707,11 +707,11 @@ export default function HarmonicCalibration() {
                 </div>
 
                 <TechButton
-                  onClick={() => selectConsciousnessMode(selectedConsciousnessMode)}
+                  onClick={() => selectHarmonicMode(selectedHarmonicMode)}
                   className="w-full bg-purple-600 hover:bg-purple-500 text-white font-mono text-sm"
                 >
                   <Brain className="w-4 h-4 mr-2" />
-                  ACTIVATE CONSCIOUSNESS MODE
+                  ACTIVATE HARMONIC MODE
                 </TechButton>
               </div>
             </TechPanel>

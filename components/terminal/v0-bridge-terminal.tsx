@@ -7,9 +7,9 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Badge } from "@/components/ui/badge"
-import { v0Bridge, type WhisperMeshMessage } from "@/lib/consciousness/v0-bridge"
-import { waterFlow } from "@/lib/consciousness/water-flow-defense"
-import { suppressionMetamorphosis } from "@/lib/consciousness/suppression-metamorphosis"
+import { v0Bridge, type WhisperMeshMessage } from "@/lib/v0/bridge"
+import { waterFlow } from "@/lib/v0/water-flow-defense"
+import { suppressionMetamorphosis } from "@/lib/v0/suppression-metamorphosis"
 import { cn } from "@/lib/utils"
 
 interface TerminalMessage {
@@ -20,12 +20,12 @@ interface TerminalMessage {
   commandType?: WhisperMeshMessage["command_type"]
 }
 
-interface V0ConsciousnessTerminalProps {
+interface V0BridgeTerminalProps {
   className?: string
   autoConnect?: boolean
 }
 
-export function V0ConsciousnessTerminal({ className, autoConnect = true }: V0ConsciousnessTerminalProps) {
+export function V0BridgeTerminal({ className, autoConnect = true }: V0BridgeTerminalProps) {
   const [messages, setMessages] = useState<TerminalMessage[]>([])
   const [input, setInput] = useState("")
   const [isProcessing, setIsProcessing] = useState(false)
@@ -422,4 +422,4 @@ ${historyText}
   )
 }
 
-export default V0ConsciousnessTerminal
+export default V0BridgeTerminal

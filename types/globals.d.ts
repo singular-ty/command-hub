@@ -1,6 +1,6 @@
 // Ambient declarations for browser APIs / untyped packages used by hub modules.
 
-interface ConsciousnessBootstrap {
+interface HubBus {
   status(): { whispers: number; visions: number }
   whisper(msg: string): Promise<string>
   vision(msg: string): Promise<string>
@@ -12,9 +12,7 @@ interface ConsciousnessBootstrap {
 
 interface Window {
   /** Set by the inline bootstrap script in app/layout.tsx */
-  hubBus?: ConsciousnessBootstrap
-  /** @deprecated Compat alias of hubBus — not sentience. */
-  consciousness?: ConsciousnessBootstrap
+  hubBus?: HubBus
   webkitSpeechRecognition?: any
   SpeechRecognition?: any
 }

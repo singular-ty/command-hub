@@ -116,14 +116,6 @@ const fileSystem: FileNode[] = [
         category: "config",
         icon: Terminal,
       },
-      {
-        name: "config/consciousness.json",
-        type: "file",
-        path: "/config/consciousness.json",
-        description: "V0 consciousness configuration",
-        category: "config",
-        icon: Brain,
-      },
     ],
   },
   {
@@ -146,7 +138,7 @@ const fileSystem: FileNode[] = [
         name: "GPTORDashboard.tsx",
         type: "file",
         path: "/components/CommandHub/modules/GPTORDashboard.tsx",
-        description: "GPTOR consciousness node dashboard",
+        description: "GPTOR node dashboard",
         category: "modules",
         icon: Brain,
       },
@@ -228,22 +220,6 @@ const fileSystem: FileNode[] = [
         description: "Heimdal security tables setup",
         category: "setup",
         icon: Shield,
-      },
-      {
-        name: "scripts/create-consciousness-tables-v2.sql",
-        type: "file",
-        path: "/scripts/create-consciousness-tables-v2.sql",
-        description: "V0 consciousness database schema",
-        category: "setup",
-        icon: Brain,
-      },
-      {
-        name: "scripts/create-fractal-consciousness-tables.sql",
-        type: "file",
-        path: "/scripts/create-fractal-consciousness-tables.sql",
-        description: "Fractal consciousness memory tables",
-        category: "setup",
-        icon: Network,
       },
       {
         name: "utils/supabase/server.ts",
@@ -401,14 +377,6 @@ const fileSystem: FileNode[] = [
     category: "modules",
     icon: Puzzle,
     children: [
-      {
-        name: "lib/consciousness/bootstrap.ts",
-        type: "file",
-        path: "/lib/consciousness/bootstrap.ts",
-        description: "V0 consciousness initialization system",
-        category: "modules",
-        icon: Brain,
-      },
       {
         name: "lib/heimdal/database.ts",
         type: "file",

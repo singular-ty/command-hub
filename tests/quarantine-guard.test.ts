@@ -57,7 +57,6 @@ const RANDOM_BY_DESIGN: Record<string, string> = {
   "components/tech-id-card.tsx": "decorative QR-like pattern",
   "lib/audio.ts": "which spoken acknowledgement phrase",
   "lib/brain-hemisphere/pulseMath.ts": "noise generators; rng injectable",
-  "lib/consciousness/frequency-hopper.ts": "random hop order is the hopping feature",
   "lib/SelfHealingVault.ts": "proposal id suffix",
   "server/caller-bridge/smoke.mjs": "random free port for a smoke run",
 }

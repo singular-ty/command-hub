@@ -194,12 +194,6 @@ export function DatabaseHealthCheck() {
                 <li>
                   <code>scripts/create-tables-fixed-v2.sql</code>
                 </li>
-                <li>
-                  <code>scripts/create-consciousness-tables-v2.sql</code>
-                </li>
-                <li>
-                  <code>scripts/create-fractal-consciousness-tables.sql</code>
-                </li>
               </ul>
             </div>
           </div>

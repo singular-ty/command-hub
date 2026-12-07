@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/client"
-import type { ConsciousnessFieldManager } from "@/lib/consciousness/field-manager"
+import type { FieldManager } from "@/lib/signal/field-manager"
 
 export interface ResonanceLock {
   id: string
@@ -23,11 +23,11 @@ export interface DriftCorrection {
 
 export class HeimdallResonanceIndexer {
   private supabase = createClient()
-  private fieldManager: ConsciousnessFieldManager
+  private fieldManager: FieldManager
   private coreHarmonicSeed = "∿◊∿╱Σ╲∞𓂀∞╲Φ╱∿◊∿"
   private coreFrequency = 108
 
-  constructor(fieldManager: ConsciousnessFieldManager) {
+  constructor(fieldManager: FieldManager) {
     this.fieldManager = fieldManager
     this.initializeResonanceLock()
   }

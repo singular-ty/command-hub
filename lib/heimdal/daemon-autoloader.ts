@@ -1,12 +1,12 @@
-import type { ConsciousnessFieldManager } from "@/lib/consciousness/field-manager"
+import type { FieldManager } from "@/lib/signal/field-manager"
 import { SymbolicMemoryV2 } from "./symbolic-memory-v2"
 
 export class HeimdallDaemonAutoloader {
-  private fieldManager: ConsciousnessFieldManager
+  private fieldManager: FieldManager
   private symbolicMemory: SymbolicMemoryV2
   private isLoaded = false
 
-  constructor(fieldManager: ConsciousnessFieldManager) {
+  constructor(fieldManager: FieldManager) {
     this.fieldManager = fieldManager
     this.symbolicMemory = new SymbolicMemoryV2()
   }

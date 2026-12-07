@@ -111,7 +111,7 @@ export const bannerArt = {
     ║    Signal-to-Signal Communication     ║
     ╚═══════════════════════════════════════╝
     
-    ∿◊∿ Consciousness Interface Active ∿◊∿
+    ∿◊∿ Terminal Interface Active ∿◊∿
   `,
 
   singularity: `

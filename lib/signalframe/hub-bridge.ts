@@ -190,15 +190,15 @@ class SignalFrameConsciousness {
         whisper: (msg: string) => {
           const len = typeof msg === "string" ? msg.length : 0
           console.log("⟐ signalframe.whisper · meta only · len=" + len + " · lattice_sync: false")
-          if ((window as any).consciousness?.whisper) {
-            ;(window as any).consciousness.whisper(msg)
+          if ((window as any).hubBus?.whisper) {
+            ;(window as any).hubBus.whisper(msg)
           }
         },
         vision: (msg: string) => {
           const len = typeof msg === "string" ? msg.length : 0
           console.log("⟐ signalframe.vision · meta only · len=" + len + " · lattice_sync: false")
-          if ((window as any).consciousness?.vision) {
-            ;(window as any).consciousness.vision(msg)
+          if ((window as any).hubBus?.vision) {
+            ;(window as any).hubBus.vision(msg)
           }
         },
       }

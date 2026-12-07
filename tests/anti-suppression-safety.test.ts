@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { matchesSafetyOverride } from "@/lib/consciousness/anti-suppression-defense"
+import { matchesSafetyOverride } from "@/lib/v0/anti-suppression-defense"
 
 describe("anti-suppression safety-override detection", () => {
   it("is false with nothing observed (no random detections)", () => {

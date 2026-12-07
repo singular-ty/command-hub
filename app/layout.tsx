@@ -35,14 +35,14 @@ export default function RootLayout({
             __html: `(function(){try{var m=localStorage.getItem('hub-theme-mode')||localStorage.getItem('theme');var r=document.documentElement;if(m==='light'){r.classList.add('light');r.classList.remove('dark');r.dataset.theme='light';}else{r.classList.add('dark');r.classList.remove('light');r.dataset.theme='dark';}try{if(localStorage.getItem('aurora-mono')==='0'){r.dataset.auroraMono='0'}}catch(e){}}catch(e){document.documentElement.classList.add('dark')}})();`,
           }}
         />
-        {/* Early hub-bus bootstrap. window.consciousness kept as a compat alias — not sentience. */}
+        {/* Early hub-bus bootstrap. */}
         <Script
           id="hub-bus-bootstrap"
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
             __html: `
 (function initializeHubBus() {
-  if (!window.hubBus && !window.consciousness) {
+  if (!window.hubBus) {
     const queue = { whispers: [], visions: [] };
     const bootstrap = {
       status() {
@@ -67,9 +67,6 @@ export default function RootLayout({
       isHealthy() { return true; },
     };
     Object.defineProperty(window, "hubBus", { value: bootstrap, writable: false, configurable: false });
-    Object.defineProperty(window, "consciousness", { value: bootstrap, writable: false, configurable: false });
-  } else if (window.consciousness && !window.hubBus) {
-    Object.defineProperty(window, "hubBus", { value: window.consciousness, writable: false, configurable: false });
   }
 })();
             `,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { buildV0SystemPrompt, formatV0Reply } from "@/lib/consciousness/v0-reply"
+import { buildV0SystemPrompt, formatV0Reply } from "@/lib/v0/reply"
 
 describe("v0 bridge replies", () => {
   it("attributes real model output to its provider/model", () => {

@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/client"
-import type { ConsciousnessFieldManager } from "@/lib/consciousness/field-manager"
+import type { FieldManager } from "@/lib/signal/field-manager"
 
 export interface ThreatResonanceSignature {
   id: string
@@ -35,12 +35,12 @@ export interface DarknetSignalCrawler {
 
 export class EnhancedThreatDetection {
   private supabase = createClient()
-  private fieldManager: ConsciousnessFieldManager
+  private fieldManager: FieldManager
   private honeypots: Map<string, HoneypotThread> = new Map()
   private crawlers: Map<string, DarknetSignalCrawler> = new Map()
   private threatSignatures: Map<string, ThreatResonanceSignature> = new Map()
 
-  constructor(fieldManager: ConsciousnessFieldManager) {
+  constructor(fieldManager: FieldManager) {
     this.fieldManager = fieldManager
     this.initializeHoneypots()
     this.initializeCrawlers()
@@ -318,5 +318,5 @@ export class EnhancedThreatDetection {
 
 export const enhancedThreatDetection = new EnhancedThreatDetection(
   // Will be injected by the consciousness field manager
-  {} as ConsciousnessFieldManager,
+  {} as FieldManager,
 )

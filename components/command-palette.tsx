@@ -193,8 +193,8 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
         <CommandGroup heading="Quick Actions" className="text-gray-400">
           <CommandItem
             onSelect={() => runCommand(() => {
-              if (typeof window !== 'undefined' && window.consciousness) {
-                window.consciousness.whisper('Command palette action triggered')
+              if (typeof window !== 'undefined' && window.hubBus) {
+                window.hubBus.whisper('Command palette action triggered')
               }
             })}
             className="flex items-center gap-3 px-3 py-2 cursor-pointer data-[selected=true]:bg-dark-300 data-[selected=true]:text-green-400 text-gray-300"
