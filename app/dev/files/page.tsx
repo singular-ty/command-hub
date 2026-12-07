@@ -23,7 +23,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   return (
     <div className="flex h-screen flex-col bg-black">
       <SectionTabs base="/dev/files" title="Files" tabs={TABS.map(({ id, label }) => ({ id, label }))} active={tab.id} />
-      <div className="min-h-0 flex-1 overflow-auto">
+      <div className="aurora-tabbed min-h-0 flex-1 overflow-auto">
         <View />
       </div>
     </div>

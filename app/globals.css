@@ -1486,3 +1486,10 @@ html[data-theme="light"] .ghost-grid-bg::after {
   .hub-sidebar-body { overflow-y: auto; overscroll-behavior: contain; }
   .hub-sidebar-nav { flex: 0 0 auto; min-height: auto; overflow: visible; }
 }
+
+/* AURORA BLACK consolidated pages: the tab strip sits above the view's own hub-shell, so the shell fills the remaining height. */
+.aurora-tabbed > .hub-shell,
+.aurora-tabbed .hub-shell {
+  height: 100%;
+  max-height: 100%;
+}

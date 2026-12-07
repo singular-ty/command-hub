@@ -7,7 +7,7 @@ export function SectionTabs({ base, title, tabs, active }: { base: string; title
   return (
     <nav
       aria-label={`${title} views`}
-      className="aurora-section-tabs z-40 flex shrink-0 flex-wrap items-center gap-1 border-b border-white/20 bg-black px-3 py-1 font-mono text-[11px] uppercase tracking-widest"
+      className="aurora-section-tabs z-40 flex shrink-0 flex-wrap items-center gap-1 border-b border-white/20 bg-black py-1 pl-14 pr-3 md:pl-[calc(min(16rem,85vw)+0.75rem)] font-mono text-[11px] uppercase tracking-widest"
     >
       <span className="mr-2 text-white/50">{title}</span>
       {tabs.map((t) => (

@@ -84,6 +84,8 @@ const navigationItems: NavItem[] = IA_SECTIONS.map((s) => ({
   children: s.links.filter((l) => l.primary).map((l) => ({ title: l.title, href: l.href, icon: SECTION_ICONS[s.icon] ?? Layers })),
 }))
 
+const ALL_NAV_HREFS: string[] = navigationItems.flatMap((s) => (s.children ?? []).map((c) => c.href!).filter(Boolean))
+
 function sectionsFor(pathname: string): string[] {
   const hit = (href: string) => {
     const p = href.split(/[?#]/)[0]
@@ -118,9 +120,15 @@ export function Sidebar() {
     setExpandedItems((prev) => (prev.includes(title) ? prev.filter((item) => item !== title) : [...prev, title]))
   }
 
-  const isActive = (href: string) => {
+  // Longest-prefix wins, so a section overview link (e.g. /dev) is not lit while on /dev/terminal.
+  const matches = (href: string) => {
     const p = href.split(/[?#]/)[0]
     return pathname === p || (p !== "/" && pathname.startsWith(p + "/"))
+  }
+  const bestHref = ALL_NAV_HREFS.filter(matches).sort((a, b) => b.split(/[?#]/)[0].length - a.split(/[?#]/)[0].length)[0]
+  const isActive = (href: string) => {
+    if (!matches(href)) return false
+    return !bestHref || bestHref.split(/[?#]/)[0] === href.split(/[?#]/)[0]
   }
 
   const isParentActive = (children: NavItem[]) => {
