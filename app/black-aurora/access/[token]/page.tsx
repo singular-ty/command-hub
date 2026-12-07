@@ -40,6 +40,8 @@ export default function BlackAuroraAccessPage() {
   const [showReport, setShowReport] = useState(false)
   const [dlStatus, setDlStatus] = useState<string>("")
   const [dlError, setDlError] = useState<string>("")
+  const [dlSha, setDlSha] = useState<string>("")
+  const shortToken = token.length > 16 ? `${token.slice(0, 6)}…${token.slice(-6)}`.toUpperCase() : token.toUpperCase()
 
   useEffect(() => {
     try {
@@ -90,7 +92,7 @@ export default function BlackAuroraAccessPage() {
     return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`
   }
 
-  const download = async (format: "bundle" | "tar") => {
+  const download = async (format: "bundle" | "tar" | "zip") => {
     if (!payload?.grant) {
       setDlError("No download grant — re-verify your token")
       return
@@ -118,9 +120,17 @@ export default function BlackAuroraAccessPage() {
         return
       }
       const blob = await res.blob()
+      const serverSha = res.headers.get("X-Content-SHA256") || ""
+      try {
+        const digest = await crypto.subtle.digest("SHA-256", await blob.arrayBuffer())
+        const local = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("")
+        setDlSha(serverSha && serverSha !== local ? `MISMATCH server=${serverSha} local=${local}` : local)
+      } catch {
+        setDlSha(serverSha)
+      }
       const cd = res.headers.get("Content-Disposition") || ""
       const match = /filename="([^"]+)"/.exec(cd)
-      const filename = match?.[1] || `command-hub.${format === "tar" ? "tar.gz" : "bundle"}`
+      const filename = match?.[1] || `command-hub.${format === "tar" ? "tar.gz" : format === "zip" ? "zip" : "bundle"}`
       const url = URL.createObjectURL(blob)
       const a = document.createElement("a")
       a.href = url
@@ -156,7 +166,7 @@ export default function BlackAuroraAccessPage() {
               active
             />
             <p className="font-mono text-xs text-white/30 tracking-wider">
-              TOKEN: {token.toUpperCase()}
+              TOKEN: {shortToken}
             </p>
             <StatusBadge status="destroyed" />
           </div>
@@ -211,7 +221,7 @@ export default function BlackAuroraAccessPage() {
         <div className="flex items-center gap-4">
           <StatusBadge status="active" pulse />
           <span className="font-mono text-xs tracking-wider text-white/50">
-            GhostNode::{token.toUpperCase()}
+            GhostNode::{shortToken}
           </span>
         </div>
         <div className="flex items-center gap-4">
@@ -240,7 +250,7 @@ export default function BlackAuroraAccessPage() {
                     BLACK AURORA LABS // INVITE PACKAGE
                   </p>
                   <h1 className="font-mono text-xl tracking-wider text-white">
-                    SINGULAR/TY COMMAND HUB
+                    AURORA BLACK COMMAND HUB
                   </h1>
                 </div>
                 <StatusBadge status="classified" />
@@ -261,7 +271,7 @@ export default function BlackAuroraAccessPage() {
                 </div>
                 <div>
                   <p className="text-white/40 tracking-wider mb-1">TOKEN</p>
-                  <p className="text-white/70">{token.toUpperCase()}</p>
+                  <p className="text-white/70">{shortToken}</p>
                 </div>
               </div>
             </div>
@@ -303,6 +313,15 @@ export default function BlackAuroraAccessPage() {
                       DOWNLOAD TARBALL
                     </button>
                   </div>
+                  <button
+                    onClick={() => download("zip")}
+                    disabled={!payload.grant}
+                    className="border border-white/50 px-6 py-2 font-mono text-xs tracking-widest text-white/80 hover:bg-white hover:text-black disabled:opacity-30 rounded-none"
+                  >
+                    DOWNLOAD ZIP
+                  </button>
+                  {dlSha ? <p className="font-mono text-xs text-white/70 break-all">SHA-256: {dlSha}</p> : null}
+                  <p className="font-mono text-xs text-white/40">After unpacking, open GETTING_STARTED/STARTHERE.md.</p>
                   {dlStatus ? (
                     <p className="font-mono text-xs text-white/50">{dlStatus}</p>
                   ) : null}

@@ -1,0 +1,118 @@
+/*
+ * AURORA BLACK — hub-wide classified-document theme (from the v0 "b" design, scanline + timestamp
+ * footer ported from "a"). Scoped to html[data-aurora="black"] so it layers over globals.css without
+ * editing the reviewed --ghost-* / --gl-* / --hub-accent* token definitions.
+ * Monochrome is enforced with a root-level grayscale filter (the root element does not create a
+ * containing block, so fixed/sticky chrome keeps working). Operators can turn it off per browser:
+ * localStorage "aurora-mono" = "0".
+ */
+html[data-aurora="black"] {
+  --background: 0 0% 0%;
+  --foreground: 0 0% 100%;
+  --card: 0 0% 3.9%;
+  --card-foreground: 0 0% 100%;
+  --popover: 0 0% 3.9%;
+  --popover-foreground: 0 0% 100%;
+  --primary: 0 0% 100%;
+  --primary-foreground: 0 0% 0%;
+  --secondary: 0 0% 3.9%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 0 0% 10.2%;
+  --muted-foreground: 0 0% 60%;
+  --accent: 0 0% 10.2%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 0% 100%;
+  --destructive-foreground: 0 0% 0%;
+  --border: 0 0% 20%;
+  --input: 0 0% 10.2%;
+  --ring: 0 0% 100%;
+  --radius: 0px;
+  --sidebar-background: 0 0% 0%;
+  --sidebar-foreground: 0 0% 100%;
+  --sidebar-primary: 0 0% 100%;
+  --sidebar-primary-foreground: 0 0% 0%;
+  --sidebar-accent: 0 0% 10.2%;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-border: 0 0% 20%;
+  --sidebar-ring: 0 0% 100%;
+  --aurora-font: "JetBrains Mono", "SF Mono", "Fira Code", Consolas, ui-monospace, monospace;
+  background: #000;
+  color: #fff;
+}
+
+html[data-aurora="black"][data-aurora-mono="1"] {
+  filter: grayscale(1);
+}
+
+html[data-aurora="black"] body {
+  background: #000;
+  font-family: var(--aurora-font);
+}
+
+html[data-aurora="black"] *,
+html[data-aurora="black"] *::before,
+html[data-aurora="black"] *::after {
+  border-radius: 0 !important;
+}
+
+html[data-aurora="black"] ::selection {
+  background: #fff;
+  color: #000;
+}
+
+/* Design utilities (b/app/globals.css) */
+.aurora-cursor-blink,
+.cursor-blink {
+  animation: aurora-blink 1s step-end infinite;
+}
+@keyframes aurora-blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+@keyframes glitch {
+  0% { transform: translate(0); }
+  20% { transform: translate(-2px, 2px); }
+  40% { transform: translate(-2px, -2px); }
+  60% { transform: translate(2px, 2px); }
+  80% { transform: translate(2px, -2px); }
+  100% { transform: translate(0); }
+}
+.glitch { animation: glitch 0.3s ease-in-out; }
+@keyframes pulse-fade {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+.pulse-fade { animation: pulse-fade 2s ease-in-out infinite; }
+.secure-overlay {
+  background-image: repeating-linear-gradient(45deg, transparent, transparent 1px, rgba(255,255,255,0.02) 1px, rgba(255,255,255,0.02) 2px);
+}
+.scanlines { position: relative; }
+.scanlines::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.1) 2px, rgba(0,0,0,0.1) 4px);
+  pointer-events: none;
+  z-index: 50;
+}
+/* Redacted bar helper for any module */
+.aurora-redacted {
+  background: #fff;
+  color: transparent;
+  user-select: none;
+}
+.aurora-timestamp-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  background: rgba(0,0,0,0.85);
+  pointer-events: none;
+}
+@media print {
+  .aurora-timestamp-footer, .aurora-scanlines { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glitch, .pulse-fade, .cursor-blink, .aurora-cursor-blink { animation: none !important; }
+}

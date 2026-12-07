@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { cspConnectSources } from "@/lib/security/csp"
 import { checkCsrf, parseAllowedOrigins } from "@/lib/security/csrf"
+import { bootGateEnabled, isBootExempt, readCookie, verifySessionToken, SESSION_COOKIE } from "@/lib/aurora/session"
 
 /**
  * Edge middleware: security headers + lightweight attack-signature gate.
@@ -119,9 +120,21 @@ export function middleware(req: NextRequest) {
     return securityHeaders(res, pathname)
   }
 
+  // AURORA BLACK boot gate: hub pages need a signed operator session (APIs keep their own guards).
+  if (bootGateEnabled() && !isBootExempt(pathname)) {
+    const session = verifySessionToken(readCookie(req.headers.get("cookie"), SESSION_COOKIE))
+    if (!session) {
+      const url = req.nextUrl.clone()
+      url.pathname = "/boot"
+      url.search = pathname === "/" ? "" : `?next=${encodeURIComponent(pathname + search)}`
+      return securityHeaders(NextResponse.redirect(url, 307), pathname)
+    }
+  }
+
   return securityHeaders(NextResponse.next(), pathname)
 }
 
 export const config = {
+  runtime: "nodejs",
   matcher: ["/((?!_next/static|_next/image|favicon.ico|data-packs/).*)"],
 }

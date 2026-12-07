@@ -14,7 +14,7 @@ const execFileAsync = promisify(execFile)
 
 const BUNDLE_DIR = path.join(process.cwd(), "local-data", "black-aurora", "bundles")
 
-export type BundleFormat = "bundle" | "tar"
+export type BundleFormat = "bundle" | "tar" | "zip"
 
 export type BundleResult =
   | {
@@ -84,6 +84,15 @@ export async function createSourceBundle(format: BundleFormat = "bundle"): Promi
       }
     }
     // Fall through to tar
+  }
+
+  if (format === "zip") {
+    const zname = `aurora-black-${stamp}-${nonce}.zip`
+    const zpath = path.join(BUNDLE_DIR, zname)
+    const z = await runGit(["archive", "--format=zip", "-o", zpath, "HEAD"], root)
+    if (z.ok && fs.existsSync(zpath)) {
+      return { ok: true, format: "zip", filePath: zpath, filename: zname, bytes: fs.statSync(zpath).size, contentType: "application/zip" }
+    }
   }
 
   const filename = `command-hub-${stamp}-${nonce}.tar.gz`

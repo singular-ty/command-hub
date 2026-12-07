@@ -107,6 +107,7 @@ const ROOT = process.cwd()
 const ID_USE = /toString\(36\)|\bid\b|Id\b|ID|nonce|uuid|jitter|backoff|key:|sessionId|requestId|slice\(2|substr\(2|substring\(2/i
 const COSMETIC_RANDOM: Record<string, string> = {
   "app/terminal/page.tsx": "typewriter animation delay between characters",
+  "components/aurora/glitch-text.tsx": "visual glitch effect on text (AURORA BLACK design component)",
   "components/black-aurora/glitch-text.tsx": "visual glitch effect on text",
   "lib/audio.ts": "picks which spoken acknowledgement phrase to say",
   "lib/brain-hemisphere/pulseMath.ts": "pink/brown noise generators (noise is random by definition); rng injectable, seeded in tests",

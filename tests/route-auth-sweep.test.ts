@@ -13,7 +13,18 @@ import { inventory } from "../scripts/security/route-auth-inventory.mjs"
 
 type Row = { route: string; file: string; handlers: Record<string, "AUTH" | "PUBLIC" | "OPEN"> }
 const ROOT = path.resolve(__dirname, "..")
-const PUBLIC_ALLOWED = new Set(["/api/black-aurora/download", "/api/black-aurora/verify", "/api/signalframe/session"])
+const PUBLIC_ALLOWED = new Set([
+  "/api/black-aurora/download",
+  "/api/black-aurora/verify",
+  "/api/signalframe/session",
+  // AURORA BLACK boot gate (reviewed 2026-12-06): credential is invite / password+TOTP / signed token
+  "/api/aurora/auth/enroll",
+  "/api/aurora/auth/enroll/confirm",
+  "/api/aurora/auth/login",
+  "/api/aurora/auth/logout",
+  "/api/aurora/auth/session",
+  "/api/aurora/node",
+])
 
 const SWEPT = [
   "app/api/adb/devices/route.ts",

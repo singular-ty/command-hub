@@ -78,7 +78,7 @@ export default function BlackAuroraLandingPage() {
 
       <div className="fixed bottom-8 left-0 right-0 text-center">
         <p className="font-mono text-xs text-white/15 tracking-wider">
-          v1.0 // GHOSTNODE ACTIVE // SINGULAR/TY COMMAND HUB
+          v2.0 // AURORA BLACK // INVITEE PORTAL
         </p>
       </div>
     </main>

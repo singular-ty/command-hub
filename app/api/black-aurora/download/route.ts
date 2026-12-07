@@ -4,6 +4,7 @@ export const runtime = "nodejs"
 // @public-route Streams an artifact only for a valid one-time download grant minted by /verify.
 import { type NextRequest, NextResponse } from "next/server"
 import fs from "fs"
+import { createHash } from "crypto"
 import { noStoreJson, withNoStore } from "@/lib/black-aurora/headers"
 import { consumeDownloadGrant } from "@/lib/black-aurora/invites"
 import { createSourceBundle, cleanupBundle, type BundleFormat } from "@/lib/black-aurora/bundle"
@@ -16,7 +17,7 @@ import { getBlackAuroraMode, PUBLIC_REPO_HONESTY } from "@/lib/black-aurora/mode
 export async function GET(request: NextRequest) {
   const grant = request.nextUrl.searchParams.get("grant") || ""
   const formatParam = (request.nextUrl.searchParams.get("format") || "bundle").toLowerCase()
-  const format: BundleFormat = formatParam === "tar" ? "tar" : "bundle"
+  const format: BundleFormat = formatParam === "tar" ? "tar" : formatParam === "zip" ? "zip" : "bundle"
 
   const mode = getBlackAuroraMode()
   if (mode === "github-private") {
@@ -62,7 +63,9 @@ export async function GET(request: NextRequest) {
         "Content-Disposition": `attachment; filename="${built.filename}"`,
         "Content-Length": String(built.bytes),
         "X-Black-Aurora-Format": built.format,
-        "X-Black-Aurora-Invite": consumed.invite.code,
+        "X-Black-Aurora-Invite": consumed.invite.id || consumed.invite.code,
+        "X-Content-SHA256": createHash("sha256").update(buf).digest("hex"),
+        "Access-Control-Expose-Headers": "X-Content-SHA256, Content-Disposition",
       },
     })
     return withNoStore(res)

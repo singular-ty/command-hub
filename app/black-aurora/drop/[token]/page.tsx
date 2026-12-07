@@ -21,6 +21,8 @@ export default function BlackAuroraDropPage() {
   const [label, setLabel] = useState<string>("")
   const [selfDestructCountdown, setSelfDestructCountdown] = useState<number | null>(null)
   const [isDestroyed, setIsDestroyed] = useState(false)
+  const [waiver, setWaiver] = useState(false)
+  const shortToken = token.length > 16 ? `${token.slice(0, 6)}…${token.slice(-6)}`.toUpperCase() : token.toUpperCase()
 
   useEffect(() => {
     let cancelled = false
@@ -58,7 +60,7 @@ export default function BlackAuroraDropPage() {
         method: "POST",
         headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
         cache: "no-store",
-        body: JSON.stringify({ code: token, redeem: true }),
+        body: JSON.stringify({ code: token, redeem: true, waiverAccepted: waiver }),
       })
       const data = await res.json()
       if (!data.ok) {
@@ -140,7 +142,7 @@ export default function BlackAuroraDropPage() {
           <div className="text-center space-y-4">
             <p className="font-mono text-xs tracking-widest text-white/50 mb-4">ACCESS TOKEN</p>
             <div className="font-mono text-lg tracking-[0.4em] text-white">
-              GhostNode::<span>{token.toUpperCase()}</span>
+              GhostNode::<span>{shortToken}</span>
             </div>
             {label ? (
               <p className="font-mono text-xs text-white/40 tracking-wider">FOR: {label}</p>
@@ -168,9 +170,23 @@ export default function BlackAuroraDropPage() {
             <p className="font-mono text-xs text-white/50 tracking-wider mb-6">
               ACCESS GRANTED // SINGLE-VIEW PROTOCOL ACTIVE
             </p>
+            <div className="max-w-md mx-auto text-left border border-white/20 p-4 space-y-2">
+              <p className="font-mono text-xs tracking-widest text-white/60">TESTER WAIVER</p>
+              <ul className="font-mono text-xs text-white/50 list-disc pl-4 space-y-1">
+                <li>Pre-release software, provided as-is, for invited evaluation only.</li>
+                <li>Run it only on hardware and systems you own or are authorized to test.</li>
+                <li>Do not redistribute the bundle, code or link. Contributions return as git bundles.</li>
+                <li>The operator may revoke this invite at any time.</li>
+              </ul>
+              <label className="flex items-center gap-2 font-mono text-xs text-white/80">
+                <input type="checkbox" checked={waiver} onChange={(e) => setWaiver(e.target.checked)} />
+                I ACCEPT THE TESTER WAIVER
+              </label>
+            </div>
             <button
               onClick={handleAccess}
-              className="border border-white px-8 py-3 font-mono text-sm tracking-widest text-white hover:bg-white hover:text-black transition-colors duration-200 rounded-none"
+              disabled={!waiver}
+              className="disabled:opacity-30 border border-white px-8 py-3 font-mono text-sm tracking-widest text-white hover:bg-white hover:text-black transition-colors duration-200 rounded-none"
             >
               UNLOCK INSTALL PACKAGE
             </button>

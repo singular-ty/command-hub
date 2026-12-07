@@ -42,7 +42,15 @@ export async function POST(request: NextRequest) {
     null
   void hashIp(ip) // reserved for future audit enrichment
 
-  const result = verifyInvite(code, { redeemedBy })
+  const waiverAccepted = body.waiverAccepted === true
+  const peek = softCheck(code)
+  if (peek.invite && peek.invite.purpose === "operator") {
+    return noStoreJson({ ok: false, error: "operator invites are redeemed at /boot", reason: "wrong_purpose" }, { status: 403 })
+  }
+  if (!waiverAccepted) {
+    return noStoreJson({ ok: false, error: "waiver_required", reason: "waiver_required" }, { status: 400 })
+  }
+  const result = verifyInvite(code, { redeemedBy, purpose: "portal", waiverAccepted })
   if (!result.ok) {
     return noStoreJson(result, { status: 403 })
   }
