@@ -55,7 +55,11 @@ fi
 case "$NAME" in
   *.bundle)
     command -v git >/dev/null 2>&1 || die "git is required for the .bundle file"
-    git bundle verify "$ARTIFACT" >/dev/null 2>&1 || die "git bundle verify failed"
+    # `git bundle verify` needs a repository; use a throwaway one so nothing on the host is touched.
+    vdir="$(mktemp -d)"
+    git init -q "$vdir"
+    git -C "$vdir" bundle verify "$(cd "$HERE" && pwd)/$NAME" >/dev/null 2>&1 || { rm -rf "$vdir"; die "git bundle verify failed"; }
+    rm -rf "$vdir"
     branch="$(git bundle list-heads "$ARTIFACT" | awk '{print $2}' | sed -n 's#^refs/heads/##p' | head -1)"
     git clone --quiet ${branch:+-b "$branch"} "$ARTIFACT" "$TARGET"
     git -C "$TARGET" remote remove origin 2>/dev/null || true
