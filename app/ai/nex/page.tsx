@@ -73,16 +73,16 @@ export default function NexPage() {
     <div className="hub-shell flex bg-black text-[color:var(--ghost-ink)]">
       <Sidebar />
       <div className="hub-shell-main">
-        <Header title="NEX" />
+        <Header title="OMEGA ENVOY" />
         <main className="mx-auto max-w-4xl space-y-6 p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-zinc-500">
-                <Activity className="h-3.5 w-3.5" /> NEX
+                <Activity className="h-3.5 w-3.5" /> OMEGA ENVOY
               </div>
               <h1 className="mt-1 text-2xl font-semibold text-zinc-100">Agent loop</h1>
               <p className="mt-2 max-w-3xl text-sm text-zinc-400">
-                NEX is the operator-facing identity layer, not a model. Each turn assembles measured
+                OMEGA ENVOY (alias: NEX) is the operator-facing identity layer, not a model. Each turn assembles measured
                 context, picks a GhostRelay route class, may call registered tools, and records a
                 route trace. Empty sources stay empty.
               </p>
@@ -110,7 +110,7 @@ export default function NexPage() {
               rows={3}
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="Ask NEX. Default privacy is local-only."
+              placeholder="Ask OMEGA ENVOY. Default privacy is local-only."
             />
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <input
@@ -146,7 +146,7 @@ export default function NexPage() {
                 </p>
                 {turn.reply && (
                   <p className="mt-2 whitespace-pre-wrap text-sm text-zinc-100">
-                    <span className="text-zinc-500">NEX: </span>
+                    <span className="text-zinc-500">OMEGA ENVOY: </span>
                     {turn.reply}
                   </p>
                 )}

@@ -503,7 +503,7 @@ export function searchTwin(query: string, topK = DEFAULT_TOP_K): TwinSourceHit[]
   return uniq
 }
 
-const TWIN_SYSTEM = `You are Operator Twin for Commander S3v3n.
+const TWIN_SYSTEM = `You are OBSIDIAN TWIN (alias: Operator Twin / Operator Assistant), a local vault-retrieval persona for this Command Hub. This name is a hub artifact, not Grok Bot.
 Use ONLY the provided memory excerpts from local chat vaults.
 Never invent reclaim secrets, API keys, passwords, or private keys.
 If memory is thin or missing, say so honestly.
@@ -618,7 +618,7 @@ export async function queryTwin(opts: {
   const stitch = sources.length
     ? [
         "Retrieval-only answer (no live LLM auth). Stitching top vault chunks:",
-        thin ? "Note: index/memory is thin — not a full Operator Twin clone." : "",
+        thin ? "Note: index/memory is thin — not a full OBSIDIAN TWIN clone." : "",
         "",
         ...sources.map(
           (s, i) =>
@@ -661,7 +661,7 @@ export function getTwinStatus() {
     providerPreference: pickProvider(),
     lattice_sync: false as const,
     hold: "HOLD_VYRNA_UNSYNC" as const,
-    honest: "Local retrieval Twin — not a full persona clone; no cloud training upload.",
+    honest: "Local retrieval OBSIDIAN TWIN — not a full persona clone; no cloud training upload.",
   }
 }
 

@@ -56,7 +56,7 @@ export function CompanionAddins({ headers }: { headers: () => Record<string, str
     <div className="space-y-2" data-testid="companion-addins">
       <div className="flex items-center gap-2">
         <button disabled={busy} onClick={() => act("install", "companion-ai-twin")} className="ghost-btn">
-          <DownloadIcon size={14} /> Install whole Companion AI twin
+          <DownloadIcon size={14} /> Install whole EchoNexus twin
         </button>
         {msg && <span className="ghost-chip warn !whitespace-normal !normal-case !tracking-normal">{msg}</span>}
       </div>

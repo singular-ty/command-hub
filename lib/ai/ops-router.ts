@@ -7,6 +7,7 @@ import { spawn } from "child_process"
 import path from "path"
 import fs from "fs"
 import { resolveEnginesRoot, resolveEnginesPython } from "@/lib/engines/root"
+import { resolvePersonaId } from "@/lib/engines/personas"
 
 /** Resolved at module load; set ENGINES_ROOT (or HEIMDALL_ENGINES_ROOT) before import in tests. */
 export const ENGINES_ROOT = resolveEnginesRoot()
@@ -53,7 +54,7 @@ export interface EngineSpec {
 const ALLOWED_ENGINES: Record<string, EngineSpec> = {
   axios: {
     id: "axios",
-    name: "Axios (Vedic)",
+    name: "AXIOS — Eye of Truth",
     script: "run_axios.py",
     modes: ["demo"],
     status: "partial",
@@ -69,7 +70,7 @@ const ALLOWED_ENGINES: Record<string, EngineSpec> = {
   },
   nova_prime: {
     id: "nova_prime",
-    name: "Nova Prime",
+    name: "OMEGA SENTINEL",
     script: "run_nova_prime.py",
     modes: ["demo"],
     status: "stub",
@@ -77,7 +78,7 @@ const ALLOWED_ENGINES: Record<string, EngineSpec> = {
   },
   echonexus: {
     id: "echonexus",
-    name: "EchoNexus",
+    name: "OMEGA FORGE",
     script: "run_echonexus.py",
     modes: ["demo"],
     status: "partial",
@@ -85,7 +86,7 @@ const ALLOWED_ENGINES: Record<string, EngineSpec> = {
   },
   shadowvox: {
     id: "shadowvox",
-    name: "Shadowvox",
+    name: "OBSIDIAN CADENCE",
     script: "run_shadowvox.py",
     modes: ["demo"],
     status: "stub",
@@ -93,7 +94,7 @@ const ALLOWED_ENGINES: Record<string, EngineSpec> = {
   },
   ob1: {
     id: "ob1",
-    name: "OB-1",
+    name: "OMEGA HELM",
     script: "run_ob1.py",
     modes: ["demo"],
     status: "stub",
@@ -620,12 +621,20 @@ async function heimdallViaEngine(prompt: string) {
   }
 }
 
+function resolveAllowedEngine(engineId: string): EngineSpec | undefined {
+  const byId = ALLOWED_ENGINES[engineId] ?? (resolvePersonaId(engineId) ? ALLOWED_ENGINES[resolvePersonaId(engineId)!] : undefined)
+  if (byId) return byId
+  const n = engineId.trim().toLowerCase()
+  return Object.values(ALLOWED_ENGINES).find((e) => e.name.toLowerCase() === n || e.id.toLowerCase() === n)
+}
+
 export async function runEngineSmoke(
+
   engineId: string,
   mode: "demo" | "handshake",
   timeoutMs = 10000,
 ): Promise<{ ok: boolean; stdout: string; detail: string; exitCode: number | null }> {
-  const spec = ALLOWED_ENGINES[engineId]
+  const spec = resolveAllowedEngine(engineId)
   if (!spec) {
     return { ok: false, stdout: "", detail: `Engine not allowed: ${engineId}`, exitCode: null }
   }

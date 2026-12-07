@@ -6,11 +6,11 @@ import { ProviderBadge } from "./ProviderBadge"
 const ENGINES = [
   { id: "axios", label: "AXIOS" },
   { id: "heimdall", label: "Heimdall" },
-  { id: "ghostlight", label: "Ghostlight" },
-  { id: "echonexus", label: "EchoNexus" },
-  { id: "nova_prime", label: "Nova Prime" },
-  { id: "shadowvox", label: "Shadowvox" },
-  { id: "ob1", label: "OB-1" },
+  { id: "ghostlight", label: "OBSIDIAN WARDEN" },
+  { id: "echonexus", label: "OMEGA FORGE" },
+  { id: "nova_prime", label: "OMEGA SENTINEL" },
+  { id: "shadowvox", label: "OBSIDIAN CADENCE" },
+  { id: "ob1", label: "OMEGA HELM" },
 ]
 
 type Msg = { role: "user" | "assistant"; content: string; meta?: string }

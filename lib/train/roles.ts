@@ -37,7 +37,7 @@ export type StudentRole = {
 
 export const DEFAULT_TEACHER: TeacherRole = {
   id: "dev-operator",
-  label: "Dev Operator",
+  label: "OMEGA BENCH",
   description: "Designated Teacher: absorbs learn/intel/sigma → emits LessonPack to hub AIs.",
   canEmitLessons: true,
   lattice_sync: false,
@@ -47,8 +47,8 @@ export const DEFAULT_TEACHER: TeacherRole = {
 export const STUDENT_REGISTRY: Record<StudentRoleId, StudentRole> = {
   axios: {
     id: "axios",
-    label: "Axios",
-    description: "Engines Axios runner seat — records lastLessonId via thin adapter.",
+    label: "AXIOS — Eye of Truth",
+    description: "Engines AXIOS runner seat (alias: Axios) — records lastLessonId via thin adapter.",
     runnerHint: "singular-ty-engines/run_axios.py",
     applyTargets: ["adapter_record", "prefs"],
     lattice_sync: false,
@@ -65,24 +65,24 @@ export const STUDENT_REGISTRY: Record<StudentRoleId, StudentRole> = {
   },
   twin: {
     id: "twin",
-    label: "Operator Assistant",
-    description: "Local Twin RAG index note only — no cloud leak.",
+    label: "OBSIDIAN TWIN",
+    description: "Local Twin RAG index note only — no cloud leak. Alias: Operator Assistant / Operator Twin.",
     applyTargets: ["twin_rag", "adapter_record"],
     lattice_sync: false,
     hold: HOLD,
   },
   "s3v3n-panel": {
     id: "s3v3n-panel",
-    label: "S3v3n Panel",
-    description: "Panel system-prompt / prefs nudge from Teacher lessons.",
+    label: "OMEGA PANEL",
+    description: "Panel system-prompt / prefs nudge from Teacher lessons. Alias: S3v3n Panel of Experts.",
     applyTargets: ["system_prompt", "prefs", "adapter_record"],
     lattice_sync: false,
     hold: HOLD,
   },
   echo: {
     id: "echo",
-    label: "Echo (persona stub)",
-    description: "EchoNexus / echo persona stub — adapter record only if offline.",
+    label: "OMEGA FORGE",
+    description: "OMEGA FORGE (alias: EchoNexus synthesis / Echo persona stub) — adapter record only if offline.",
     runnerHint: "singular-ty-engines/.venv-echonexus",
     applyTargets: ["adapter_record"],
     lattice_sync: false,

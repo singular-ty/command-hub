@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
   title: "Phone · Voice — Singular/ty Command Hub",
-  description: "Companion AI on the phone: Whisper STT, ElevenLabs voice, prosody tone sensing, caller memory, consent guard, telecom defense.",
+  description: "EchoNexus on the phone: Whisper STT, ElevenLabs voice, prosody tone sensing, caller memory, consent guard, telecom defense.",
 }
 
 export default function PhoneVoicePage() {

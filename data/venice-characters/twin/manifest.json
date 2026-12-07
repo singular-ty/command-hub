@@ -1,7 +1,7 @@
 {
   "id": "twin",
-  "name": "Operator Twin (retrieval)",
-  "role": "Local vault retrieval Twin — live queries against the operator-twin index (not a persona clone)",
+  "name": "OBSIDIAN TWIN",
+  "role": "Local vault retrieval Twin \u2014 live queries against the operator-twin index (not a persona clone)",
   "badge": "LOCAL PACK",
   "sources": [
     "/workspace/vercel-v0/projects/v0-user-interface/latest/OPERATOR_TWIN.md",
@@ -12,7 +12,13 @@
   "lattice_sync": false,
   "hold": "HOLD_VYRNA_UNSYNC",
   "live_on_venice_cloud": false,
-  "notes": "Bound to the operator-twin lexical index (lib/ai/operator-twin). Live only after the index is built over vault roots under HUB_VAULT_BASE. Honest: retrieval, not cloud twin training; Grok Bot ≠ this seat.",
+  "notes": "Bound to the operator-twin lexical index (lib/ai/operator-twin). Live only after the index is built over vault roots under HUB_VAULT_BASE. Honest: retrieval, not cloud twin training; Grok Bot \u2260 this seat.",
   "stub": false,
-  "binding": "operator-twin"
+  "binding": "operator-twin",
+  "aliases": [
+    "Operator Twin (retrieval)",
+    "Operator Twin",
+    "Operator Assistant",
+    "OPERATOR TWIN v1"
+  ]
 }

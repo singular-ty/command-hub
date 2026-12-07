@@ -212,7 +212,7 @@ These were identified for consolidation. Under the add-only rule both routes sta
 | `/intelligence/recruit` | `/intelligence/recruitment` | same domain; both kept |
 | `/companion` | `/device-bridge-mobile` | device-bridge-mobile mirrors companion sub-pages; both kept |
 | `/terminal` | `/linux-terminal` | terminal variants (also /windows-terminal, /terminal-dashboard, /command-prompt, /conscious-terminal) |
-| `/twin` | `/operator-twin` | operator assistant surfaces; UI label now 'Operator Assistant' |
+| `/twin` | `/operator-twin` | operator assistant surfaces; UI label now 'OBSIDIAN TWIN' (alias: Operator Assistant) |
 | `/offsec/osint` | `/intelligence/osint` | OSINT in two suites; both kept |
 | `/hub` | `/command-hub` | hub home variants (also /dashboard, /) |
 

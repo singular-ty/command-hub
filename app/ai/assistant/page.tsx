@@ -10,7 +10,7 @@ export default function OperatorTwinPage() {
     <div className="hub-shell flex bg-dark-base text-dark-800">
       <Sidebar />
       <div className="hub-shell-main">
-        <Header title="OPERATOR TWIN v1 — LOCAL VAULT" />
+        <Header title="OBSIDIAN TWIN — LOCAL VAULT" />
         <div className="flex flex-wrap items-center gap-2 border-b border-dark-300/40 bg-dark-100/40 px-6 py-2">
           <Badge variant="outline" className="font-mono text-xs border-cyan-500/40 text-cyan-300">
             /operator-twin

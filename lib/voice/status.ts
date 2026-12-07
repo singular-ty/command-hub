@@ -198,7 +198,7 @@ export async function getVoiceStatus(): Promise<VoiceStatus> {
     },
     nova: {
       id: "nova",
-      label: "Nova Prime / Singularity IP TTS",
+      label: "OMEGA SENTINEL / Singularity IP TTS",
       badge: "STUB",
       role: "TTS_IP",
       configured: false,

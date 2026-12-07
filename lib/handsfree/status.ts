@@ -77,7 +77,7 @@ export async function getHandsFreeStatus(): Promise<HandsFreeStatus> {
   const seats: Record<MultiplexSeatId, MultiplexSeat> = {
     twin: {
       id: "twin",
-      label: "Operator Twin (local RAG)",
+      label: "OBSIDIAN TWIN (local RAG)",
       badge: twin.indexed ? "LIVE" : twin.ok === false ? "DOWN" : "PARTIAL",
       role: "local-rag",
       detail: twin.indexed

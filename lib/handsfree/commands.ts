@@ -34,7 +34,7 @@ export const HANDSFREE_COMMANDS: HandsFreeCommand[] = [
     id: "triadic",
     phrases: ["open triadic", "go to triadic", "open local ai"],
     href: "/ai/triadic",
-    label: "Triadic Local AI",
+    label: "OMEGA SYSTEM",
   },
   {
     id: "signalframe",
@@ -70,7 +70,7 @@ export const HANDSFREE_COMMANDS: HandsFreeCommand[] = [
     id: "twin",
     phrases: ["open twin", "go to twin", "open operator twin"],
     href: "/ai/assistant",
-    label: "Operator Assistant",
+    label: "OBSIDIAN TWIN",
   },
   {
     id: "command-hub",

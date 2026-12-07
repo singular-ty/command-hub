@@ -4,7 +4,7 @@ export const runtime = "nodejs"
 import { NextResponse } from "next/server"
 import { activeSkillBlock } from "@/lib/hub-skills/registry"
 import { chat, type ChatProviderId } from "@/lib/llm"
-import { PERSONAS, isPersonaId, personaSystemPrompt } from "@/lib/engines/personas"
+import { PERSONAS, personaSystemPrompt, resolvePersonaId } from "@/lib/engines/personas"
 import { requireHubAuth } from "@/lib/security/api-auth"
 import { CONVERSATION_ID } from "@/lib/ai-chat/schemas"
 import { appendMessage, getContext, getConversation } from "@/lib/ai-chat/store"
@@ -23,9 +23,10 @@ export async function GET(_req: Request, ctx: { params: Promise<{ engine: string
   // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
   const authDenied = requireHubAuth(_req, { surface: "engines/[engine]/chat:GET" })
   if (authDenied) return authDenied
-  const { engine } = await ctx.params
-  if (!isPersonaId(engine)) return NextResponse.json({ ok: false, error: "unknown engine", engines: Object.keys(PERSONAS) }, { status: 404 })
-  return NextResponse.json({ ok: true, id: engine, name: PERSONAS[engine].name })
+  const raw = decodeURIComponent((await ctx.params).engine)
+  const engine = resolvePersonaId(raw)
+  if (!engine) return NextResponse.json({ ok: false, error: "unknown engine", engines: Object.keys(PERSONAS) }, { status: 404 })
+  return NextResponse.json({ ok: true, id: engine, name: PERSONAS[engine].name, aliases: PERSONAS[engine].aliases })
 }
 
 const HISTORY_TURNS = 30
@@ -34,8 +35,9 @@ export async function POST(req: Request, ctx: { params: Promise<{ engine: string
   // Route-auth sweep 2026-11-27 (Heimdall deep map: 65 fully open routes). Fail closed.
   const authDenied = requireHubAuth(req, { surface: "engines/[engine]/chat:POST", requireInSecureMode: true })
   if (authDenied) return authDenied
-  const { engine } = await ctx.params
-  if (!isPersonaId(engine)) return NextResponse.json({ ok: false, error: "unknown engine" }, { status: 404 })
+  const raw = decodeURIComponent((await ctx.params).engine)
+  const engine = resolvePersonaId(raw)
+  if (!engine) return NextResponse.json({ ok: false, error: "unknown engine" }, { status: 404 })
   const body = await req.json().catch(() => ({}) as any)
   const msgs = Array.isArray(body.messages) ? body.messages : typeof body.prompt === "string" ? [{ role: "user", content: body.prompt }] : []
   let messages = msgs

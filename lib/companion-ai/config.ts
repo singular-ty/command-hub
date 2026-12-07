@@ -45,7 +45,7 @@ export function resolveCompanionConfig(env: Env = process.env): CompanionConfig 
     DEFAULT_COMPANION_MODEL
   const has = (k: string) => Boolean(env[k]?.trim())
   return {
-    name: env.COMPANION_NAME?.trim() || "Companion",
+    name: env.COMPANION_NAME?.trim() || "EchoNexus",
     model,
     provider: "ollama",
     ollamaUrl: env.OLLAMA_BASE_URL?.trim() || "http://host.docker.internal:11434",

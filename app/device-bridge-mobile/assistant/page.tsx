@@ -11,7 +11,7 @@ import { AssistantConsole } from "@/components/companion-assistant/AssistantCons
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
-  title: "Companion Assistant — Singular/ty Command Hub",
+  title: "EchoNexus — Command Hub",
   description: "Talk to the hub by chat, console or browser voice. Commands run through NEX; Learn Mode is opt-in and stays on this box.",
 }
 
@@ -20,7 +20,7 @@ export default function CompanionAssistantPage() {
     <div className="hub-shell flex bg-black text-[color:var(--ghost-ink)]">
       <Sidebar />
       <div className="hub-shell-main">
-        <Header title="Companion Assistant" />
+        <Header title="EchoNexus" />
         <main className="mx-auto max-w-6xl space-y-4 p-6">
           <AssistantConsole />
         </main>

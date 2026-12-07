@@ -169,12 +169,12 @@ export default function BeastOperatorTwin() {
           href="/ai/engines"
           className="inline-flex items-center gap-1 text-xs font-mono text-fuchsia-300 hover:underline"
         >
-          <Brain className="h-3 w-3" /> AI Ops Hub
+          <Brain className="h-3 w-3" /> OMEGA OPS
         </Link>
       </div>
 
       <p className="text-xs text-dark-600 font-mono leading-relaxed">
-        Operator Assistant v1 answers in the operator&apos;s pattern using <strong>local chat vault retrieval</strong> only —
+        OBSIDIAN TWIN (Operator Assistant v1) answers in the operator&apos;s pattern using <strong>local chat vault retrieval</strong> only —
         no cloud twin training upload, no external lattice sync. Not a full persona clone.
         {status?.honest ? ` ${status.honest}` : ""}
       </p>
@@ -246,7 +246,7 @@ export default function BeastOperatorTwin() {
             <Textarea
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Ask Assistant (local vault memory only)…"
+              placeholder="Ask OBSIDIAN TWIN (local vault memory only)…"
               className="min-h-[80px] font-mono text-sm bg-black/40 border-dark-300/50"
               onKeyDown={(e) => {
                 if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
@@ -262,7 +262,7 @@ export default function BeastOperatorTwin() {
                 className="font-mono text-xs"
               >
                 <Send className="mr-1 h-3 w-3" />
-                {sending ? "Thinking…" : "Ask Assistant"}
+                {sending ? "Thinking…" : "Ask OBSIDIAN TWIN"}
               </Button>
               <Button
                 variant="outline"
@@ -344,7 +344,7 @@ export default function BeastOperatorTwin() {
               <div>· lattice_sync: false</div>
               <div>· P3 voice / STT not wired yet</div>
               <Link href="/ai/engines" className="inline-flex items-center gap-1 text-fuchsia-300 hover:underline">
-                <ExternalLink className="h-3 w-3" /> Open AI Ops Hub
+                <ExternalLink className="h-3 w-3" /> Open OMEGA OPS
               </Link>
             </CardContent>
           </Card>

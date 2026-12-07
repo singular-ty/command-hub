@@ -49,7 +49,7 @@ const nextConfig = {
       { source: "/device-bridge-mobile/sw.js", headers: [{ key: "Service-Worker-Allowed", value: "/device-bridge-mobile/" }, { key: "Cache-Control", value: "no-cache" }] },
     ]
   },
-  // The Device Bridge PWA moved from /companion/* to /device-bridge-mobile/* (/companion is now the Companion AI chat).
+  // The Device Bridge PWA moved from /companion/* to /device-bridge-mobile/* (/companion is now the EchoNexus companion chat).
   // Paired phones and saved links use the old sub-paths, so those redirect (query strings such as ?session= are kept).
   async redirects() {
     return [

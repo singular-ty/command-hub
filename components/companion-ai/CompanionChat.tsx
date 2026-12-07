@@ -388,7 +388,7 @@ export function CompanionChat() {
         <header className="ghost-titlebar flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2">
           <Orb state={orb} size={22} />
           <div className="min-w-0">
-            <div className="hub-wireframe-title truncate">{s?.config.name ?? "Companion"}</div>
+            <div className="hub-wireframe-title truncate">{s?.config.name ?? "EchoNexus"}</div>
             <div className="flex items-center gap-1.5 font-mono text-[10px] text-[color:var(--ghost-dim)]" data-testid="model-health">
               <span className={`inline-block h-2 w-2 rounded-full ${health ? (online ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.45)]" : "bg-[color:var(--ghost-danger)]") : "bg-[color:var(--ghost-faint)]"}`} />
               {!health ? "checking local model…" : online ? `Ollama online · ${health.ollama.latencyMs} ms · ${installed.length} models` : `Ollama offline — ${health.ollama.error ?? "unreachable"}`}
@@ -530,7 +530,7 @@ export function CompanionChat() {
             ref={inputRef}
             className="ghost-input max-h-[220px] min-h-[44px] resize-none !text-sm leading-relaxed"
             rows={Math.min(8, Math.max(2, text.split("\n").length))}
-            placeholder={online || pickProvider !== "ollama" ? "Message your companion…  (Enter to send · Shift+Enter for a new line · Esc to stop)" : "Local model offline — check Ollama on the host"}
+            placeholder={online || pickProvider !== "ollama" ? "Message EchoNexus…  (Enter to send · Shift+Enter for a new line · Esc to stop)" : "Local model offline — check Ollama on the host"}
             value={rec.listening ? text + (rec.interim ? ` ${rec.interim}` : "") : text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {

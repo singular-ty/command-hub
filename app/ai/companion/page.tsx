@@ -9,13 +9,13 @@ import { CompanionChat } from "@/components/companion-ai/CompanionChat"
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
-  title: "Companion AI — Singular/ty Command Hub",
+  title: "EchoNexus — Command Hub",
   description: "Chat with the hub's local AI twin: abliterated local model, Harmonic Resonance brain, encrypted glyph memory, gated hub capabilities.",
 }
 
 export default function CompanionPage() {
   return (
-    <HubModuleShell title="Companion AI" mainClassName="flex min-h-0 flex-col overflow-hidden p-3">
+    <HubModuleShell title="EchoNexus" mainClassName="flex min-h-0 flex-col overflow-hidden p-3">
       <CompanionChat />
     </HubModuleShell>
   )

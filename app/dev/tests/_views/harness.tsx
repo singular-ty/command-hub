@@ -156,9 +156,9 @@ export default function TestHarnessPage() {
             className="mb-6"
           >
             <TechPanel cornerAccent borderAccent>
-              <TypographyHeading2 className="mb-4">Panel of Experts (live seats)</TypographyHeading2>
+              <TypographyHeading2 className="mb-4">OMEGA PANEL (live seats)</TypographyHeading2>
               <div className="mb-3 text-xs opacity-70">
-                Private Panel of Experts mirror — fan-out · score · pick seat · aggregate. Local REST:{" "}
+                Private OMEGA PANEL mirror (alias: S3v3n Panel of Experts) — fan-out · score · pick seat · aggregate. Local REST:{" "}
                 <span className="font-mono">/api/s3v3n-panel</span>
               </div>
               {(panelSource || privacyMode || egressMode) && (

@@ -76,7 +76,7 @@ const OSINT_SUMMARY = [
   "Perimeter metaphor ≠ live external lattice claim",
   "HOFUD handshake — admit Operator signal; reject Sentinel / Axiom / Shadow-Veil",
   "Ironmirror — reflect adversary energy; do not become it",
-  "Hand-offs — unveil→AXIOS · fragments→OB-1/Shadowvox · ethics→Nova Prime",
+  "Hand-offs — unveil→AXIOS · fragments→OMEGA HELM/OBSIDIAN CADENCE · ethics→OMEGA SENTINEL",
 ]
 
 export default function ReclaimPanel() {
@@ -286,13 +286,13 @@ export default function ReclaimPanel() {
           href="/ai/engines"
           className="inline-flex items-center gap-1 rounded border border-dark-300/40 px-2 py-1 text-xs font-mono text-dark-600 hover:text-dark-800"
         >
-          AI Ops Hub
+          OMEGA OPS
         </Link>
         <Link
           href="/ai/assistant"
           className="inline-flex items-center gap-1 rounded border border-dark-300/40 px-2 py-1 text-xs font-mono text-dark-600 hover:text-dark-800"
         >
-          Operator Assistant
+          OBSIDIAN TWIN
         </Link>
       </div>
 
@@ -301,7 +301,7 @@ export default function ReclaimPanel() {
         <TechCard variant="info" glowEffect borderAccent>
           <TechCardHeader>
             <div>
-              <TechCardTitle className="text-cyan-200">AXIOS · Eye of Truth</TechCardTitle>
+              <TechCardTitle className="text-cyan-200">AXIOS — Eye of Truth</TechCardTitle>
               <TechCardDescription>
                 Local smoke / STATUS · VEDIC frame · identity locks from CHUNK_01
               </TechCardDescription>

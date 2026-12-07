@@ -181,7 +181,7 @@ export default function BeastAIOpsHub() {
           </div>
           <div>
             <h1 className="text-xl font-bold tracking-tight text-cyan-100 font-mono">
-              BEAST AI OPS HUB
+              OMEGA OPS
             </h1>
             <p className="text-xs text-dark-600 font-mono">
               Provider board · engines · prompt router · Sync Hold
@@ -224,7 +224,7 @@ export default function BeastAIOpsHub() {
             { id: "kepler", label: "Kepler", href: "/intel/map?tab=kepler" },
             { id: "heimdal", label: "Heimdal Terminal", href: "/ops/heimdall?tab=terminal" },
             { id: "reclaim", label: "Reclaim / Eye of Truth", href: "/ops/heimdall?tab=reclaim" },
-            { id: "operator-twin", label: "Operator Assistant", href: "/ai/assistant" },
+            { id: "operator-twin", label: "OBSIDIAN TWIN", href: "/ai/assistant" },
           ]
         ).map((n) => (
           <Link

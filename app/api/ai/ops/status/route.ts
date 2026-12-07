@@ -71,7 +71,7 @@ export async function GET(req: Request) {
         { id: "kepler", label: "Kepler", href: "/intelligence/kepler" },
         { id: "heimdal", label: "Heimdal Terminal", href: "/heimdal-terminal" },
         { id: "reclaim", label: "Reclaim / Eye of Truth", href: "/reclaim" },
-        { id: "operator-twin", label: "Operator Twin", href: "/operator-twin" },
+        { id: "operator-twin", label: "OBSIDIAN TWIN", href: "/operator-twin" },
       ],
     })
   } catch (err) {

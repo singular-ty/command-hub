@@ -226,7 +226,7 @@ export async function GET(req: NextRequest) {
       {
         id: "shadowvox_fts",
         status: "THIN",
-        note: "Rebuild brief: Shadowvox FTS=0 — do not invent",
+        note: "Rebuild brief: OBSIDIAN CADENCE (Shadowvox) FTS=0 — do not invent",
       },
       {
         id: "nova_ob1",
@@ -249,7 +249,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       ok: true,
       engine: "axios",
-      name: "AXIOS · Eye of Truth",
+      name: "AXIOS — Eye of Truth",
       hold: "HOLD_VYRNA_UNSYNC",
       lattice_sync: false,
       engines_root: ENGINES_ROOT,

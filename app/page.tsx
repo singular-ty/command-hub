@@ -61,7 +61,7 @@ export default function HomePage() {
       color: "bg-fuchsia-500/10 text-fuchsia-400 border-fuchsia-500/20",
     },
     {
-      title: "Operator Assistant",
+      title: "OBSIDIAN TWIN",
       description: "Local vault retrieval assistant (no cloud train)",
       icon: MessageSquare,
       href: "/ai/assistant",

@@ -139,5 +139,5 @@ export function sfRead(channel: TeamChannel | "all" = "all", limit = 30) {
 }
 
 export function sfPost(channel: TeamChannel, body: string) {
-  return postTeamMessage({ channel, body, from: "companion", displayName: "Companion" })
+  return postTeamMessage({ channel, body, from: "companion", displayName: "EchoNexus" })
 }

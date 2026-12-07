@@ -5,7 +5,7 @@
  *
  * Designed by Christian Wilford (s3v3n), Founder, Singular/ty Defense Solutions, LLC.
  */
-import { HOLD, isSafeSlug, readPackDigest } from "@/lib/venice/characters"
+import { HOLD, isSafeSlug, readPackDigest, resolveCharacterPackId } from "@/lib/venice/characters"
 import {
   PACK_DIGEST_MAX,
   DEFAULT_CHAT_MAX_TOKENS,
@@ -75,7 +75,16 @@ export function assembleVeniceChatMessages(opts: {
   continuity?: string | null
 }): AssembleOk | AssembleErr {
   const packRaw = typeof opts.pack === "string" ? opts.pack.trim() : ""
-  const packId = !packRaw || packRaw.toLowerCase() === "none" ? null : packRaw
+  let packId: string | null = null
+  if (packRaw && packRaw.toLowerCase() !== "none") {
+    packId = resolveCharacterPackId(packRaw)
+    if (!packId) {
+      if (!isSafeSlug(packRaw)) {
+        return { ok: false, error: "invalid pack id", status: 400, hold: HOLD, lattice_sync: false }
+      }
+      return { ok: false, error: "pack not found", status: 404, hold: HOLD, lattice_sync: false }
+    }
+  }
 
   const head: ChatMessage[] = []
   let packFile: string | null = null

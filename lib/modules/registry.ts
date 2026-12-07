@@ -77,11 +77,11 @@ export const BUILTIN_MANIFESTS: ModuleManifest[] = [
   },
   {
     id: "ai-hub",
-    name: "AI Ops Hub",
+    name: "OMEGA OPS",
     version: "1.0.0",
     description: "Modular AI ops / multiplexer surface.",
     route: "/ai/engines",
-    nav: { label: "AI Ops Hub", group: "ai", order: 20 },
+    nav: { label: "OMEGA OPS", group: "ai", order: 20 },
     permissions: ["ui", "ai"],
     entry: null,
     enabled: true,

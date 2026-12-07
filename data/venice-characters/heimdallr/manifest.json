@@ -1,9 +1,16 @@
 {
   "id": "heimdallr",
-  "name": "Heimdallr / HOFUD",
-  "role": "Watchful Eye · OSINT lens · Shadow Reclamation gate sibling",
+  "name": "Heimdall",
+  "role": "Watchful Eye \u00b7 OSINT lens \u00b7 Shadow Reclamation gate sibling",
   "badge": "LOCAL PACK",
-  "aliases": ["Heimdall", "HOFUD", "Eye of Truth OSINT lens"],
+  "aliases": [
+    "Heimdallr / HOFUD",
+    "Heimdall",
+    "HOFUD",
+    "Eye of Truth OSINT lens",
+    "Heimdallr",
+    "Heimdall \u2014 watch & defense"
+  ],
   "sources": [
     "/workspace/venice-vault/packs/FULL_RECALL_2026-09-24/CHUNK_02_HEIMDALLR.md",
     "/workspace/translilucense/personas/heimdallr/SYSTEM.md",

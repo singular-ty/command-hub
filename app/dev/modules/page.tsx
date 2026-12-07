@@ -118,7 +118,7 @@ export default function ModuleBayPage() {
             <Link href="/dev/operator">
               <Button size="sm" variant="outline" className="h-7 border-cyan-800 bg-transparent font-mono text-[10px] text-cyan-300">
                 <Terminal className="mr-1 h-3 w-3" />
-                Dev Operator AI
+                OMEGA BENCH
               </Button>
             </Link>
             <Link href="/offsec/bounty">

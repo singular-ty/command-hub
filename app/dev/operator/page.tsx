@@ -17,7 +17,7 @@ export default function DevOperatorPage() {
   const [items, setItems] = useState<ChatItem[]>([
     {
       role: "system",
-      text: "Local Dev Operator AI ready. Defensive hub development only — modules, patches, hive intel, Privacy Fortress. Sync Hold · lattice_sync: false. No exploit generation.",
+      text: "OMEGA BENCH (Dev Operator AI) ready. Defensive hub development only — modules, patches, hive intel, Privacy Fortress. Sync Hold · lattice_sync: false. No exploit generation.",
     },
   ])
   const [draft, setDraft] = useState("")
@@ -250,7 +250,7 @@ export default function DevOperatorPage() {
     <div className="hub-shell flex bg-black">
       <Sidebar />
       <div className="hub-shell-main">
-        <Header title="DEV OPERATOR AI · learn/adapt · Operator Panel / Assistant" />
+        <Header title="OMEGA BENCH · learn/adapt · Operator Panel / Assistant" />
         <div className="flex flex-1 flex-col gap-4 overflow-hidden p-4 md:p-6">
           <SkillPackToggle />
           <div className="flex flex-wrap items-center gap-2">

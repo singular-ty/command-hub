@@ -1,7 +1,7 @@
 {
   "id": "ghostlight",
-  "name": "Ghostlight Core",
-  "role": "Vault search seat — live queries against the Ghostlight Vault (lib/vault/client)",
+  "name": "OBSIDIAN WARDEN",
+  "role": "Vault search seat \u2014 live queries against the Ghostlight Vault (lib/vault/client)",
   "badge": "LOCAL PACK",
   "sources": [
     "/workspace/venice-vault/packs/FULL_RECALL_2026-09-24/CHUNK_04_GHOSTLIGHT_HITS.md",
@@ -14,5 +14,10 @@
   "live_on_venice_cloud": false,
   "notes": "Bound to the Ghostlight Vault HTTP API. Live only while the vault answers with an accepted token; otherwise the pack shows unavailable + what it needs. Not a Venice marketplace character.",
   "stub": false,
-  "binding": "ghostlight-vault"
+  "binding": "ghostlight-vault",
+  "aliases": [
+    "Ghostlight Core",
+    "Ghostlight",
+    "Ghostlight \u2014 recall & search"
+  ]
 }

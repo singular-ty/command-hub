@@ -1,13 +1,15 @@
 # AURORA BLACK — AI rename map (t1758u / GB-103)
 
-Status: **proposal only**. This document is the inventory and the proposed
-display-name mapping for operator review. **No renames have been applied.**
+Status: **approved and applied** (t1778u — operator: "name the ai however you'd like").
+The table in §3 was applied exactly as proposed, including **OMEGA SENTINEL**.
+**Ghostlight Vault stays Ghostlight Vault** (not OBSIDIAN VAULT): the ChatGPT
+plugin and tunnel use that name. See §3.2.
 
-Branch: `feat/aurora-black` (inventoried at `859070c`). Implementation, when
-approved, stays add-only: old ids remain aliases, old routes remain or 301 to
-the new canonical path, and no feature is dropped. Persona names are hub
-artifacts. They are never Grok Bot's identity, and Grok Bot must not claim to
-be AXIOS, Heimdall, EchoNexus, or any name in this table.
+Inventoried at `859070c`; proposal doc at `cba4619`. Implementation is add-only:
+display names, titles, nav labels, persona registry, and pack titles changed;
+old ids and old names remain aliases; all routes stay; no feature dropped.
+Persona names are hub artifacts. They are never Grok Bot's identity, and Grok Bot
+must not claim to be AXIOS, Heimdall, EchoNexus, or any name in this table.
 
 Times below are America/Los_Angeles.
 
@@ -142,13 +144,13 @@ Locked rows first, then one new name each. Old **ids stay**. Only the on-screen 
 
 | Current display name | Optional proposal | Note |
 | --- | --- | --- |
-| Ghostlight Vault | **OBSIDIAN VAULT** (alias: Ghostlight Vault) | Product, not a persona. Same family as OBSIDIAN WARDEN. Only if the operator wants the 2026-11-30 “Ghostlight Tools” chrome stripped here too. Old route `/vault` would stay; other vault paths 301 or card-link. |
+| Ghostlight Vault | **DECIDED (t1778u): keep Ghostlight Vault.** Optional OBSIDIAN VAULT name is not adopted. | Product, not a persona. Stays **Ghostlight Vault** because the ChatGPT plugin and tunnel use that name. Route `/vault` unchanged. |
 
 ---
 
-## 4. Implementation plan (not started)
+## 4. Implementation plan
 
-Add-only. Wait for operator approval of this table before any code change.
+Add-only. Approved t1778u and applied on `feat/aurora-black`.
 
 1. **Display layer first:** `PERSONAS.name`, EngineChat labels, IA titles, `Header` titles, ops-router `EngineSpec.name`, SYMTRAIN student labels, Venice pack `name` (ids unchanged), companion `displayName`, panel chrome, train/handsfree/status labels.
 2. **Ids stay, aliases added:** e.g. `nova_prime` remains the id; accept the old display string and any short form (“Nova”, “Nova Prime”) as aliases in the registry. Same for `ghostlight`, `echonexus` (synthesis), `shadowvox`, `ob1`, `nex`, `twin`, `companion`.
@@ -160,9 +162,9 @@ Add-only. Wait for operator approval of this table before any code change.
 
 ---
 
-## 5. Questions for the operator
+## 5. Operator decisions (t1778u)
 
-1. Approve the table in §3 as-is, or mark rows to change?
-2. Is **OMEGA SENTINEL** acceptable given the HOFUD reject list for bare “Sentinel”?
-3. Keep **EchoNexus Prime 42** as the companion's platform console (recommended), or give that page a different title?
-4. Rename **Ghostlight Vault** to **OBSIDIAN VAULT** in the same pass, or leave the vault product name alone?
+1. Table in §3 approved as proposed, including **OMEGA SENTINEL**.
+2. **OMEGA SENTINEL** accepted (compound flagship name, not bare Sentinel).
+3. **EchoNexus Prime 42** kept as the EchoNexus platform console; not merged with `/ai/companion`.
+4. **Ghostlight Vault** stays **Ghostlight Vault**. OBSIDIAN VAULT not adopted, so the ChatGPT plugin and tunnel keep working under the existing name.

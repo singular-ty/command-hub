@@ -47,6 +47,7 @@ export type CharacterPackSummary = {
   /** Live data binding (see lib/venice/bindings.ts); null for digest-only packs. */
   binding: string | null
   aliases: string[]
+  reject_aliases?: string[]
 }
 
 function scrub(text: string): string {
@@ -152,17 +153,41 @@ export function listCharacterPacks(q?: string): CharacterPackSummary[] {
       notes: m.notes,
       binding: typeof m.binding === "string" ? m.binding : null,
       aliases: Array.isArray(m.aliases) ? m.aliases.filter((a): a is string => typeof a === "string") : [],
+      reject_aliases: Array.isArray(m.reject_aliases)
+        ? m.reject_aliases.filter((a): a is string => typeof a === "string")
+        : [],
     })
   }
   packs.sort((a, b) => a.id.localeCompare(b.id))
   if (!q || !q.trim()) return packs
   const needle = q.trim().toLowerCase()
   return packs.filter((p) => {
-    const hay = [p.id, p.name, p.role, p.notes || "", ...(p.sources || [])]
+    const rejected = (p.reject_aliases ?? []).map((a) => a.toLowerCase())
+    if (rejected.includes(needle)) return false
+    const hay = [p.id, p.name, p.role, p.notes || "", ...(p.aliases || []), ...(p.sources || [])]
       .join(" ")
       .toLowerCase()
     return hay.includes(needle)
   })
+}
+
+/** Resolve a local pack by id, current name, or alias. Reject-aliases never match. */
+export function resolveCharacterPackId(raw: string): string | null {
+  const q = raw.trim()
+  if (!q) return null
+  const needle = q.toLowerCase()
+  const packs = listCharacterPacks()
+  for (const p of packs) {
+    const rejected = (p.reject_aliases ?? []).map((a) => a.toLowerCase())
+    if (rejected.includes(needle)) return null
+  }
+  const byId = packs.find((p) => p.id.toLowerCase() === needle)
+  if (byId) return byId.id
+  const byName = packs.find((p) => {
+    const names = [p.name, ...(p.aliases || [])].map((a) => a.toLowerCase())
+    return names.includes(needle)
+  })
+  return byName?.id ?? null
 }
 
 export function readPackDigest(

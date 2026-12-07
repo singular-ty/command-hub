@@ -1,12 +1,12 @@
 {
   "base": "http://127.0.0.1:3200",
-  "at": "2026-12-07T06:56:20.096Z",
+  "at": "2026-12-07T07:35:29.109Z",
   "pagesAnon": [
     {
       "route": "/",
       "status": 307,
       "location": "http://localhost:3200/boot",
-      "ms": 23,
+      "ms": 21,
       "ok": true
     },
     {
@@ -20,7 +20,7 @@
       "route": "/ai/assistant",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fai%2Fassistant",
-      "ms": 4,
+      "ms": 3,
       "ok": true
     },
     {
@@ -62,7 +62,7 @@
       "route": "/ai/skills",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fai%2Fskills",
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -76,7 +76,7 @@
       "route": "/ai/symtrain",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fai%2Fsymtrain",
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -90,28 +90,28 @@
       "route": "/ai/venice",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fai%2Fvenice",
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
       "route": "/ai/voice",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fai%2Fvoice",
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
       "route": "/black-aurora",
       "status": 200,
       "location": null,
-      "ms": 6,
+      "ms": 7,
       "ok": true
     },
     {
       "route": "/black-aurora/access/[token]",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 9,
       "ok": true
     },
     {
@@ -119,6 +119,13 @@
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fblack-aurora%2Fadmin",
       "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/black-aurora/admin/external",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fblack-aurora%2Fadmin%2Fexternal",
+      "ms": 3,
       "ok": true
     },
     {
@@ -132,21 +139,21 @@
       "route": "/black-aurora/report/[id]",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fblack-aurora%2Freport%2Fsmoke",
-      "ms": 1,
+      "ms": 2,
       "ok": true
     },
     {
       "route": "/black-aurora/verify",
       "status": 200,
       "location": null,
-      "ms": 6,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/boot",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 6,
       "ok": true
     },
     {
@@ -160,7 +167,7 @@
       "route": "/dev/database",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fdev%2Fdatabase",
-      "ms": 1,
+      "ms": 3,
       "ok": true
     },
     {
@@ -174,21 +181,21 @@
       "route": "/dev/files",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fdev%2Ffiles",
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
       "route": "/dev/legacy-modules",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fdev%2Flegacy-modules",
-      "ms": 2,
+      "ms": 5,
       "ok": true
     },
     {
       "route": "/dev/marketplace",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fdev%2Fmarketplace",
-      "ms": 1,
+      "ms": 9,
       "ok": true
     },
     {
@@ -202,28 +209,28 @@
       "route": "/dev/operator",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fdev%2Foperator",
-      "ms": 1,
+      "ms": 2,
       "ok": true
     },
     {
       "route": "/dev/terminal",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fdev%2Fterminal",
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
       "route": "/dev/tests",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fdev%2Ftests",
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
       "route": "/device-bridge-mobile",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fdevice-bridge-mobile",
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -244,14 +251,14 @@
       "route": "/device-bridge-mobile/hub-view",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fdevice-bridge-mobile%2Fhub-view",
-      "ms": 2,
+      "ms": 6,
       "ok": true
     },
     {
       "route": "/docs/[[...slug]]",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fdocs",
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -279,7 +286,7 @@
       "route": "/intel/db-search",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fintel%2Fdb-search",
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -293,21 +300,21 @@
       "route": "/intel/investigator",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fintel%2Finvestigator",
-      "ms": 2,
+      "ms": 4,
       "ok": true
     },
     {
       "route": "/intel/map",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fintel%2Fmap",
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
       "route": "/intel/map/engine",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fintel%2Fmap%2Fengine",
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -321,14 +328,14 @@
       "route": "/intel/recruitment",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fintel%2Frecruitment",
-      "ms": 1,
+      "ms": 2,
       "ok": true
     },
     {
       "route": "/intel/signals",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fintel%2Fsignals",
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -342,21 +349,21 @@
       "route": "/intel/truth-lens",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fintel%2Ftruth-lens",
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
       "route": "/offsec",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Foffsec",
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
       "route": "/offsec/attack-navigator",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Foffsec%2Fattack-navigator",
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -370,14 +377,14 @@
       "route": "/offsec/c2",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Foffsec%2Fc2",
-      "ms": 2,
+      "ms": 1,
       "ok": true
     },
     {
       "route": "/offsec/cerberus",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Foffsec%2Fcerberus",
-      "ms": 1,
+      "ms": 3,
       "ok": true
     },
     {
@@ -447,7 +454,7 @@
       "route": "/offsec/report",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Foffsec%2Freport",
-      "ms": 1,
+      "ms": 2,
       "ok": true
     },
     {
@@ -468,7 +475,7 @@
       "route": "/offsec/toolkit",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Foffsec%2Ftoolkit",
-      "ms": 1,
+      "ms": 2,
       "ok": true
     },
     {
@@ -503,14 +510,14 @@
       "route": "/ops/heimdall",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fops%2Fheimdall",
-      "ms": 2,
+      "ms": 1,
       "ok": true
     },
     {
       "route": "/ops/mesh",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fops%2Fmesh",
-      "ms": 1,
+      "ms": 2,
       "ok": true
     },
     {
@@ -531,14 +538,14 @@
       "route": "/ops/shdl",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fops%2Fshdl",
-      "ms": 1,
+      "ms": 2,
       "ok": true
     },
     {
       "route": "/ops/shdl/photon-qudit",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fops%2Fshdl%2Fphoton-qudit",
-      "ms": 2,
+      "ms": 1,
       "ok": true
     },
     {
@@ -573,7 +580,7 @@
       "route": "/settings/help",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fsettings%2Fhelp",
-      "ms": 1,
+      "ms": 2,
       "ok": true
     },
     {
@@ -608,21 +615,21 @@
       "route": "/signal/echopulse",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fsignal%2Fechopulse",
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
       "route": "/signal/forecast",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fsignal%2Fforecast",
-      "ms": 1,
+      "ms": 2,
       "ok": true
     },
     {
       "route": "/signal/frame",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fsignal%2Fframe",
-      "ms": 2,
+      "ms": 1,
       "ok": true
     },
     {
@@ -650,14 +657,14 @@
       "route": "/signal/sacred-hall",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fsignal%2Fsacred-hall",
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
       "route": "/signal/sigil",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fsignal%2Fsigil",
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -671,14 +678,14 @@
       "route": "/vault/dimm-drive",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fvault%2Fdimm-drive",
-      "ms": 1,
+      "ms": 3,
       "ok": true
     },
     {
       "route": "/vault/evidence",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fvault%2Fevidence",
-      "ms": 2,
+      "ms": 1,
       "ok": true
     },
     {
@@ -708,28 +715,28 @@
       "route": "/",
       "status": 200,
       "location": null,
-      "ms": 23,
+      "ms": 24,
       "ok": true
     },
     {
       "route": "/ai",
       "status": 200,
       "location": null,
-      "ms": 12,
+      "ms": 14,
       "ok": true
     },
     {
       "route": "/ai/assistant",
       "status": 200,
       "location": null,
-      "ms": 14,
+      "ms": 16,
       "ok": true
     },
     {
       "route": "/ai/brain",
       "status": 200,
       "location": null,
-      "ms": 13,
+      "ms": 14,
       "ok": true
     },
     {
@@ -743,35 +750,35 @@
       "route": "/ai/echonexus",
       "status": 200,
       "location": null,
-      "ms": 9,
+      "ms": 12,
       "ok": true
     },
     {
       "route": "/ai/engines",
       "status": 200,
       "location": null,
-      "ms": 11,
+      "ms": 12,
       "ok": true
     },
     {
       "route": "/ai/nex",
       "status": 200,
       "location": null,
-      "ms": 12,
+      "ms": 13,
       "ok": true
     },
     {
       "route": "/ai/skills",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 10,
       "ok": true
     },
     {
       "route": "/ai/sound",
       "status": 200,
       "location": null,
-      "ms": 9,
+      "ms": 11,
       "ok": true
     },
     {
@@ -785,49 +792,56 @@
       "route": "/ai/triadic",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 10,
       "ok": true
     },
     {
       "route": "/ai/venice",
       "status": 200,
       "location": null,
-      "ms": 12,
+      "ms": 13,
       "ok": true
     },
     {
       "route": "/ai/voice",
       "status": 200,
       "location": null,
-      "ms": 11,
+      "ms": 12,
       "ok": true
     },
     {
       "route": "/black-aurora",
       "status": 200,
       "location": null,
-      "ms": 5,
+      "ms": 7,
       "ok": true
     },
     {
       "route": "/black-aurora/access/[token]",
       "status": 200,
       "location": null,
-      "ms": 6,
+      "ms": 7,
       "ok": true
     },
     {
       "route": "/black-aurora/admin",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 10,
+      "ok": true
+    },
+    {
+      "route": "/black-aurora/admin/external",
+      "status": 200,
+      "location": null,
+      "ms": 7,
       "ok": true
     },
     {
       "route": "/black-aurora/drop/[token]",
       "status": 200,
       "location": null,
-      "ms": 6,
+      "ms": 8,
       "ok": true
     },
     {
@@ -841,63 +855,63 @@
       "route": "/black-aurora/verify",
       "status": 200,
       "location": null,
-      "ms": 4,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/boot",
       "status": 200,
       "location": null,
-      "ms": 6,
+      "ms": 7,
       "ok": true
     },
     {
       "route": "/dev",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 10,
       "ok": true
     },
     {
       "route": "/dev/database",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/dev/editors",
       "status": 200,
       "location": null,
-      "ms": 11,
+      "ms": 14,
       "ok": true
     },
     {
       "route": "/dev/files",
       "status": 200,
       "location": null,
-      "ms": 11,
+      "ms": 15,
       "ok": true
     },
     {
       "route": "/dev/legacy-modules",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 10,
       "ok": true
     },
     {
       "route": "/dev/marketplace",
       "status": 200,
       "location": null,
-      "ms": 11,
+      "ms": 10,
       "ok": true
     },
     {
       "route": "/dev/modules",
       "status": 200,
       "location": null,
-      "ms": 9,
+      "ms": 11,
       "ok": true
     },
     {
@@ -911,7 +925,7 @@
       "route": "/dev/terminal",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 11,
       "ok": true
     },
     {
@@ -925,35 +939,35 @@
       "route": "/device-bridge-mobile",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 11,
       "ok": true
     },
     {
       "route": "/device-bridge-mobile/assistant",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 9,
       "ok": true
     },
     {
       "route": "/device-bridge-mobile/bridge",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 12,
       "ok": true
     },
     {
       "route": "/device-bridge-mobile/hub-view",
       "status": 200,
       "location": null,
-      "ms": 6,
+      "ms": 14,
       "ok": true
     },
     {
       "route": "/docs/[[...slug]]",
       "status": 200,
       "location": null,
-      "ms": 11,
+      "ms": 14,
       "ok": true
     },
     {
@@ -967,35 +981,35 @@
       "route": "/intel/cctv",
       "status": 200,
       "location": null,
-      "ms": 9,
+      "ms": 10,
       "ok": true
     },
     {
       "route": "/intel/comms",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 12,
       "ok": true
     },
     {
       "route": "/intel/db-search",
       "status": 200,
       "location": null,
-      "ms": 9,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/intel/graph",
       "status": 200,
       "location": null,
-      "ms": 10,
+      "ms": 12,
       "ok": true
     },
     {
       "route": "/intel/investigator",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 9,
       "ok": true
     },
     {
@@ -1009,63 +1023,63 @@
       "route": "/intel/map/engine",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 14,
       "ok": true
     },
     {
       "route": "/intel/osint",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/intel/recruitment",
       "status": 200,
       "location": null,
-      "ms": 6,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/intel/signals",
       "status": 200,
       "location": null,
-      "ms": 9,
+      "ms": 10,
       "ok": true
     },
     {
       "route": "/intel/threat-intel",
       "status": 200,
       "location": null,
-      "ms": 9,
+      "ms": 12,
       "ok": true
     },
     {
       "route": "/intel/truth-lens",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 9,
       "ok": true
     },
     {
       "route": "/offsec",
       "status": 200,
       "location": null,
-      "ms": 15,
+      "ms": 11,
       "ok": true
     },
     {
       "route": "/offsec/attack-navigator",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 11,
       "ok": true
     },
     {
       "route": "/offsec/bounty",
       "status": 200,
       "location": null,
-      "ms": 16,
+      "ms": 8,
       "ok": true
     },
     {
@@ -1086,7 +1100,7 @@
       "route": "/offsec/deception",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 10,
       "ok": true
     },
     {
@@ -1107,133 +1121,133 @@
       "route": "/offsec/hardware",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 9,
       "ok": true
     },
     {
       "route": "/offsec/hooks",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 9,
       "ok": true
     },
     {
       "route": "/offsec/lab",
       "status": 200,
       "location": null,
-      "ms": 11,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/offsec/person-recon",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/offsec/recon",
       "status": 200,
       "location": null,
-      "ms": 6,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/offsec/replay",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/offsec/report",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 7,
       "ok": true
     },
     {
       "route": "/offsec/reverse-engineering",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/offsec/threat-field",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 9,
       "ok": true
     },
     {
       "route": "/offsec/toolkit",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/ops",
       "status": 200,
       "location": null,
-      "ms": 9,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/ops/compute",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 9,
       "ok": true
     },
     {
       "route": "/ops/control-plane",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 12,
       "ok": true
     },
     {
       "route": "/ops/devices",
       "status": 200,
       "location": null,
-      "ms": 6,
+      "ms": 7,
       "ok": true
     },
     {
       "route": "/ops/heimdall",
       "status": 200,
       "location": null,
-      "ms": 10,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/ops/mesh",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 7,
       "ok": true
     },
     {
       "route": "/ops/reports",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 9,
       "ok": true
     },
     {
       "route": "/ops/security",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 9,
       "ok": true
     },
     {
       "route": "/ops/shdl",
       "status": 200,
       "location": null,
-      "ms": 10,
+      "ms": 8,
       "ok": true
     },
     {
@@ -1247,7 +1261,7 @@
       "route": "/overview",
       "status": 200,
       "location": null,
-      "ms": 10,
+      "ms": 11,
       "ok": true
     },
     {
@@ -1268,14 +1282,14 @@
       "route": "/settings",
       "status": 200,
       "location": null,
-      "ms": 9,
+      "ms": 10,
       "ok": true
     },
     {
       "route": "/settings/help",
       "status": 200,
       "location": null,
-      "ms": 10,
+      "ms": 9,
       "ok": true
     },
     {
@@ -1289,119 +1303,119 @@
       "route": "/settings/system",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/signal",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 10,
       "ok": true
     },
     {
       "route": "/signal/beastwagon",
       "status": 200,
       "location": null,
-      "ms": 12,
+      "ms": 10,
       "ok": true
     },
     {
       "route": "/signal/echopulse",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/signal/forecast",
       "status": 200,
       "location": null,
-      "ms": 6,
+      "ms": 7,
       "ok": true
     },
     {
       "route": "/signal/frame",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 11,
       "ok": true
     },
     {
       "route": "/signal/frame/presence",
       "status": 200,
       "location": null,
-      "ms": 9,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/signal/glyphsnap",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 10,
       "ok": true
     },
     {
       "route": "/signal/phone",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 9,
       "ok": true
     },
     {
       "route": "/signal/sacred-hall",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 9,
       "ok": true
     },
     {
       "route": "/signal/sigil",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/vault",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/vault/dimm-drive",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 9,
       "ok": true
     },
     {
       "route": "/vault/evidence",
       "status": 200,
       "location": null,
-      "ms": 11,
+      "ms": 12,
       "ok": true
     },
     {
       "route": "/vault/obsidian",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/vault/privacy",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/vault/streams",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 10,
       "ok": true
     }
   ],
@@ -1411,7 +1425,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 5,
+      "ms": 6,
       "ok": true
     },
     {
@@ -1427,7 +1441,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 8,
+      "ms": 5,
       "ok": true
     },
     {
@@ -1443,7 +1457,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -1451,7 +1465,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -1467,7 +1481,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -1475,7 +1489,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -1491,7 +1505,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -1499,7 +1513,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -1507,7 +1521,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -1515,7 +1529,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -1523,7 +1537,7 @@
       "public": true,
       "status": 200,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -1547,7 +1561,15 @@
       "public": true,
       "status": 403,
       "location": null,
-      "ms": 3,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/black-aurora/external",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
       "ok": true
     },
     {
@@ -1555,7 +1577,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -1563,7 +1585,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -1571,7 +1593,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -1579,7 +1601,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -1595,7 +1617,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -1611,7 +1633,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 5,
       "ok": true
     },
     {
@@ -1619,7 +1641,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -1627,7 +1649,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -1643,7 +1665,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -1651,7 +1673,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -1659,7 +1681,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 4,
+      "ms": 3,
       "ok": true
     },
     {
@@ -1675,7 +1697,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -1683,7 +1705,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -1691,7 +1713,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -1723,7 +1745,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -1731,7 +1753,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 5,
       "ok": true
     },
     {
@@ -1747,7 +1769,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -1771,7 +1793,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -1779,7 +1801,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 4,
+      "ms": 3,
       "ok": true
     },
     {
@@ -1819,7 +1841,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -1827,7 +1849,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -1843,7 +1865,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -1859,7 +1881,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -1899,7 +1921,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -1907,7 +1929,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -1923,7 +1945,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -1947,7 +1969,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -1963,7 +1985,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -1971,7 +1993,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 5,
       "ok": true
     },
     {
@@ -1987,7 +2009,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2003,7 +2025,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -2019,7 +2041,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -2059,7 +2081,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2075,7 +2097,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2091,7 +2113,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -2099,7 +2121,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2107,7 +2129,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2131,7 +2153,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2139,7 +2161,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 4,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2171,7 +2193,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2195,7 +2217,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2203,7 +2225,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2211,7 +2233,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -2235,7 +2257,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2243,7 +2265,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2259,7 +2281,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 4,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2267,7 +2289,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -2275,7 +2297,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2283,7 +2305,7 @@
       "public": false,
       "status": 403,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -2291,7 +2313,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -2299,7 +2321,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 4,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2315,7 +2337,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2331,7 +2353,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -2339,7 +2361,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2347,7 +2369,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2355,7 +2377,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2363,7 +2385,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2371,7 +2393,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 4,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2379,7 +2401,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2411,7 +2433,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2435,7 +2457,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2451,7 +2473,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -2459,7 +2481,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2475,7 +2497,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2483,7 +2505,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2491,7 +2513,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2507,7 +2529,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2523,7 +2545,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2531,7 +2553,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2539,7 +2561,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2547,7 +2569,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -2571,7 +2593,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 4,
       "ok": true
     },
     {
@@ -2595,7 +2617,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2603,7 +2625,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -2611,7 +2633,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 4,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2619,7 +2641,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2635,7 +2657,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -2651,7 +2673,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 4,
       "ok": true
     },
     {
@@ -2675,7 +2697,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 4,
       "ok": true
     },
     {
@@ -2691,7 +2713,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -2699,7 +2721,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -2707,7 +2729,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -2715,7 +2737,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 5,
       "ok": true
     },
     {
@@ -2723,7 +2745,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 4,
       "ok": true
     }
   ],
@@ -2732,14 +2754,14 @@
       "route": "/api/aurora/auth/session",
       "status": 200,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
       "route": "/api/aurora/node",
       "status": 200,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2753,14 +2775,14 @@
       "route": "/api/ai-chat/conversations",
       "status": 200,
       "location": null,
-      "ms": 16,
+      "ms": 3,
       "ok": true
     },
     {
       "route": "/api/modules",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 9,
       "ok": true
     },
     {
@@ -2774,14 +2796,14 @@
       "route": "/api/black-aurora/invites",
       "status": 200,
       "location": null,
-      "ms": 4,
+      "ms": 3,
       "ok": true
     },
     {
       "route": "/api/aurora/pods",
       "status": 200,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     }
   ],
@@ -3661,9 +3683,9 @@
     }
   ],
   "summary": {
-    "pagesAnon": "100/100",
-    "pagesSession": "100/100",
-    "apisAnon": "165/165",
+    "pagesAnon": "101/101",
+    "pagesSession": "101/101",
+    "apisAnon": "166/166",
     "apisAuthed": "8/8",
     "redirects": "109/109",
     "failures": 0

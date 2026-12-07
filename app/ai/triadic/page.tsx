@@ -163,7 +163,7 @@ export default function TriadicPage() {
     <div className="hub-shell flex bg-black text-dark-800">
       <Sidebar />
       <div className="hub-shell-main">
-        <Header title="TRIADIC LOCAL AI — COMMAND HUB SEAT" />
+        <Header title="OMEGA SYSTEM — COMMAND HUB SEAT" />
         <div className="flex flex-wrap items-center gap-2 border-b border-dark-300/40 bg-dark-100/40 px-6 py-2">
           <Badge variant="outline" className="font-mono text-xs border-cyan-500/40 text-cyan-300">
             /triadic

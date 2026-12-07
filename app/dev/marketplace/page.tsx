@@ -157,7 +157,7 @@ export default function MarketplacePage() {
         </section>
 
         <section className="rounded border border-cyan-700/50 bg-black/50 p-3 text-xs space-y-2">
-          <div className="text-sm font-semibold">Companion AI twin add-ins (built-in)</div>
+          <div className="text-sm font-semibold">EchoNexus twin add-ins (built-in)</div>
           <p className="text-[color:var(--ghost-dim)]">
             The local AI twin at /companion as separate add-ins: core chat engine and encrypted glyph memory, knowledge packs (hub, dev playbook, squad, defense, MITRE ATT&amp;CK, humanities, business),
             sandbox shell/code/labs, web, hub twin, pod pool, curriculum and the phone channel. Every capability stays default-off behind the companion permission layer.

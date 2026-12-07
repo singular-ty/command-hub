@@ -13,7 +13,7 @@
   "addins": [
     {
       "id": "companion-ai-core",
-      "name": "Companion AI twin (core chat + encrypted glyph memory)",
+      "name": "EchoNexus twin (core chat + encrypted glyph memory)",
       "description": "Keyboard/voice chat with the local abliterated model through the Harmonic Resonance gateway; AES-256-GCM encrypted Fourier spiral memory; learned-answers ledger; computed tone; per-capability permission layer with audit log.",
       "permissions": [
         "ai",
@@ -115,7 +115,7 @@
     {
       "id": "companion-knowledge-squad",
       "name": "Knowledge: Grok squad bots",
-      "description": "Purposes of EchoNexus, NEX, Heimdall, AXIOS, Truth Lens, Nova Prime, Kairos Forge, Veximir, Ohm Sentinel, Ghostlight, Shadowvox — sourced; gaps marked, never invented.",
+      "description": "Purposes of EchoNexus (companion), OMEGA ENVOY (NEX), Heimdall, AXIOS, Truth Lens, OMEGA SENTINEL (Nova Prime), Kairos Forge, Veximir, Ohm Sentinel, OBSIDIAN WARDEN (Ghostlight), OBSIDIAN CADENCE (Shadowvox) — sourced; gaps marked, never invented.",
       "permissions": [
         "read",
         "ai"

@@ -72,7 +72,7 @@ interface IdsPayload {
 
 const FORTRESS_LINKS = [
   { id: "ai-hub", name: "AI Ops Hub", href: "/ai/engines", icon: Brain },
-  { id: "operator-twin", name: "Operator Assistant", href: "/ai/assistant", icon: User },
+  { id: "operator-twin", name: "OBSIDIAN TWIN", href: "/ai/assistant", icon: User },
   { id: "phone-suite", name: "Phone Suite", href: "/ops/devices?tab=phone", icon: Smartphone },
   { id: "kepler", name: "Kepler", href: "/intel/map?tab=kepler", icon: Map },
   { id: "evidence", name: "Evidence Explorer", href: "/vault/evidence", icon: Archive },
@@ -80,7 +80,7 @@ const FORTRESS_LINKS = [
   { id: "threat", name: "Threat Analysis", href: "/ops/security?tab=threats", icon: AlertTriangle },
   { id: "privacy", name: "Privacy Fortress", href: "/vault/privacy", icon: EyeOff },
   { id: "modules", name: "Module Bay", href: "/dev/modules", icon: Package },
-  { id: "dev-operator", name: "Dev Operator AI", href: "/dev/operator", icon: Terminal },
+  { id: "dev-operator", name: "OMEGA BENCH", href: "/dev/operator", icon: Terminal },
   { id: "sigma-lane", name: "Sigma Lane", href: "/dev/operator#sigma-lane", icon: Activity },
   { id: "ai-caller", name: "AI Caller", href: "/ai/voice?tab=caller", icon: PhoneCall },
   { id: "music-hub", name: "Music Hub", href: "/ai/sound?tab=music", icon: Music2 },
@@ -245,7 +245,7 @@ export default function CommandHubPage() {
                   <TechCardTitle className="text-xs">Assistant</TechCardTitle>
                 </TechCardHeader>
                 <TechCardContent>
-                  <p className="mb-3 text-[11px] text-gray-500">Existing Operator Assistant workspace.</p>
+                  <p className="mb-3 text-[11px] text-gray-500">Existing OBSIDIAN TWIN workspace.</p>
                   <Link href="/ai/assistant">
                     <Button size="sm" variant="outline" className="h-7 text-[10px] font-mono border-gray-600 bg-transparent">
                       Open Assistant
