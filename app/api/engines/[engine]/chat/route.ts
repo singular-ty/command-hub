@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
 
 import { NextResponse } from "next/server"
+import { activeSkillBlock } from "@/lib/hub-skills/registry"
 import { chat, type ChatProviderId } from "@/lib/llm"
 import { PERSONAS, isPersonaId, personaSystemPrompt } from "@/lib/engines/personas"
 import { requireHubAuth } from "@/lib/security/api-auth"
@@ -67,9 +68,11 @@ export async function POST(req: Request, ctx: { params: Promise<{ engine: string
     }
   }
 
+  const lastUserText = String([...messages].reverse().find((m: { role?: string }) => m.role === "user")?.content ?? "")
+  const skillPack = activeSkillBlock(lastUserText)
   const res = await chat({
     messages,
-    system: personaSystemPrompt(engine),
+    system: skillPack.block ? `${personaSystemPrompt(engine)}\n\n${skillPack.block}` : personaSystemPrompt(engine),
     provider: (body.provider as ChatProviderId) || "auto",
   })
 
@@ -84,7 +87,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ engine: string
     }
   }
   return NextResponse.json(
-    { ...res, engine, name: PERSONAS[engine].name, conversationId, persisted },
+    { ...res, engine, name: PERSONAS[engine].name, conversationId, persisted, skillPacks: skillPack.applied },
     { status: res.ok ? 200 : res.needsKey ? 503 : 502 },
   )
 }

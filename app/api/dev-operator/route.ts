@@ -4,6 +4,7 @@ export const runtime = "nodejs"
 import { NextResponse } from "next/server"
 import { createHash } from "crypto"
 import { DEV_OPERATOR_SYSTEM_PROMPT } from "@/lib/dev-operator/system-prompt"
+import { activeSkillBlock } from "@/lib/hub-skills/registry"
 import { loadPrefs, savePrefs, appendLearnedNote, recentLearnedNotes } from "@/lib/dev-operator/prefs"
 import { createModuleStub, writePatchProposal } from "@/lib/dev-operator/actions"
 import { isModuleManifest } from "@/lib/modules/types"
@@ -229,8 +230,10 @@ export async function POST(req: Request) {
       /* index unavailable: keep placeholder */
     }
 
+    const skillPack = activeSkillBlock(message)
     const contextBlock = [
       DEV_OPERATOR_SYSTEM_PROMPT,
+      ...(skillPack.block ? ["", skillPack.block] : []),
       "",
       "## Operator prefs",
       JSON.stringify(prefs),
@@ -314,6 +317,7 @@ export async function POST(req: Request) {
       action: "chat",
       reply,
       source,
+      skillPacks: skillPack.applied,
       promptHash,
       learned: lesson ? { id: lesson.id, kind: lesson.kind, text: lesson.text.slice(0, 200) } : null,
       learn: metrics,

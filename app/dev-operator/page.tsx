@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Send, RefreshCw, Package, Radio, FileCode, Activity, Gauge, HardDrive, GraduationCap } from "lucide-react"
 import { scopedHeaders } from "@/lib/client/scoped-token"
+import { SkillPackToggle } from "@/components/hub-skills/skill-pack-toggle"
 
 type ChatItem = { role: "user" | "assistant" | "system"; text: string; source?: string }
 
@@ -16,7 +17,7 @@ export default function DevOperatorPage() {
   const [items, setItems] = useState<ChatItem[]>([
     {
       role: "system",
-      text: "Local Dev Operator AI ready. Defensive hub development only — modules, patches, hive intel, Privacy Fortress. HOLD_VYRNA_UNSYNC · lattice_sync: false. No exploit generation.",
+      text: "Local Dev Operator AI ready. Defensive hub development only — modules, patches, hive intel, Privacy Fortress. Sync Hold · lattice_sync: false. No exploit generation.",
     },
   ])
   const [draft, setDraft] = useState("")
@@ -194,7 +195,7 @@ export default function DevOperatorPage() {
           ...prev,
           {
             role: "system",
-            text: `Sigma retune → ${laneId} · Δt=0 · ${st.hzCombo || ""} · HOLD_VYRNA_UNSYNC`,
+            text: `Sigma retune → ${laneId} · Δt=0 · ${st.hzCombo || ""} · Sync Hold`,
             source: "sigma-lane",
           },
         ])
@@ -249,8 +250,9 @@ export default function DevOperatorPage() {
     <div className="hub-shell flex bg-black">
       <Sidebar />
       <div className="hub-shell-main">
-        <Header title="DEV OPERATOR AI · learn/adapt · S3v3n / Twin" />
+        <Header title="DEV OPERATOR AI · learn/adapt · Operator Panel / Assistant" />
         <div className="flex flex-1 flex-col gap-4 overflow-hidden p-4 md:p-6">
+          <SkillPackToggle />
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" variant="outline" className="h-7 border-gray-600 bg-transparent font-mono text-[10px]" onClick={() => void boot()}>
               <RefreshCw className="mr-1 h-3 w-3" /> Status
@@ -319,7 +321,7 @@ export default function DevOperatorPage() {
           <div id="sigma-lane" className="scroll-mt-4">
             <TechPanel
               title="SIGMA LANE"
-              subtitle="SYMBOLIC_FAST FIRST · FREQUENCY STATE MACHINE · HOLD_VYRNA_UNSYNC"
+              subtitle="SYMBOLIC_FAST FIRST · FREQUENCY STATE MACHINE · Sync Hold"
               cornerAccent
               borderAccent
             >
@@ -468,7 +470,7 @@ export default function DevOperatorPage() {
                 </Link>
               </div>
               <p className="font-mono text-[10px] text-gray-500">
-                After SYMBOLIC_FAST learn, Teacher auto-emits LessonPack to Axios / Heimdall / Twin / S3v3n panel.
+                After SYMBOLIC_FAST learn, Teacher auto-emits LessonPack to Axios / Heimdall / Assistant / Operator panel.
                 Free-tier peers = Module Bay plugins on Operator-owned accounts only. Perishable = jobs/pods, never accounts.
               </p>
             </TechPanel>
