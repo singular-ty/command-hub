@@ -34,6 +34,8 @@ beforeAll(async () => {
   vi.stubEnv("GHOSTLIGHT_VAULT_TOKEN", "t0k")
   vi.stubEnv("TWIN_INDEX_DIR", path.join(dir, "twin-index"))
   vi.stubEnv("HUB_VAULT_BASE", path.join(dir, "vaults"))
+  // GB-76 defaults the twin hub-code root to process.cwd(); keep this fixture isolated.
+  vi.stubEnv("TWIN_HUB_CODE_ROOT", "off")
   vi.resetModules()
   bindings = await import("@/lib/venice/bindings")
   twin = await import("@/lib/ai/operator-twin")

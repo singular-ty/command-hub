@@ -1,0 +1,91 @@
+# Snapshot regression restore (AURORA BLACK)
+
+Base `103d22c` (backup/g18-snapshot-2026-12-05) was compared with committed `5c02036` (feature/companion-operator-pack).
+Every one of its modified files was checked against the blob history of that path in `5c02036`.
+
+- 79 files: the snapshot content was byte-identical to an OLDER committed version (a rollback). They are restored to `5c02036` (add-only; AURORA edits re-applied on middleware.ts and app/api/dev-operator/route.ts; docs/progress merged as a union).
+- `lib/echonexus/bridge-policy.ts`: snapshot content matched NO committed version and flipped fail-closed to fail-open (unknown verdicts and default-deny both became permit). Restored to `5c02036` (deny).
+- package.json / package-lock.json: snapshot bumped next 15.5.29 -> ^16.5.0, ai 4 -> 7, maplibre-gl 3 -> 6, @ai-sdk/*, @vercel/blob, shadcn, vitest 3 -> 5. Restored to `5c02036` versions; added only qrcode, @types/qrcode, zod.
+- Files the snapshot ADDED are kept (add-only).
+
+## Restored files
+
+- INSTALL.md
+- README.md
+- USAGE.md
+- app/api/ai/ops/status/route.ts
+- app/api/companion/ai/route.ts
+- app/api/dev-operator/route.ts
+- app/api/echonexus/route.ts
+- app/companion/page.tsx
+- app/echonexus/page.tsx
+- app/globals.css
+- app/help/page.tsx
+- app/intelligence/erd/page.tsx
+- app/intelligence/hunter/page.tsx
+- app/intelligence/layout.tsx
+- app/operator/page.tsx
+- app/page.tsx
+- app/settings/page.tsx
+- components/CommandHub/legacy/KeplerMap.tsx
+- components/cctv/bodycam-strip.tsx
+- components/cctv/tile-card.tsx
+- components/command-palette.tsx
+- components/companion-ai/CompanionAddins.tsx
+- components/companion/chrome.tsx
+- components/companion/phone-bridge.tsx
+- components/companion/pwa-register.tsx
+- components/layout/sidebar.tsx
+- components/maps/GeoMap.tsx
+- components/maps/geomap-hud.css
+- components/ui/icons.tsx
+- components/ui/window.tsx
+- config/echonexus/MODEL_REGISTRY.yaml
+- docs/COMPANION.md
+- docs/COMPANION_ASSISTANT.md
+- docs/COMPANION_BRIDGE.md
+- docs/ECHONEXUS_PRIME42.md
+- docs/MODULE_STATUS.md
+- docs/progress/BUILD_LOG.md
+- docs/progress/INTEGRITY_BASELINE.json
+- docs/progress/README.md
+- docs/progress/TEST_MATRIX.md
+- knowledge/companion/devplaybook/03-design-system.md
+- lib/ai/operator-twin.ts
+- lib/brain-hemisphere/fallback.ts
+- lib/companion-ai/actions.ts
+- lib/companion-ai/addins.manifest.json
+- lib/companion-ai/config.ts
+- lib/companion-ai/core/corpus.mjs
+- lib/companion-ai/core/scrub.mjs
+- lib/companion-ai/engine.ts
+- lib/companion-ai/router.ts
+- lib/companion/types.ts
+- lib/compute-fabric/index.ts
+- lib/compute-fabric/models.ts
+- lib/compute-fabric/policy.ts
+- lib/compute-fabric/route-log.ts
+- lib/compute-fabric/snapshot.ts
+- lib/compute-fabric/store.ts
+- lib/compute-fabric/types.ts
+- lib/compute/router.ts
+- lib/dev-operator/backend-status.ts
+- lib/echonexus/chain.ts
+- lib/echonexus/heimdall.ts
+- lib/echonexus/registry.ts
+- lib/ghostrelay/adapters.ts
+- lib/ghostrelay/http.ts
+- lib/llm/core.mjs
+- lib/s3v3n-panel/seats.ts
+- middleware.ts
+- next.config.mjs
+- public/companion/sw.js
+- scripts/truth-lens/hub_bridge.py
+- tests/companion-ai-knowledge.test.ts
+- tests/companion-ai-permissions.test.ts
+- tests/companion-ai-scrub.test.ts
+- tests/companion-bridge.test.ts
+- tests/echonexus.test.ts
+- tests/hub-start-script.test.ts
+- tests/venice-bindings.test.ts
+- lib/echonexus/bridge-policy.ts

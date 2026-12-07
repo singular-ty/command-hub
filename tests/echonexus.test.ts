@@ -175,6 +175,17 @@ describe("Heimdall router", () => {
     expect(p.chosen?.model).toBe("huihui_ai/qwen3-abliterated:14b")
     expect(p.candidates.filter((c) => c.leavesMachine).every((c) => !c.ok)).toBe(true)
   })
+  it("REASON with a registry-named model asks GhostRelay for text (relay name heuristics are not the role authority)", async () => {
+    const d = fakeDeps()
+    const seen: string[] = []
+    const route = d.route
+    d.route = async (r) => (seen.push(r.capability ?? ""), route(r))
+    const p = await planRoute({ role: "REASON" }, d)
+    expect(p.capability).toBe("reasoning")
+    expect(p.relayCapability).toBe("text")
+    expect(seen).toEqual(["text"])
+    expect(p.chosen?.lane).toBe("local")
+  })
   it("PRIVATE context never leaves the machine even with remote-ok + keys + pods", async () => {
     const d = fakeDeps({ ollamaUp: false, keys: ["venice"], podOk: true, rungUp: true })
     const p = await planRoute({ role: "CHAT", privacy: "remote-ok", contextTags: ["PRIVATE"] }, d)
@@ -215,6 +226,27 @@ describe("inter-AI chain", () => {
     expect(r.envelopes).toHaveLength(5)
     expect(r.verified.ok).toBe(true)
     expect(fs.existsSync(path.join(dir, "chains", `${r.traceId}.json`))).toBe(true)
+  })
+  it("chain seats get a long per-call timeout (default 300 s, clamped)", async () => {
+    const d = fakeDeps()
+    const seen: (number | undefined)[] = []
+    const gw = d.gateway()
+    d.gateway = () => ({ ...gw, call: async (i: any) => (seen.push(i.timeoutMs), gw.call(i)) })
+    await runChain({ objective: "t", postToBus: false, archive: false }, d)
+    expect(seen.every((t) => t === 300_000)).toBe(true)
+    seen.length = 0
+    await runChain({ objective: "t", postToBus: false, archive: false, seatTimeoutMs: 5 }, d)
+    expect(seen.every((t) => t === 10_000)).toBe(true)
+  })
+  it("prior-seat context is budgeted so local 4096-token models are not overrun", async () => {
+    const d = fakeDeps()
+    const gw = d.gateway()
+    const lens: number[] = []
+    d.gateway = () => ({ ...gw, call: async (i: any) => (lens.push(i.prompt.length), { ...(await gw.call(i)), text: "x".repeat(20000) }) })
+    const r = await runChain({ objective: "t", postToBus: false, archive: false, contextChars: 6000 }, d)
+    expect(r.ok).toBe(true)
+    expect(Math.max(...lens)).toBeLessThan(6000 + 600)
+    expect(r.envelopes[1].payload.body.length).toBe(12000)
   })
   it("stops at a failed seat and says so", async () => {
     const r = await runChain({ objective: "x", postToBus: false, archive: false }, fakeDeps({ ollamaUp: false }))

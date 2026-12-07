@@ -6,6 +6,7 @@ import path from "node:path"
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cai-perm-"))
 process.env.COMPANION_DATA_DIR = tmp
 process.env.AUDIT_LOG_DIR = path.join(tmp, "audit")
+process.env.ECHONEXUS_DATA_DIR = path.join(tmp, "enx")
 
 const P = await import("@/lib/companion-ai/permissions")
 const A = await import("@/lib/companion-ai/actions")

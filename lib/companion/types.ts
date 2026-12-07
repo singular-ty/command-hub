@@ -117,7 +117,7 @@ export const COMPANION_LIMITS = {
 } as const
 
 export const FIELD_MODULES: Array<{ id: string; name: string; path: string }> = [
-  { id: "hub-view", name: "Bridge viewer", path: "/companion/hub-view" },
+  { id: "hub-view", name: "Bridge viewer", path: "/device-bridge-mobile/hub-view" },
   { id: "cctv", name: "CCTV Wall", path: "/intelligence/cctv" },
   { id: "operator", name: "Operator", path: "/operator" },
   { id: "offsec", name: "OffSec Arsenal", path: "/offsec" },

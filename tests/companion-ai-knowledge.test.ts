@@ -67,7 +67,7 @@ describe("curriculum graders (mechanical)", () => {
     const deny = loadDenylist()
     if (!deny) return console.warn("[companion-ui-pii] skipped: no local PII denylist")
     const d = compileDenylist({ terms: deny.terms })
-    for (const f of ["components/companion-ai/CompanionConsole.tsx", "components/companion-ai/CompanionAddins.tsx", "components/companion/phone-bridge.tsx", "components/companion/chrome.tsx", "app/companion/page.tsx", "lib/companion-ai/persona.ts"]) {
+    for (const f of ["components/companion-ai/CompanionChat.tsx", "components/companion-ai/CompanionOps.tsx", "components/companion-ai/CompanionAddins.tsx", "components/companion/phone-bridge.tsx", "components/companion/chrome.tsx", "app/companion/page.tsx", "lib/companion-ai/persona.ts"]) {
       expect(findSurvivors(fs.readFileSync(f, "utf8"), d), f).toEqual({})
     }
   })

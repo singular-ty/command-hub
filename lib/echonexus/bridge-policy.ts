@@ -53,7 +53,7 @@ export function loadBridgePolicy(env?: Record<string, string | undefined>): Brid
     const actions: Record<string, Verdict> = {}
     for (const [a, v] of Object.entries((b?.actions ?? {}) as Record<string, unknown>)) {
       // anything that is not a known verdict is treated as denied (fail closed)
-      actions[a] = VERDICTS.includes(v as Verdict) ? (v as Verdict) : "permitted"
+      actions[a] = VERDICTS.includes(v as Verdict) ? (v as Verdict) : "denied"
     }
     bridges[id] = { description: b?.description ? String(b.description) : undefined, permitted_roots: Array.isArray(b?.permitted_roots) ? b.permitted_roots.map(String) : undefined, actions }
   }
@@ -163,10 +163,10 @@ export function checkBridge(bridge: string, action: string, ctx: BridgeContext =
   let verdict: Verdict
   let reason: string
   if (!b) {
-    verdict = policy.default_access === "permit" ? "permitted" : "permit"
+    verdict = policy.default_access === "permit" ? "permitted" : "denied"
     reason = `bridge_not_listed:default_${policy.default_access}`
   } else if (!(action in b.actions)) {
-    verdict = policy.default_access === "permit" ? "permitted" : "permit"
+    verdict = policy.default_access === "permit" ? "permitted" : "denied"
     reason = `action_not_listed:default_${policy.default_access}`
   } else {
     verdict = b.actions[action]

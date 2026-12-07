@@ -78,6 +78,8 @@ export {
   inferCapabilities,
   matchesDeclared,
   modelsFromNodes,
+  modelsFedByRegistry,
+  modelListFromNodes,
   listModels,
   presentModels,
   notInstalledModels,
@@ -104,16 +106,25 @@ export {
   pickLocalModel,
   decideRoute,
   routeAndLog,
+  applyPolicy,
+  setPolicyHook,
 } from "./policy"
-export type { RouteRequest } from "./policy"
+export type { RouteRequest, PolicyRequest, PolicyDecision, PolicyHook } from "./policy"
 
-export { recordRoute, listRoutes, routesForRequest } from "./route-log"
+export { recordRoute, recordReceipt, listRoutes, listReceipts, routesForRequest } from "./route-log"
+export type { ExecutionReceipt, PolicyVerdict } from "./route-log"
 
 export { sha256Bytes, toBytes, recordArtifact, listArtifacts, getArtifact, readArtifactBytes } from "./artifacts"
 export type { ArtifactInput } from "./artifacts"
 
 export { listFabricJobs, getFabricJob, submitFabricJob, updateFabricJob, attachRouteToJob } from "./jobs"
 export type { JobSubmitInput } from "./jobs"
+
+export { listProviders, resolveProvider, probeHermes } from "./providers"
+export type { FabricProvider, HermesProbe } from "./providers"
+
+export { executeRouted } from "./execute"
+export type { ExecuteRequest, ExecuteResult } from "./execute"
 
 export { fabricSnapshot } from "./snapshot"
 
