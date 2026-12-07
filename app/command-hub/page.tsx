@@ -72,7 +72,7 @@ interface IdsPayload {
 
 const FORTRESS_LINKS = [
   { id: "ai-hub", name: "AI Ops Hub", href: "/ai-hub", icon: Brain },
-  { id: "operator-twin", name: "Operator Twin", href: "/operator-twin", icon: User },
+  { id: "operator-twin", name: "Operator Assistant", href: "/operator-twin", icon: User },
   { id: "phone-suite", name: "Phone Suite", href: "/phone-suite", icon: Smartphone },
   { id: "kepler", name: "Kepler", href: "/intelligence/kepler", icon: Map },
   { id: "evidence", name: "Evidence Explorer", href: "/evidence-explorer", icon: Archive },
@@ -142,7 +142,7 @@ export default function CommandHubPage() {
             /command-hub
           </Badge>
           <Badge variant="outline" className="font-mono text-xs border-amber-500/40 text-amber-300">
-            HOLD_VYRNA_UNSYNC
+            SYNC HOLD
           </Badge>
           <Badge variant="outline" className="font-mono text-xs border-emerald-500/40 text-emerald-300">
             HIGH SECURITY
@@ -242,13 +242,13 @@ export default function CommandHubPage() {
 
               <TechCard variant="default" cornerAccent={true} className="border-gray-700">
                 <TechCardHeader>
-                  <TechCardTitle className="text-xs">Twin</TechCardTitle>
+                  <TechCardTitle className="text-xs">Assistant</TechCardTitle>
                 </TechCardHeader>
                 <TechCardContent>
-                  <p className="mb-3 text-[11px] text-gray-500">Existing Operator Twin workspace.</p>
+                  <p className="mb-3 text-[11px] text-gray-500">Existing Operator Assistant workspace.</p>
                   <Link href="/operator-twin">
                     <Button size="sm" variant="outline" className="h-7 text-[10px] font-mono border-gray-600 bg-transparent">
-                      Open Twin
+                      Open Assistant
                     </Button>
                   </Link>
                 </TechCardContent>

@@ -230,7 +230,7 @@ export default function BrainPage() {
                   (mode <span className="font-mono">{snap?.modelMode ?? "…"}</span>). Successful model answers are stored as{" "}
                   <em>unverified</em> until you confirm them. If no model is reachable you get{" "}
                   <span className="font-mono">model_unavailable</span> — never invented text. &quot;Hemispheres&quot;,
-                  &quot;pulse&quot; and &quot;Hz&quot; are scheduling metaphors, not cognition. HOLD_VYRNA_UNSYNC ·
+                  &quot;pulse&quot; and &quot;Hz&quot; are scheduling metaphors, not cognition. Sync Hold ·
                   lattice_sync: false.
                 </p>
               </div>

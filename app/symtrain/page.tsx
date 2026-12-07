@@ -88,7 +88,7 @@ export default function SymtrainPage() {
         <Header title="Σ3D-SYMTRAIN — TRAIN LANE" />
         <div className="flex flex-wrap items-center gap-2 border-b border-dark-300/40 bg-dark-100/40 px-6 py-2">
           <Badge variant="outline" className="font-mono text-xs border-cyan-500/40 text-cyan-300">/symtrain</Badge>
-          <Badge variant="outline" className="font-mono text-xs border-amber-500/40 text-amber-300">HOLD_VYRNA_UNSYNC</Badge>
+          <Badge variant="outline" className="font-mono text-xs border-amber-500/40 text-amber-300">Sync Hold</Badge>
           <Badge className="bg-amber-700/80 font-mono text-[10px] text-amber-50">MODE: DRY-RUN</Badge>
           <Badge variant="outline" className="font-mono text-xs border-amber-600/50 text-amber-300">Omniverse: STUB</Badge>
           <Badge variant="outline" className="font-mono text-xs border-violet-500/40 text-violet-300">mesh: {status?.mesh || "dry-run"}</Badge>

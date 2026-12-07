@@ -175,7 +175,7 @@ export default function SoundCheckPanel() {
         <TechCardContent className="space-y-3">
           <div className="flex flex-wrap gap-2">
             <Badge variant="outline" className="font-mono text-xs border-amber-500/40 text-amber-300">
-              HOLD_VYRNA_UNSYNC
+              SYNC HOLD
             </Badge>
             <Badge variant="outline" className="font-mono text-xs border-rose-500/40 text-rose-300">
               lattice_sync: false

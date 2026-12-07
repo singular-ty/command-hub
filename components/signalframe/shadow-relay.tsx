@@ -351,7 +351,7 @@ export function ShadowRelay({ frameId, metadata }: ShadowRelayProps) {
             <div className="p-2 pt-0 space-y-2">
               <div className="text-[10px] text-dark-500">
                 NOT CONFIGURED — no threat feed is connected to ShadowRelay, so no counts are shown. Use Hive /
-                Twin seats for Operator-owned retrieval.
+                Assistant seats for Operator-owned retrieval.
               </div>
             </div>
           )}

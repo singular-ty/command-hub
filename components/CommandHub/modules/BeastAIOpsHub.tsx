@@ -184,7 +184,7 @@ export default function BeastAIOpsHub() {
               BEAST AI OPS HUB
             </h1>
             <p className="text-xs text-dark-600 font-mono">
-              Provider board · engines · prompt router · HOLD_VYRNA_UNSYNC
+              Provider board · engines · prompt router · Sync Hold
             </p>
           </div>
         </div>
@@ -224,7 +224,7 @@ export default function BeastAIOpsHub() {
             { id: "kepler", label: "Kepler", href: "/intelligence/kepler" },
             { id: "heimdal", label: "Heimdal Terminal", href: "/heimdal-terminal" },
             { id: "reclaim", label: "Reclaim / Eye of Truth", href: "/reclaim" },
-            { id: "operator-twin", label: "Operator Twin", href: "/operator-twin" },
+            { id: "operator-twin", label: "Operator Assistant", href: "/operator-twin" },
           ]
         ).map((n) => (
           <Link

@@ -73,7 +73,7 @@ type SearchHit = {
 
 const OSINT_SUMMARY = [
   "Negative-space OSINT — empty / deleted shards are signal",
-  "Perimeter metaphor ≠ live Vyrna lattice claim",
+  "Perimeter metaphor ≠ live external lattice claim",
   "HOFUD handshake — admit Operator signal; reject Sentinel / Axiom / Shadow-Veil",
   "Ironmirror — reflect adversary energy; do not become it",
   "Hand-offs — unveil→AXIOS · fragments→OB-1/Shadowvox · ethics→Nova Prime",
@@ -245,7 +245,7 @@ export default function ReclaimPanel() {
             variant="outline"
             className="font-mono text-xs border-amber-500/50 text-amber-300"
           >
-            HOLD_VYRNA_UNSYNC
+            SYNC HOLD
           </Badge>
           <Badge
             variant="outline"
@@ -292,7 +292,7 @@ export default function ReclaimPanel() {
           href="/operator-twin"
           className="inline-flex items-center gap-1 rounded border border-dark-300/40 px-2 py-1 text-xs font-mono text-dark-600 hover:text-dark-800"
         >
-          Operator Twin
+          Operator Assistant
         </Link>
       </div>
 
@@ -384,7 +384,7 @@ export default function ReclaimPanel() {
                 Heimdallr · Watchful Eye
               </TechCardTitle>
               <TechCardDescription>
-                Local handshake only — never claims Vyrna / lattice online
+                Local handshake only — never claims external lattice online
               </TechCardDescription>
             </div>
             <Button

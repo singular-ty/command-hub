@@ -65,7 +65,7 @@ export const STUDENT_REGISTRY: Record<StudentRoleId, StudentRole> = {
   },
   twin: {
     id: "twin",
-    label: "Operator Twin",
+    label: "Operator Assistant",
     description: "Local Twin RAG index note only — no cloud leak.",
     applyTargets: ["twin_rag", "adapter_record"],
     lattice_sync: false,

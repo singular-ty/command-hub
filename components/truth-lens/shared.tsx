@@ -378,7 +378,7 @@ export function HuntPanel({ api }: { api: HubApi }) {
     setBusy(false)
   }
   return (
-    <Panel title="Hunt (S3v3n Method §32 loop)" kicker="live · polite">
+    <Panel title="Hunt (Operator Method §32 loop)" kicker="live · polite">
       <p className="mb-2 text-xs text-zinc-500">
         Observe → strip assumptions → terminology tree → search → pivot → cross-reference → map contradictions and absence → disconfirm → grade. Robots.txt and budgets respected; blocks
         are logged as evidence, never retried under another identity.

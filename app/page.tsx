@@ -61,8 +61,8 @@ export default function HomePage() {
       color: "bg-fuchsia-500/10 text-fuchsia-400 border-fuchsia-500/20",
     },
     {
-      title: "Operator Twin",
-      description: "Local vault retrieval Twin (no cloud train)",
+      title: "Operator Assistant",
+      description: "Local vault retrieval assistant (no cloud train)",
       icon: MessageSquare,
       href: "/operator-twin",
       color: "bg-teal-500/10 text-teal-400 border-teal-500/20",
@@ -198,7 +198,7 @@ export default function HomePage() {
             {overallStatus(activeModules)}
           </Badge>
           <Badge variant="outline" className="font-mono text-[10px] tracking-wider">
-            USER: S3V3N
+            USER: OPERATOR
           </Badge>
         </div>
       </div>

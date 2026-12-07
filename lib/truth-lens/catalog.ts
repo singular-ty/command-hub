@@ -79,7 +79,7 @@ export interface ModuleSpec {
 export const TRUTH_LENS_MODULES: ModuleSpec[] = [
   { id: "opsearch", name: "opsearch (operator search)", files: ["opsearch.py", "operators.py", "operator_parser.py", "engines.py", "opsources.py"], maturity: "TESTED", note: "Offline unit tests (test_opsearch). Live engines return thin results for patent-site operators; blocks are logged as data." },
   { id: "canary", name: "Canary detector", files: ["canary.py"], maturity: "TESTED", note: "Detects engines ignoring or flipping operators (caught the Bing flip)." },
-  { id: "hunt", name: "Hunt loop (S3v3n Method §32)", files: ["hunt.py", "loop.py", "pivots.py", "topic.py"], maturity: "TESTED", note: "test_method + test_topic offline; one live run on US10144532B2 (273 nodes)." },
+  { id: "hunt", name: "Hunt loop (Operator Method §32)", files: ["hunt.py", "loop.py", "pivots.py", "topic.py"], maturity: "TESTED", note: "test_method + test_topic offline; one live run on US10144532B2 (273 nodes)." },
   { id: "axios", name: "AXIOS CLI (11 commands)", files: ["axios.py"], maturity: "TESTED", note: "test_axios offline; all 11 commands render from a saved run in the hub." },
   { id: "evidence", name: "Evidence states (11, no silent promotion)", files: ["evidence.py"], maturity: "TESTED", note: "Kernel §7 taxonomy; interpretive → evidential needs a new source." },
   { id: "memory", name: "Memory store (append-only, hash-chained)", files: ["memory.py"], maturity: "TESTED", note: "Keeps both sides of a contradiction; NO VERIFIED MEMORY FOUND instead of guessing." },

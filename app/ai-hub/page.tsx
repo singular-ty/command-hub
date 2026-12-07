@@ -17,7 +17,7 @@ export default function AIHubPage() {
             /ai-hub
           </Badge>
           <Badge variant="outline" className="font-mono text-xs border-amber-500/40 text-amber-300">
-            HOLD_VYRNA_UNSYNC
+            SYNC HOLD
           </Badge>
           <span className="text-xs text-dark-600 font-mono">
             Ghostlight chrome · providers · engines · prompt router

@@ -70,7 +70,7 @@ export const HANDSFREE_COMMANDS: HandsFreeCommand[] = [
     id: "twin",
     phrases: ["open twin", "go to twin", "open operator twin"],
     href: "/operator-twin",
-    label: "Operator Twin",
+    label: "Operator Assistant",
   },
   {
     id: "command-hub",

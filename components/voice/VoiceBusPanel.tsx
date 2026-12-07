@@ -325,7 +325,7 @@ export default function VoiceBusPanel() {
             {status?.operatorSeat?.banner || "Operator-owned seat — not Grok clone"}
           </div>
           <p className="text-xs text-dark-600 font-mono">
-            No Grok / xAI voice clone · no Vyrna lattice voice sync · HOLD_VYRNA_UNSYNC ·
+            No Grok / xAI voice clone · no external lattice voice sync · Sync Hold ·
             lattice_sync: false · Privacy Fortress: transcripts stay in-browser unless you
             explicitly call a configured seat
           </p>
@@ -577,7 +577,7 @@ export default function VoiceBusPanel() {
           <ul className="text-[11px] font-mono text-dark-600 space-y-1">
             {(status?.bans || [
               "No Grok / xAI voice clone",
-              "No Vyrna lattice voice sync claim",
+              "No external lattice voice sync claim",
             ]).map((b) => (
               <li key={b}>· {b}</li>
             ))}

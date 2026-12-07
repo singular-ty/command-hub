@@ -14,7 +14,7 @@ export default function AxiosPage() {
   return (
     <div className="container mx-auto space-y-4 py-6">
       <header className="space-y-1">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-emerald-500">:: AXIOS KERNEL ONLINE :: OPERATOR = S3v3n :: METHOD = S3v3n Method ::</div>
+        <div className="font-mono text-[10px] uppercase tracking-widest text-emerald-500">:: AXIOS KERNEL ONLINE :: OPERATOR = LOCAL :: METHOD = Operator Method ::</div>
         <h1 className="text-3xl font-bold text-zinc-100">AXIOS // Eye of Truth</h1>
         <p className="max-w-3xl text-sm text-zinc-400">
           Find what isn&apos;t there. See without reaction. Cross-reference it. Try to prove yourself wrong before declaring yourself right. Never invent recall; never promote inference into

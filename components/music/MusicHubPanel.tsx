@@ -157,7 +157,7 @@ export default function MusicHubPanel() {
           EQ {status?.eq?.present ? "LIVE" : "…"}
         </Badge>
         <Badge variant="outline" className="font-mono text-xs border-amber-500/40 text-amber-300">
-          HOLD_VYRNA_UNSYNC
+          SYNC HOLD
         </Badge>
         <Badge variant="outline" className="font-mono text-xs border-rose-500/40 text-rose-300">
           lattice_sync: false
@@ -371,7 +371,7 @@ export default function MusicHubPanel() {
             "Official OAuth streamers only — STUB overnight",
             "YouTube embed/search placeholder — no download crawler",
             "Hz as Operator IP / UI semantics — not medical claims",
-            "HOLD_VYRNA_UNSYNC · lattice_sync: false",
+            "Sync Hold · lattice_sync: false",
           ]).map((n) => (
             <li key={n}>{n}</li>
           ))}

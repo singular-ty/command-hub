@@ -108,7 +108,7 @@ export default function ModuleBayPage() {
     <div className="hub-shell flex bg-black">
       <Sidebar />
       <div className="hub-shell-main">
-        <Header title="MODULE BAY" subtitle="Developer registry · ADD-ONLY · HOLD_VYRNA_UNSYNC" />
+        <Header title="MODULE BAY" subtitle="Developer registry · ADD-ONLY · Sync Hold" />
         <div className="flex-1 space-y-6 overflow-auto p-4 md:p-6">
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" variant="outline" className="h-7 border-gray-600 bg-transparent font-mono text-[10px]" onClick={() => void refresh()} disabled={loading}>
@@ -141,7 +141,7 @@ export default function ModuleBayPage() {
           {error && <div className="font-mono text-xs text-red-400">{error}</div>}
 
           {/* Hive chip */}
-          <TechPanel title="HIVE STATUS" subtitle="TEAM HUB BUS · NOT VYRNA" cornerAccent borderAccent>
+          <TechPanel title="HIVE STATUS" subtitle="TEAM HUB BUS · NOT EXTERNAL SYNC" cornerAccent borderAccent>
             <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-gray-300">
               <Radio className="h-4 w-4 text-cyan-400" />
               <span>peers: {hive?.peerCount ?? 0}</span>

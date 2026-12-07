@@ -16,10 +16,10 @@ export default function OperatorTwinPage() {
             /operator-twin
           </Badge>
           <Badge variant="outline" className="font-mono text-xs border-amber-500/40 text-amber-300">
-            HOLD_VYRNA_UNSYNC
+            SYNC HOLD
           </Badge>
           <span className="text-xs text-dark-600 font-mono">
-            Ghostlight chrome · retrieval Twin · no cloud training upload
+            Ghostlight chrome · retrieval assistant · no cloud training upload
           </span>
         </div>
         <main className="hub-shell-scroll p-4 md:p-6">

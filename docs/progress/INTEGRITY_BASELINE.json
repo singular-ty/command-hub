@@ -1,10 +1,10 @@
 {
   "version": 1,
   "description": "SHA-256 pins of verified-real Command Hub files. Update ONLY with `npm run verify:integrity -- --update-baseline --reason \"…\"` in the same commit as an authorized change.",
-  "generated_at_et": "2026-11-29 17:28:37 ET (UTC-05:00)",
+  "generated_at_et": "2026-12-07 00:18:38 ET (UTC-05:00)",
   "updated_by": "s3v3n",
-  "base_commit": "314f4081ac83ac9970869e45b981445912007b2d",
-  "reason": "re-pin app/page.tsx to GB-76 e10f1d9 content (sidebar shell restore); baseline still held pre-GB-76 ede27e5 hash",
+  "base_commit": "103d22c380401c354743a681823970762f4cd1d9",
+  "reason": "AURORA BLACK (t1720u): UI relabel of personal names (Twin/S3v3n/Vyrna display text only) + snapshot rollback restore to 5c02036",
   "files": {
     "app/ai-autonomy-tests/page.tsx": "bb02286885d46be192895117acd924610e790eb173f91f325956b93307fadd97",
     "app/api/adb/[deviceId]/battery/route.ts": "b33903c425a3f2852cbf5f2763cdaea140754271dbad7be0c921cdfa0f96ff51",
@@ -34,7 +34,7 @@
     "app/intelligence/sigint/page.tsx": "7af10b96d39d22d81c04b74a5a02f67cc3540f3df0e5cf5ce010d990bd93f85a",
     "app/obsidian-vault/page.tsx": "bab11647170748109ef32c8880b5ad10e7c3ab1e5d66ab7fb2325aceb324004e",
     "app/offsec/android-lab/page.tsx": "2c29e56ab04ec55b5f9394088f3ce172a43894786482f56f8811588be19ebc13",
-    "app/page.tsx": "7da5137e8fd63087afdeef327c8f23ff8f83f6e6253c403a7149a9ee4ddcaa03",
+    "app/page.tsx": "07448961d09a80a9a1fea8601800c4ff15a23a9a862b539cc4137f92faf2374e",
     "app/phone-suite/page.tsx": "939380ac09672ae66d5ce39b8de3056743ab4046c71db0203315a14764111baa",
     "app/reports/page.tsx": "516b53ab54ab08b6eac36472b50dba1491b922eec1f054d83aa897774d65a6bd",
     "components/CommandHub/PhoneSuite.tsx": "2f88e1f6a5303ed87898e8a4b283f2f9883a2e3794118fd9c5ae90919db586fc",
@@ -43,7 +43,7 @@
     "components/CommandHub/phone/PhoneFilesPanel.tsx": "3a16dea191a872699b28d954d82342633d20bf81764c235d872fa334502bb808",
     "components/CommandHub/phone/PhoneLogcatPanel.tsx": "22125774a03a549e444d3eb9327f613378db0f75ea4869aec2f22edf2cf7b73a",
     "components/terminal/network-map.tsx": "8cf23d778c64a4d30e91867aa60566ccc53a3f3c1b8f52e7458321297ef80be4",
-    "components/truth-lens/shared.tsx": "a0085da2dd4d39ba61927ac29f76a403d1d5efadfbfd0aff3f7d6a29227766ec",
+    "components/truth-lens/shared.tsx": "d541e0dffb9f3c8c07a177a7c019e5185099c9048cb24803b05de0129e34bb9e",
     "hooks/useRealPhoneSuite.ts": "c4b1b59faf4a065ec81769b92106871d7804046535058f82b51db931915c20f2",
     "lib/AutonomyGovernor.ts": "2b7a8dde0e8ce16ff4d4037154f214bcecff87d5da4c856891d577443bb21928",
     "lib/dev-operator/actions.ts": "969b0f0f75969c54acc0471d919fbd4ddf46a712465fd2252d7ebe72c1f998e4",
@@ -97,7 +97,7 @@
     "lib/shdl/core/http.ts": "14d78932cc2be9c494f373d97b60e447ab58ff2ee677ed110910fc9033910b60",
     "lib/status/simulated-routes.ts": "b80ae7c0d3395b2fa7ffeb683b9ab238f9df3790da115387472483fd8ecfe077",
     "lib/truth-lens/pattern-tone.ts": "440cddbd36250926007649f312a54f408b64ba38a5c58f7731a90ba0f4bf90cf",
-    "middleware.ts": "377ee2fe01579ca61c143d7289ff168a81e72664630ceacb0164dcbdf79728ab",
+    "middleware.ts": "3918e9d986fcccac818bc422560495c7c447895dc74f2a5b50afc73040d6e380",
     "public/registry/modules.json": "9d6c101d925c4c8f8228c3bd490783b9179309328caec56e3249b8ed0e66d844",
     "scripts/hub-start.sh": "e23c60e2f2bf0483177846a68007a0771e70aafec7f4829f9d818a53fc3acdae",
     "scripts/integrity/anti-mock-tripwire.mjs": "c9d6228df36723898d5d2054a9f088f07615a829dbc7161c2813fa00e0ce56c8",
@@ -106,7 +106,7 @@
     "scripts/truth-lens/engagement.py": "73bd69af32def684412e8323881cc29b8170e9f6e57784c972291d936beaeb03",
     "tests/anti-mock-tripwire.test.ts": "b307203f06f0656aee03ae7861e8a31b069426173e1116fab94038425df30987",
     "tests/investigator.test.ts": "d3e0f03fdaa771ae2d0427e1b96023808b52589c4e58271c106032b098367e93",
-    "tests/no-fake-values.test.ts": "a104039f2860a6a99268df67cb65bac17e53eb7423909735a054981d978d5be0",
-    "tests/route-auth-sweep.test.ts": "b7859aee00c5bcf1604894b3df7e63aed1fdbf0f9d905914f3bf0fc6e2b66541"
+    "tests/no-fake-values.test.ts": "77858744e84562e2f802d157650d685bed6be3dcfd825017df1538f0a2de5d01",
+    "tests/route-auth-sweep.test.ts": "582371bd65f0d232741d25088934a7f832a0ef98cf43d89836b4eaa6d5aaf205"
   }
 }

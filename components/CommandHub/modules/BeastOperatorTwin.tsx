@@ -151,7 +151,7 @@ export default function BeastOperatorTwin() {
     <div className="mx-auto flex max-w-6xl flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="outline" className="font-mono text-xs border-amber-500/40 text-amber-300">
-          HOLD_VYRNA_UNSYNC
+          SYNC HOLD
         </Badge>
         <Badge variant="outline" className="font-mono text-xs border-cyan-500/40 text-cyan-300">
           local vault retrieval only
@@ -174,8 +174,8 @@ export default function BeastOperatorTwin() {
       </div>
 
       <p className="text-xs text-dark-600 font-mono leading-relaxed">
-        Operator Twin v1 answers in S3v3n&apos;s pattern using <strong>local chat vault retrieval</strong> only —
-        no cloud twin training upload, no Vyrna lattice sync. Not a full persona clone.
+        Operator Assistant v1 answers in the operator&apos;s pattern using <strong>local chat vault retrieval</strong> only —
+        no cloud twin training upload, no external lattice sync. Not a full persona clone.
         {status?.honest ? ` ${status.honest}` : ""}
       </p>
 
@@ -183,7 +183,7 @@ export default function BeastOperatorTwin() {
         <Card className="border-dark-300/50 bg-dark-100/40">
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm font-mono text-cyan-200">
-              <Layers className="h-4 w-4" /> Twin chat
+              <Layers className="h-4 w-4" /> Assistant chat
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -206,7 +206,7 @@ export default function BeastOperatorTwin() {
                       )}
                     >
                       <div className="mb-1 text-[10px] uppercase tracking-wider opacity-60">
-                        {t.role === "user" ? "Operator" : "Twin"}
+                        {t.role === "user" ? "Operator" : "Assistant"}
                         {t.mode ? ` · ${t.mode}` : ""}
                         {t.provider ? ` · ${t.provider}` : ""}
                         {typeof t.confidence === "number"
@@ -246,7 +246,7 @@ export default function BeastOperatorTwin() {
             <Textarea
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Ask Twin (local vault memory only)…"
+              placeholder="Ask Assistant (local vault memory only)…"
               className="min-h-[80px] font-mono text-sm bg-black/40 border-dark-300/50"
               onKeyDown={(e) => {
                 if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
@@ -262,7 +262,7 @@ export default function BeastOperatorTwin() {
                 className="font-mono text-xs"
               >
                 <Send className="mr-1 h-3 w-3" />
-                {sending ? "Thinking…" : "Ask Twin"}
+                {sending ? "Thinking…" : "Ask Assistant"}
               </Button>
               <Button
                 variant="outline"

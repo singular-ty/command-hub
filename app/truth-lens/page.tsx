@@ -14,7 +14,7 @@ export default function TruthLensPage() {
   return (
     <div className="container mx-auto space-y-4 py-6">
       <header className="space-y-1">
-        <div className="text-[10px] uppercase tracking-widest text-emerald-500">S3v3n Method · AXIOS kernel</div>
+        <div className="text-[10px] uppercase tracking-widest text-emerald-500">Operator Method · AXIOS kernel</div>
         <h1 className="text-3xl font-bold text-zinc-100">Truth Lens</h1>
         <p className="max-w-3xl text-sm text-zinc-400">
           Find what isn&apos;t there. Every claim carries an evidence state, a source tier and a confidence on 0.0–1.0; absence is mapped, not treated as proof; hypotheses are tested for
