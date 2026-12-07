@@ -1,0 +1,17 @@
+{
+  "_comment": "AURORA PORTABLE model catalog. Abliterated (uncensored) builds only for chat/dev AIs. Sizes are the exact registry download sizes (registry.ollama.ai manifests, checked 2026-12-06). Pull with: AURORA.cmd pull <tag>  (or bash aurora.sh pull <tag>).",
+  "default": "huihui_ai/qwen3-abliterated:14b",
+  "models": [
+    { "tag": "huihui_ai/qwen3-abliterated:0.6b", "gb": 0.40, "role": "smoke test / tiny sticks; weak answers", "vramGb": 1 },
+    { "tag": "huihui_ai/qwen3-abliterated:1.7b", "gb": 1.11, "role": "very small sticks, quick replies", "vramGb": 2 },
+    { "tag": "huihui_ai/llama3.2-abliterate:3b", "gb": 2.24, "role": "small general chat", "vramGb": 3 },
+    { "tag": "huihui_ai/qwen3-abliterated:4b", "gb": 2.50, "role": "small all-rounder (thinking)", "vramGb": 4 },
+    { "tag": "huihui_ai/qwen3-abliterated:4b-instruct-2507-q4_K_M", "gb": 2.50, "role": "small all-rounder (no thinking, faster)", "vramGb": 4 },
+    { "tag": "huihui_ai/qwen2.5-coder-abliterate:7b", "gb": 4.68, "role": "dev AI builder on small GPUs", "vramGb": 6 },
+    { "tag": "huihui_ai/qwen3-abliterated:8b", "gb": 5.03, "role": "good balance for 8 GB GPUs", "vramGb": 7 },
+    { "tag": "huihui_ai/qwen2.5-coder-abliterate:14b", "gb": 8.99, "role": "dev AI builder (code)", "vramGb": 11 },
+    { "tag": "huihui_ai/qwen3-abliterated:14b", "gb": 9.00, "role": "hub default (companion, ops, engines, dev AI)", "vramGb": 11 },
+    { "tag": "huihui_ai/qwen3-abliterated:30b-a3b-instruct-2507-q4_K_M", "gb": 18.56, "role": "fast coder (companion FAST_CODER_MODEL); needs 16 GB VRAM + RAM", "vramGb": 16 },
+    { "tag": "nomic-embed-text:latest", "gb": 0.27, "role": "embeddings for memory/search (not a chat model)", "vramGb": 1 }
+  ]
+}

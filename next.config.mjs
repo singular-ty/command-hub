@@ -1,10 +1,16 @@
 import fs from "node:fs"
+import { fileURLToPath } from "node:url"
 
 // AURORA BLACK restructure: old routes -> new homes (301). Source of truth: config/aurora/route-map.json.
 const AURORA_REDIRECTS = JSON.parse(fs.readFileSync(new URL("./config/aurora/route-map.json", import.meta.url), "utf8")).redirects
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // AURORA PORTABLE (docs/AURORA_PORTABLE.md): scripts/portable/build-portable.sh sets AURORA_PORTABLE=1 to emit a
+  // self-contained .next/standalone server for the USB build. Docker / `next start` builds are unchanged.
+  ...(process.env.AURORA_PORTABLE === "1"
+    ? { output: "standalone", outputFileTracingRoot: fileURLToPath(new URL(".", import.meta.url)) }
+    : {}),
   reactStrictMode: true,
   eslint: { ignoreDuringBuilds: true },
   // Typecheck is enforced. Legacy modules that no route imports are listed in tsconfig "exclude" (see docs/MODULE_STATUS.md).
