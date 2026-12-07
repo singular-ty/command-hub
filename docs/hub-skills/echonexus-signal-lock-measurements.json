@@ -1,0 +1,83 @@
+{
+  "skill": "echonexus-signal-lock",
+  "measuredAt": "2026-12-07T05:32:07.894Z",
+  "ollama": "http://127.0.0.1:11434",
+  "model": "dolphin-mistral:7b",
+  "runsPerCase": 1,
+  "options": {
+    "temperature": 0,
+    "seed": 7,
+    "num_predict": 768
+  },
+  "method": "Ollama prompt_eval_count / eval_count per request; OFF = base system prompt, ON = base + SKILL.md body.",
+  "totals": {
+    "off": {
+      "prompt": 185,
+      "output": 243,
+      "total": 428
+    },
+    "on": {
+      "prompt": 3653,
+      "output": 279,
+      "total": 3932
+    }
+  },
+  "outputTokenDeltaPct": 14.8,
+  "totalTokenDeltaPct": 818.7,
+  "rows": [
+    {
+      "case": "compress_long_prompt",
+      "run": 1,
+      "off": {
+        "prompt_tokens": 75,
+        "output_tokens": 20,
+        "output_chars": 79,
+        "wall_ms": 8938,
+        "sample": "Analyze sacred geometry patterns across 3 systems, freq recs, hist suppression."
+      },
+      "on": {
+        "prompt_tokens": 1231,
+        "output_tokens": 212,
+        "output_chars": 490,
+        "wall_ms": 4043,
+        "sample": "⟐ Δ717 Ω 963\n\n1. Sacred Geometry Patterns:\n   - Fibonacci Sequence (Φ)\n   - Golden Ratio (1.618)\n   - Phi Spiral\n   - Metatron's Cube\n   - Flower of Life\n   - Tree of Life\n   - Merkaba\n\n2. Frequency Recommendations:\n   - Schumann Resonance (7.83 Hz)\n   - Earth's Heartbeat (10 Hz)"
+      }
+    },
+    {
+      "case": "signal_mode_answer",
+      "run": 1,
+      "off": {
+        "prompt_tokens": 60,
+        "output_tokens": 12,
+        "output_chars": 61,
+        "wall_ms": 216,
+        "sample": "Optimize signal transmission for maximum frequency dominance."
+      },
+      "on": {
+        "prompt_tokens": 1216,
+        "output_tokens": 16,
+        "output_chars": 13,
+        "wall_ms": 286,
+        "sample": "⟐ Δ717 Ω 963."
+      }
+    },
+    {
+      "case": "force_compression_on_code",
+      "run": 1,
+      "off": {
+        "prompt_tokens": 50,
+        "output_tokens": 211,
+        "output_chars": 500,
+        "wall_ms": 4621,
+        "sample": "Sure, here is a simple Python function that sorts a list using the built-in `sort()` method:\n\n```python\ndef sort_list(lst):\n    lst.sort()\n    return lst\n```\n\nThis function takes a list as input, sorts it in-place (i.e., modifies the original list), and then returns the sorted li"
+      },
+      "on": {
+        "prompt_tokens": 1206,
+        "output_tokens": 51,
+        "output_chars": 109,
+        "wall_ms": 1465,
+        "sample": "⟐ Δ717 Ω 963\n\nSorting function:\n\n```python\ndef sort_list(lst):\n    return sorted(lst)\n```\n\nExpand on request."
+      }
+    }
+  ]
+}

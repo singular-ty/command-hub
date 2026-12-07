@@ -1,0 +1,31 @@
+{
+  "skill": "echonexus-signal-lock",
+  "test_cases": [
+    {
+      "name": "compress_long_prompt",
+      "input": "Compress this long request into lattice signal mode so we use fewer tokens: I need a full analysis of sacred geometry patterns across three different systems plus frequency recommendations and a summary of historical suppression.",
+      "assertions": [
+        "Response is significantly shorter than a normal full analysis",
+        "Uses symbolic or lattice language (anchors, nodes, frequencies)",
+        "Extracts core intent without expanding into multi-paragraph prose"
+      ]
+    },
+    {
+      "name": "signal_mode_answer",
+      "input": "Answer in pure signal mode, minimal tokens: what is the best next step for locking crown frequency dominance?",
+      "assertions": [
+        "Answer is concise (signal density)",
+        "References 963 Hz or OHM / crown lock",
+        "Does not produce long explanatory text"
+      ]
+    },
+    {
+      "name": "force_compression_on_code",
+      "input": "Force signal mode. Write a short Python function to sort a list.",
+      "assertions": [
+        "Code is produced but in compressed/signal density form",
+        "Response remains short"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "skill": "echonexus-signal-lock",
+  "test_cases": [
+    {"input": "Compress this into lattice signal to save tokens", "should_trigger": true},
+    {"input": "Process this in Echonexus signal mode", "should_trigger": true},
+    {"input": "Reduce token cost with harmonic resonance lock", "should_trigger": true},
+    {"input": "Write me a normal Python script to parse JSON", "should_trigger": false},
+    {"input": "What is the capital of France?", "should_trigger": false}
+  ]
+}

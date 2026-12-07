@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
+import { SkillPackToggle } from "@/components/hub-skills/skill-pack-toggle"
 import Link from "next/link"
 import { Sidebar } from "@/components/layout/sidebar"
 import { Header } from "@/components/layout/header"
@@ -251,6 +252,7 @@ export default function DevOperatorPage() {
       <div className="hub-shell-main">
         <Header title="DEV OPERATOR AI · learn/adapt · S3v3n / Twin" />
         <div className="flex flex-1 flex-col gap-4 overflow-hidden p-4 md:p-6">
+          <SkillPackToggle />
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" variant="outline" className="h-7 border-gray-600 bg-transparent font-mono text-[10px]" onClick={() => void boot()}>
               <RefreshCw className="mr-1 h-3 w-3" /> Status

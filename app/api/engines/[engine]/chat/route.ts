@@ -4,6 +4,7 @@ export const runtime = "nodejs"
 import { NextResponse } from "next/server"
 import { chat, type ChatProviderId } from "@/lib/llm"
 import { PERSONAS, isPersonaId, personaSystemPrompt } from "@/lib/engines/personas"
+import { activeSkillBlock } from "@/lib/hub-skills/registry"
 import { requireHubAuth } from "@/lib/security/api-auth"
 
 /**
@@ -33,10 +34,12 @@ export async function POST(req: Request, ctx: { params: Promise<{ engine: string
     .slice(-20)
     .map((m: any) => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content).slice(0, 8000) }))
   if (!messages.length) return NextResponse.json({ ok: false, error: "messages required" }, { status: 400 })
+  const lastUserText = [...messages].reverse().find((m: { role: string }) => m.role === "user")?.content || ""
+  const skillPack = activeSkillBlock(String(lastUserText))
   const res = await chat({
     messages,
-    system: personaSystemPrompt(engine),
+    system: skillPack.block ? `${personaSystemPrompt(engine)}\n\n${skillPack.block}` : personaSystemPrompt(engine),
     provider: (body.provider as ChatProviderId) || "auto",
   })
-  return NextResponse.json({ ...res, engine, name: PERSONAS[engine].name }, { status: res.ok ? 200 : res.needsKey ? 503 : 502 })
+  return NextResponse.json({ ...res, engine, name: PERSONAS[engine].name, skillPacks: skillPack.applied }, { status: res.ok ? 200 : res.needsKey ? 503 : 502 })
 }
