@@ -1,10 +1,10 @@
 {
   "version": 1,
   "description": "SHA-256 pins of verified-real Command Hub files. Update ONLY with `npm run verify:integrity -- --update-baseline --reason \"…\"` in the same commit as an authorized change.",
-  "generated_at_et": "2026-12-07 00:18:38 ET (UTC-05:00)",
+  "generated_at_et": "2026-12-07 00:37:38 ET (UTC-05:00)",
   "updated_by": "s3v3n",
-  "base_commit": "103d22c380401c354743a681823970762f4cd1d9",
-  "reason": "AURORA BLACK (t1720u): UI relabel of personal names (Twin/S3v3n/Vyrna display text only) + snapshot rollback restore to 5c02036",
+  "base_commit": "a4841fbbe3e5a737f33f7e4c35bfe4f40f94b74f",
+  "reason": "AURORA BLACK: configurable data roots (/g18/*, /engines) replace hardcoded /workspace paths (parent steering 2026-12-06)",
   "files": {
     "app/ai-autonomy-tests/page.tsx": "bb02286885d46be192895117acd924610e790eb173f91f325956b93307fadd97",
     "app/api/adb/[deviceId]/battery/route.ts": "b33903c425a3f2852cbf5f2763cdaea140754271dbad7be0c921cdfa0f96ff51",
@@ -47,7 +47,7 @@
     "hooks/useRealPhoneSuite.ts": "c4b1b59faf4a065ec81769b92106871d7804046535058f82b51db931915c20f2",
     "lib/AutonomyGovernor.ts": "2b7a8dde0e8ce16ff4d4037154f214bcecff87d5da4c856891d577443bb21928",
     "lib/dev-operator/actions.ts": "969b0f0f75969c54acc0471d919fbd4ddf46a712465fd2252d7ebe72c1f998e4",
-    "lib/engines/root.ts": "f9ad060ffdbc5f7608d5f8b2ddc5f10f4952087d6d58bb9ce62cc43450bfc266",
+    "lib/engines/root.ts": "67097b0ade21e586f07365e81488efa88221e861feae5173874e8781e4572280",
     "lib/evidence/postgres-queries.ts": "3bf066a12c18c12bb26552fe838447db9e554d75c01c0961e34ec98a1e13acae",
     "lib/graphene/adbTools.ts": "74b857236c7ea88f0f8401518d00b1fba67f6b92f9f97431920d09e48f8f6bbc",
     "lib/heimdall/eyes-only.ts": "a5573669637e71d71d82eac957dcc9770deeae996eda6080555605fb76cc271f",

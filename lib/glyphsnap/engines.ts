@@ -8,6 +8,7 @@
 import { spawn } from "node:child_process"
 import { existsSync } from "node:fs"
 import path from "node:path"
+import { enginesPath, g18Path } from "@/lib/paths/data-roots"
 
 export interface EnginesInfo {
   found: boolean
@@ -20,7 +21,7 @@ export interface EnginesInfo {
 
 export function resolveEngines(env: Record<string, string | undefined> = process.env): EnginesInfo {
   const python = env.SYMTRAIN_PYTHON?.trim() || "python3"
-  const candidates = [env.SYMTRAIN_ENGINES_DIR?.trim(), path.resolve(process.cwd(), "..", "singular-ty-engines"), "/workspace/singular-ty-engines"].filter(
+  const candidates = [env.SYMTRAIN_ENGINES_DIR?.trim(), path.resolve(process.cwd(), "..", "singular-ty-engines"), enginesPath()].filter(
     (x): x is string => Boolean(x),
   )
   for (const dir of candidates) {

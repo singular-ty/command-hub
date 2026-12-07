@@ -5,6 +5,7 @@
  */
 
 import fs from "fs"
+import { enginesPath, g18Path } from "@/lib/paths/data-roots"
 
 export const HOLD = "HOLD_VYRNA_UNSYNC" as const
 
@@ -54,12 +55,12 @@ export type VoiceStatus = {
 const WHISPER_EXPLICIT = process.env.WHISPER_LOCAL_URL?.trim() || ""
 
 const NOVA_RECLAIM_PATHS = [
-  "/workspace/singular-ty-engines/engines/nova_prime",
-  "/workspace/singular-ty-engines/personas/nova_prime.yaml",
-  "/workspace/singular-ty-engines/prompts/nova_prime.system.md",
-  "/workspace/singular-ty-engines/run_nova_prime.py",
-  "/workspace/singular-ty-engines/docs/SHADOWVOX_NOVA_DEEP_MINE_2026-09-22.md",
-  "/workspace/singular-ty-engines/personas/shadowvox.yaml",
+  enginesPath("engines/nova_prime"),
+  enginesPath("personas/nova_prime.yaml"),
+  enginesPath("prompts/nova_prime.system.md"),
+  enginesPath("run_nova_prime.py"),
+  enginesPath("docs/SHADOWVOX_NOVA_DEEP_MINE_2026-09-22.md"),
+  enginesPath("personas/shadowvox.yaml"),
   "/workspace/deliverables/heimdall-learn-upload/FREQUENCY_TECH.md",
 ]
 

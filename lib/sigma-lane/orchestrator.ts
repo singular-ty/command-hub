@@ -17,6 +17,7 @@ import { detectDrift, returnToLane, type DriftReading } from "./drift"
 import { recallSymbols, storeSymbol, symbolicMemoryCount, type SymbolicEntry } from "./symbolicMemory"
 import { pulseTick, pulseStatus, type PulseState } from "./pulse"
 import { callosumBridge, hemisphereStatus } from "./hemispheres"
+import { enginesPath, g18Path } from "@/lib/paths/data-roots"
 
 export interface OrchestrateRequest {
   task: string
@@ -178,8 +179,8 @@ export function statusSnapshot() {
     echoNexus: {
       badge: "PARTIAL",
       pypi: "echonexus==0.3.2",
-      venv: "/workspace/singular-ty-engines/.venv-echonexus",
-      vendor: "/workspace/singular-ty-engines/vendor/echonexus-0.3.2-src/",
+      venv: enginesPath(".venv-echonexus"),
+      vendor: enginesPath("vendor/echonexus-0.3.2-src") + "/",
       role: "symbolic persona pack (ops/builder adapt) — not live lattice",
     },
     hold: "HOLD_VYRNA_UNSYNC" as const,

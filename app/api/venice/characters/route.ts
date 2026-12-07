@@ -12,6 +12,7 @@ import {
 } from "@/lib/venice/characters"
 import { bindingStatus, isPackBinding, queryBinding } from "@/lib/venice/bindings"
 import { requireHubAuth } from "@/lib/security/api-auth"
+import { enginesPath, g18Path } from "@/lib/paths/data-roots"
 
 /**
  * GET /api/venice/characters
@@ -111,7 +112,7 @@ export async function GET(req: NextRequest) {
         sourcesTotal: r.sourcesTotal,
       })),
       reclaim: "/reclaim",
-      fullRecall: "/workspace/venice-vault/packs/FULL_RECALL_2026-09-24/",
+      fullRecall: g18Path("venice-vault", "packs/FULL_RECALL_2026-09-24") + "/",
       venice_pulse:
         "BAYED — paste VENICE_PULSE_SCRIPT when Operator wakes — not auto",
       note: "Local character packs only. Not live on Venice.ai cloud. No marketplace scrape.",

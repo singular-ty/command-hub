@@ -14,10 +14,11 @@ import type { PulseState, TaskClass, NoiseColor } from "./pulse"
 import { pulseTick } from "./pulse"
 import fs from "node:fs"
 import { spawnSync } from "node:child_process"
+import { enginesPath, g18Path } from "@/lib/paths/data-roots"
 
 const BRAIN_JAR_CANDIDATES = [
   process.env.BRAIN_HEMISPHERE_JAR?.trim(),
-  "/workspace/singular-ty-engines/brain-hemisphere/build/libs/brain-hemisphere-0.1.0.jar",
+  enginesPath("brain-hemisphere/build/libs/brain-hemisphere-0.1.0.jar"),
 ].filter(Boolean) as string[]
 
 /** True when Kotlin brain-hemisphere jar is on disk (API bridge can attach). */

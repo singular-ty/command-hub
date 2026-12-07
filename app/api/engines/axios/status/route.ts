@@ -12,26 +12,27 @@ import {
   ENGINES_VENV_BOOTSTRAP,
 } from "@/lib/engines/root"
 import { requireHubAuth } from "@/lib/security/api-auth"
+import { enginesPath, g18Path } from "@/lib/paths/data-roots"
 
 const ENGINES_ROOT = resolveEnginesRoot()
 const STATUS_PATH = path.join(ENGINES_ROOT, "STATUS.md")
 const PERSONA_YAML = path.join(ENGINES_ROOT, "personas", "axios.yaml")
 const PROMPT_PATH = path.join(ENGINES_ROOT, "prompts", "axios.system.md")
 const CHUNK_01 =
-  "/workspace/venice-vault/packs/FULL_RECALL_2026-09-24/CHUNK_01_IDENTITY.md"
+  g18Path("venice-vault", "packs/FULL_RECALL_2026-09-24/CHUNK_01_IDENTITY.md")
 const GPT_REBUILD_PACK =
-  "/workspace/venice-vault/packs/GPT_REBUILD_LOCAL_2026-09-24"
+  g18Path("venice-vault", "packs/GPT_REBUILD_LOCAL_2026-09-24")
 const REBUILD_BRIEF =
   "/workspace/chatgpt-vault/reports/engine_rebuild_brief_2026-09-22.md"
 const AXIOS_VENICE_REPORT =
-  "/workspace/venice-vault/reports/AXIOS_REBUILD_FROM_VENICE_2026-09-22.md"
+  g18Path("venice-vault", "reports/AXIOS_REBUILD_FROM_VENICE_2026-09-22.md")
 const LOCAL_CHAR_PACK =
-  "/workspace/vercel-v0/projects/v0-user-interface/latest/data/venice-characters/axios-vedic"
+  g18Path("vercel-v0", "projects/v0-user-interface/latest/data/venice-characters/axios-vedic")
 const VEDIC_FRAME = path.join(ENGINES_ROOT, "docs", "VEDIC_FRAME.md")
 const TRANSLI = {
-  vedic: "/workspace/translilucense/personas/vedic_axios/SYSTEM.md",
-  eye: "/workspace/translilucense/personas/axios_eye/SYSTEM.md",
-  cli: "/workspace/translilucense/personas/cli.py",
+  vedic: g18Path("translilucense", "personas/vedic_axios/SYSTEM.md"),
+  eye: g18Path("translilucense", "personas/axios_eye/SYSTEM.md"),
+  cli: g18Path("translilucense", "personas/cli.py"),
 }
 const TIMEOUT_MS = 15000
 
@@ -269,7 +270,7 @@ export async function GET(req: NextRequest) {
       sources,
       identity,
       packs: {
-        full_recall: "/workspace/venice-vault/packs/FULL_RECALL_2026-09-24",
+        full_recall: g18Path("venice-vault", "packs/FULL_RECALL_2026-09-24"),
         gpt_rebuild_local: GPT_REBUILD_PACK,
         reclaim_api: "/api/reclaim/pack?name=GPT_REBUILD_LOCAL",
         local_char: LOCAL_CHAR_PACK,
@@ -280,7 +281,7 @@ export async function GET(req: NextRequest) {
         deepLink: "/venice",
         note: "No paid burns overnight; Venice only if Operator-owned key already wired",
         pulse_script:
-          "/workspace/venice-vault/packs/FULL_RECALL_2026-09-24/VENICE_PULSE_SCRIPT.md",
+          g18Path("venice-vault", "packs/FULL_RECALL_2026-09-24/VENICE_PULSE_SCRIPT.md"),
       },
       demo,
       generatedAt: new Date().toISOString(),

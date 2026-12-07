@@ -22,10 +22,10 @@ afterEach(() => {
 })
 
 describe("resolveEnginesRoot", () => {
-  it("defaults to /workspace/singular-ty-engines", async () => {
+  it("defaults to /engines (AURORA BLACK: /g18 + /engines mounts)", async () => {
     const { resolveEnginesRoot, ENGINES_ROOT_DEFAULT } = await import("@/lib/engines/root")
     expect(resolveEnginesRoot()).toBe(ENGINES_ROOT_DEFAULT)
-    expect(ENGINES_ROOT_DEFAULT).toBe("/workspace/singular-ty-engines")
+    expect(ENGINES_ROOT_DEFAULT).toBe("/engines")
   })
 
   it("prefers ENGINES_ROOT over HEIMDALL_ENGINES_ROOT", async () => {

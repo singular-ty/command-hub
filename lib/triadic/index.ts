@@ -8,12 +8,13 @@ import fs from "fs"
 import { probeOllama, OLLAMA_BASE } from "@/lib/ai/ops-router"
 import { getStatus as getDimmStatus, HOLD as DIMM_HOLD } from "@/lib/dimm-drive"
 import { meshHubStatus, HOLD as MESH_HOLD } from "@/lib/mesh"
+import { enginesPath, g18Path } from "@/lib/paths/data-roots"
 
 export const HOLD = "HOLD_VYRNA_UNSYNC" as const
 export const GHOSTLIGHT_MCP = "http://127.0.0.1:8765/mcp"
 export const OLLAMA_BIN = "/usr/local/bin/ollama"
 export const TRIADIC_PACK =
-  "/workspace/singular-ty-engines/local-ai-build/triadic_relearn_2026-09-23"
+  enginesPath("local-ai-build/triadic_relearn_2026-09-23")
 
 export type ProbeBadge = "LIVE" | "DOWN" | "STUB" | "NOT_CFG" | "READY"
 

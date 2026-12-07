@@ -9,9 +9,12 @@
 import fs from "fs"
 import path from "path"
 
-export const ENGINES_ROOT_DEFAULT = "/workspace/singular-ty-engines"
+/** Canonical in-container engines mount (docker-compose.override.yml: ~/singular-ty-engines -> /engines:ro). */
+export const ENGINES_ROOT_DEFAULT = "/engines"
+/** Old image path, kept only as a fallback alias when /engines is absent. */
+export const ENGINES_ROOT_LEGACY = "/workspace/singular-ty-engines"
 
-/** Resolve the engines checkout. Optional override wins (tests / callers). */
+/** Resolve the engines checkout. Optional override wins (tests / callers); then env; then /engines (or the legacy alias if only it exists). */
 export function resolveEnginesRoot(override?: string): string {
   const fromOverride = override?.trim()
   if (fromOverride) return fromOverride
@@ -19,7 +22,13 @@ export function resolveEnginesRoot(override?: string): string {
     process.env.ENGINES_ROOT?.trim() ||
     process.env.HEIMDALL_ENGINES_ROOT?.trim() ||
     ""
-  return fromEnv || ENGINES_ROOT_DEFAULT
+  if (fromEnv) return fromEnv
+  try {
+    if (!fs.existsSync(ENGINES_ROOT_DEFAULT) && fs.existsSync(ENGINES_ROOT_LEGACY)) return ENGINES_ROOT_LEGACY
+  } catch {
+    /* fall through to the canonical default */
+  }
+  return ENGINES_ROOT_DEFAULT
 }
 
 export type EnginesPython = {

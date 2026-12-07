@@ -7,12 +7,13 @@
 import { execFileSync } from "child_process"
 import fs from "fs"
 import path from "path"
+import { enginesPath } from "@/lib/paths/data-roots"
 
 export const HOLD = "HOLD_VYRNA_UNSYNC" as const
 // Path resolution (2026-11-29): the engines checkout only exists on the build box. On the G18
 // container fall back to the vendored copy at scripts/dimm-drive/dimmctl.sh and keep state
 // under local-data/ (a persisted volume). DIMMCTL / DIMM_ROOT / DIMM_CONFIG still win.
-const ENGINES_DIMMCTL = "/workspace/singular-ty-engines/dimm-drive/scripts/dimmctl.sh"
+const ENGINES_DIMMCTL = enginesPath("dimm-drive/scripts/dimmctl.sh")
 const VENDORED_DIMMCTL = path.join(process.cwd(), "scripts", "dimm-drive", "dimmctl.sh")
 export function resolveDimmctl(env: Record<string, string | undefined> = process.env, exists: (p: string) => boolean = fs.existsSync): string {
   if (env.DIMMCTL?.trim()) return env.DIMMCTL.trim()
@@ -174,10 +175,10 @@ export function meshStatus(): MeshStatus {
 
 const SIGIL_ADAPTER =
   process.env.SIGIL2VEC_ADAPTER ||
-  "/workspace/singular-ty-engines/dimm-drive/sigil2vec/adapter.py"
+  enginesPath("dimm-drive/sigil2vec/adapter.py")
 const SIGIL_PYTHON =
   process.env.SIGIL2VEC_PYTHON ||
-  "/workspace/singular-ty-engines/.venv-echonexus/bin/python"
+  enginesPath(".venv-echonexus/bin/python")
 
 /** Probe the local descriptor adapter without promoting it to trained Sigil2vec. Never prints secrets. */
 export function probeSigil2vec(): Record<string, unknown> {

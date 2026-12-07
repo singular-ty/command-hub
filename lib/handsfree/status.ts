@@ -8,6 +8,7 @@ import fs from "fs"
 import { probeOllama, OLLAMA_BASE } from "@/lib/ai/ops-router"
 import { getTwinStatus } from "@/lib/ai/operator-twin"
 import { COMMAND_CHEATSHEET } from "@/lib/handsfree/commands"
+import { enginesPath, g18Path } from "@/lib/paths/data-roots"
 
 export const HOLD = "HOLD_VYRNA_UNSYNC" as const
 
@@ -52,9 +53,9 @@ export type HandsFreeStatus = {
 }
 
 const AXIOS_MARKERS = [
-  "/workspace/singular-ty-engines/run_axios.py",
-  "/workspace/singular-ty-engines/personas/axios.yaml",
-  "/workspace/singular-ty-engines/prompts/axios.system.md",
+  enginesPath("run_axios.py"),
+  enginesPath("personas/axios.yaml"),
+  enginesPath("prompts/axios.system.md"),
 ]
 
 const GHOSTLIGHT_DB = "/workspace/chatgpt-vault/index/vault.sqlite3"

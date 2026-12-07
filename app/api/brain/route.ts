@@ -6,6 +6,7 @@ import { requireHubAuth } from "@/lib/security/api-auth"
 import { spawn } from "node:child_process"
 import path from "node:path"
 import fs from "node:fs"
+import { enginesPath, g18Path } from "@/lib/paths/data-roots"
 
 /**
  * Thin bridge → Kotlin brain-hemisphere CLI (JSON stdin/stdout).
@@ -23,7 +24,7 @@ function resolveBrainCmd(): { cmd: string; args: string[] } | null {
   }
   const candidates = [
     process.env.BRAIN_HEMISPHERE_JAR?.trim(),
-    "/workspace/singular-ty-engines/brain-hemisphere/build/libs/brain-hemisphere-0.1.0.jar",
+    enginesPath("brain-hemisphere/build/libs/brain-hemisphere-0.1.0.jar"),
     // feature/brain-hemisphere-runtime worktree + recovered mirror (box layout)
     "/workspace/worktrees/engines-brain/brain-hemisphere/build/libs/brain-hemisphere-0.1.0.jar",
     "/workspace/mirrors/singular-ty/singular-ty-engines/brain-hemisphere/build/libs/brain-hemisphere-0.1.0.jar",
@@ -105,7 +106,7 @@ export async function GET(req: Request) {
         hold: HOLD,
         lattice_sync: false,
         bridge: "brain-hemisphere",
-        hint: "Build jar: cd /workspace/singular-ty-engines/brain-hemisphere && ./gradlew jar",
+        hint: `Build jar: cd ${enginesPath("brain-hemisphere")} && ./gradlew jar`,
       },
       { status: 503 },
     )

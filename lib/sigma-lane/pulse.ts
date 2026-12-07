@@ -7,6 +7,7 @@
 import type { LaneId } from "./lanes"
 import { getLaneState } from "./lanes"
 import fs from "node:fs"
+import { enginesPath, g18Path } from "@/lib/paths/data-roots"
 
 /** Golden ratio φ */
 export const PHI = (1 + Math.sqrt(5)) / 2
@@ -185,7 +186,7 @@ export function pulseStatus() {
     lastPhase: lastPhase,
     ...lock,
     fibSample: [1, 1, 2, 3, 5, 8, 13, 21].map((i) => fibonacci(i)),
-    note: fs.existsSync("/workspace/singular-ty-engines/brain-hemisphere/build/libs/brain-hemisphere-0.1.0.jar")
+    note: fs.existsSync(enginesPath("brain-hemisphere/build/libs/brain-hemisphere-0.1.0.jar"))
       ? "TS pulse math live; Kotlin brain-hemisphere jar ATTACHED via /api/brain"
       : "TS pulse math live; Kotlin hemisphere jar missing (hook_only)",
     hold: "HOLD_VYRNA_UNSYNC" as const,

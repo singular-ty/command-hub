@@ -22,13 +22,14 @@ import { listLessons, loadRoster, resolveDimmSymtrainDir, saveLesson, createLess
 import { listAdapterRecords } from "./adapters/record"
 import { listStrainModes } from "./strain"
 import { FREE_TIER_MODULE_PLUGINS, QUOTA_MESH_POLICY } from "./assimilate"
+import { enginesPath, g18Path } from "@/lib/paths/data-roots"
 
 const ENGINES_TRAINER =
   process.env.S3V3N_SYMTRAIN_TRAINER ||
-  "/workspace/singular-ty-engines/symtrain/python/trainer.py"
+  enginesPath("symtrain/python/trainer.py")
 const OV_ADAPTER =
   process.env.S3V3N_OMNIVERSE_ADAPTER ||
-  "/workspace/singular-ty-engines/symtrain/omniverse/adapter.py"
+  enginesPath("symtrain/omniverse/adapter.py")
 
 export function omniverseStatus(): {
   available: false

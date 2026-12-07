@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 
 import { requireHubAuth } from "@/lib/security/api-auth"
+import { enginesPath, g18Path } from "@/lib/paths/data-roots"
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
@@ -30,7 +31,7 @@ export async function GET(req: Request) {
     docs: [
       {
         label: "BOOST_IDEAS § SoundCheck product path",
-        path: "/workspace/singular-ty-engines/termux_engine/BOOST_IDEAS.md",
+        path: enginesPath("termux_engine/BOOST_IDEAS.md"),
       },
       {
         label: "FREQUENCY_TECH · SoundCheck brand note",
@@ -38,7 +39,7 @@ export async function GET(req: Request) {
       },
       {
         label: "BUSINESS_ORIGIN_BRIEF · tech seed only (offline)",
-        path: "/workspace/vercel-v0/projects/v0-user-interface/latest/BUSINESS_ORIGIN_BRIEF.md",
+        path: g18Path("vercel-v0", "projects/v0-user-interface/latest/BUSINESS_ORIGIN_BRIEF.md"),
       },
       {
         label: "PRIVACY_FORTRESS hub doc",
@@ -57,7 +58,7 @@ export async function GET(req: Request) {
       { id: "venice", href: "/venice", label: "Venice (bayed overnight)" },
       { id: "reclaim", href: "/reclaim", label: "Reclaim · Eye of Truth / Heimdallr" },
     ],
-    engines_root: "/workspace/singular-ty-engines",
+    engines_root: enginesPath(),
     checkedAt: new Date().toISOString(),
   })
 }
