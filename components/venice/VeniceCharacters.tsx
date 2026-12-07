@@ -441,7 +441,7 @@ export default function VeniceCharacters() {
             ekV8PiO overnight.
           </p>
           <Link
-            href="/reclaim"
+            href="/ops/heimdall?tab=reclaim"
             className="inline-flex items-center gap-1 rounded border border-violet-500/40 bg-violet-500/5 px-2 py-1 text-[11px] font-mono text-violet-200 hover:bg-violet-500/15"
           >
             <Eye className="h-3 w-3" /> FULL_RECALL browser · /reclaim

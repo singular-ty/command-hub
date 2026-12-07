@@ -77,7 +77,7 @@ export function WorkspaceSwitcher({ compact = true }: { compact?: boolean }) {
               </span>
             </button>
           ))}
-          <a href="/workspaces" className="mt-1 block rounded px-2 py-1 text-center text-[10px] text-dark-500 hover:bg-dark-100/10">
+          <a href="/overview/workspaces?tab=workspaces" className="mt-1 block rounded px-2 py-1 text-center text-[10px] text-dark-500 hover:bg-dark-100/10">
             Manage workspaces →
           </a>
         </div>

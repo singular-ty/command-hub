@@ -86,9 +86,9 @@ export function CommandPalette() {
       haystack: `workspace ${w.label} ${w.tagline}`.toLowerCase(),
     }))
     const quick: Item[] = [
-      { id: "q:marketplace", label: "Open Marketplace", route: "/marketplace", group: "quick", haystack: "marketplace modules install" },
+      { id: "q:marketplace", label: "Open Marketplace", route: "/dev/marketplace", group: "quick", haystack: "marketplace modules install" },
       { id: "q:vault", label: "Open Ghostlight Vault", route: "/vault", group: "quick", haystack: "ghostlight vault chatgpt search mcp" },
-      { id: "q:audit", label: "Open Audit Timeline", route: "/audit", group: "quick", haystack: "audit timeline who did what" },
+      { id: "q:audit", label: "Open Audit Timeline", route: "/ops/security?tab=audit", group: "quick", haystack: "audit timeline who did what" },
       { id: "q:attack", label: "Open ATT&CK Navigator", route: "/offsec/attack-navigator", group: "quick", haystack: "attack navigator heatmap mitre" },
     ]
     return [...quick, ...ws, ...mod]

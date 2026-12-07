@@ -104,7 +104,7 @@ export function BentoDashboard() {
         <BentoCard
           title="Command Hub"
           description="Central operations console with full system access and module control"
-          href="/command-hub"
+          href="/overview?tab=command"
           icon={<Terminal className="h-5 w-5" />}
           className="md:col-span-2 md:row-span-2"
           gradient="bg-gradient-to-br from-green-500 to-emerald-600"
@@ -119,7 +119,7 @@ export function BentoDashboard() {
         <BentoCard
           title="Phone Suite"
           description="Advanced telecommunications and device management"
-          href="/phone-suite"
+          href="/ops/devices?tab=phone"
           icon={<Phone className="h-5 w-5" />}
           gradient="bg-gradient-to-br from-blue-500 to-cyan-600"
         />
@@ -128,7 +128,7 @@ export function BentoDashboard() {
         <BentoCard
           title="OSINT Dashboard"
           description="Open source intelligence gathering"
-          href="/intelligence/osint"
+          href="/intel/osint?tab=osint"
           icon={<Eye className="h-5 w-5" />}
           gradient="bg-gradient-to-br from-orange-500 to-amber-600"
         />
@@ -137,7 +137,7 @@ export function BentoDashboard() {
         <BentoCard
           title="Threat Intel"
           description="Real-time threat analysis and monitoring"
-          href="/intelligence/threat-intel"
+          href="/intel/threat-intel"
           icon={<Shield className="h-5 w-5" />}
           gradient="bg-gradient-to-br from-red-500 to-rose-600"
         />
@@ -146,7 +146,7 @@ export function BentoDashboard() {
         <BentoCard
           title="Intelligence Map"
           description="Geographic visualization of network nodes and threat actors"
-          href="/intelligence/map"
+          href="/intel/map?tab=map"
           icon={<Map className="h-5 w-5" />}
           className="md:col-span-2"
           gradient="bg-gradient-to-br from-cyan-500 to-teal-600"
@@ -156,7 +156,7 @@ export function BentoDashboard() {
         <BentoCard
           title="Hunter Module"
           description="Target acquisition and tracking"
-          href="/intelligence/hunter"
+          href="/intel/map?tab=hunter"
           icon={<Target className="h-5 w-5" />}
           gradient="bg-gradient-to-br from-pink-500 to-rose-600"
         />
@@ -165,7 +165,7 @@ export function BentoDashboard() {
         <BentoCard
           title="Shodan Scanner"
           description="Internet-connected device discovery"
-          href="/intelligence/shodan"
+          href="/intel/osint?tab=shodan"
           icon={<Globe className="h-5 w-5" />}
           gradient="bg-gradient-to-br from-indigo-500 to-blue-600"
         />
@@ -174,7 +174,7 @@ export function BentoDashboard() {
         <BentoCard
           title="Database Health"
           description="Monitor dual-lattice database status"
-          href="/database-health"
+          href="/dev/database?tab=health"
           icon={<Database className="h-5 w-5" />}
           gradient="bg-gradient-to-br from-emerald-500 to-green-600"
         />
@@ -183,7 +183,7 @@ export function BentoDashboard() {
         <BentoCard
           title="Secure Vault"
           description="Encrypted data storage and retrieval"
-          href="/intelligence/vault-streams"
+          href="/vault/streams"
           icon={<Lock className="h-5 w-5" />}
           gradient="bg-gradient-to-br from-yellow-500 to-orange-600"
         />

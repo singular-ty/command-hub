@@ -20,6 +20,10 @@ function isMediaBridgePath(pathname: string): boolean {
     pathname.startsWith("/companion/") ||
     pathname === "/device-bridge-mobile" ||
     pathname.startsWith("/device-bridge-mobile/") ||
+    pathname === "/ai/companion" ||
+    pathname.startsWith("/ai/companion/") ||
+    pathname === "/intel/cctv" ||
+    pathname.startsWith("/intel/cctv/") ||
     pathname === "/intelligence/cctv" ||
     pathname.startsWith("/intelligence/cctv/")
   )

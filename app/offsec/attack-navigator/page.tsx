@@ -61,7 +61,7 @@ export default function AttackNavigatorPage() {
         <>
           <SuiteNavLink href="/offsec/deception" label="Deception" />
           <SuiteNavLink href="/offsec/report" label="Report" />
-          <SuiteNavLink href="/audit" label="Audit" />
+          <SuiteNavLink href="/ops/security?tab=audit" label="Audit" />
         </>
       }
     >

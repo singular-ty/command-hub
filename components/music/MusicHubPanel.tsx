@@ -177,12 +177,12 @@ export default function MusicHubPanel() {
       {/* Quick links */}
       <div className="flex flex-wrap gap-2">
         {[
-          { href: "/soundcheck", label: "SoundCheck", icon: AudioLines },
-          { href: "/triadic", label: "Triadic", icon: MessageSquare },
-          { href: "/signalframe", label: "SignalFrame", icon: Radio },
-          { href: "/privacy", label: "Privacy", icon: EyeOff },
-          { href: "/harmonic-calibration", label: "Harmonic Calibration", icon: Waves },
-          { href: "/dev-operator#sigma-lane", label: "Sigma Lane", icon: Activity },
+          { href: "/ai/sound?tab=soundcheck", label: "SoundCheck", icon: AudioLines },
+          { href: "/ai/triadic", label: "Triadic", icon: MessageSquare },
+          { href: "/signal/frame", label: "SignalFrame", icon: Radio },
+          { href: "/vault/privacy", label: "Privacy", icon: EyeOff },
+          { href: "/ai/sound?tab=calibration", label: "Harmonic Calibration", icon: Waves },
+          { href: "/dev/operator#sigma-lane", label: "Sigma Lane", icon: Activity },
         ].map((l) => (
           <Link key={l.href} href={l.href}>
             <Button size="sm" variant="outline" className="h-8 font-mono text-xs gap-1">
@@ -207,7 +207,7 @@ export default function MusicHubPanel() {
               Lane map: focus·build·creative → 109 · empathy·comms → 594 · defense·crown → 963.
             </p>
           </div>
-          <Link href="/dev-operator#sigma-lane">
+          <Link href="/dev/operator#sigma-lane">
             <Button size="sm" variant="outline" className="font-mono text-xs gap-1 border-cyan-500/40 text-cyan-200">
               Open Sigma Lane
               <ExternalLink className="h-3 w-3" />

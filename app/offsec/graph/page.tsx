@@ -192,7 +192,7 @@ export default function EntityGraphPage() {
       status="real"
       nav={
         <>
-          <SuiteNavLink href="/intelligence/graph" label="Intel Graph (primary)" />
+          <SuiteNavLink href="/intel/graph" label="Intel Graph (primary)" />
           <SuiteNavLink href="/offsec" label="Arsenal" />
           <SuiteNavLink href="/offsec/osint" label="OSINT Suite" />
           <SuiteNavLink href="/offsec/engagements" label="Engagements" />

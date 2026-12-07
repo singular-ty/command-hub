@@ -87,7 +87,7 @@ export default function EngagementsPage() {
         <>
           <SuiteNavLink href="/offsec" label="Arsenal" />
           <SuiteNavLink href="/offsec/osint" label="OSINT Suite" />
-          <SuiteNavLink href="/bounty" label="Bug Bounty" />
+          <SuiteNavLink href="/offsec/bounty" label="Bug Bounty" />
         </>
       }
     >

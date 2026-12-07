@@ -440,7 +440,7 @@ export default function PhoneSuite() {
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <TechButton
-                onClick={() => router.push("/command-hub")}
+                onClick={() => router.push("/overview?tab=command")}
                 size="sm"
                 cornerAccent
                 icon={<ArrowLeft size={14} />}

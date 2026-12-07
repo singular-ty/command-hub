@@ -1,3 +1,8 @@
+import fs from "node:fs"
+
+// AURORA BLACK restructure: old routes -> new homes (301). Source of truth: config/aurora/route-map.json.
+const AURORA_REDIRECTS = JSON.parse(fs.readFileSync(new URL("./config/aurora/route-map.json", import.meta.url), "utf8")).redirects
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -36,6 +41,9 @@ const nextConfig = {
       { source: "/device-bridge-mobile", headers: [allowSensors] },
       { source: "/device-bridge-mobile/:path*", headers: [allowSensors] },
       { source: "/intelligence/cctv", headers: [allowSensors] },
+      { source: "/intel/cctv", headers: [allowSensors] },
+      { source: "/ai/companion", headers: [allowSensors] },
+      { source: "/ai/companion/:path*", headers: [allowSensors] },
       { source: "/intelligence/cctv/:path*", headers: [allowSensors] },
       { source: "/companion/sw.js", headers: [{ key: "Service-Worker-Allowed", value: "/companion/" }, { key: "Cache-Control", value: "no-cache" }] },
       { source: "/device-bridge-mobile/sw.js", headers: [{ key: "Service-Worker-Allowed", value: "/device-bridge-mobile/" }, { key: "Cache-Control", value: "no-cache" }] },
@@ -45,6 +53,7 @@ const nextConfig = {
   // Paired phones and saved links use the old sub-paths, so those redirect (query strings such as ?session= are kept).
   async redirects() {
     return [
+      ...AURORA_REDIRECTS,
       { source: "/companion/bridge", destination: "/device-bridge-mobile/bridge", permanent: false },
       { source: "/companion/hub-view", destination: "/device-bridge-mobile/hub-view", permanent: false },
       { source: "/companion/assistant", destination: "/device-bridge-mobile/assistant", permanent: false },

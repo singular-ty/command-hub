@@ -67,7 +67,7 @@ const BUSINESS_MODULES: Array<{
     id: "privacy",
     title: "Privacy Fortress",
     blurb: "Anti-telemetry · local crypto · egress posture. Fortress status live in hub.",
-    href: "/privacy",
+    href: "/vault/privacy",
     icon: Shield,
     badge: "LIVE",
   },
@@ -75,7 +75,7 @@ const BUSINESS_MODULES: Array<{
     id: "mesh",
     title: "GPU / Provider Mesh",
     blurb: "Operator-owned seats · quota ledger · no burner accounts. Mesh efficiency surface.",
-    href: "/mesh",
+    href: "/ops/mesh",
     icon: Network,
     badge: "LIVE",
   },
@@ -83,7 +83,7 @@ const BUSINESS_MODULES: Array<{
     id: "venice",
     title: "Venice",
     blurb: "Bayed overnight · reclaim path preferred. Not a live lattice claim.",
-    href: "/venice",
+    href: "/ai/venice",
     icon: Sparkles,
     badge: "BAYED",
   },
@@ -91,7 +91,7 @@ const BUSINESS_MODULES: Array<{
     id: "reclaim",
     title: "Reclaim · Eye of Truth",
     blurb: "AXIOS · Heimdallr handshake · Ghostlight vault search · FULL_RECALL pack.",
-    href: "/reclaim",
+    href: "/ops/heimdall?tab=reclaim",
     icon: Eye,
     badge: "HOLD",
   },
@@ -356,14 +356,14 @@ export default function SoundCheckPanel() {
               ),
             )}
             <Link
-              href="/signalframe"
+              href="/signal/frame"
               className="inline-flex items-center gap-1.5 rounded-sm border border-dark-400/40 bg-black/50 px-2.5 py-1.5 text-[10px] font-mono text-dark-600 hover:border-violet-500/40 hover:text-violet-200 transition-colors"
             >
               SignalFrame
               <ExternalLink className="h-2.5 w-2.5 opacity-60" />
             </Link>
             <Link
-              href="/ai-hub"
+              href="/ai/engines"
               className="inline-flex items-center gap-1.5 rounded-sm border border-dark-400/40 bg-black/50 px-2.5 py-1.5 text-[10px] font-mono text-dark-600 hover:border-violet-500/40 hover:text-violet-200 transition-colors"
             >
               AI Ops Hub

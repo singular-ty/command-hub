@@ -220,11 +220,11 @@ export default function BeastAIOpsHub() {
       <div className="flex flex-wrap gap-2 border border-dark-300/40 bg-dark-100/40 rounded px-3 py-2">
         {(
           status?.localNav || [
-            { id: "phone", label: "Phone Suite", href: "/phone-suite" },
-            { id: "kepler", label: "Kepler", href: "/intelligence/kepler" },
-            { id: "heimdal", label: "Heimdal Terminal", href: "/heimdal-terminal" },
-            { id: "reclaim", label: "Reclaim / Eye of Truth", href: "/reclaim" },
-            { id: "operator-twin", label: "Operator Assistant", href: "/operator-twin" },
+            { id: "phone", label: "Phone Suite", href: "/ops/devices?tab=phone" },
+            { id: "kepler", label: "Kepler", href: "/intel/map?tab=kepler" },
+            { id: "heimdal", label: "Heimdal Terminal", href: "/ops/heimdall?tab=terminal" },
+            { id: "reclaim", label: "Reclaim / Eye of Truth", href: "/ops/heimdall?tab=reclaim" },
+            { id: "operator-twin", label: "Operator Assistant", href: "/ai/assistant" },
           ]
         ).map((n) => (
           <Link
@@ -245,13 +245,13 @@ export default function BeastAIOpsHub() {
           </Link>
         ))}
         <Link
-          href="/reclaim"
+          href="/ops/heimdall?tab=reclaim"
           className="inline-flex items-center gap-1 rounded border border-violet-500/40 bg-violet-500/5 px-2 py-1 text-xs font-mono text-violet-200 hover:bg-violet-500/15"
         >
           <Shield className="h-3 w-3" /> Reclaim / Eye of Truth
         </Link>
         <Link
-          href="/command-hub"
+          href="/overview?tab=command"
           className="inline-flex items-center gap-1 rounded border border-dark-300/40 px-2 py-1 text-xs font-mono text-dark-600 hover:text-dark-800"
         >
           <Terminal className="h-3 w-3" /> Command Hub

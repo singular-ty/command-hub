@@ -81,11 +81,11 @@ export default function OffsecArsenalPage() {
           <SuiteNavLink href="/offsec/phone" label="Phone Suite" />
           <SuiteNavLink href="/offsec/threat-field" label="Threat Field" />
           <SuiteNavLink href="/offsec/deception" label="Deception" />
-          <SuiteNavLink href="/intelligence/cctv" label="CCTV Wall" />
+          <SuiteNavLink href="/intel/cctv" label="CCTV Wall" />
           <SuiteNavLink href="/offsec/engagements" label="Engagements" />
-          <SuiteNavLink href="/bounty" label="Bug Bounty" />
+          <SuiteNavLink href="/offsec/bounty" label="Bug Bounty" />
           <SuiteNavLink href="/offsec/lab" label="WIP Lab" />
-          <SuiteNavLink href="/help" label="Help" />
+          <SuiteNavLink href="/settings/help" label="Help" />
         </>
       }
     >

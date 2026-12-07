@@ -1,14 +1,23 @@
 "use client"
 
-import { useState } from "react"
-import { usePathname } from "next/navigation"
+import { Suspense, useState } from "react"
+import { usePathname, useSearchParams } from "next/navigation"
 import { simulatedReason } from "@/lib/status/simulated-routes"
 
 /** Honest label for routes that still show sample/simulated data. */
 export function SimulatedBanner() {
+  return (
+    <Suspense fallback={null}>
+      <SimulatedBannerInner />
+    </Suspense>
+  )
+}
+
+function SimulatedBannerInner() {
   const pathname = usePathname()
+  const tab = useSearchParams()?.get("tab") ?? null
   const [hidden, setHidden] = useState<string | null>(null)
-  const reason = simulatedReason(pathname)
+  const reason = simulatedReason(pathname, tab)
   if (!reason || hidden === pathname) return null
   return (
     <div

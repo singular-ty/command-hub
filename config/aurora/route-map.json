@@ -1,0 +1,981 @@
+{
+  "note": "AURORA BLACK restructure (t1747u). Old route -> new home. Read by next.config.mjs (redirects) and tests/aurora-parity.test.ts.",
+  "single": {
+    "/visualizations": "/overview/visualizations",
+    "/ai-hub": "/ai/engines",
+    "/companion": "/ai/companion",
+    "/operator-twin": "/ai/assistant",
+    "/venice": "/ai/venice",
+    "/triadic": "/ai/triadic",
+    "/brain": "/ai/brain",
+    "/echonexus": "/ai/echonexus",
+    "/nex": "/ai/nex",
+    "/symtrain": "/ai/symtrain",
+    "/signalframe": "/signal/frame",
+    "/signalframe/presence": "/signal/frame/presence",
+    "/sigil-channel": "/signal/sigil",
+    "/glyphsnap": "/signal/glyphsnap",
+    "/echopulse": "/signal/echopulse",
+    "/sacred-hall": "/signal/sacred-hall",
+    "/beastwagon": "/signal/beastwagon",
+    "/forecast-engine": "/signal/forecast",
+    "/shdl": "/ops/shdl",
+    "/shdl/photon-qudit": "/ops/shdl/photon-qudit",
+    "/mesh": "/ops/mesh",
+    "/reports": "/ops/reports",
+    "/bounty": "/offsec/bounty",
+    "/recon": "/offsec/recon",
+    "/dev-operator/defense": "/offsec/defense",
+    "/intelligence": "/intel",
+    "/intelligence/cctv": "/intel/cctv",
+    "/intelligence/db-search": "/intel/db-search",
+    "/intelligence/graph": "/intel/graph",
+    "/intelligence/investigator": "/intel/investigator",
+    "/intelligence/threat-intel": "/intel/threat-intel",
+    "/intelligence/kepler/engine": "/intel/map/engine",
+    "/dev-operator": "/dev/operator",
+    "/modules": "/dev/modules",
+    "/marketplace": "/dev/marketplace",
+    "/legacy-modules": "/dev/legacy-modules",
+    "/obsidian-vault": "/vault/obsidian",
+    "/evidence-explorer": "/vault/evidence",
+    "/dimm-drive": "/vault/dimm-drive",
+    "/privacy": "/vault/privacy",
+    "/intelligence/vault-streams": "/vault/streams",
+    "/setup-guide": "/settings/setup",
+    "/system-config": "/settings/system",
+    "/help": "/settings/help"
+  },
+  "merges": {
+    "/overview": {
+      "title": "Command Center",
+      "tabs": [
+        {
+          "id": "command",
+          "label": "Command Hub",
+          "from": "/command-hub",
+          "view": "app/overview/_views/command.tsx"
+        },
+        {
+          "id": "singularity",
+          "label": "Singularity Hub",
+          "from": "/hub",
+          "view": "app/overview/_views/singularity.tsx"
+        },
+        {
+          "id": "bento",
+          "label": "Bento Dashboard",
+          "from": "/dashboard",
+          "view": "app/overview/_views/bento.tsx"
+        }
+      ]
+    },
+    "/overview/workspaces": {
+      "title": "Workspaces",
+      "tabs": [
+        {
+          "id": "workspaces",
+          "label": "Workspaces",
+          "from": "/workspaces",
+          "view": "app/overview/workspaces/_views/workspaces.tsx"
+        },
+        {
+          "id": "operator",
+          "label": "Operator Home",
+          "from": "/operator",
+          "view": "app/overview/workspaces/_views/operator.tsx"
+        }
+      ]
+    },
+    "/ai/voice": {
+      "title": "Voice",
+      "tabs": [
+        {
+          "id": "bus",
+          "label": "Voice Bus",
+          "from": "/voice",
+          "view": "app/ai/voice/_views/bus.tsx"
+        },
+        {
+          "id": "phone",
+          "label": "Phone Voice",
+          "from": "/phone-voice",
+          "view": "app/ai/voice/_views/phone.tsx"
+        },
+        {
+          "id": "caller",
+          "label": "AI Caller",
+          "from": "/ai-caller",
+          "view": "app/ai/voice/_views/caller.tsx"
+        },
+        {
+          "id": "handsfree",
+          "label": "Hands-free",
+          "from": "/handsfree",
+          "view": "app/ai/voice/_views/handsfree.tsx"
+        }
+      ]
+    },
+    "/ai/sound": {
+      "title": "Sound",
+      "tabs": [
+        {
+          "id": "soundcheck",
+          "label": "SoundCheck",
+          "from": "/soundcheck",
+          "view": "app/ai/sound/_views/soundcheck.tsx"
+        },
+        {
+          "id": "music",
+          "label": "Music / Harmonic",
+          "from": "/music",
+          "view": "app/ai/sound/_views/music.tsx"
+        },
+        {
+          "id": "calibration",
+          "label": "Harmonic Calibration",
+          "from": "/harmonic-calibration",
+          "view": "app/ai/sound/_views/calibration.tsx"
+        }
+      ]
+    },
+    "/ops/heimdall": {
+      "title": "Heimdall",
+      "tabs": [
+        {
+          "id": "terminal",
+          "label": "Heimdal Terminal",
+          "from": "/heimdal-terminal",
+          "view": "app/ops/heimdall/_views/terminal.tsx"
+        },
+        {
+          "id": "reclaim",
+          "label": "Reclaim / Eye of Truth",
+          "from": "/reclaim",
+          "view": "app/ops/heimdall/_views/reclaim.tsx"
+        }
+      ]
+    },
+    "/ops/security": {
+      "title": "Security",
+      "tabs": [
+        {
+          "id": "network",
+          "label": "Network Security",
+          "from": "/network-security",
+          "view": "app/ops/security/_views/network.tsx"
+        },
+        {
+          "id": "threats",
+          "label": "Threat Analysis",
+          "from": "/threat-analysis",
+          "view": "app/ops/security/_views/threats.tsx"
+        },
+        {
+          "id": "audit",
+          "label": "Audit",
+          "from": "/audit",
+          "view": "app/ops/security/_views/audit.tsx"
+        },
+        {
+          "id": "healing",
+          "label": "Self-Healing",
+          "from": "/self-healing",
+          "view": "app/ops/security/_views/healing.tsx"
+        }
+      ]
+    },
+    "/ops/compute": {
+      "title": "Compute",
+      "tabs": [
+        {
+          "id": "pool",
+          "label": "Compute / AI Pool",
+          "from": "/compute",
+          "view": "app/ops/compute/_views/pool.tsx"
+        },
+        {
+          "id": "sigpod",
+          "label": "SigPod / Fabric",
+          "from": "/sigpod",
+          "view": "app/ops/compute/_views/sigpod.tsx"
+        },
+        {
+          "id": "jobs",
+          "label": "Job Frame",
+          "from": "/signalframe/compute",
+          "view": "app/ops/compute/_views/jobs.tsx"
+        },
+        {
+          "id": "pay-phone",
+          "label": "Compute \u00b7 Pay \u00b7 Phone",
+          "from": "/compute-pay-phone",
+          "view": "app/ops/compute/_views/pay-phone.tsx"
+        }
+      ]
+    },
+    "/ops/devices": {
+      "title": "Devices",
+      "tabs": [
+        {
+          "id": "phone",
+          "label": "Phone Suite",
+          "from": "/phone-suite",
+          "view": "app/ops/devices/_views/phone.tsx"
+        },
+        {
+          "id": "graphene",
+          "label": "Graphene Bridge",
+          "from": "/graphene-bridge",
+          "view": "app/ops/devices/_views/graphene.tsx"
+        }
+      ]
+    },
+    "/intel/map": {
+      "title": "Maps",
+      "tabs": [
+        {
+          "id": "map",
+          "label": "Map View",
+          "from": "/intelligence/map",
+          "view": "app/intel/map/_views/map.tsx"
+        },
+        {
+          "id": "kepler",
+          "label": "Kepler Map",
+          "from": "/intelligence/kepler",
+          "view": "app/intel/map/_views/kepler.tsx"
+        },
+        {
+          "id": "hunter",
+          "label": "Hunter",
+          "from": "/intelligence/hunter",
+          "view": "app/intel/map/_views/hunter.tsx"
+        },
+        {
+          "id": "erd",
+          "label": "ERD",
+          "from": "/intelligence/erd",
+          "view": "app/intel/map/_views/erd.tsx"
+        }
+      ]
+    },
+    "/intel/osint": {
+      "title": "OSINT",
+      "tabs": [
+        {
+          "id": "osint",
+          "label": "OSINT Dashboard",
+          "from": "/intelligence/osint",
+          "view": "app/intel/osint/_views/osint.tsx"
+        },
+        {
+          "id": "shodan",
+          "label": "Shodan",
+          "from": "/intelligence/shodan",
+          "view": "app/intel/osint/_views/shodan.tsx"
+        }
+      ]
+    },
+    "/intel/comms": {
+      "title": "Secure Comms",
+      "tabs": [
+        {
+          "id": "messages",
+          "label": "Secure Messages",
+          "from": "/intelligence/messages",
+          "view": "app/intel/comms/_views/messages.tsx"
+        },
+        {
+          "id": "secure",
+          "label": "Secure Comms",
+          "from": "/intelligence/secure",
+          "view": "app/intel/comms/_views/secure.tsx"
+        }
+      ]
+    },
+    "/intel/signals": {
+      "title": "Signals",
+      "tabs": [
+        {
+          "id": "sigint",
+          "label": "SIGINT Console",
+          "from": "/intelligence/sigint",
+          "view": "app/intel/signals/_views/sigint.tsx"
+        },
+        {
+          "id": "signal",
+          "label": "Signal Analysis",
+          "from": "/intelligence/signal",
+          "view": "app/intel/signals/_views/signal.tsx"
+        }
+      ]
+    },
+    "/intel/recruitment": {
+      "title": "Recruitment",
+      "tabs": [
+        {
+          "id": "recruitment",
+          "label": "Recruitment",
+          "from": "/intelligence/recruitment",
+          "view": "app/intel/recruitment/_views/recruitment.tsx"
+        },
+        {
+          "id": "recruit",
+          "label": "Recruit",
+          "from": "/intelligence/recruit",
+          "view": "app/intel/recruitment/_views/recruit.tsx"
+        }
+      ]
+    },
+    "/intel/truth-lens": {
+      "title": "Truth Lens",
+      "tabs": [
+        {
+          "id": "truth",
+          "label": "Truth Lens",
+          "from": "/truth-lens",
+          "view": "app/intel/truth-lens/_views/truth.tsx"
+        },
+        {
+          "id": "axios",
+          "label": "AXIOS Command Deck",
+          "from": "/axios",
+          "view": "app/intel/truth-lens/_views/axios.tsx"
+        }
+      ]
+    },
+    "/dev/tests": {
+      "title": "Tests",
+      "tabs": [
+        {
+          "id": "harness",
+          "label": "Test Harness",
+          "from": "/test-harness",
+          "view": "app/dev/tests/_views/harness.tsx"
+        },
+        {
+          "id": "integration",
+          "label": "Integration Tests",
+          "from": "/integration-tests",
+          "view": "app/dev/tests/_views/integration.tsx"
+        },
+        {
+          "id": "autonomy",
+          "label": "AI Autonomy Tests",
+          "from": "/ai-autonomy-tests",
+          "view": "app/dev/tests/_views/autonomy.tsx"
+        }
+      ]
+    },
+    "/dev/terminal": {
+      "title": "Terminal",
+      "tabs": [
+        {
+          "id": "terminal",
+          "label": "Terminal",
+          "from": "/terminal",
+          "view": "app/dev/terminal/_views/terminal.tsx"
+        },
+        {
+          "id": "dashboard",
+          "label": "Terminal Dashboard",
+          "from": "/terminal-dashboard",
+          "view": "app/dev/terminal/_views/dashboard.tsx"
+        },
+        {
+          "id": "linux",
+          "label": "Linux",
+          "from": "/linux-terminal",
+          "view": "app/dev/terminal/_views/linux.tsx"
+        },
+        {
+          "id": "windows",
+          "label": "Windows",
+          "from": "/windows-terminal",
+          "view": "app/dev/terminal/_views/windows.tsx"
+        },
+        {
+          "id": "prompt",
+          "label": "Command Prompt",
+          "from": "/command-prompt",
+          "view": "app/dev/terminal/_views/prompt.tsx"
+        },
+        {
+          "id": "conscious",
+          "label": "Conscious Terminal",
+          "from": "/conscious-terminal",
+          "view": "app/dev/terminal/_views/conscious.tsx"
+        },
+        {
+          "id": "v0",
+          "label": "v0 Bridge",
+          "from": "/v0-bridge-terminal",
+          "view": "app/dev/terminal/_views/v0.tsx"
+        }
+      ]
+    },
+    "/dev/files": {
+      "title": "Files",
+      "tabs": [
+        {
+          "id": "browser",
+          "label": "File Browser",
+          "from": "/file-browser",
+          "view": "app/dev/files/_views/browser.tsx"
+        },
+        {
+          "id": "explorer",
+          "label": "File Explorer",
+          "from": "/file-explorer",
+          "view": "app/dev/files/_views/explorer.tsx"
+        }
+      ]
+    },
+    "/dev/editors": {
+      "title": "Editors",
+      "tabs": [
+        {
+          "id": "markdown",
+          "label": "Markdown",
+          "from": "/markdown-editor",
+          "view": "app/dev/editors/_views/markdown.tsx"
+        },
+        {
+          "id": "json",
+          "label": "JSON",
+          "from": "/json-manager",
+          "view": "app/dev/editors/_views/json.tsx"
+        }
+      ]
+    },
+    "/dev/database": {
+      "title": "Database",
+      "tabs": [
+        {
+          "id": "setup",
+          "label": "Setup",
+          "from": "/database-setup",
+          "view": "app/dev/database/_views/setup.tsx"
+        },
+        {
+          "id": "health",
+          "label": "Health",
+          "from": "/database-health",
+          "view": "app/dev/database/_views/health.tsx"
+        }
+      ]
+    }
+  },
+  "aliases": {
+    "/twin": "/ai/assistant"
+  },
+  "staleDuplicates": {
+    "/companion/assistant": "/device-bridge-mobile/assistant",
+    "/companion/bridge": "/device-bridge-mobile/bridge",
+    "/companion/devices": "/device-bridge-mobile",
+    "/companion/hub-view": "/device-bridge-mobile/hub-view"
+  },
+  "redirects": [
+    {
+      "source": "/visualizations",
+      "destination": "/overview/visualizations",
+      "statusCode": 301
+    },
+    {
+      "source": "/ai-hub",
+      "destination": "/ai/engines",
+      "statusCode": 301
+    },
+    {
+      "source": "/companion",
+      "destination": "/ai/companion",
+      "statusCode": 301
+    },
+    {
+      "source": "/operator-twin",
+      "destination": "/ai/assistant",
+      "statusCode": 301
+    },
+    {
+      "source": "/venice",
+      "destination": "/ai/venice",
+      "statusCode": 301
+    },
+    {
+      "source": "/triadic",
+      "destination": "/ai/triadic",
+      "statusCode": 301
+    },
+    {
+      "source": "/brain",
+      "destination": "/ai/brain",
+      "statusCode": 301
+    },
+    {
+      "source": "/echonexus",
+      "destination": "/ai/echonexus",
+      "statusCode": 301
+    },
+    {
+      "source": "/nex",
+      "destination": "/ai/nex",
+      "statusCode": 301
+    },
+    {
+      "source": "/symtrain",
+      "destination": "/ai/symtrain",
+      "statusCode": 301
+    },
+    {
+      "source": "/signalframe",
+      "destination": "/signal/frame",
+      "statusCode": 301
+    },
+    {
+      "source": "/signalframe/presence",
+      "destination": "/signal/frame/presence",
+      "statusCode": 301
+    },
+    {
+      "source": "/sigil-channel",
+      "destination": "/signal/sigil",
+      "statusCode": 301
+    },
+    {
+      "source": "/glyphsnap",
+      "destination": "/signal/glyphsnap",
+      "statusCode": 301
+    },
+    {
+      "source": "/echopulse",
+      "destination": "/signal/echopulse",
+      "statusCode": 301
+    },
+    {
+      "source": "/sacred-hall",
+      "destination": "/signal/sacred-hall",
+      "statusCode": 301
+    },
+    {
+      "source": "/beastwagon",
+      "destination": "/signal/beastwagon",
+      "statusCode": 301
+    },
+    {
+      "source": "/forecast-engine",
+      "destination": "/signal/forecast",
+      "statusCode": 301
+    },
+    {
+      "source": "/shdl",
+      "destination": "/ops/shdl",
+      "statusCode": 301
+    },
+    {
+      "source": "/shdl/photon-qudit",
+      "destination": "/ops/shdl/photon-qudit",
+      "statusCode": 301
+    },
+    {
+      "source": "/mesh",
+      "destination": "/ops/mesh",
+      "statusCode": 301
+    },
+    {
+      "source": "/reports",
+      "destination": "/ops/reports",
+      "statusCode": 301
+    },
+    {
+      "source": "/bounty",
+      "destination": "/offsec/bounty",
+      "statusCode": 301
+    },
+    {
+      "source": "/recon",
+      "destination": "/offsec/recon",
+      "statusCode": 301
+    },
+    {
+      "source": "/dev-operator/defense",
+      "destination": "/offsec/defense",
+      "statusCode": 301
+    },
+    {
+      "source": "/intelligence",
+      "destination": "/intel",
+      "statusCode": 301
+    },
+    {
+      "source": "/intelligence/cctv",
+      "destination": "/intel/cctv",
+      "statusCode": 301
+    },
+    {
+      "source": "/intelligence/db-search",
+      "destination": "/intel/db-search",
+      "statusCode": 301
+    },
+    {
+      "source": "/intelligence/graph",
+      "destination": "/intel/graph",
+      "statusCode": 301
+    },
+    {
+      "source": "/intelligence/investigator",
+      "destination": "/intel/investigator",
+      "statusCode": 301
+    },
+    {
+      "source": "/intelligence/threat-intel",
+      "destination": "/intel/threat-intel",
+      "statusCode": 301
+    },
+    {
+      "source": "/intelligence/kepler/engine",
+      "destination": "/intel/map/engine",
+      "statusCode": 301
+    },
+    {
+      "source": "/dev-operator",
+      "destination": "/dev/operator",
+      "statusCode": 301
+    },
+    {
+      "source": "/modules",
+      "destination": "/dev/modules",
+      "statusCode": 301
+    },
+    {
+      "source": "/marketplace",
+      "destination": "/dev/marketplace",
+      "statusCode": 301
+    },
+    {
+      "source": "/legacy-modules",
+      "destination": "/dev/legacy-modules",
+      "statusCode": 301
+    },
+    {
+      "source": "/obsidian-vault",
+      "destination": "/vault/obsidian",
+      "statusCode": 301
+    },
+    {
+      "source": "/evidence-explorer",
+      "destination": "/vault/evidence",
+      "statusCode": 301
+    },
+    {
+      "source": "/dimm-drive",
+      "destination": "/vault/dimm-drive",
+      "statusCode": 301
+    },
+    {
+      "source": "/privacy",
+      "destination": "/vault/privacy",
+      "statusCode": 301
+    },
+    {
+      "source": "/intelligence/vault-streams",
+      "destination": "/vault/streams",
+      "statusCode": 301
+    },
+    {
+      "source": "/setup-guide",
+      "destination": "/settings/setup",
+      "statusCode": 301
+    },
+    {
+      "source": "/system-config",
+      "destination": "/settings/system",
+      "statusCode": 301
+    },
+    {
+      "source": "/help",
+      "destination": "/settings/help",
+      "statusCode": 301
+    },
+    {
+      "source": "/command-hub",
+      "destination": "/overview?tab=command",
+      "statusCode": 301
+    },
+    {
+      "source": "/hub",
+      "destination": "/overview?tab=singularity",
+      "statusCode": 301
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/overview?tab=bento",
+      "statusCode": 301
+    },
+    {
+      "source": "/workspaces",
+      "destination": "/overview/workspaces?tab=workspaces",
+      "statusCode": 301
+    },
+    {
+      "source": "/operator",
+      "destination": "/overview/workspaces?tab=operator",
+      "statusCode": 301
+    },
+    {
+      "source": "/voice",
+      "destination": "/ai/voice?tab=bus",
+      "statusCode": 301
+    },
+    {
+      "source": "/phone-voice",
+      "destination": "/ai/voice?tab=phone",
+      "statusCode": 301
+    },
+    {
+      "source": "/ai-caller",
+      "destination": "/ai/voice?tab=caller",
+      "statusCode": 301
+    },
+    {
+      "source": "/handsfree",
+      "destination": "/ai/voice?tab=handsfree",
+      "statusCode": 301
+    },
+    {
+      "source": "/soundcheck",
+      "destination": "/ai/sound?tab=soundcheck",
+      "statusCode": 301
+    },
+    {
+      "source": "/music",
+      "destination": "/ai/sound?tab=music",
+      "statusCode": 301
+    },
+    {
+      "source": "/harmonic-calibration",
+      "destination": "/ai/sound?tab=calibration",
+      "statusCode": 301
+    },
+    {
+      "source": "/heimdal-terminal",
+      "destination": "/ops/heimdall?tab=terminal",
+      "statusCode": 301
+    },
+    {
+      "source": "/reclaim",
+      "destination": "/ops/heimdall?tab=reclaim",
+      "statusCode": 301
+    },
+    {
+      "source": "/network-security",
+      "destination": "/ops/security?tab=network",
+      "statusCode": 301
+    },
+    {
+      "source": "/threat-analysis",
+      "destination": "/ops/security?tab=threats",
+      "statusCode": 301
+    },
+    {
+      "source": "/audit",
+      "destination": "/ops/security?tab=audit",
+      "statusCode": 301
+    },
+    {
+      "source": "/self-healing",
+      "destination": "/ops/security?tab=healing",
+      "statusCode": 301
+    },
+    {
+      "source": "/compute",
+      "destination": "/ops/compute?tab=pool",
+      "statusCode": 301
+    },
+    {
+      "source": "/sigpod",
+      "destination": "/ops/compute?tab=sigpod",
+      "statusCode": 301
+    },
+    {
+      "source": "/signalframe/compute",
+      "destination": "/ops/compute?tab=jobs",
+      "statusCode": 301
+    },
+    {
+      "source": "/compute-pay-phone",
+      "destination": "/ops/compute?tab=pay-phone",
+      "statusCode": 301
+    },
+    {
+      "source": "/phone-suite",
+      "destination": "/ops/devices?tab=phone",
+      "statusCode": 301
+    },
+    {
+      "source": "/graphene-bridge",
+      "destination": "/ops/devices?tab=graphene",
+      "statusCode": 301
+    },
+    {
+      "source": "/intelligence/map",
+      "destination": "/intel/map?tab=map",
+      "statusCode": 301
+    },
+    {
+      "source": "/intelligence/kepler",
+      "destination": "/intel/map?tab=kepler",
+      "statusCode": 301
+    },
+    {
+      "source": "/intelligence/hunter",
+      "destination": "/intel/map?tab=hunter",
+      "statusCode": 301
+    },
+    {
+      "source": "/intelligence/erd",
+      "destination": "/intel/map?tab=erd",
+      "statusCode": 301
+    },
+    {
+      "source": "/intelligence/osint",
+      "destination": "/intel/osint?tab=osint",
+      "statusCode": 301
+    },
+    {
+      "source": "/intelligence/shodan",
+      "destination": "/intel/osint?tab=shodan",
+      "statusCode": 301
+    },
+    {
+      "source": "/intelligence/messages",
+      "destination": "/intel/comms?tab=messages",
+      "statusCode": 301
+    },
+    {
+      "source": "/intelligence/secure",
+      "destination": "/intel/comms?tab=secure",
+      "statusCode": 301
+    },
+    {
+      "source": "/intelligence/sigint",
+      "destination": "/intel/signals?tab=sigint",
+      "statusCode": 301
+    },
+    {
+      "source": "/intelligence/signal",
+      "destination": "/intel/signals?tab=signal",
+      "statusCode": 301
+    },
+    {
+      "source": "/intelligence/recruitment",
+      "destination": "/intel/recruitment?tab=recruitment",
+      "statusCode": 301
+    },
+    {
+      "source": "/intelligence/recruit",
+      "destination": "/intel/recruitment?tab=recruit",
+      "statusCode": 301
+    },
+    {
+      "source": "/truth-lens",
+      "destination": "/intel/truth-lens?tab=truth",
+      "statusCode": 301
+    },
+    {
+      "source": "/axios",
+      "destination": "/intel/truth-lens?tab=axios",
+      "statusCode": 301
+    },
+    {
+      "source": "/test-harness",
+      "destination": "/dev/tests?tab=harness",
+      "statusCode": 301
+    },
+    {
+      "source": "/integration-tests",
+      "destination": "/dev/tests?tab=integration",
+      "statusCode": 301
+    },
+    {
+      "source": "/ai-autonomy-tests",
+      "destination": "/dev/tests?tab=autonomy",
+      "statusCode": 301
+    },
+    {
+      "source": "/terminal",
+      "destination": "/dev/terminal?tab=terminal",
+      "statusCode": 301
+    },
+    {
+      "source": "/terminal-dashboard",
+      "destination": "/dev/terminal?tab=dashboard",
+      "statusCode": 301
+    },
+    {
+      "source": "/linux-terminal",
+      "destination": "/dev/terminal?tab=linux",
+      "statusCode": 301
+    },
+    {
+      "source": "/windows-terminal",
+      "destination": "/dev/terminal?tab=windows",
+      "statusCode": 301
+    },
+    {
+      "source": "/command-prompt",
+      "destination": "/dev/terminal?tab=prompt",
+      "statusCode": 301
+    },
+    {
+      "source": "/conscious-terminal",
+      "destination": "/dev/terminal?tab=conscious",
+      "statusCode": 301
+    },
+    {
+      "source": "/v0-bridge-terminal",
+      "destination": "/dev/terminal?tab=v0",
+      "statusCode": 301
+    },
+    {
+      "source": "/file-browser",
+      "destination": "/dev/files?tab=browser",
+      "statusCode": 301
+    },
+    {
+      "source": "/file-explorer",
+      "destination": "/dev/files?tab=explorer",
+      "statusCode": 301
+    },
+    {
+      "source": "/markdown-editor",
+      "destination": "/dev/editors?tab=markdown",
+      "statusCode": 301
+    },
+    {
+      "source": "/json-manager",
+      "destination": "/dev/editors?tab=json",
+      "statusCode": 301
+    },
+    {
+      "source": "/database-setup",
+      "destination": "/dev/database?tab=setup",
+      "statusCode": 301
+    },
+    {
+      "source": "/database-health",
+      "destination": "/dev/database?tab=health",
+      "statusCode": 301
+    },
+    {
+      "source": "/twin",
+      "destination": "/ai/assistant",
+      "statusCode": 301
+    },
+    {
+      "source": "/intelligence/:path*",
+      "destination": "/intel/:path*",
+      "statusCode": 301
+    }
+  ]
+}

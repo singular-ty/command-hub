@@ -129,7 +129,7 @@ export default function IkyPage() {
           <SuiteNavLink href="/offsec/osint-enrich" label="OSINT Enrich" />
           <SuiteNavLink href="/offsec/graph" label="Entity Graph" />
           <SuiteNavLink href="/offsec/engagements" label="Engagements" />
-          <SuiteNavLink href="/marketplace" label="Marketplace" />
+          <SuiteNavLink href="/dev/marketplace" label="Marketplace" />
         </>
       }
     >

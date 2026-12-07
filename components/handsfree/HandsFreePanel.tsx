@@ -719,7 +719,7 @@ export default function HandsFreePanel() {
                     {r.meta}
                     {id === "venice" && (
                       <Link
-                        href="/venice"
+                        href="/ai/venice"
                         className="ml-2 text-cyan-400/80 hover:text-cyan-300 inline-flex items-center gap-0.5"
                       >
                         open /venice <ExternalLink className="h-2.5 w-2.5" />
@@ -742,14 +742,14 @@ export default function HandsFreePanel() {
           <div className="flex flex-wrap gap-2">
             {(
               [
-                ["/voice", "Voice Bus"],
-                ["/triadic", "Triadic"],
-                ["/signalframe", "SignalFrame"],
-                ["/venice", "Venice"],
-                ["/music", "Music"],
-                ["/privacy", "Privacy"],
-                ["/reclaim", "Reclaim"],
-                ["/mesh", "Mesh"],
+                ["/ai/voice?tab=bus", "Voice Bus"],
+                ["/ai/triadic", "Triadic"],
+                ["/signal/frame", "SignalFrame"],
+                ["/ai/venice", "Venice"],
+                ["/ai/sound?tab=music", "Music"],
+                ["/vault/privacy", "Privacy"],
+                ["/ops/heimdall?tab=reclaim", "Reclaim"],
+                ["/ops/mesh", "Mesh"],
               ] as const
             ).map(([href, label]) => (
               <Link key={href} href={href}>

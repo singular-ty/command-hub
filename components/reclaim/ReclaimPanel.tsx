@@ -265,31 +265,31 @@ export default function ReclaimPanel() {
       {/* Deep links */}
       <div className="flex flex-wrap gap-2 border border-dark-300/40 bg-dark-100/40 rounded px-3 py-2">
         <Link
-          href="/heimdal-terminal"
+          href="/ops/heimdall?tab=terminal"
           className="inline-flex items-center gap-1 rounded border border-cyan-500/30 bg-cyan-500/5 px-2 py-1 text-xs font-mono text-cyan-200 hover:bg-cyan-500/15"
         >
           <Shield className="h-3 w-3" /> Heimdal Terminal
         </Link>
         <Link
-          href="/venice"
+          href="/ai/venice"
           className="inline-flex items-center gap-1 rounded border border-violet-500/30 bg-violet-500/5 px-2 py-1 text-xs font-mono text-violet-200 hover:bg-violet-500/15"
         >
           <Sparkles className="h-3 w-3" /> Venice (bayed)
         </Link>
         <Link
-          href="/signalframe"
+          href="/signal/frame"
           className="inline-flex items-center gap-1 rounded border border-emerald-500/30 bg-emerald-500/5 px-2 py-1 text-xs font-mono text-emerald-200 hover:bg-emerald-500/15"
         >
           <Radio className="h-3 w-3" /> SignalFrame · axios/twin seats
         </Link>
         <Link
-          href="/ai-hub"
+          href="/ai/engines"
           className="inline-flex items-center gap-1 rounded border border-dark-300/40 px-2 py-1 text-xs font-mono text-dark-600 hover:text-dark-800"
         >
           AI Ops Hub
         </Link>
         <Link
-          href="/operator-twin"
+          href="/ai/assistant"
           className="inline-flex items-center gap-1 rounded border border-dark-300/40 px-2 py-1 text-xs font-mono text-dark-600 hover:text-dark-800"
         >
           Operator Assistant
@@ -368,7 +368,7 @@ export default function ReclaimPanel() {
             )}
             {axios?.error && <p className="text-rose-400">{axios.error}</p>}
             <Link
-              href="/venice"
+              href="/ai/venice"
               className="inline-flex items-center gap-1 text-violet-300 hover:underline"
             >
               <ExternalLink className="h-3 w-3" /> Deep link /venice — pulse BAYED overnight

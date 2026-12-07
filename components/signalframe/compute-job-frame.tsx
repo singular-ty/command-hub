@@ -71,7 +71,7 @@ export function ComputeJobFrame({ jobId, routeRequestId }: { jobId?: string; rou
           <button type="button" onClick={() => void load()} className="ghost-btn inline-flex items-center gap-1.5" disabled={busy}>
             <RefreshCw className={`h-3.5 w-3.5 ${busy ? "animate-spin" : ""}`} /> Refresh
           </button>
-          <Link href="/sigpod" className="ghost-btn inline-flex items-center gap-1.5">
+          <Link href="/ops/compute?tab=sigpod" className="ghost-btn inline-flex items-center gap-1.5">
             /sigpod
           </Link>
         </div>

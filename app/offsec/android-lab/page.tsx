@@ -219,7 +219,7 @@ export default function AndroidLabPage() {
             Disposable Android Virtual Devices on this host, managed from the hub. Boot an emulator, install an APK you
             own, inspect packages, capture logcat, and run a full app assessment against a throwaway virtual phone.
             These tools must only be used on devices and apps you own or are authorized to test — see{" "}
-            <a href="/help" className="underline">
+            <a href="/settings/help" className="underline">
               LEGAL.md
             </a>{" "}
             and the staged authorization model in USAGE.md before pointing anything at a real external device.

@@ -206,8 +206,8 @@ export function LearningDashboard() {
             <CardContent className="p-4 text-sm text-gray-300 space-y-2">
               <div>
                 This dashboard has no training pipeline of its own. Real training in the hub runs through{" "}
-                <a className="underline" href="/symtrain">Σ3D-SYMTRAIN</a> (verified trained packs) on samples captured in{" "}
-                <a className="underline" href="/glyphsnap">GlyphSnap</a>, and the brain runtime learns from confirmed asks
+                <a className="underline" href="/ai/symtrain">Σ3D-SYMTRAIN</a> (verified trained packs) on samples captured in{" "}
+                <a className="underline" href="/signal/glyphsnap">GlyphSnap</a>, and the brain runtime learns from confirmed asks
                 (see Write-backs above).
               </div>
               <div className="text-gray-400">Incident-pattern training: NOT BUILT — needs a real incident feed first.</div>

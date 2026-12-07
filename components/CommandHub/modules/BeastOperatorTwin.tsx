@@ -166,7 +166,7 @@ export default function BeastOperatorTwin() {
           {thin ? "INDEX_THIN" : "INDEX_OK"} · {docs} docs / {chunks} chunks
         </Badge>
         <Link
-          href="/ai-hub"
+          href="/ai/engines"
           className="inline-flex items-center gap-1 text-xs font-mono text-fuchsia-300 hover:underline"
         >
           <Brain className="h-3 w-3" /> AI Ops Hub
@@ -343,7 +343,7 @@ export default function BeastOperatorTwin() {
               <div>· Skip .env · redact sk-/eyJ/BEGIN PRIVATE</div>
               <div>· lattice_sync: false</div>
               <div>· P3 voice / STT not wired yet</div>
-              <Link href="/ai-hub" className="inline-flex items-center gap-1 text-fuchsia-300 hover:underline">
+              <Link href="/ai/engines" className="inline-flex items-center gap-1 text-fuchsia-300 hover:underline">
                 <ExternalLink className="h-3 w-3" /> Open AI Ops Hub
               </Link>
             </CardContent>

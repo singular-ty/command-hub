@@ -664,7 +664,7 @@ export default function VeniceHub() {
           Pulse bayed — paste VENICE_PULSE_SCRIPT when Operator wakes — not auto.
         </p>
         <Link
-          href="/reclaim"
+          href="/ops/heimdall?tab=reclaim"
           className="mb-3 inline-flex items-center gap-1 font-mono text-[10px] text-violet-300 hover:underline"
         >
           FULL_RECALL → /reclaim

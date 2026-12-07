@@ -46,7 +46,7 @@ export function CompanionShell({
           <Link href="/device-bridge-mobile/hub-view" className="text-[color:var(--ghost-dim)] underline-offset-2 hover:underline">
             Hub view
           </Link>
-          <Link href="/intelligence/cctv" className="text-[color:var(--ghost-dim)] underline-offset-2 hover:underline">
+          <Link href="/intel/cctv" className="text-[color:var(--ghost-dim)] underline-offset-2 hover:underline">
             CCTV
           </Link>
         </div>

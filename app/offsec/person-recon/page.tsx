@@ -101,7 +101,7 @@ export default function PersonReconPage() {
       status="real"
       nav={
         <>
-          <SuiteNavLink href="/intelligence/graph" label="Intel Graph" />
+          <SuiteNavLink href="/intel/graph" label="Intel Graph" />
           <SuiteNavLink href="/offsec/engagements" label="Engagement scopes" />
           <SuiteNavLink href="/offsec/iky" label="iKy" />
           <SuiteNavLink href="/offsec/osint" label="OSINT Suite" />

@@ -101,7 +101,7 @@ export default function HooksPage() {
         <>
           <SuiteNavLink href="/offsec" label="Arsenal" />
           <SuiteNavLink href="/offsec/lab" label="WIP Lab" />
-          <SuiteNavLink href="/bounty" label="Bug Bounty" />
+          <SuiteNavLink href="/offsec/bounty" label="Bug Bounty" />
         </>
       }
     >

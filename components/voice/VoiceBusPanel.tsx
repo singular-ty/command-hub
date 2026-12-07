@@ -538,32 +538,32 @@ export default function VoiceBusPanel() {
         <TechPanel className="p-4 space-y-2">
           <div className="font-mono text-xs text-dark-500 uppercase tracking-wide">Related hubs</div>
           <div className="flex flex-wrap gap-2">
-            <Link href="/music">
+            <Link href="/ai/sound?tab=music">
               <Button size="sm" variant="outline" className="h-7 text-xs font-mono border-gray-600 bg-transparent">
                 <Music2 className="mr-1 h-3 w-3" /> /music
               </Button>
             </Link>
-            <Link href="/soundcheck">
+            <Link href="/ai/sound?tab=soundcheck">
               <Button size="sm" variant="outline" className="h-7 text-xs font-mono border-gray-600 bg-transparent">
                 <AudioLines className="mr-1 h-3 w-3" /> /soundcheck
               </Button>
             </Link>
-            <Link href="/triadic">
+            <Link href="/ai/triadic">
               <Button size="sm" variant="outline" className="h-7 text-xs font-mono border-gray-600 bg-transparent">
                 <Cpu className="mr-1 h-3 w-3" /> /triadic
               </Button>
             </Link>
-            <Link href="/signalframe">
+            <Link href="/signal/frame">
               <Button size="sm" variant="outline" className="h-7 text-xs font-mono border-gray-600 bg-transparent">
                 <MessageSquare className="mr-1 h-3 w-3" /> /signalframe
               </Button>
             </Link>
-            <Link href="/privacy">
+            <Link href="/vault/privacy">
               <Button size="sm" variant="outline" className="h-7 text-xs font-mono border-gray-600 bg-transparent">
                 <EyeOff className="mr-1 h-3 w-3" /> /privacy
               </Button>
             </Link>
-            <Link href="/handsfree">
+            <Link href="/ai/voice?tab=handsfree">
               <Button size="sm" variant="outline" className="h-7 text-xs font-mono border-gray-600 bg-transparent">
                 <Hand className="mr-1 h-3 w-3" /> /handsfree
               </Button>
