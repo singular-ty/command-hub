@@ -1,0 +1,93 @@
+name: Drop release (signed external bundle)
+
+# Builds the external install bundle in CI only, signs it (Sigstore keyless), and uploads it to the
+# private Vercel Blob store behind the BLACK AURORA drop site. The operator's laptop never builds or uploads.
+on:
+  push:
+    tags: ["drop-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # Sigstore keyless signing (GitHub OIDC). No signing key is stored anywhere.
+
+concurrency:
+  group: drop-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DROP_URL: ${{ vars.DROP_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Secret scan of the shipped tree (refuse to ship credentials)
+        run: |
+          set -euo pipefail
+          curl -sSfL -o /tmp/gl.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz
+          echo "5bc41815076e6ed6ef8fbecc9d9b75bcae31f39029ceb55da08086315316e3ba  /tmp/gl.tgz" | sha256sum -c -
+          tar -xzf /tmp/gl.tgz -C /tmp gitleaks
+          git archive --format=tar HEAD | (mkdir -p /tmp/shipped && tar -x -C /tmp/shipped)
+          /tmp/gitleaks dir /tmp/shipped --config deploy/drop/gitleaks-drop.toml --redact --no-banner -v
+
+      - name: Build bundle + tarball + installer
+        id: build
+        run: |
+          set -euo pipefail
+          short="$(git rev-parse --short=12 HEAD)"
+          rid="$(date -u +%Y%m%dT%H%M%SZ)-${short}"
+          out="$RUNNER_TEMP/drop/$rid"
+          mkdir -p "$out"
+          git branch -f aurora-black HEAD
+          git bundle create "$out/command-hub.bundle" aurora-black
+          git bundle verify "$out/command-hub.bundle"
+          git archive --format=tar.gz --prefix=command-hub/ -o "$out/command-hub.tar.gz" HEAD
+          cp deploy/drop/install.sh "$out/install.sh"
+          cat > "$out/release.json" <<JSON
+          {
+            "releaseId": "$rid",
+            "repo": "$GITHUB_REPOSITORY",
+            "ref": "$GITHUB_REF",
+            "commit": "$GITHUB_SHA",
+            "runUrl": "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID",
+            "signerIdentity": "$GITHUB_SERVER_URL/$GITHUB_WORKFLOW_REF",
+            "signerIssuer": "https://token.actions.githubusercontent.com"
+          }
+          JSON
+          (cd "$out" && sha256sum command-hub.bundle command-hub.tar.gz install.sh release.json > SHA256SUMS && cat SHA256SUMS)
+          echo "rid=$rid" >> "$GITHUB_OUTPUT"
+          echo "dir=$out" >> "$GITHUB_OUTPUT"
+
+      - uses: sigstore/cosign-installer@v3
+
+      - name: Sign SHA256SUMS (Sigstore keyless)
+        run: |
+          set -euo pipefail
+          cd "${{ steps.build.outputs.dir }}"
+          cosign sign-blob --yes SHA256SUMS --bundle SHA256SUMS.sigstore.json
+          cosign verify-blob SHA256SUMS --bundle SHA256SUMS.sigstore.json \
+            --certificate-identity "$GITHUB_SERVER_URL/$GITHUB_WORKFLOW_REF" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Upload to drop site (private blob) + publish
+        env:
+          DROP_UPLOAD_TOKEN: ${{ secrets.DROP_UPLOAD_TOKEN }}
+          RELEASE_ID: ${{ steps.build.outputs.rid }}
+          RELEASE_DIR: ${{ steps.build.outputs.dir }}
+        run: |
+          set -euo pipefail
+          test -n "$DROP_URL" || { echo "repo variable DROP_URL is not set"; exit 1; }
+          test -n "$DROP_UPLOAD_TOKEN" || { echo "secret DROP_UPLOAD_TOKEN is not set"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/uploader" && cd "$RUNNER_TEMP/uploader"
+          npm init -y >/dev/null && npm install --no-audit --no-fund @vercel/blob@2.9.0 >/dev/null
+          cp "$GITHUB_WORKSPACE/deploy/drop/upload.mjs" ./upload.mjs
+          node upload.mjs

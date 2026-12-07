@@ -1,0 +1,13 @@
+# Secret scan for the external drop: the repo's own rules plus two known test fixtures
+# whose "secrets" are deliberately fake inputs for scrubber / digest tests.
+title = "command-hub drop-release gitleaks config"
+
+[extend]
+path = ".gitleaks.toml"
+
+[allowlist]
+description = "Fake fixtures used by unit tests (not real credentials)"
+paths = [
+  '''(^|/)tests/companion-ai-scrub\.test\.ts$''',
+  '''(^|/)tests/design-tokens-guard\.test\.ts$''',
+]
