@@ -4,7 +4,7 @@
 |---|---|
 | Provenance | **USER/Grok-ORIGINATED** (written by Grok for the operator; installed exactly as written) |
 | Status | **IMPLEMENTED** (loaded from `hub-skills/echonexus-signal-lock/SKILL.md`, selectable in the Dev Operator panel) |
-| Token savings | **UNVERIFIED until measured** — see the measurement section below |
+| Token savings | **NOT SHOWN** in the first measurement (2026-12-06, 2 local models, n=1 per case); still unverified as a saving. See below |
 | Installer | `hub-skills/_installers/install_echonexus_skill.sh` (committed verbatim, sha256 `d8f88a6db7c7bad48790bff394fb8b1c62d6413bbc175b6fbf873c379d09d8b8`) |
 | Installed with | `bash hub-skills/_installers/install_echonexus_skill.sh --path "$PWD/hub-skills"` |
 
@@ -36,3 +36,20 @@ Results from one small model at one seed are a data point, not proof.
   guards (Heimdall, scoped tokens, approvals) are server-side and are not affected by any prompt.
 - Claims about processing "outside hardware in wave and light form" are prompt text; the hub does not implement or verify
   them.
+
+### Results, 2026-12-06 ~21:30 PT (local Ollama on the G18, temperature 0, seed 7, num_predict 768, n=1 per case)
+
+| Model | Case | OFF prompt / output | ON prompt / output |
+|---|---|---|---|
+| dolphin-mistral:7b | compress_long_prompt | 75 / 20 | 1231 / 212 |
+| dolphin-mistral:7b | signal_mode_answer | 60 / 12 | 1216 / 16 |
+| dolphin-mistral:7b | force_compression_on_code | 50 / 211 | 1206 / 51 |
+| hermes3:8b | compress_long_prompt | 70 / 20 | 1011 / 38 |
+| hermes3:8b | signal_mode_answer | 53 / 75 | 994 / 23 |
+| hermes3:8b | force_compression_on_code | 46 / 58 | 987 / 35 |
+
+Totals: dolphin-mistral OFF 428 → ON 3932 tokens (output +14.8%); hermes3 OFF 322 → ON 3088 (output −37.3%).
+Reading: the injected SKILL.md body costs about 940–1160 prompt tokens per call. Output tokens went down in 4 of 6 cases
+and up in 2. With these short eval prompts, total tokens rose about 9×. Any net saving would need long outputs where
+output compression outweighs the fixed prompt cost; that is not measured yet. Raw files:
+`echonexus-signal-lock-measurements.json` (dolphin-mistral) and `echonexus-signal-lock-measurements.hermes3-8b.json`.

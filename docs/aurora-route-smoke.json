@@ -1,0 +1,3364 @@
+{
+  "base": "http://127.0.0.1:3200",
+  "at": "2026-12-07T05:39:53.550Z",
+  "pagesAnon": [
+    {
+      "route": "/",
+      "status": 307,
+      "location": "http://localhost:3200/boot",
+      "ms": 28,
+      "ok": true
+    },
+    {
+      "route": "/ai-autonomy-tests",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fai-autonomy-tests",
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/ai-caller",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fai-caller",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/ai-hub",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fai-hub",
+      "ms": 5,
+      "ok": true
+    },
+    {
+      "route": "/audit",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Faudit",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/axios",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Faxios",
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/beastwagon",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fbeastwagon",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/black-aurora",
+      "status": 200,
+      "location": null,
+      "ms": 10,
+      "ok": true
+    },
+    {
+      "route": "/black-aurora/access/[token]",
+      "status": 200,
+      "location": null,
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "route": "/black-aurora/admin",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fblack-aurora%2Fadmin",
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/black-aurora/drop/[token]",
+      "status": 200,
+      "location": null,
+      "ms": 10,
+      "ok": true
+    },
+    {
+      "route": "/black-aurora/report/[id]",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fblack-aurora%2Freport%2Fsmoke",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/black-aurora/verify",
+      "status": 200,
+      "location": null,
+      "ms": 11,
+      "ok": true
+    },
+    {
+      "route": "/boot",
+      "status": 200,
+      "location": null,
+      "ms": 7,
+      "ok": true
+    },
+    {
+      "route": "/bounty",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fbounty",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/brain",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fbrain",
+      "ms": 6,
+      "ok": true
+    },
+    {
+      "route": "/command-hub",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fcommand-hub",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/command-prompt",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fcommand-prompt",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/companion",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fcompanion",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/companion/assistant",
+      "status": 307,
+      "location": "/device-bridge-mobile/assistant",
+      "ms": 1,
+      "ok": true
+    },
+    {
+      "route": "/companion/bridge",
+      "status": 307,
+      "location": "/device-bridge-mobile/bridge",
+      "ms": 1,
+      "ok": true
+    },
+    {
+      "route": "/companion/devices",
+      "status": 307,
+      "location": "/device-bridge-mobile",
+      "ms": 1,
+      "ok": true
+    },
+    {
+      "route": "/companion/hub-view",
+      "status": 307,
+      "location": "/device-bridge-mobile/hub-view",
+      "ms": 1,
+      "ok": true
+    },
+    {
+      "route": "/compute",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fcompute",
+      "ms": 1,
+      "ok": true
+    },
+    {
+      "route": "/compute-pay-phone",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fcompute-pay-phone",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/conscious-terminal",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fconscious-terminal",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/dashboard",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fdashboard",
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/database-health",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fdatabase-health",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/database-setup",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fdatabase-setup",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/dev-operator",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fdev-operator",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/dev-operator/defense",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fdev-operator%2Fdefense",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/device-bridge-mobile",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fdevice-bridge-mobile",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/device-bridge-mobile/assistant",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fdevice-bridge-mobile%2Fassistant",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/device-bridge-mobile/bridge",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fdevice-bridge-mobile%2Fbridge",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/device-bridge-mobile/hub-view",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fdevice-bridge-mobile%2Fhub-view",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/dimm-drive",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fdimm-drive",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/docs/[[...slug]]",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fdocs",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/echonexus",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fechonexus",
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/echopulse",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fechopulse",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/evidence-explorer",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fevidence-explorer",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/file-browser",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Ffile-browser",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/file-explorer",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Ffile-explorer",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/forecast-engine",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fforecast-engine",
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/glyphsnap",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fglyphsnap",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/graphene-bridge",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fgraphene-bridge",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/handsfree",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fhandsfree",
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/harmonic-calibration",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fharmonic-calibration",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/heimdal-terminal",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fheimdal-terminal",
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/help",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fhelp",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/hub",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fhub",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/integration-tests",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fintegration-tests",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/intelligence",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fintelligence",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/cctv",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fintelligence%2Fcctv",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/db-search",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fintelligence%2Fdb-search",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/erd",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fintelligence%2Ferd",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/graph",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fintelligence%2Fgraph",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/hunter",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fintelligence%2Fhunter",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/investigator",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fintelligence%2Finvestigator",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/kepler",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fintelligence%2Fkepler",
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/kepler/engine",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fintelligence%2Fkepler%2Fengine",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/map",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fintelligence%2Fmap",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/messages",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fintelligence%2Fmessages",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/osint",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fintelligence%2Fosint",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/recruit",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fintelligence%2Frecruit",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/recruitment",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fintelligence%2Frecruitment",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/secure",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fintelligence%2Fsecure",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/shodan",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fintelligence%2Fshodan",
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/sigint",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fintelligence%2Fsigint",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/signal",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fintelligence%2Fsignal",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/threat-intel",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fintelligence%2Fthreat-intel",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/vault-streams",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fintelligence%2Fvault-streams",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/json-manager",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fjson-manager",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/legacy-modules",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Flegacy-modules",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/linux-terminal",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Flinux-terminal",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/markdown-editor",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fmarkdown-editor",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/marketplace",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fmarketplace",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/mesh",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fmesh",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/modules",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fmodules",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/music",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fmusic",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/network-security",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fnetwork-security",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/nex",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fnex",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/obsidian-vault",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fobsidian-vault",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/offsec",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Foffsec",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/offsec/android-lab",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Foffsec%2Fandroid-lab",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/offsec/attack-navigator",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Foffsec%2Fattack-navigator",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/offsec/c2",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Foffsec%2Fc2",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/offsec/cerberus",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Foffsec%2Fcerberus",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/offsec/deception",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Foffsec%2Fdeception",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/offsec/engagements",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Foffsec%2Fengagements",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/offsec/graph",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Foffsec%2Fgraph",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/offsec/hardware",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Foffsec%2Fhardware",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/offsec/hooks",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Foffsec%2Fhooks",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/offsec/iky",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Foffsec%2Fiky",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/offsec/lab",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Foffsec%2Flab",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/offsec/osint",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Foffsec%2Fosint",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/offsec/osint-enrich",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Foffsec%2Fosint-enrich",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/offsec/person-recon",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Foffsec%2Fperson-recon",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/offsec/phone",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Foffsec%2Fphone",
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/offsec/privacy",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Foffsec%2Fprivacy",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/offsec/replay",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Foffsec%2Freplay",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/offsec/report",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Foffsec%2Freport",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/offsec/reverse-engineering",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Foffsec%2Freverse-engineering",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/offsec/threat-field",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Foffsec%2Fthreat-field",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/offsec/toolkit",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Foffsec%2Ftoolkit",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/operator",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Foperator",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/operator-twin",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Foperator-twin",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/phone-suite",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fphone-suite",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/phone-voice",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fphone-voice",
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/privacy",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fprivacy",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/reclaim",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Freclaim",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/recon",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Frecon",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/reports",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Freports",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/sacred-hall",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fsacred-hall",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/self-healing",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fself-healing",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/settings",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fsettings",
+      "ms": 1,
+      "ok": true
+    },
+    {
+      "route": "/setup-guide",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fsetup-guide",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/shdl",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fshdl",
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/shdl/photon-qudit",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fshdl%2Fphoton-qudit",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/sigil-channel",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fsigil-channel",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/signalframe",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fsignalframe",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/signalframe/compute",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fsignalframe%2Fcompute",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/signalframe/presence",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fsignalframe%2Fpresence",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/sigpod",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fsigpod",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/soundcheck",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fsoundcheck",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/symtrain",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fsymtrain",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/system-config",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fsystem-config",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/terminal",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fterminal",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/terminal-dashboard",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fterminal-dashboard",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/test-harness",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Ftest-harness",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/threat-analysis",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fthreat-analysis",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/triadic",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Ftriadic",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/truth-lens",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Ftruth-lens",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/twin",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Ftwin",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/v0-bridge-terminal",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fv0-bridge-terminal",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/vault",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fvault",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/venice",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fvenice",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/visualizations",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fvisualizations",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/voice",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fvoice",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/windows-terminal",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fwindows-terminal",
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/workspaces",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fworkspaces",
+      "ms": 2,
+      "ok": true
+    }
+  ],
+  "pagesSession": [
+    {
+      "route": "/",
+      "status": 200,
+      "location": null,
+      "ms": 59,
+      "ok": true
+    },
+    {
+      "route": "/ai-autonomy-tests",
+      "status": 200,
+      "location": null,
+      "ms": 28,
+      "ok": true
+    },
+    {
+      "route": "/ai-caller",
+      "status": 200,
+      "location": null,
+      "ms": 22,
+      "ok": true
+    },
+    {
+      "route": "/ai-hub",
+      "status": 200,
+      "location": null,
+      "ms": 22,
+      "ok": true
+    },
+    {
+      "route": "/audit",
+      "status": 200,
+      "location": null,
+      "ms": 19,
+      "ok": true
+    },
+    {
+      "route": "/axios",
+      "status": 200,
+      "location": null,
+      "ms": 13,
+      "ok": true
+    },
+    {
+      "route": "/beastwagon",
+      "status": 200,
+      "location": null,
+      "ms": 18,
+      "ok": true
+    },
+    {
+      "route": "/black-aurora",
+      "status": 200,
+      "location": null,
+      "ms": 10,
+      "ok": true
+    },
+    {
+      "route": "/black-aurora/access/[token]",
+      "status": 200,
+      "location": null,
+      "ms": 9,
+      "ok": true
+    },
+    {
+      "route": "/black-aurora/admin",
+      "status": 200,
+      "location": null,
+      "ms": 9,
+      "ok": true
+    },
+    {
+      "route": "/black-aurora/drop/[token]",
+      "status": 200,
+      "location": null,
+      "ms": 6,
+      "ok": true
+    },
+    {
+      "route": "/black-aurora/report/[id]",
+      "status": 200,
+      "location": null,
+      "ms": 9,
+      "ok": true
+    },
+    {
+      "route": "/black-aurora/verify",
+      "status": 200,
+      "location": null,
+      "ms": 6,
+      "ok": true
+    },
+    {
+      "route": "/boot",
+      "status": 200,
+      "location": null,
+      "ms": 6,
+      "ok": true
+    },
+    {
+      "route": "/bounty",
+      "status": 200,
+      "location": null,
+      "ms": 15,
+      "ok": true
+    },
+    {
+      "route": "/brain",
+      "status": 200,
+      "location": null,
+      "ms": 15,
+      "ok": true
+    },
+    {
+      "route": "/command-hub",
+      "status": 200,
+      "location": null,
+      "ms": 15,
+      "ok": true
+    },
+    {
+      "route": "/command-prompt",
+      "status": 200,
+      "location": null,
+      "ms": 13,
+      "ok": true
+    },
+    {
+      "route": "/companion",
+      "status": 200,
+      "location": null,
+      "ms": 15,
+      "ok": true
+    },
+    {
+      "route": "/companion/assistant",
+      "status": 307,
+      "location": "/device-bridge-mobile/assistant",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/companion/bridge",
+      "status": 307,
+      "location": "/device-bridge-mobile/bridge",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/companion/devices",
+      "status": 307,
+      "location": "/device-bridge-mobile",
+      "ms": 1,
+      "ok": true
+    },
+    {
+      "route": "/companion/hub-view",
+      "status": 307,
+      "location": "/device-bridge-mobile/hub-view",
+      "ms": 1,
+      "ok": true
+    },
+    {
+      "route": "/compute",
+      "status": 200,
+      "location": null,
+      "ms": 15,
+      "ok": true
+    },
+    {
+      "route": "/compute-pay-phone",
+      "status": 200,
+      "location": null,
+      "ms": 10,
+      "ok": true
+    },
+    {
+      "route": "/conscious-terminal",
+      "status": 200,
+      "location": null,
+      "ms": 14,
+      "ok": true
+    },
+    {
+      "route": "/dashboard",
+      "status": 200,
+      "location": null,
+      "ms": 14,
+      "ok": true
+    },
+    {
+      "route": "/database-health",
+      "status": 200,
+      "location": null,
+      "ms": 8,
+      "ok": true
+    },
+    {
+      "route": "/database-setup",
+      "status": 200,
+      "location": null,
+      "ms": 7,
+      "ok": true
+    },
+    {
+      "route": "/dev-operator",
+      "status": 200,
+      "location": null,
+      "ms": 13,
+      "ok": true
+    },
+    {
+      "route": "/dev-operator/defense",
+      "status": 200,
+      "location": null,
+      "ms": 13,
+      "ok": true
+    },
+    {
+      "route": "/device-bridge-mobile",
+      "status": 200,
+      "location": null,
+      "ms": 10,
+      "ok": true
+    },
+    {
+      "route": "/device-bridge-mobile/assistant",
+      "status": 200,
+      "location": null,
+      "ms": 14,
+      "ok": true
+    },
+    {
+      "route": "/device-bridge-mobile/bridge",
+      "status": 200,
+      "location": null,
+      "ms": 10,
+      "ok": true
+    },
+    {
+      "route": "/device-bridge-mobile/hub-view",
+      "status": 200,
+      "location": null,
+      "ms": 10,
+      "ok": true
+    },
+    {
+      "route": "/dimm-drive",
+      "status": 200,
+      "location": null,
+      "ms": 13,
+      "ok": true
+    },
+    {
+      "route": "/docs/[[...slug]]",
+      "status": 200,
+      "location": null,
+      "ms": 20,
+      "ok": true
+    },
+    {
+      "route": "/echonexus",
+      "status": 200,
+      "location": null,
+      "ms": 14,
+      "ok": true
+    },
+    {
+      "route": "/echopulse",
+      "status": 200,
+      "location": null,
+      "ms": 14,
+      "ok": true
+    },
+    {
+      "route": "/evidence-explorer",
+      "status": 200,
+      "location": null,
+      "ms": 13,
+      "ok": true
+    },
+    {
+      "route": "/file-browser",
+      "status": 200,
+      "location": null,
+      "ms": 15,
+      "ok": true
+    },
+    {
+      "route": "/file-explorer",
+      "status": 200,
+      "location": null,
+      "ms": 15,
+      "ok": true
+    },
+    {
+      "route": "/forecast-engine",
+      "status": 200,
+      "location": null,
+      "ms": 8,
+      "ok": true
+    },
+    {
+      "route": "/glyphsnap",
+      "status": 200,
+      "location": null,
+      "ms": 13,
+      "ok": true
+    },
+    {
+      "route": "/graphene-bridge",
+      "status": 200,
+      "location": null,
+      "ms": 16,
+      "ok": true
+    },
+    {
+      "route": "/handsfree",
+      "status": 200,
+      "location": null,
+      "ms": 21,
+      "ok": true
+    },
+    {
+      "route": "/harmonic-calibration",
+      "status": 200,
+      "location": null,
+      "ms": 26,
+      "ok": true
+    },
+    {
+      "route": "/heimdal-terminal",
+      "status": 200,
+      "location": null,
+      "ms": 13,
+      "ok": true
+    },
+    {
+      "route": "/help",
+      "status": 200,
+      "location": null,
+      "ms": 13,
+      "ok": true
+    },
+    {
+      "route": "/hub",
+      "status": 200,
+      "location": null,
+      "ms": 11,
+      "ok": true
+    },
+    {
+      "route": "/integration-tests",
+      "status": 200,
+      "location": null,
+      "ms": 14,
+      "ok": true
+    },
+    {
+      "route": "/intelligence",
+      "status": 200,
+      "location": null,
+      "ms": 9,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/cctv",
+      "status": 200,
+      "location": null,
+      "ms": 14,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/db-search",
+      "status": 200,
+      "location": null,
+      "ms": 13,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/erd",
+      "status": 200,
+      "location": null,
+      "ms": 14,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/graph",
+      "status": 200,
+      "location": null,
+      "ms": 16,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/hunter",
+      "status": 200,
+      "location": null,
+      "ms": 11,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/investigator",
+      "status": 200,
+      "location": null,
+      "ms": 14,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/kepler",
+      "status": 200,
+      "location": null,
+      "ms": 14,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/kepler/engine",
+      "status": 200,
+      "location": null,
+      "ms": 11,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/map",
+      "status": 200,
+      "location": null,
+      "ms": 11,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/messages",
+      "status": 200,
+      "location": null,
+      "ms": 13,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/osint",
+      "status": 200,
+      "location": null,
+      "ms": 9,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/recruit",
+      "status": 200,
+      "location": null,
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/recruitment",
+      "status": 200,
+      "location": null,
+      "ms": 7,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/secure",
+      "status": 200,
+      "location": null,
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/shodan",
+      "status": 200,
+      "location": null,
+      "ms": 9,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/sigint",
+      "status": 200,
+      "location": null,
+      "ms": 13,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/signal",
+      "status": 200,
+      "location": null,
+      "ms": 13,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/threat-intel",
+      "status": 200,
+      "location": null,
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "route": "/intelligence/vault-streams",
+      "status": 200,
+      "location": null,
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "route": "/json-manager",
+      "status": 200,
+      "location": null,
+      "ms": 13,
+      "ok": true
+    },
+    {
+      "route": "/legacy-modules",
+      "status": 200,
+      "location": null,
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "route": "/linux-terminal",
+      "status": 200,
+      "location": null,
+      "ms": 14,
+      "ok": true
+    },
+    {
+      "route": "/markdown-editor",
+      "status": 200,
+      "location": null,
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "route": "/marketplace",
+      "status": 200,
+      "location": null,
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "route": "/mesh",
+      "status": 200,
+      "location": null,
+      "ms": 13,
+      "ok": true
+    },
+    {
+      "route": "/modules",
+      "status": 200,
+      "location": null,
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "route": "/music",
+      "status": 200,
+      "location": null,
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "route": "/network-security",
+      "status": 200,
+      "location": null,
+      "ms": 15,
+      "ok": true
+    },
+    {
+      "route": "/nex",
+      "status": 200,
+      "location": null,
+      "ms": 11,
+      "ok": true
+    },
+    {
+      "route": "/obsidian-vault",
+      "status": 200,
+      "location": null,
+      "ms": 9,
+      "ok": true
+    },
+    {
+      "route": "/offsec",
+      "status": 200,
+      "location": null,
+      "ms": 18,
+      "ok": true
+    },
+    {
+      "route": "/offsec/android-lab",
+      "status": 200,
+      "location": null,
+      "ms": 11,
+      "ok": true
+    },
+    {
+      "route": "/offsec/attack-navigator",
+      "status": 200,
+      "location": null,
+      "ms": 13,
+      "ok": true
+    },
+    {
+      "route": "/offsec/c2",
+      "status": 200,
+      "location": null,
+      "ms": 10,
+      "ok": true
+    },
+    {
+      "route": "/offsec/cerberus",
+      "status": 200,
+      "location": null,
+      "ms": 11,
+      "ok": true
+    },
+    {
+      "route": "/offsec/deception",
+      "status": 200,
+      "location": null,
+      "ms": 13,
+      "ok": true
+    },
+    {
+      "route": "/offsec/engagements",
+      "status": 200,
+      "location": null,
+      "ms": 11,
+      "ok": true
+    },
+    {
+      "route": "/offsec/graph",
+      "status": 200,
+      "location": null,
+      "ms": 11,
+      "ok": true
+    },
+    {
+      "route": "/offsec/hardware",
+      "status": 200,
+      "location": null,
+      "ms": 15,
+      "ok": true
+    },
+    {
+      "route": "/offsec/hooks",
+      "status": 200,
+      "location": null,
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "route": "/offsec/iky",
+      "status": 200,
+      "location": null,
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "route": "/offsec/lab",
+      "status": 200,
+      "location": null,
+      "ms": 14,
+      "ok": true
+    },
+    {
+      "route": "/offsec/osint",
+      "status": 200,
+      "location": null,
+      "ms": 10,
+      "ok": true
+    },
+    {
+      "route": "/offsec/osint-enrich",
+      "status": 200,
+      "location": null,
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "route": "/offsec/person-recon",
+      "status": 200,
+      "location": null,
+      "ms": 10,
+      "ok": true
+    },
+    {
+      "route": "/offsec/phone",
+      "status": 200,
+      "location": null,
+      "ms": 11,
+      "ok": true
+    },
+    {
+      "route": "/offsec/privacy",
+      "status": 200,
+      "location": null,
+      "ms": 14,
+      "ok": true
+    },
+    {
+      "route": "/offsec/replay",
+      "status": 200,
+      "location": null,
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "route": "/offsec/report",
+      "status": 200,
+      "location": null,
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "route": "/offsec/reverse-engineering",
+      "status": 200,
+      "location": null,
+      "ms": 14,
+      "ok": true
+    },
+    {
+      "route": "/offsec/threat-field",
+      "status": 200,
+      "location": null,
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "route": "/offsec/toolkit",
+      "status": 200,
+      "location": null,
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "route": "/operator",
+      "status": 200,
+      "location": null,
+      "ms": 8,
+      "ok": true
+    },
+    {
+      "route": "/operator-twin",
+      "status": 200,
+      "location": null,
+      "ms": 13,
+      "ok": true
+    },
+    {
+      "route": "/phone-suite",
+      "status": 200,
+      "location": null,
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "route": "/phone-voice",
+      "status": 200,
+      "location": null,
+      "ms": 13,
+      "ok": true
+    },
+    {
+      "route": "/privacy",
+      "status": 200,
+      "location": null,
+      "ms": 11,
+      "ok": true
+    },
+    {
+      "route": "/reclaim",
+      "status": 200,
+      "location": null,
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "route": "/recon",
+      "status": 200,
+      "location": null,
+      "ms": 9,
+      "ok": true
+    },
+    {
+      "route": "/reports",
+      "status": 200,
+      "location": null,
+      "ms": 10,
+      "ok": true
+    },
+    {
+      "route": "/sacred-hall",
+      "status": 200,
+      "location": null,
+      "ms": 13,
+      "ok": true
+    },
+    {
+      "route": "/self-healing",
+      "status": 200,
+      "location": null,
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "route": "/settings",
+      "status": 200,
+      "location": null,
+      "ms": 13,
+      "ok": true
+    },
+    {
+      "route": "/setup-guide",
+      "status": 200,
+      "location": null,
+      "ms": 14,
+      "ok": true
+    },
+    {
+      "route": "/shdl",
+      "status": 200,
+      "location": null,
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "route": "/shdl/photon-qudit",
+      "status": 200,
+      "location": null,
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "route": "/sigil-channel",
+      "status": 200,
+      "location": null,
+      "ms": 14,
+      "ok": true
+    },
+    {
+      "route": "/signalframe",
+      "status": 200,
+      "location": null,
+      "ms": 11,
+      "ok": true
+    },
+    {
+      "route": "/signalframe/compute",
+      "status": 200,
+      "location": null,
+      "ms": 11,
+      "ok": true
+    },
+    {
+      "route": "/signalframe/presence",
+      "status": 200,
+      "location": null,
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "route": "/sigpod",
+      "status": 200,
+      "location": null,
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "route": "/soundcheck",
+      "status": 200,
+      "location": null,
+      "ms": 13,
+      "ok": true
+    },
+    {
+      "route": "/symtrain",
+      "status": 200,
+      "location": null,
+      "ms": 14,
+      "ok": true
+    },
+    {
+      "route": "/system-config",
+      "status": 200,
+      "location": null,
+      "ms": 10,
+      "ok": true
+    },
+    {
+      "route": "/terminal",
+      "status": 200,
+      "location": null,
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "route": "/terminal-dashboard",
+      "status": 200,
+      "location": null,
+      "ms": 13,
+      "ok": true
+    },
+    {
+      "route": "/test-harness",
+      "status": 200,
+      "location": null,
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "route": "/threat-analysis",
+      "status": 200,
+      "location": null,
+      "ms": 11,
+      "ok": true
+    },
+    {
+      "route": "/triadic",
+      "status": 200,
+      "location": null,
+      "ms": 11,
+      "ok": true
+    },
+    {
+      "route": "/truth-lens",
+      "status": 200,
+      "location": null,
+      "ms": 8,
+      "ok": true
+    },
+    {
+      "route": "/twin",
+      "status": 200,
+      "location": null,
+      "ms": 7,
+      "ok": true
+    },
+    {
+      "route": "/v0-bridge-terminal",
+      "status": 200,
+      "location": null,
+      "ms": 10,
+      "ok": true
+    },
+    {
+      "route": "/vault",
+      "status": 200,
+      "location": null,
+      "ms": 13,
+      "ok": true
+    },
+    {
+      "route": "/venice",
+      "status": 200,
+      "location": null,
+      "ms": 13,
+      "ok": true
+    },
+    {
+      "route": "/visualizations",
+      "status": 200,
+      "location": null,
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "route": "/voice",
+      "status": 200,
+      "location": null,
+      "ms": 14,
+      "ok": true
+    },
+    {
+      "route": "/windows-terminal",
+      "status": 200,
+      "location": null,
+      "ms": 10,
+      "ok": true
+    },
+    {
+      "route": "/workspaces",
+      "status": 200,
+      "location": null,
+      "ms": 13,
+      "ok": true
+    }
+  ],
+  "apisAnon": [
+    {
+      "route": "/api/adb/[deviceId]/battery",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 7,
+      "ok": true
+    },
+    {
+      "route": "/api/adb/[deviceId]/calls",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 5,
+      "ok": true
+    },
+    {
+      "route": "/api/adb/[deviceId]/messages",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/adb/[deviceId]/system",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 5,
+      "ok": true
+    },
+    {
+      "route": "/api/adb/devices",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/adb/files",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/adb/forward",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/adb/logcat",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/ai-chat/conversations/[id]",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 5,
+      "ok": true
+    },
+    {
+      "route": "/api/ai-chat/conversations",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/ai/autonomy-tests",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/ai/ops/status",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/ai/twin",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/audit/timeline",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/aurora/auth/session",
+      "public": true,
+      "status": 200,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/aurora/node",
+      "public": true,
+      "status": 200,
+      "location": null,
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/api/aurora/pods",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 5,
+      "ok": true
+    },
+    {
+      "route": "/api/black-aurora/download",
+      "public": true,
+      "status": 403,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/black-aurora/invites",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/black-aurora/report/[id]",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/bounty/export",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 5,
+      "ok": true
+    },
+    {
+      "route": "/api/bounty",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/brain/constellation",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/brain",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/brain/runtime",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/caller/config",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 5,
+      "ok": true
+    },
+    {
+      "route": "/api/caller/dnc",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/caller/events",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/caller/history",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/api/cctv/layouts",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/api/cctv/transcode",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/censys/status",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/companion/actions",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/companion/ai",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/api/companion/assistant",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/companion/events",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/companion/sessions",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/companion/signal",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/companion/status",
+      "public": false,
+      "status": 200,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/companion/telemetry",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 5,
+      "ok": true
+    },
+    {
+      "route": "/api/compute",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/consciousness/v0",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/api/data-packs/[id]",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/data-packs",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 5,
+      "ok": true
+    },
+    {
+      "route": "/api/database/health-check",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/db-search/json",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/db-search/query",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/api/db-search/sql",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/db-search/status",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/dev-operator/defense-proposals",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/dev-operator",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/dimm-drive",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/echonexus",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/echopulse",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/engines/[engine]/chat",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/engines/axios/status",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/engines/heimdall/handshake",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 5,
+      "ok": true
+    },
+    {
+      "route": "/api/erd",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/evidence/files",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/evidence/json",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/evidence/postgres",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/evidence/sqlite",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/ghostlight/search",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/ghostrelay",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/glyphsnap",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/api/handsfree/status",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/harmonic/addins",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/harmonic/lattice",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/harmonic",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/heimdal/security",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/api/heimdall/health",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/hive",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/hub-skills",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/intel-graph/connectors",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/intel-graph",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/intel-graph/transforms",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/intel-graph/trx/[transform]",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/investigator",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/kepler-engine",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/lab/shell",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/api/live/[module]",
+      "public": false,
+      "status": 400,
+      "location": null,
+      "ms": 5,
+      "ok": true
+    },
+    {
+      "route": "/api/llm/status",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/marketplace",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/mesh",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/models",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 5,
+      "ok": true
+    },
+    {
+      "route": "/api/modules/legacy",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/modules",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/music/status",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/nex",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/api/offsec/android-lab",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 5,
+      "ok": true
+    },
+    {
+      "route": "/api/offsec/attack-navigator",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/offsec/c2",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/offsec/cerberus",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/offsec/deception/canary",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/offsec/deception",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/offsec/engagements",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/offsec/hooks",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/offsec/iky",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/offsec/privacy/egress",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/offsec/privacy",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/offsec/replay",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/api/offsec/report",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/offsec/reverse-engineering/rea",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/offsec/reverse-engineering",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 5,
+      "ok": true
+    },
+    {
+      "route": "/api/offsec/reverse-engineering/targets",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/offsec/scope",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/offsec/threat-field",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/api/offsec/tools",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/overflow",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/phone-privacy",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/phone-suite/audio/[id]",
+      "public": false,
+      "status": 403,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/phone-suite",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/pods",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 5,
+      "ok": true
+    },
+    {
+      "route": "/api/privacy",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/privacy/status",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/reclaim/pack",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/api/recon/kev",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 2261,
+      "ok": true
+    },
+    {
+      "route": "/api/recon/person",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 5,
+      "ok": true
+    },
+    {
+      "route": "/api/runpod/webhook",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/s3v3n-panel/messages",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/s3v3n-panel",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/api/security/ids/status",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 5,
+      "ok": true
+    },
+    {
+      "route": "/api/security/response",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/security/sensor/actions",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/shdl/approvals",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/shdl/photon-qudit",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 5,
+      "ok": true
+    },
+    {
+      "route": "/api/shdl",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/shodan/status",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/sigil-channel",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/sigil2vec",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 5,
+      "ok": true
+    },
+    {
+      "route": "/api/sigint/spectrum",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/sigma-lane",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/signalframe/bus/stream",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/signalframe/compute-events",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/signalframe/messages",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/signalframe/presence",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/signalframe/relay",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/signalframe/session",
+      "public": true,
+      "status": 200,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/sigpod",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/soundcheck/status",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/symtrain",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/system/env-presence",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/threat-intel/analyze",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/api/train",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/triadic/ollama-chat",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/triadic/status",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/truth-lens/engagement",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/truth-lens/evidence",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/truth-lens/kernel",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 5,
+      "ok": true
+    },
+    {
+      "route": "/api/truth-lens/memory",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/truth-lens/patterns",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/truth-lens/runs",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/truth-lens/song",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/truth-lens/status",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/vault/conversations/[id]",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/vault/conversations",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/api/vault/health",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/vault/search",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/vault/stats",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/vault/status",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/venice/characters",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/api/venice/chat",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/venice/models",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/voice/status",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/voice/tts",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 5,
+      "ok": true
+    },
+    {
+      "route": "/api/xmr",
+      "public": false,
+      "status": 401,
+      "location": null,
+      "ms": 2,
+      "ok": true
+    }
+  ],
+  "apisAuthed": [
+    {
+      "route": "/api/aurora/auth/session",
+      "status": 200,
+      "location": null,
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/api/aurora/node",
+      "status": 200,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/hub-skills",
+      "status": 200,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    },
+    {
+      "route": "/api/ai-chat/conversations",
+      "status": 200,
+      "location": null,
+      "ms": 5,
+      "ok": true
+    },
+    {
+      "route": "/api/modules",
+      "status": 200,
+      "location": null,
+      "ms": 10,
+      "ok": true
+    },
+    {
+      "route": "/api/heimdall/health",
+      "status": 200,
+      "location": null,
+      "ms": 2011,
+      "ok": true
+    },
+    {
+      "route": "/api/black-aurora/invites",
+      "status": 200,
+      "location": null,
+      "ms": 4,
+      "ok": true
+    },
+    {
+      "route": "/api/aurora/pods",
+      "status": 200,
+      "location": null,
+      "ms": 3,
+      "ok": true
+    }
+  ],
+  "failures": [],
+  "summary": {
+    "pagesAnon": "140/140",
+    "pagesSession": "140/140",
+    "apisAnon": "166/166",
+    "apisAuthed": "8/8",
+    "failures": 0
+  }
+}

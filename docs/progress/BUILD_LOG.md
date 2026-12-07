@@ -1753,3 +1753,9 @@ AXIOS chat on `/ai-hub` lived only in React state (`components/engines/EngineCha
 ### Not done / notes
 - Plaintext at rest (like the other hub-data stores). The Companion AI threads are encrypted; wiring the same encryption into this store is a follow-up if wanted.
 - Not deployed. Deploy only after `deploy <hash>`.
+
+## 2026-12-06 21:45 America/Los_Angeles — AURORA BLACK (feat/aurora-black, private singular-ty only)
+Base `103d22c` (G18 snapshot). The snapshot's rollback of 79 files and its fail-open bridge-policy were restored to `5c02036` (docs/AURORA_BLACK_SNAPSHOT_RESTORE.md).
+Shipped (add-only): boot auth (invite → argon2id password → RFC 6238 TOTP), signed/hashed/expiring/revocable invites (admin page + CLI, HUB_APPROVER_TOKEN), pods panel, portal waiver + zip with SHA-256, AURORA BLACK monochrome theme, UI relabel (Sync Hold), echonexus-signal-lock skill pack (off by default, measured), Windows launcher + shortcut script, prereq scan, contribution bundles, configurable data roots (/g18/*, /engines).
+Verified: tsc 0 errors; `npm run build` OK (Next 15.5.29); vitest 212 files / 1779+ tests passing; parity 0 missing; route smoke on :3200 140/140 pages anon + session, 166/166 APIs anon, 8/8 key APIs authed.
+Not deployed. Live :3100 untouched. Deploy only after `deploy <hash>`.

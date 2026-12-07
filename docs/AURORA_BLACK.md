@@ -38,3 +38,30 @@ Nothing here is deployed. The live hub on :3100 is untouched. Deploy only after 
 node scripts/aurora/invite.mjs create --purpose operator --role owner --label owner --base http://127.0.0.1:3100
 # open the printed link on the host, create login, scan QR, confirm code
 ```
+
+## Data roots (no hardcoded box paths)
+
+`lib/paths/data-roots.ts` + `lib/engines/root.ts`. Defaults match docker-compose.override.yml (`~/singular-ty-data` → `/g18/*:ro`, engines → `/engines:ro`).
+`/workspace/<name>` is used only when the `/g18` path is absent and the old alias exists.
+
+| Env | Default |
+|---|---|
+| `G18_DATA_ROOT` | `/g18` |
+| `TRANSLILUCENSE_ROOT` | `/g18/translilucense` |
+| `VENICE_VAULT_ROOT` | `/g18/venice-vault` |
+| `VERCEL_V0_ROOT` | `/g18/vercel-v0` |
+| `ENGINES_ROOT` (alias `HEIMDALL_ENGINES_ROOT`) | `/engines` |
+
+Still literal (outside this change): `/workspace/chatgpt-vault/*` (Ghostlight search, privacy vault), `/workspace/dimm-drive/*`, `/workspace/deliverables/*`.
+
+## Snapshot restore
+
+See `docs/AURORA_BLACK_SNAPSHOT_RESTORE.md`: the 2026-12-05 snapshot rolled back 79 files to older committed versions
+and turned `lib/echonexus/bridge-policy.ts` fail-open. Both were fixed on this branch.
+
+## Test instance
+
+`http://127.0.0.1:3200` (systemd user unit `aurora-black-3200`, loopback only, its own `.env.local` and `HUB_DATA_DIR`).
+Note: Next.js rewrites loopback middleware redirects to `localhost`, so the boot gate lands on `http://localhost:3200/boot`.
+The session cookie is then set for `localhost`.
+

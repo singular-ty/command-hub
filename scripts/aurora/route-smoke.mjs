@@ -35,6 +35,10 @@ function fill(route) {
     .replace(/\[(\w+)\]/g, (_, k) => SAMPLE[k] ?? "x")
 }
 const toRoute = (f, kind) => "/" + f.replace(/^app\//, "").replace(new RegExp(`/?${kind}\\.(tsx|ts)$`), "").split("/").filter((s) => !/^\(.*\)$/.test(s)).join("/")
+// Pages that next.config.mjs redirects elsewhere (moved, e.g. /companion/bridge -> /device-bridge-mobile/bridge).
+const nextCfg = fs.existsSync(path.join(root, "next.config.mjs")) ? fs.readFileSync(path.join(root, "next.config.mjs"), "utf8") : ""
+const CFG_REDIRECTS = Object.fromEntries([...nextCfg.matchAll(/source:\s*"([^"]+)",\s*destination:\s*"([^"]+)"/g)].map((m) => [m[1], m[2]]))
+const movedOk = (r, x) => Boolean(CFG_REDIRECTS[r]) && (x.status === 307 || x.status === 308) && String(x.location || "").endsWith(CFG_REDIRECTS[r])
 const PUBLIC_PAGES = (r) => (r.startsWith("/black-aurora") && !r.startsWith("/black-aurora/admin") && !r.startsWith("/black-aurora/report")) || r.startsWith("/boot")
 
 async function get(url, headers = {}) {
@@ -52,12 +56,12 @@ const pages = walk(path.join(root, "app"), /^page\.tsx?$/).map((f) => toRoute(f,
 for (const r of pages) {
   const url = BASE + (fill(r) || "/")
   const a = await get(url)
-  const okA = PUBLIC_PAGES(r) ? a.status === 200 : (a.status === 307 || a.status === 308) && String(a.location || "").includes("/boot")
+  const okA = movedOk(r, a) || (PUBLIC_PAGES(r) ? a.status === 200 : (a.status === 307 || a.status === 308) && String(a.location || "").includes("/boot"))
   results.pagesAnon.push({ route: r, ...a, ok: okA })
   if (!okA) results.failures.push({ kind: "page-anon", route: r, ...a })
   if (COOKIE) {
     const s = await get(url, { cookie: COOKIE })
-    const okS = s.status === 200
+    const okS = s.status === 200 || movedOk(r, s)
     results.pagesSession.push({ route: r, ...s, ok: okS })
     if (!okS) results.failures.push({ kind: "page-session", route: r, ...s })
   }
