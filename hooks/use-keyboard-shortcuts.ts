@@ -51,13 +51,13 @@ export function useKeyboardShortcuts(customShortcuts?: Shortcut[]) {
         if (shortcut.key === 'd' && shortcut.ctrl) {
           router.push('/')
         } else if (shortcut.key === 'c' && shortcut.ctrl && shortcut.shift) {
-          router.push('/command-hub')
+          router.push('/overview?tab=command')
         } else if (shortcut.key === 'p' && shortcut.ctrl && shortcut.shift) {
-          router.push('/phone-suite')
+          router.push('/ops/devices?tab=phone')
         } else if (shortcut.key === 't' && shortcut.ctrl && shortcut.shift) {
-          router.push('/linux-terminal')
+          router.push('/dev/terminal?tab=linux')
         } else if (shortcut.key === 'o' && shortcut.ctrl && shortcut.shift) {
-          router.push('/intelligence/osint')
+          router.push('/intel/osint?tab=osint')
         } else {
           shortcut.handler()
         }
