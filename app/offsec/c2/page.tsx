@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { Radio, ShieldAlert, RefreshCw, Plus, ChevronRight, Trash2, Power } from "lucide-react"
+import Link from "next/link"
 import { SuiteShell, SuiteNavLink } from "@/components/offsec/suite-shell"
 
 type Phase = string
@@ -111,6 +112,16 @@ export default function C2ConsolePage() {
       }
     >
       <div className="space-y-3">
+        <div className="flex items-start gap-2 rounded border border-white/20 bg-black/50 p-2 text-xs text-white/80">
+          <div>
+            This page is the <b>Off-Sec lab C2 console</b> (allowlisted local/lab execution only). The Command Hub
+            control plane — the Kotlin coroutine brain, not this lab console — is at{" "}
+            <Link href="/ops/control-plane" className="underline decoration-white/40 hover:decoration-white">/ops/control-plane</Link>
+            . Brain Hemisphere remains at{" "}
+            <Link href="/ai/brain" className="underline decoration-white/40 hover:decoration-white">/ai/brain</Link>.
+          </div>
+        </div>
+
         <div className="flex items-start gap-2 rounded border border-emerald-700 bg-emerald-950/40 p-2 text-xs text-emerald-100">
           <Radio size={16} className="mt-0.5 shrink-0" />
           <div>

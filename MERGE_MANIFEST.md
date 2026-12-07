@@ -58,7 +58,7 @@ Gap-fill also drew from `source-versions/merged` and the read-only live `latest/
 - `lib/consciousness/signalframe-flow-engine.ts`
 - `lib/signalframe-bridge.ts`
 - `lib/signalframe-markdown.ts`
-- `lib/signalframe/consciousness-bridge.ts`
+- `lib/signalframe/hub-bridge.ts`
 - `types/signalframe.ts`
 
 ## Pages (57)

@@ -42,7 +42,7 @@ export const LAB_MODULES: LabModule[] = [
     ],
     legalLimit:
       "HARD LIMIT — never shipped. US: modifying telecom identifiers (IMEI/ESN) is 18 U.S.C. § 1029(a)(9); caller-ID spoofing with intent to defraud violates the Truth in Caller ID Act (47 U.S.C. § 227(e)). IMEI lives in modem firmware/secure storage.",
-    route: "/offsec/phone",
+    route: "/signal/phone",
     routeLabel: "Phone Suite (your own device, ADB/scrcpy)",
   },
   {
@@ -75,11 +75,11 @@ export const LAB_MODULES: LabModule[] = [
     detail: [
       "Active interception of cellular communications is illegal for unauthorized parties and hardware-gated.",
       "This will never ship as working code.",
-      "For YOUR own device ops, use the real Phone Suite at /offsec/phone (scrcpy + ADB).",
+      "For YOUR own device ops, use the real Phone Suite at /signal/phone (scrcpy + ADB).",
     ],
     legalLimit:
       "HARD LIMIT — never shipped. Intercepting others' calls or injecting audio into them violates the Wiretap Act (18 U.S.C. § 2511). IMSI-catcher operation also breaks FCC rules.",
-    route: "/offsec/phone",
+    route: "/signal/phone",
     routeLabel: "Phone Suite (your own device only)",
   },
   {
@@ -95,8 +95,8 @@ export const LAB_MODULES: LabModule[] = [
     bins: ["adb", "fastboot"],
     credit: "Android Open Source Project / Offensive Security (Kali)",
     link: "https://www.kali.org/",
-    route: "/offsec/android-lab",
-    routeLabel: "Android Lab (disposable AVDs + adb) · Phone Suite at /offsec/phone",
+    route: "/signal/phone",
+    routeLabel: "Android Lab (disposable AVDs + adb) · Phone Suite at /signal/phone",
     legalLimit: "Only devices you own or are authorized to test. External real devices are staged-ladder gated.",
   },
   {
@@ -111,7 +111,7 @@ export const LAB_MODULES: LabModule[] = [
     bins: ["qemu-system-x86_64", "VBoxManage", "virsh", "docker", "vagrant"],
     credit: "QEMU / Oracle VirtualBox / libvirt / Docker",
     link: "https://www.qemu.org/",
-    route: "/offsec/android-lab",
+    route: "/signal/phone",
     routeLabel: "Android Lab (real emulator/AVD virtualization on this host)",
   },
   {

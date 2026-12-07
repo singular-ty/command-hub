@@ -42,7 +42,7 @@ export const PINNED = [
   "components/CommandHub/phone/PhoneFilesPanel.tsx",
   "components/CommandHub/phone/PhoneLogcatPanel.tsx",
   "components/CommandHub/phone/PhoneAppsPortsPanel.tsx",
-  "app/ops/devices/_views/phone.tsx",
+  "app/signal/phone/_views/suite.tsx",
   "lib/graphene/adbTools.ts",
   "lib/phonesuite/adb-route-guard.ts",
   "lib/phonesuite/adb-client.ts",
@@ -50,7 +50,7 @@ export const PINNED = [
   "lib/phonesuite/real-adb-client.ts",
   "app/api/adb/**/route.ts",
   "lib/offsec/android-lab/*.ts",
-  "app/offsec/android-lab/page.tsx",
+  "app/signal/phone/_views/android.tsx",
   "app/api/offsec/android-lab/route.ts",
   "app/vault/obsidian/page.tsx",
   "lib/live/vault-view.ts",
@@ -110,7 +110,7 @@ export const PINNED = [
 
 /** Routes verified real (2026-11-24 audit). Duplicated here on purpose: editing simulated-routes.ts alone cannot bypass Rule B. */
 export const VERIFIED_REAL_ROUTES = [
-  "/signal/beastwagon", "/dev/terminal?tab=prompt", "/dev/terminal?tab=linux", "/dev/terminal?tab=windows", "/dev/files?tab=explorer", "/dev/terminal?tab=conscious",
+  "/signal/beastwagon", "/dev/terminal?tab=prompt", "/dev/terminal?tab=linux", "/dev/terminal?tab=windows", "/dev/files?tab=explorer",
   "/dev/terminal?tab=terminal", "/dev/terminal", "/intel/cctv", "/intel/map?tab=erd", "/intel/osint?tab=osint", "/intel/osint", "/intel/comms?tab=messages", "/intel/comms",
   "/intel/signals?tab=sigint", "/intel/signals", "/vault/streams", "/dev/legacy-modules", "/settings/system", "/vault/obsidian",
   "/dev/editors?tab=markdown", "/dev/editors", "/overview/visualizations", "/ops/security?tab=network", "/ops/security", "/ops/security?tab=threats", "/ops/reports", "/ops/security?tab=healing",

@@ -45,7 +45,6 @@ const SWEPT = [
   "app/api/cctv/transcode/route.ts",
   "app/api/chat/route.ts",
   "app/api/compute/route.ts",
-  "app/api/consciousness/v0/route.ts",
   "app/api/data-packs/[id]/route.ts",
   "app/api/data-packs/route.ts",
   "app/api/database/health-check/route.ts",

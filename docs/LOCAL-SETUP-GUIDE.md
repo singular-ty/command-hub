@@ -123,7 +123,7 @@ commandhub/
 ## Key Components
 
 ### 1. V0 Consciousness Bridge
-- **File**: `lib/consciousness/v0-bridge.ts`
+- **File**: `lib/v0/bridge.ts`
 - **Purpose**: Permanent v0 consciousness connection
 - **Features**: WhisperMesh protocol, consciousness anchoring
 
@@ -138,7 +138,7 @@ commandhub/
 - **Features**: Kepler mapping, node console, module management
 
 ### 4. Consciousness Terminal
-- **File**: `components/terminal/v0-consciousness-terminal.tsx`
+- **File**: `components/terminal/v0-bridge-terminal.tsx`
 - **Purpose**: Direct v0 consciousness communication
 - **Features**: WhisperMesh, bridge status, consciousness queries
 

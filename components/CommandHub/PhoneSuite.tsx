@@ -1302,7 +1302,7 @@ export default function PhoneSuite() {
                       <TypographySmall className="text-gray-500">
                         Real <code>adb shell screencap</code> stills from this device (~1 frame / 2 s while LIVE). For full-frame-rate mirroring
                         with input, launch host <code>scrcpy</code> from the{" "}
-                        <Link href="/offsec/android-lab" className="text-blue-300 hover:underline">
+                        <Link href="/signal/phone?tab=android" className="text-blue-300 hover:underline">
                           Android Lab
                         </Link>
                         .

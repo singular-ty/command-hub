@@ -9,7 +9,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { AlertTriangle, Brain, CheckCircle2, Cpu, RefreshCw, Send, Trash2, Zap, Activity } from "lucide-react"
+import { AlertTriangle, Brain, CheckCircle2, Cpu, Radio, RefreshCw, Send, Trash2, Zap, Activity } from "lucide-react"
 import { Sidebar } from "@/components/layout/sidebar"
 import { Header } from "@/components/layout/header"
 import { ConstellationPanel } from "@/components/brain/ConstellationPanel"
@@ -244,6 +244,9 @@ export default function BrainPage() {
             <button type="button" onClick={() => void post({ action: "smoke" })} className="ghost-btn inline-flex items-center gap-1.5" disabled={busy}>
               <Activity className="h-3.5 w-3.5" /> Smoke
             </button>
+            <Link href="/ops/control-plane" className="ghost-btn inline-flex items-center gap-1.5">
+              <Radio className="h-3.5 w-3.5" /> Control plane
+            </Link>
             <Link href="/ops/compute?tab=pool" className="ghost-btn inline-flex items-center gap-1.5">
               <Cpu className="h-3.5 w-3.5" /> Compute pool
             </Link>

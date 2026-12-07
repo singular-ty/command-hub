@@ -125,7 +125,7 @@ export const FIELD_MODULES: Array<{ id: string; name: string; path: string }> = 
   { id: "marketplace", name: "Marketplace", path: "/dev/marketplace" },
   { id: "workspaces", name: "Workspaces", path: "/overview/workspaces?tab=workspaces" },
   { id: "dev-operator", name: "Dev Operator", path: "/dev/operator" },
-  { id: "android-lab", name: "Android Lab", path: "/offsec/android-lab" },
+  { id: "android-lab", name: "Android Lab", path: "/signal/phone" },
   { id: "compute", name: "Compute", path: "/ops/compute?tab=pool" },
   { id: "help", name: "Help", path: "/settings/help" },
   { id: "home", name: "Hub home", path: "/" },

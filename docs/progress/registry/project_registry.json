@@ -230,7 +230,7 @@
       "repo": "singularity-defense/command-hub",
       "path": "app/",
       "tests": "hub full suite 180 passed / 1 failed (pre-existing) / 2 skipped",
-      "notes": "singularity-defense/command-hub @ fdf6ab8 (private main): 27 test files. Public s3v3nlabs/command-hub is the older Apache-2.0 tree.; Measured by code: mixed: several UI coherence values are fixed or random (lib/consciousness/v0-bridge.ts 0.98; lib/webadb/pure-consciousness-bridge.ts 0.95+random); Next: Fix the registry-index signature test; label fixed/random gauges as display-only."
+      "notes": "singularity-defense/command-hub @ fdf6ab8 (private main): 27 test files. Public s3v3nlabs/command-hub is the older Apache-2.0 tree.; Measured by code: mixed: several UI coherence values are fixed or random (lib/v0/bridge.ts 0.98; lib/webadb/pure-consciousness-bridge.ts 0.95+random); Next: Fix the registry-index signature test; label fixed/random gauges as display-only."
     },
     {
       "id": "signalframe",

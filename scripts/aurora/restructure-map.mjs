@@ -82,20 +82,20 @@ L.push(`## Inventory: API routes by area (${apis.length})`, "", "| Area | Count 
 for (const [k, v] of Object.entries(byArea).sort((a, b) => b[1].length - a[1].length)) L.push(`| \`/api/${k}\` | ${v.length} | ${v.slice(0, 12).map((x) => "`" + x + "`").join(" ")}${v.length > 12 ? " …" : ""} |`)
 const libs = fs.readdirSync(path.join(root, "lib"), { withFileTypes: true }).map((e) => e.name.replace(/\.(tsx?|mjs)$/, "")).sort()
 L.push("", `## Inventory: lib modules (${libs.length})`, "", libs.map((x) => "`lib/" + x + "`").join(" · "), "")
-L.push("## For S3v3n to decide (grouping calls I was unsure about)", "",
-  "1. **Off-Sec stays its own section** (24 tools, its own suite shell). The sidebar shows 6; the rest are on `/offsec`. It could be folded under Operations instead.",
-  "2. **OSINT is in four places**: `/intel/osint` (OSINT Dashboard + Shodan tabs), `/offsec/osint`, `/offsec/osint-enrich` and `/offsec/iky`. They have different backends, so they are not merged.",
-  "3. **Two graphs**: `/intel/graph` (Intel Graph) and `/offsec/graph` (Entity Graph). Not merged.",
-  "4. **Phone is in five places**: `/ops/devices` (Phone Suite + Graphene), `/device-bridge-mobile` (PWA), `/offsec/phone`, `/offsec/android-lab` and `/ai/voice?tab=phone`. Only Phone Suite and Graphene were merged.",
-  "5. **Two privacy pages**: `/vault/privacy` (Privacy Fortress) and `/offsec/privacy` (Privacy Stack). Not merged.",
-  "6. **Audit** (`/ops/security?tab=audit`) uses the Off-Sec suite shell; it could move to Off-Sec.",
-  "7. **Reclaim / Eye of Truth** sits under Heimdall (the old nav called it 'Reclaim / Heimdallr'). It could go under Intel next to Truth Lens instead.",
-  "8. **C2**: `/offsec/c2` is the lab C2 Operator Console, labelled that way. His Kotlin coroutine C2 control plane has no page of its own; the nearest is Brain Hemisphere (`/ai/brain`, the Kotlin jar). Please confirm where C2 should live.",
-  "9. **Sacred Hall, Beastwagon and Forecast Engine** are under Signal Lab (symbolic tools). Beastwagon could go to Ops.",
-  "10. **SignalFrame Presence** is a sub-route (`/signal/frame/presence`), not a tab.",
-  "11. **Seven terminals are now one page** (`/dev/terminal`). The Heimdal Terminal stays under Heimdall.",
-  "12. **Overview** merges Command Hub, Singularity Hub and the Bento dashboard into tabs. Launch (`/`) stays the home page.",
-  "13. **APIs and lib modules were not renamed** (callers outside the UI). Renaming them would need a second step with API aliases.",
+L.push("## Layout decisions (operator delegated t1763u)", "",
+  "1. **Off-Sec stays its own section.** 24 tools and its own suite shell. Sidebar shows 6 primary links; the rest live on `/offsec` and as cross-links into the canonical homes below.",
+  "2. **OSINT has one home: `/intel/osint`.** Tabs: OSINT Dashboard, Shodan, OSINT Suite, OSINT Enrich, iKy. `/offsec/osint`, `/offsec/osint-enrich` and `/offsec/iky` 301 to the matching tab. Different backends were kept as separate views — nothing was deleted.",
+  "3. **Graphs have one home: `/intel/graph`.** Tabs: Intel Graph, Entity Graph. `/offsec/graph` 301s to `?tab=entity`.",
+  "4. **Phone tools have one home: `/signal/phone`.** Tabs: Phone Suite, Graphene Bridge, Off-Sec Phone, Android Lab, Phone Voice. `/ops/devices` query-aware-permanent-redirects; `/phone-suite`, `/graphene-bridge`, `/offsec/phone`, `/offsec/android-lab` and `/phone-voice` 301 to the matching tab. **Device Bridge PWA stays at `/device-bridge-mobile`** (cross-link card on the phone page) so the PWA routes are not broken.",
+  "5. **Privacy has one home: `/vault/privacy`.** Tabs: Privacy Fortress, Privacy Stack. `/offsec/privacy` 301s to `?tab=stack`.",
+  "6. **Audit stays under `/ops/security?tab=audit`** (security audit is an Operations concern).",
+  "7. **Reclaim / Eye of Truth stays under Heimdall** (`/ops/heimdall?tab=reclaim`), matching the old 'Reclaim / Heimdallr' grouping.",
+  "8. **C2 is split on purpose.** `/ops/control-plane` is the Command Hub control plane (Kotlin coroutine brain + TS runtime, real `/api/brain`, `/api/brain/runtime`, `/api/sigma-lane`, `/api/compute`). `/ai/brain` stays the Brain Hemisphere console, with cross-links both ways. `/offsec/c2` stays the lab C2 Operator Console (not malware C2) and links to `/ops/control-plane`.",
+  "9. **Sacred Hall, Beastwagon and Forecast Engine stay under Signal Lab** (symbolic tools).",
+  "10. **SignalFrame Presence stays a sub-route** (`/signal/frame/presence`), not a tab.",
+  "11. **Terminals stay one page** (`/dev/terminal`). The Conscious Terminal was removed by user order t1756u; `/conscious-terminal` 301s here. Heimdal Terminal stays under Heimdall.",
+  "12. **Overview** keeps Command Hub, Singularity Hub and the Bento dashboard as tabs. Launch (`/`) stays the home page.",
+  "13. **APIs and lib modules were not renamed** (callers outside the UI), except the consciousness engines relocated to `lib/signal` and `lib/v0` under t1756u (recorded in `config/aurora/user-removed.json`).",
   "")
 L.push("## Every page now (" + pagesNow.length + ")", "", pagesNow.map((p) => `\`${p}\``).join(" · "), "")
 fs.writeFileSync(path.join(root, "docs/AURORA_BLACK_RESTRUCTURE_MAP.md"), L.join("\n") + "\n")

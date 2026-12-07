@@ -25,7 +25,7 @@ export const WORKSPACE_PRESETS: WorkspacePreset[] = [
     accent: "#ef4444",
     featured: [
       "/offsec",
-      "/offsec/osint",
+      "/intel/osint?tab=suite",
       "/offsec/hardware",
       "/offsec/c2",
       "/offsec/threat-field",
@@ -71,8 +71,8 @@ export const WORKSPACE_PRESETS: WorkspacePreset[] = [
     tagline: "OSINT, entity graph, evidence, intelligence.",
     accent: "#f59e0b",
     featured: [
-      "/offsec/osint",
-      "/offsec/graph",
+      "/intel/osint?tab=suite",
+      "/intel/graph?tab=entity",
       "/intelligence/cctv",
       "/companion",
       "/offsec/toolkit",

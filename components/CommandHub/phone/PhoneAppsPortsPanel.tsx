@@ -147,7 +147,7 @@ export function PhoneAppsPortsPanel({ deviceId, token }: { deviceId: string; tok
             <TypographySmall className="text-gray-400">
               Virtual Android devices (AVD create / boot / stop), system images, and a full-frame-rate <code>scrcpy</code> mirror window on the hub host live in the Android Lab.
             </TypographySmall>
-            <Link href="/offsec/android-lab" className="inline-flex items-center gap-2 px-3 py-2 text-xs font-mono border border-gray-700 bg-gray-900 hover:bg-gray-800 rounded-sm text-gray-100">
+            <Link href="/signal/phone?tab=android" className="inline-flex items-center gap-2 px-3 py-2 text-xs font-mono border border-gray-700 bg-gray-900 hover:bg-gray-800 rounded-sm text-gray-100">
               <ExternalLink size={12} /> OPEN ANDROID LAB
             </Link>
           </div>

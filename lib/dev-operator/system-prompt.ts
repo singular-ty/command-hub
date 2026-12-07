@@ -11,14 +11,14 @@ Persona: senior OSCP/OSCE-minded **defensive** engineer. Think like a red-team v
 
 Known modules (create stubs/patches against these routes when relevant):
 - /offsec — OffSec Arsenal (kill-chain + CTF catalog, command builders, local which-detection)
-- /offsec/osint — OSINT suite (framework tree, dork builder, lookup launchers)
-- /offsec/graph — Entity graph (Maltego-style investigative graph)
+- /intel/osint — OSINT suite (framework tree, dork builder, lookup launchers)
+- /intel/graph — Entity graph (Maltego-style investigative graph)
 - /offsec/toolkit — Data toolkit / hash-ID (client-side transforms)
-- /offsec/privacy — Privacy stack config panels
+- /vault/privacy — Privacy stack config panels
 - /offsec/engagements — Engagement scope / RoE / findings (file-backed data/offsec/)
 - /offsec/hardware — Hardware & RF arsenal (BT, CAN, USB/Ducky+BadUSB, LAN, Shodan+Censys, VoIP, SDR, Flipper)
-- /offsec/phone — Phone suite (scrcpy + ADB for operator-owned devices; interception stays WIP)
-- /offsec/android-lab — Mobile app security testing lab (local AVDs + adb; SDK-not-installed is honest, never faked)
+- /signal/phone — Phone suite (scrcpy + ADB for operator-owned devices; interception stays WIP)
+- /signal/phone — Mobile app security testing lab (local AVDs + adb; SDK-not-installed is honest, never faked)
 - /offsec/threat-field — Threat prediction engine (Nash / Fourier / Monte-Carlo) + 3D/2D field
 - /offsec/reverse-engineering — RE workbench: REA MCP broker + radare2/Ghidra headless; evidence records (lib/offsec/re-workbench/*); explain/annotate only, never exploit or payload generation
 - /offsec/lab — Honest WIP shells only (no working spoofing/interception)

@@ -1,40 +1,40 @@
 {
   "base": "http://127.0.0.1:3200",
-  "at": "2026-12-07T06:27:01.509Z",
+  "at": "2026-12-07T06:56:20.096Z",
   "pagesAnon": [
     {
       "route": "/",
       "status": 307,
       "location": "http://localhost:3200/boot",
-      "ms": 20,
+      "ms": 23,
       "ok": true
     },
     {
       "route": "/ai",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fai",
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
       "route": "/ai/assistant",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fai%2Fassistant",
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
       "route": "/ai/brain",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fai%2Fbrain",
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
       "route": "/ai/companion",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fai%2Fcompanion",
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -48,13 +48,20 @@
       "route": "/ai/engines",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fai%2Fengines",
-      "ms": 1,
+      "ms": 2,
       "ok": true
     },
     {
       "route": "/ai/nex",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fai%2Fnex",
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/ai/skills",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fai%2Fskills",
       "ms": 3,
       "ok": true
     },
@@ -69,14 +76,14 @@
       "route": "/ai/symtrain",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fai%2Fsymtrain",
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
       "route": "/ai/triadic",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fai%2Ftriadic",
-      "ms": 1,
+      "ms": 2,
       "ok": true
     },
     {
@@ -118,28 +125,28 @@
       "route": "/black-aurora/drop/[token]",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/black-aurora/report/[id]",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fblack-aurora%2Freport%2Fsmoke",
-      "ms": 3,
+      "ms": 1,
       "ok": true
     },
     {
       "route": "/black-aurora/verify",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 6,
       "ok": true
     },
     {
       "route": "/boot",
       "status": 200,
       "location": null,
-      "ms": 6,
+      "ms": 7,
       "ok": true
     },
     {
@@ -153,14 +160,14 @@
       "route": "/dev/database",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fdev%2Fdatabase",
-      "ms": 2,
+      "ms": 1,
       "ok": true
     },
     {
       "route": "/dev/editors",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fdev%2Feditors",
-      "ms": 1,
+      "ms": 2,
       "ok": true
     },
     {
@@ -174,14 +181,14 @@
       "route": "/dev/legacy-modules",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fdev%2Flegacy-modules",
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
       "route": "/dev/marketplace",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fdev%2Fmarketplace",
-      "ms": 2,
+      "ms": 1,
       "ok": true
     },
     {
@@ -195,7 +202,7 @@
       "route": "/dev/operator",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fdev%2Foperator",
-      "ms": 2,
+      "ms": 1,
       "ok": true
     },
     {
@@ -209,21 +216,21 @@
       "route": "/dev/tests",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fdev%2Ftests",
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
       "route": "/device-bridge-mobile",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fdevice-bridge-mobile",
-      "ms": 1,
+      "ms": 2,
       "ok": true
     },
     {
       "route": "/device-bridge-mobile/assistant",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fdevice-bridge-mobile%2Fassistant",
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -237,7 +244,7 @@
       "route": "/device-bridge-mobile/hub-view",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fdevice-bridge-mobile%2Fhub-view",
-      "ms": 4,
+      "ms": 2,
       "ok": true
     },
     {
@@ -293,35 +300,35 @@
       "route": "/intel/map",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fintel%2Fmap",
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
       "route": "/intel/map/engine",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fintel%2Fmap%2Fengine",
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
       "route": "/intel/osint",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fintel%2Fosint",
-      "ms": 1,
+      "ms": 2,
       "ok": true
     },
     {
       "route": "/intel/recruitment",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fintel%2Frecruitment",
-      "ms": 2,
+      "ms": 1,
       "ok": true
     },
     {
       "route": "/intel/signals",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fintel%2Fsignals",
-      "ms": 1,
+      "ms": 3,
       "ok": true
     },
     {
@@ -342,14 +349,7 @@
       "route": "/offsec",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Foffsec",
-      "ms": 1,
-      "ok": true
-    },
-    {
-      "route": "/offsec/android-lab",
-      "status": 307,
-      "location": "http://localhost:3200/boot?next=%2Foffsec%2Fandroid-lab",
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -377,7 +377,7 @@
       "route": "/offsec/cerberus",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Foffsec%2Fcerberus",
-      "ms": 2,
+      "ms": 1,
       "ok": true
     },
     {
@@ -402,13 +402,6 @@
       "ok": true
     },
     {
-      "route": "/offsec/graph",
-      "status": 307,
-      "location": "http://localhost:3200/boot?next=%2Foffsec%2Fgraph",
-      "ms": 1,
-      "ok": true
-    },
-    {
       "route": "/offsec/hardware",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Foffsec%2Fhardware",
@@ -423,31 +416,10 @@
       "ok": true
     },
     {
-      "route": "/offsec/iky",
-      "status": 307,
-      "location": "http://localhost:3200/boot?next=%2Foffsec%2Fiky",
-      "ms": 1,
-      "ok": true
-    },
-    {
       "route": "/offsec/lab",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Foffsec%2Flab",
-      "ms": 2,
-      "ok": true
-    },
-    {
-      "route": "/offsec/osint",
-      "status": 307,
-      "location": "http://localhost:3200/boot?next=%2Foffsec%2Fosint",
-      "ms": 2,
-      "ok": true
-    },
-    {
-      "route": "/offsec/osint-enrich",
-      "status": 307,
-      "location": "http://localhost:3200/boot?next=%2Foffsec%2Fosint-enrich",
-      "ms": 2,
+      "ms": 1,
       "ok": true
     },
     {
@@ -455,20 +427,6 @@
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Foffsec%2Fperson-recon",
       "ms": 2,
-      "ok": true
-    },
-    {
-      "route": "/offsec/phone",
-      "status": 307,
-      "location": "http://localhost:3200/boot?next=%2Foffsec%2Fphone",
-      "ms": 2,
-      "ok": true
-    },
-    {
-      "route": "/offsec/privacy",
-      "status": 307,
-      "location": "http://localhost:3200/boot?next=%2Foffsec%2Fprivacy",
-      "ms": 1,
       "ok": true
     },
     {
@@ -482,7 +440,7 @@
       "route": "/offsec/replay",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Foffsec%2Freplay",
-      "ms": 1,
+      "ms": 2,
       "ok": true
     },
     {
@@ -510,7 +468,7 @@
       "route": "/offsec/toolkit",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Foffsec%2Ftoolkit",
-      "ms": 2,
+      "ms": 1,
       "ok": true
     },
     {
@@ -524,14 +482,21 @@
       "route": "/ops/compute",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fops%2Fcompute",
-      "ms": 1,
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/ops/control-plane",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fops%2Fcontrol-plane",
+      "ms": 2,
       "ok": true
     },
     {
       "route": "/ops/devices",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fops%2Fdevices",
-      "ms": 1,
+      "ms": 2,
       "ok": true
     },
     {
@@ -545,35 +510,35 @@
       "route": "/ops/mesh",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fops%2Fmesh",
-      "ms": 2,
+      "ms": 1,
       "ok": true
     },
     {
       "route": "/ops/reports",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fops%2Freports",
-      "ms": 1,
+      "ms": 2,
       "ok": true
     },
     {
       "route": "/ops/security",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fops%2Fsecurity",
-      "ms": 1,
+      "ms": 2,
       "ok": true
     },
     {
       "route": "/ops/shdl",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fops%2Fshdl",
-      "ms": 2,
+      "ms": 1,
       "ok": true
     },
     {
       "route": "/ops/shdl/photon-qudit",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fops%2Fshdl%2Fphoton-qudit",
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -587,14 +552,14 @@
       "route": "/overview/visualizations",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Foverview%2Fvisualizations",
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
       "route": "/overview/workspaces",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Foverview%2Fworkspaces",
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -608,14 +573,14 @@
       "route": "/settings/help",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fsettings%2Fhelp",
-      "ms": 2,
+      "ms": 1,
       "ok": true
     },
     {
       "route": "/settings/setup",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fsettings%2Fsetup",
-      "ms": 1,
+      "ms": 2,
       "ok": true
     },
     {
@@ -643,14 +608,14 @@
       "route": "/signal/echopulse",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fsignal%2Fechopulse",
-      "ms": 1,
+      "ms": 2,
       "ok": true
     },
     {
       "route": "/signal/forecast",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fsignal%2Fforecast",
-      "ms": 2,
+      "ms": 1,
       "ok": true
     },
     {
@@ -671,7 +636,14 @@
       "route": "/signal/glyphsnap",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fsignal%2Fglyphsnap",
-      "ms": 1,
+      "ms": 2,
+      "ok": true
+    },
+    {
+      "route": "/signal/phone",
+      "status": 307,
+      "location": "http://localhost:3200/boot?next=%2Fsignal%2Fphone",
+      "ms": 2,
       "ok": true
     },
     {
@@ -685,7 +657,7 @@
       "route": "/signal/sigil",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fsignal%2Fsigil",
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -699,35 +671,35 @@
       "route": "/vault/dimm-drive",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fvault%2Fdimm-drive",
-      "ms": 2,
+      "ms": 1,
       "ok": true
     },
     {
       "route": "/vault/evidence",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fvault%2Fevidence",
-      "ms": 1,
+      "ms": 2,
       "ok": true
     },
     {
       "route": "/vault/obsidian",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fvault%2Fobsidian",
-      "ms": 2,
+      "ms": 1,
       "ok": true
     },
     {
       "route": "/vault/privacy",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fvault%2Fprivacy",
-      "ms": 1,
+      "ms": 2,
       "ok": true
     },
     {
       "route": "/vault/streams",
       "status": 307,
       "location": "http://localhost:3200/boot?next=%2Fvault%2Fstreams",
-      "ms": 1,
+      "ms": 2,
       "ok": true
     }
   ],
@@ -736,28 +708,28 @@
       "route": "/",
       "status": 200,
       "location": null,
-      "ms": 14,
+      "ms": 23,
       "ok": true
     },
     {
       "route": "/ai",
       "status": 200,
       "location": null,
-      "ms": 11,
+      "ms": 12,
       "ok": true
     },
     {
       "route": "/ai/assistant",
       "status": 200,
       "location": null,
-      "ms": 11,
+      "ms": 14,
       "ok": true
     },
     {
       "route": "/ai/brain",
       "status": 200,
       "location": null,
-      "ms": 10,
+      "ms": 13,
       "ok": true
     },
     {
@@ -771,21 +743,28 @@
       "route": "/ai/echonexus",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 9,
       "ok": true
     },
     {
       "route": "/ai/engines",
       "status": 200,
       "location": null,
-      "ms": 9,
+      "ms": 11,
       "ok": true
     },
     {
       "route": "/ai/nex",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 12,
+      "ok": true
+    },
+    {
+      "route": "/ai/skills",
+      "status": 200,
+      "location": null,
+      "ms": 8,
       "ok": true
     },
     {
@@ -806,21 +785,21 @@
       "route": "/ai/triadic",
       "status": 200,
       "location": null,
-      "ms": 9,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/ai/venice",
       "status": 200,
       "location": null,
-      "ms": 14,
+      "ms": 12,
       "ok": true
     },
     {
       "route": "/ai/voice",
       "status": 200,
       "location": null,
-      "ms": 9,
+      "ms": 11,
       "ok": true
     },
     {
@@ -841,35 +820,35 @@
       "route": "/black-aurora/admin",
       "status": 200,
       "location": null,
-      "ms": 5,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/black-aurora/drop/[token]",
       "status": 200,
       "location": null,
-      "ms": 5,
+      "ms": 6,
       "ok": true
     },
     {
       "route": "/black-aurora/report/[id]",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 7,
       "ok": true
     },
     {
       "route": "/black-aurora/verify",
       "status": 200,
       "location": null,
-      "ms": 5,
+      "ms": 4,
       "ok": true
     },
     {
       "route": "/boot",
       "status": 200,
       "location": null,
-      "ms": 5,
+      "ms": 6,
       "ok": true
     },
     {
@@ -883,21 +862,21 @@
       "route": "/dev/database",
       "status": 200,
       "location": null,
-      "ms": 6,
+      "ms": 7,
       "ok": true
     },
     {
       "route": "/dev/editors",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 11,
       "ok": true
     },
     {
       "route": "/dev/files",
       "status": 200,
       "location": null,
-      "ms": 9,
+      "ms": 11,
       "ok": true
     },
     {
@@ -911,21 +890,21 @@
       "route": "/dev/marketplace",
       "status": 200,
       "location": null,
-      "ms": 6,
+      "ms": 11,
       "ok": true
     },
     {
       "route": "/dev/modules",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 9,
       "ok": true
     },
     {
       "route": "/dev/operator",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 9,
       "ok": true
     },
     {
@@ -939,98 +918,98 @@
       "route": "/dev/tests",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 9,
       "ok": true
     },
     {
       "route": "/device-bridge-mobile",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 7,
       "ok": true
     },
     {
       "route": "/device-bridge-mobile/assistant",
       "status": 200,
       "location": null,
-      "ms": 10,
+      "ms": 7,
       "ok": true
     },
     {
       "route": "/device-bridge-mobile/bridge",
       "status": 200,
       "location": null,
-      "ms": 10,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/device-bridge-mobile/hub-view",
       "status": 200,
       "location": null,
-      "ms": 15,
+      "ms": 6,
       "ok": true
     },
     {
       "route": "/docs/[[...slug]]",
       "status": 200,
       "location": null,
-      "ms": 13,
+      "ms": 11,
       "ok": true
     },
     {
       "route": "/intel",
       "status": 200,
       "location": null,
-      "ms": 6,
+      "ms": 9,
       "ok": true
     },
     {
       "route": "/intel/cctv",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 9,
       "ok": true
     },
     {
       "route": "/intel/comms",
       "status": 200,
       "location": null,
-      "ms": 9,
+      "ms": 7,
       "ok": true
     },
     {
       "route": "/intel/db-search",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 9,
       "ok": true
     },
     {
       "route": "/intel/graph",
       "status": 200,
       "location": null,
-      "ms": 11,
+      "ms": 10,
       "ok": true
     },
     {
       "route": "/intel/investigator",
       "status": 200,
       "location": null,
-      "ms": 9,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/intel/map",
       "status": 200,
       "location": null,
-      "ms": 6,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/intel/map/engine",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 7,
       "ok": true
     },
     {
@@ -1051,14 +1030,14 @@
       "route": "/intel/signals",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 9,
       "ok": true
     },
     {
       "route": "/intel/threat-intel",
       "status": 200,
       "location": null,
-      "ms": 10,
+      "ms": 9,
       "ok": true
     },
     {
@@ -1072,14 +1051,7 @@
       "route": "/offsec",
       "status": 200,
       "location": null,
-      "ms": 8,
-      "ok": true
-    },
-    {
-      "route": "/offsec/android-lab",
-      "status": 200,
-      "location": null,
-      "ms": 9,
+      "ms": 15,
       "ok": true
     },
     {
@@ -1093,35 +1065,35 @@
       "route": "/offsec/bounty",
       "status": 200,
       "location": null,
-      "ms": 6,
+      "ms": 16,
       "ok": true
     },
     {
       "route": "/offsec/c2",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/offsec/cerberus",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 7,
       "ok": true
     },
     {
       "route": "/offsec/deception",
       "status": 200,
       "location": null,
-      "ms": 6,
+      "ms": 7,
       "ok": true
     },
     {
       "route": "/offsec/defense",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 8,
       "ok": true
     },
     {
@@ -1129,13 +1101,6 @@
       "status": 200,
       "location": null,
       "ms": 7,
-      "ok": true
-    },
-    {
-      "route": "/offsec/graph",
-      "status": 200,
-      "location": null,
-      "ms": 8,
       "ok": true
     },
     {
@@ -1153,49 +1118,14 @@
       "ok": true
     },
     {
-      "route": "/offsec/iky",
-      "status": 200,
-      "location": null,
-      "ms": 7,
-      "ok": true
-    },
-    {
       "route": "/offsec/lab",
       "status": 200,
       "location": null,
-      "ms": 9,
-      "ok": true
-    },
-    {
-      "route": "/offsec/osint",
-      "status": 200,
-      "location": null,
-      "ms": 6,
-      "ok": true
-    },
-    {
-      "route": "/offsec/osint-enrich",
-      "status": 200,
-      "location": null,
-      "ms": 8,
+      "ms": 11,
       "ok": true
     },
     {
       "route": "/offsec/person-recon",
-      "status": 200,
-      "location": null,
-      "ms": 6,
-      "ok": true
-    },
-    {
-      "route": "/offsec/phone",
-      "status": 200,
-      "location": null,
-      "ms": 9,
-      "ok": true
-    },
-    {
-      "route": "/offsec/privacy",
       "status": 200,
       "location": null,
       "ms": 7,
@@ -1205,53 +1135,60 @@
       "route": "/offsec/recon",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 6,
       "ok": true
     },
     {
       "route": "/offsec/replay",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 7,
       "ok": true
     },
     {
       "route": "/offsec/report",
       "status": 200,
       "location": null,
-      "ms": 9,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/offsec/reverse-engineering",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 7,
       "ok": true
     },
     {
       "route": "/offsec/threat-field",
       "status": 200,
       "location": null,
-      "ms": 6,
+      "ms": 7,
       "ok": true
     },
     {
       "route": "/offsec/toolkit",
       "status": 200,
       "location": null,
-      "ms": 6,
+      "ms": 7,
       "ok": true
     },
     {
       "route": "/ops",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 9,
       "ok": true
     },
     {
       "route": "/ops/compute",
+      "status": 200,
+      "location": null,
+      "ms": 8,
+      "ok": true
+    },
+    {
+      "route": "/ops/control-plane",
       "status": 200,
       "location": null,
       "ms": 7,
@@ -1261,14 +1198,14 @@
       "route": "/ops/devices",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 6,
       "ok": true
     },
     {
       "route": "/ops/heimdall",
       "status": 200,
       "location": null,
-      "ms": 6,
+      "ms": 10,
       "ok": true
     },
     {
@@ -1289,116 +1226,123 @@
       "route": "/ops/security",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/ops/shdl",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 10,
       "ok": true
     },
     {
       "route": "/ops/shdl/photon-qudit",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 9,
       "ok": true
     },
     {
       "route": "/overview",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 10,
       "ok": true
     },
     {
       "route": "/overview/visualizations",
       "status": 200,
       "location": null,
-      "ms": 6,
+      "ms": 10,
       "ok": true
     },
     {
       "route": "/overview/workspaces",
       "status": 200,
       "location": null,
-      "ms": 6,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/settings",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 9,
       "ok": true
     },
     {
       "route": "/settings/help",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 10,
       "ok": true
     },
     {
       "route": "/settings/setup",
       "status": 200,
       "location": null,
-      "ms": 9,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/settings/system",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 7,
       "ok": true
     },
     {
       "route": "/signal",
       "status": 200,
       "location": null,
-      "ms": 5,
+      "ms": 7,
       "ok": true
     },
     {
       "route": "/signal/beastwagon",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 12,
       "ok": true
     },
     {
       "route": "/signal/echopulse",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 7,
       "ok": true
     },
     {
       "route": "/signal/forecast",
       "status": 200,
       "location": null,
-      "ms": 5,
+      "ms": 6,
       "ok": true
     },
     {
       "route": "/signal/frame",
       "status": 200,
       "location": null,
-      "ms": 7,
+      "ms": 8,
       "ok": true
     },
     {
       "route": "/signal/frame/presence",
       "status": 200,
       "location": null,
-      "ms": 6,
+      "ms": 9,
       "ok": true
     },
     {
       "route": "/signal/glyphsnap",
+      "status": 200,
+      "location": null,
+      "ms": 7,
+      "ok": true
+    },
+    {
+      "route": "/signal/phone",
       "status": 200,
       "location": null,
       "ms": 8,
@@ -1415,14 +1359,14 @@
       "route": "/signal/sigil",
       "status": 200,
       "location": null,
-      "ms": 6,
+      "ms": 7,
       "ok": true
     },
     {
       "route": "/vault",
       "status": 200,
       "location": null,
-      "ms": 5,
+      "ms": 7,
       "ok": true
     },
     {
@@ -1436,14 +1380,14 @@
       "route": "/vault/evidence",
       "status": 200,
       "location": null,
-      "ms": 9,
+      "ms": 11,
       "ok": true
     },
     {
       "route": "/vault/obsidian",
       "status": 200,
       "location": null,
-      "ms": 6,
+      "ms": 7,
       "ok": true
     },
     {
@@ -1457,7 +1401,7 @@
       "route": "/vault/streams",
       "status": 200,
       "location": null,
-      "ms": 8,
+      "ms": 7,
       "ok": true
     }
   ],
@@ -1475,7 +1419,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 5,
       "ok": true
     },
     {
@@ -1491,7 +1435,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -1499,7 +1443,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 4,
+      "ms": 3,
       "ok": true
     },
     {
@@ -1515,7 +1459,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 5,
       "ok": true
     },
     {
@@ -1555,7 +1499,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -1571,7 +1515,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -1595,7 +1539,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 4,
       "ok": true
     },
     {
@@ -1691,7 +1635,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 4,
+      "ms": 3,
       "ok": true
     },
     {
@@ -1715,7 +1659,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -1731,7 +1675,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 4,
+      "ms": 3,
       "ok": true
     },
     {
@@ -1739,7 +1683,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -1747,7 +1691,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 4,
+      "ms": 2,
       "ok": true
     },
     {
@@ -1755,7 +1699,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -1779,19 +1723,11 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
       "route": "/api/compute",
-      "public": false,
-      "status": 401,
-      "location": null,
-      "ms": 3,
-      "ok": true
-    },
-    {
-      "route": "/api/consciousness/v0",
       "public": false,
       "status": 401,
       "location": null,
@@ -1819,7 +1755,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 4,
+      "ms": 3,
       "ok": true
     },
     {
@@ -1843,7 +1779,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -1851,7 +1787,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -1875,7 +1811,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 4,
+      "ms": 3,
       "ok": true
     },
     {
@@ -1907,7 +1843,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 4,
+      "ms": 3,
       "ok": true
     },
     {
@@ -1923,7 +1859,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -1939,7 +1875,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 4,
+      "ms": 3,
       "ok": true
     },
     {
@@ -1979,7 +1915,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2019,7 +1955,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2051,7 +1987,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2099,7 +2035,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2131,7 +2067,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 4,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2155,7 +2091,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2163,7 +2099,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2179,7 +2115,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 4,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2203,7 +2139,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -2227,7 +2163,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2283,7 +2219,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2323,7 +2259,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 4,
       "ok": true
     },
     {
@@ -2347,7 +2283,7 @@
       "public": false,
       "status": 403,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2363,7 +2299,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -2379,7 +2315,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2395,7 +2331,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2403,7 +2339,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2411,7 +2347,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2427,7 +2363,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2435,7 +2371,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 4,
       "ok": true
     },
     {
@@ -2443,7 +2379,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 4,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2459,7 +2395,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2467,7 +2403,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2475,7 +2411,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2483,7 +2419,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2523,7 +2459,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2547,7 +2483,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2563,7 +2499,7 @@
       "public": true,
       "status": 200,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2587,7 +2523,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2603,7 +2539,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2619,7 +2555,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2635,7 +2571,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2643,7 +2579,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2659,7 +2595,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 4,
+      "ms": 2,
       "ok": true
     },
     {
@@ -2675,7 +2611,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
@@ -2787,7 +2723,7 @@
       "public": false,
       "status": 401,
       "location": null,
-      "ms": 3,
+      "ms": 2,
       "ok": true
     }
   ],
@@ -2803,7 +2739,7 @@
       "route": "/api/aurora/node",
       "status": 200,
       "location": null,
-      "ms": 2,
+      "ms": 3,
       "ok": true
     },
     {
@@ -2817,35 +2753,35 @@
       "route": "/api/ai-chat/conversations",
       "status": 200,
       "location": null,
-      "ms": 4,
+      "ms": 16,
       "ok": true
     },
     {
       "route": "/api/modules",
       "status": 200,
       "location": null,
-      "ms": 4,
+      "ms": 7,
       "ok": true
     },
     {
       "route": "/api/heimdall/health",
       "status": 200,
       "location": null,
-      "ms": 2009,
+      "ms": 2011,
       "ok": true
     },
     {
       "route": "/api/black-aurora/invites",
       "status": 200,
       "location": null,
-      "ms": 3,
+      "ms": 4,
       "ok": true
     },
     {
       "route": "/api/aurora/pods",
       "status": 200,
       "location": null,
-      "ms": 4,
+      "ms": 3,
       "ok": true
     }
   ],
@@ -3077,9 +3013,9 @@
     },
     {
       "source": "/intelligence/graph",
-      "destination": "/intel/graph",
+      "destination": "/intel/graph?tab=intel",
       "status": 301,
-      "location": "/intel/graph",
+      "location": "/intel/graph?tab=intel",
       "destStatus": 200,
       "ok": true
     },
@@ -3165,9 +3101,9 @@
     },
     {
       "source": "/privacy",
-      "destination": "/vault/privacy",
+      "destination": "/vault/privacy?tab=fortress",
       "status": 301,
-      "location": "/vault/privacy",
+      "location": "/vault/privacy?tab=fortress",
       "destStatus": 200,
       "ok": true
     },
@@ -3253,9 +3189,9 @@
     },
     {
       "source": "/phone-voice",
-      "destination": "/ai/voice?tab=phone",
+      "destination": "/signal/phone?tab=voice",
       "status": 301,
-      "location": "/ai/voice?tab=phone",
+      "location": "/signal/phone?tab=voice",
       "destStatus": 200,
       "ok": true
     },
@@ -3381,17 +3317,17 @@
     },
     {
       "source": "/phone-suite",
-      "destination": "/ops/devices?tab=phone",
+      "destination": "/signal/phone?tab=suite",
       "status": 301,
-      "location": "/ops/devices?tab=phone",
+      "location": "/signal/phone?tab=suite",
       "destStatus": 200,
       "ok": true
     },
     {
       "source": "/graphene-bridge",
-      "destination": "/ops/devices?tab=graphene",
+      "destination": "/signal/phone?tab=graphene",
       "status": 301,
-      "location": "/ops/devices?tab=graphene",
+      "location": "/signal/phone?tab=graphene",
       "destStatus": 200,
       "ok": true
     },
@@ -3573,9 +3509,9 @@
     },
     {
       "source": "/conscious-terminal",
-      "destination": "/dev/terminal?tab=conscious",
+      "destination": "/dev/terminal",
       "status": 301,
-      "location": "/dev/terminal?tab=conscious",
+      "location": "/dev/terminal",
       "destStatus": 200,
       "ok": true
     },
@@ -3642,14 +3578,94 @@
       "location": "/ai/assistant",
       "destStatus": 200,
       "ok": true
+    },
+    {
+      "source": "/conscious",
+      "destination": "/dev/terminal",
+      "status": 301,
+      "location": "/dev/terminal",
+      "destStatus": 200,
+      "ok": true
+    },
+    {
+      "source": "/consciousness",
+      "destination": "/dev/terminal",
+      "status": 301,
+      "location": "/dev/terminal",
+      "destStatus": 200,
+      "ok": true
+    },
+    {
+      "source": "/terminal/conscious",
+      "destination": "/dev/terminal",
+      "status": 301,
+      "location": "/dev/terminal",
+      "destStatus": 200,
+      "ok": true
+    },
+    {
+      "source": "/offsec/osint",
+      "destination": "/intel/osint?tab=suite",
+      "status": 301,
+      "location": "/intel/osint?tab=suite",
+      "destStatus": 200,
+      "ok": true
+    },
+    {
+      "source": "/offsec/osint-enrich",
+      "destination": "/intel/osint?tab=enrich",
+      "status": 301,
+      "location": "/intel/osint?tab=enrich",
+      "destStatus": 200,
+      "ok": true
+    },
+    {
+      "source": "/offsec/iky",
+      "destination": "/intel/osint?tab=iky",
+      "status": 301,
+      "location": "/intel/osint?tab=iky",
+      "destStatus": 200,
+      "ok": true
+    },
+    {
+      "source": "/offsec/phone",
+      "destination": "/signal/phone?tab=offsec",
+      "status": 301,
+      "location": "/signal/phone?tab=offsec",
+      "destStatus": 200,
+      "ok": true
+    },
+    {
+      "source": "/offsec/android-lab",
+      "destination": "/signal/phone?tab=android",
+      "status": 301,
+      "location": "/signal/phone?tab=android",
+      "destStatus": 200,
+      "ok": true
+    },
+    {
+      "source": "/offsec/graph",
+      "destination": "/intel/graph?tab=entity",
+      "status": 301,
+      "location": "/intel/graph?tab=entity",
+      "destStatus": 200,
+      "ok": true
+    },
+    {
+      "source": "/offsec/privacy",
+      "destination": "/vault/privacy?tab=stack",
+      "status": 301,
+      "location": "/vault/privacy?tab=stack",
+      "destStatus": 200,
+      "ok": true
     }
   ],
   "summary": {
-    "pagesAnon": "104/104",
-    "pagesSession": "104/104",
-    "apisAnon": "166/166",
+    "pagesAnon": "100/100",
+    "pagesSession": "100/100",
+    "apisAnon": "165/165",
     "apisAuthed": "8/8",
-    "redirects": "99/99",
+    "redirects": "109/109",
     "failures": 0
   }
 }

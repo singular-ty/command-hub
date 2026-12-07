@@ -10,6 +10,16 @@ import path from "path"
 import { IA_SECTIONS, iaHrefs } from "@/lib/aurora/ia"
 
 const ROOT = path.resolve(__dirname, "..")
+/** User-ordered removals (t1756u): recorded exceptions, not parity failures. */
+const userRemoved = JSON.parse(fs.readFileSync(path.join(ROOT, "config/aurora/user-removed.json"), "utf8")) as {
+  pages: string[]
+  apis: string[]
+  modules: string[]
+  nav: string[]
+}
+const removedPages = new Set(userRemoved.pages)
+const removedApis = new Set(userRemoved.apis)
+const removedModules = new Set(userRemoved.modules)
 const base = JSON.parse(fs.readFileSync(path.join(ROOT, "tests/fixtures/aurora-parity-baseline.json"), "utf8")) as {
   pages: string[]
   apis: string[]
@@ -46,7 +56,7 @@ const reachable = (route: string) => pageExists(route) || (Boolean(redirects[rou
 
 describe("AURORA BLACK parity (no functionality lost)", () => {
   it("every baseline page exists or redirects to an existing page / merged tab", () => {
-    const lost = base.pages.map(toRoute).filter((r) => !reachable(r))
+    const lost = base.pages.filter((f) => !removedPages.has(f)).map(toRoute).filter((r) => !reachable(r))
     expect(lost).toEqual([])
     expect(base.pages.length).toBeGreaterThan(100)
   })
@@ -55,12 +65,12 @@ describe("AURORA BLACK parity (no functionality lost)", () => {
     expect(missing).toEqual([])
   })
   it("keeps every baseline API route", () => {
-    const missing = base.apis.filter((f) => !fs.existsSync(path.join(ROOT, f)))
+    const missing = base.apis.filter((f) => !removedApis.has(f) && !fs.existsSync(path.join(ROOT, f)))
     expect(missing).toEqual([])
     expect(base.apis.length).toBeGreaterThan(150)
   })
   it("keeps every baseline lib module", () => {
-    const missing = base.modules.filter((m) => !fs.existsSync(path.join(ROOT, m)) && !["ts", "tsx"].some((e) => fs.existsSync(path.join(ROOT, `${m}.${e}`))))
+    const missing = base.modules.filter((m) => !removedModules.has(m) && !fs.existsSync(path.join(ROOT, m)) && !["ts", "tsx"].some((e) => fs.existsSync(path.join(ROOT, `${m}.${e}`))))
     expect(missing).toEqual([])
   })
   it("every baseline nav href is in the IA or redirects to a reachable page", () => {
@@ -76,6 +86,13 @@ describe("AURORA BLACK parity (no functionality lost)", () => {
   it("every IA link points at a page that exists", () => {
     const dead = iaHrefs().filter((h) => !pageExists(h))
     expect(dead).toEqual([])
+  })
+  it("records user-ordered removals (t1756u) as explicit exceptions, not silent drops", () => {
+    expect(userRemoved.pages).toContain("app/conscious-terminal/page.tsx")
+    expect(userRemoved.apis).toContain("app/api/consciousness/v0/route.ts")
+    expect(userRemoved.modules).toContain("lib/consciousness")
+    // the exception itself must redirect so old links do not 404
+    expect(reachable("/conscious-terminal")).toBe(true)
   })
   it("the nav is decluttered: at most 10 sections and 12 sidebar links per section", () => {
     expect(IA_SECTIONS.length).toBeLessThanOrEqual(10)

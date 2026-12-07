@@ -1759,3 +1759,13 @@ Base `103d22c` (G18 snapshot). The snapshot's rollback of 79 files and its fail-
 Shipped (add-only): boot auth (invite → argon2id password → RFC 6238 TOTP), signed/hashed/expiring/revocable invites (admin page + CLI, HUB_APPROVER_TOKEN), pods panel, portal waiver + zip with SHA-256, AURORA BLACK monochrome theme, UI relabel (Sync Hold), echonexus-signal-lock skill pack (off by default, measured), Windows launcher + shortcut script, prereq scan, contribution bundles, configurable data roots (/g18/*, /engines).
 Verified: tsc 0 errors; `npm run build` OK (Next 15.5.29); vitest 212 files / 1779+ tests passing; parity 0 missing; route smoke on :3200 140/140 pages anon + session, 166/166 APIs anon, 8/8 key APIs authed.
 Not deployed. Live :3100 untouched. Deploy only after `deploy <hash>`.
+
+## t1756u / t1762u (2026-12-06, America/Denver)
+
+- User-ordered removal of the Conscious Terminal and consciousness feature surfaces on feat/aurora-black. Forecast / v0 / Heimdall engines relocated to `lib/signal` and `lib/v0`. Old `/conscious-terminal` (and related) routes 301 to `/dev/terminal`. Recorded in `config/aurora/user-removed.json` as a parity exception.
+- EchoNexus Signal Lock registered under AURORA id `aurora-signal-lock` (alias `echonexus-signal-lock`, display name EchoNexus Signal Lock at `/ai/skills`). SKILL.md / CHANGELOG.md / evals left verbatim. Installer also at `scripts/skills/install_echonexus_skill.sh`.
+
+## t1763u layout (2026-12-06, America/Denver)
+
+- New `/ops/control-plane` for the Command Hub control plane (Kotlin coroutine brain + TS runtime; real APIs; not the Off-Sec lab C2).
+- OSINT, graphs, phone tools and privacy each have one canonical home; old routes 301 or query-aware permanent-redirect; Device Bridge PWA kept at `/device-bridge-mobile` with a cross-link.

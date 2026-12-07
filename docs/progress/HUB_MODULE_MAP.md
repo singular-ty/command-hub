@@ -22,7 +22,7 @@ Generated 2026-11-15 ~03:30 EST by Grok Bot for Christian Wilford (s3v3n), Found
 | # | Responsibility | Status | Paths | Tests | LIVE (:3000 public) | Fakes flagged |
 |---|---|---|---|---|---|---|
 | 1 | Launch and monitor NEX | TESTED | `app/nex`, `app/api/nex`, `lib/nex` | nex-route-class, nex-tools, nex-loop | 404, not in the public tree | — |
-| 2 | Access SignalFrame | BUILT | `app/signalframe`, `app/api/signalframe`, `lib/signalframe`, `lib/signalframe-bridge.ts` | none dedicated | 200 `/signalframe` | `lib/signalframe/consciousness-bridge.ts` (constant coherence 0.95), `lib/signalframe-bridge.ts` |
+| 2 | Access SignalFrame | BUILT | `app/signalframe`, `app/api/signalframe`, `lib/signalframe`, `lib/signalframe-bridge.ts` | none dedicated | 200 `/signalframe` | `lib/signalframe/hub-bridge.ts` (constant coherence 0.95), `lib/signalframe-bridge.ts` |
 | 3 | Inspect WhisperMesh (event transport) | TESTED | `lib/signalframe/team-bus.ts`, `lib/mesh`, `app/api/mesh`, `app/mesh` | echopulse-pipeline, echopulse-kepler-routes (posts and reads the bus) | 200 `/mesh` | — |
 | 4 | Control Heimdall | TESTED | `app/heimdal-terminal`, `app/api/heimdall`, `app/api/heimdal`, `lib/heimdall`, `lib/heimdal`, `lib/heimdall-health` | heimdall-health, heimdall-handshake-route | 200 `/heimdal-terminal` | `lib/heimdal/mock.ts`, `ai-daemon.ts`, `database.ts`, `enhanced-threat-detection.ts`, `lib/heimdall/consciousness-guardian.ts` |
 | 5 | Route models through GhostRelay | TESTED | `app/api/ghostrelay`, `lib/ghostrelay` | ghostrelay, ghostrelay-http, ghostrelay-classes | — | — |

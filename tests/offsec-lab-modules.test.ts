@@ -62,8 +62,10 @@ describe("links instead of duplicates", () => {
     expect(routed.length).toBeGreaterThanOrEqual(8)
     for (const m of routed) {
       expect(m.route, m.id).toMatch(/^\/[a-z0-9/-]+$/)
-      const page = path.join(process.cwd(), "app", m.route!, "page.tsx")
-      expect(fs.existsSync(page), `${m.id} → ${m.route}`).toBe(true)
+      const routeMap = JSON.parse(fs.readFileSync(path.join(process.cwd(), "config/aurora/route-map.json"), "utf8")) as { redirects: { source: string; destination: string }[] }
+      const dest = (routeMap.redirects.find((r) => r.source === m.route)?.destination || m.route!).split(/[?#]/)[0]
+      const page = path.join(process.cwd(), "app", dest.replace(/^\//, ""), "page.tsx")
+      expect(fs.existsSync(page), `${m.id} → ${m.route} → ${dest}`).toBe(true)
     }
   })
   it("external links are https", () => {

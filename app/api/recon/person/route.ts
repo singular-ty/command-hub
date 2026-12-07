@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
     lawfulBases: LAWFUL_BASES,
     sites: SITES.map((s) => ({ id: s.id, name: s.name })),
     engines: { socialscan: Boolean(socialscanBin()), exiftool: Boolean(exiftoolBin()) },
-    // iKy (GPL-3.0, separately run) keeps its own ladder at /offsec/iky; surfaced here as an honest running/not-running state.
+    // iKy (GPL-3.0, separately run) keeps its own ladder at /intel/osint; surfaced here as an honest running/not-running state.
     iky: iky.running ? { running: true, url: iky.url, modules: iky.modules.length } : { running: false, reason: iky.reason },
     geoSources: {
       nominatim: "ready",

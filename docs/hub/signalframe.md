@@ -15,7 +15,7 @@ summary: Operator workspace, event transport, and optional relay. Some historica
 
 ## Status
 
-**PARTIAL**. The pages and libraries exist; WhisperMesh / team-bus have tests in this repo. The module map has historically flagged `lib/signalframe/consciousness-bridge.ts` for a constant "coherence" value — do not treat that number as live telemetry. Relay and mesh peers are optional and stay unavailable until configured.
+**PARTIAL**. The pages and libraries exist; WhisperMesh / team-bus have tests in this repo. The module map has historically flagged `lib/signalframe/hub-bridge.ts` for a constant "coherence" value — do not treat that number as live telemetry. Relay and mesh peers are optional and stay unavailable until configured.
 
 ## Prerequisites
 

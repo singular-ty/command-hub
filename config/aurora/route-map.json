@@ -97,12 +97,6 @@
           "view": "app/ai/voice/_views/bus.tsx"
         },
         {
-          "id": "phone",
-          "label": "Phone Voice",
-          "from": "/phone-voice",
-          "view": "app/ai/voice/_views/phone.tsx"
-        },
-        {
           "id": "caller",
           "label": "AI Caller",
           "from": "/ai-caller",
@@ -214,23 +208,6 @@
         }
       ]
     },
-    "/ops/devices": {
-      "title": "Devices",
-      "tabs": [
-        {
-          "id": "phone",
-          "label": "Phone Suite",
-          "from": "/phone-suite",
-          "view": "app/ops/devices/_views/phone.tsx"
-        },
-        {
-          "id": "graphene",
-          "label": "Graphene Bridge",
-          "from": "/graphene-bridge",
-          "view": "app/ops/devices/_views/graphene.tsx"
-        }
-      ]
-    },
     "/intel/map": {
       "title": "Maps",
       "tabs": [
@@ -274,6 +251,24 @@
           "label": "Shodan",
           "from": "/intelligence/shodan",
           "view": "app/intel/osint/_views/shodan.tsx"
+        },
+        {
+          "id": "suite",
+          "label": "OSINT Suite",
+          "from": "/offsec/osint",
+          "view": "app/intel/osint/_views/suite.tsx"
+        },
+        {
+          "id": "enrich",
+          "label": "OSINT Enrich",
+          "from": "/offsec/osint-enrich",
+          "view": "app/intel/osint/_views/enrich.tsx"
+        },
+        {
+          "id": "iky",
+          "label": "iKy OSINT",
+          "from": "/offsec/iky",
+          "view": "app/intel/osint/_views/iky.tsx"
         }
       ]
     },
@@ -402,12 +397,6 @@
           "view": "app/dev/terminal/_views/prompt.tsx"
         },
         {
-          "id": "conscious",
-          "label": "Conscious Terminal",
-          "from": "/conscious-terminal",
-          "view": "app/dev/terminal/_views/conscious.tsx"
-        },
-        {
           "id": "v0",
           "label": "v0 Bridge",
           "from": "/v0-bridge-terminal",
@@ -463,6 +452,75 @@
           "label": "Health",
           "from": "/database-health",
           "view": "app/dev/database/_views/health.tsx"
+        }
+      ]
+    },
+    "/signal/phone": {
+      "title": "Phone",
+      "tabs": [
+        {
+          "id": "suite",
+          "label": "Phone Suite",
+          "from": "/phone-suite",
+          "view": "app/signal/phone/_views/suite.tsx"
+        },
+        {
+          "id": "graphene",
+          "label": "Graphene Bridge",
+          "from": "/graphene-bridge",
+          "view": "app/signal/phone/_views/graphene.tsx"
+        },
+        {
+          "id": "offsec",
+          "label": "Off-Sec Phone",
+          "from": "/offsec/phone",
+          "view": "app/signal/phone/_views/offsec.tsx"
+        },
+        {
+          "id": "android",
+          "label": "Android Lab",
+          "from": "/offsec/android-lab",
+          "view": "app/signal/phone/_views/android.tsx"
+        },
+        {
+          "id": "voice",
+          "label": "Phone Voice",
+          "from": "/phone-voice",
+          "view": "app/signal/phone/_views/voice.tsx"
+        }
+      ]
+    },
+    "/intel/graph": {
+      "title": "Graphs",
+      "tabs": [
+        {
+          "id": "intel",
+          "label": "Intel Graph",
+          "from": "/intelligence/graph",
+          "view": "app/intel/graph/_views/intel.tsx"
+        },
+        {
+          "id": "entity",
+          "label": "Entity Graph",
+          "from": "/offsec/graph",
+          "view": "app/intel/graph/_views/entity.tsx"
+        }
+      ]
+    },
+    "/vault/privacy": {
+      "title": "Privacy",
+      "tabs": [
+        {
+          "id": "fortress",
+          "label": "Privacy Fortress",
+          "from": "/privacy",
+          "view": "app/vault/privacy/_views/fortress.tsx"
+        },
+        {
+          "id": "stack",
+          "label": "Privacy Stack",
+          "from": "/offsec/privacy",
+          "view": "app/vault/privacy/_views/stack.tsx"
         }
       ]
     }
@@ -619,7 +677,7 @@
     },
     {
       "source": "/intelligence/graph",
-      "destination": "/intel/graph",
+      "destination": "/intel/graph?tab=intel",
       "statusCode": 301
     },
     {
@@ -674,7 +732,7 @@
     },
     {
       "source": "/privacy",
-      "destination": "/vault/privacy",
+      "destination": "/vault/privacy?tab=fortress",
       "statusCode": 301
     },
     {
@@ -729,7 +787,7 @@
     },
     {
       "source": "/phone-voice",
-      "destination": "/ai/voice?tab=phone",
+      "destination": "/signal/phone?tab=voice",
       "statusCode": 301
     },
     {
@@ -809,12 +867,12 @@
     },
     {
       "source": "/phone-suite",
-      "destination": "/ops/devices?tab=phone",
+      "destination": "/signal/phone?tab=suite",
       "statusCode": 301
     },
     {
       "source": "/graphene-bridge",
-      "destination": "/ops/devices?tab=graphene",
+      "destination": "/signal/phone?tab=graphene",
       "statusCode": 301
     },
     {
@@ -929,7 +987,7 @@
     },
     {
       "source": "/conscious-terminal",
-      "destination": "/dev/terminal?tab=conscious",
+      "destination": "/dev/terminal",
       "statusCode": 301
     },
     {
@@ -975,6 +1033,56 @@
     {
       "source": "/intelligence/:path*",
       "destination": "/intel/:path*",
+      "statusCode": 301
+    },
+    {
+      "source": "/conscious",
+      "destination": "/dev/terminal",
+      "statusCode": 301
+    },
+    {
+      "source": "/consciousness",
+      "destination": "/dev/terminal",
+      "statusCode": 301
+    },
+    {
+      "source": "/terminal/conscious",
+      "destination": "/dev/terminal",
+      "statusCode": 301
+    },
+    {
+      "source": "/offsec/osint",
+      "destination": "/intel/osint?tab=suite",
+      "statusCode": 301
+    },
+    {
+      "source": "/offsec/osint-enrich",
+      "destination": "/intel/osint?tab=enrich",
+      "statusCode": 301
+    },
+    {
+      "source": "/offsec/iky",
+      "destination": "/intel/osint?tab=iky",
+      "statusCode": 301
+    },
+    {
+      "source": "/offsec/phone",
+      "destination": "/signal/phone?tab=offsec",
+      "statusCode": 301
+    },
+    {
+      "source": "/offsec/android-lab",
+      "destination": "/signal/phone?tab=android",
+      "statusCode": 301
+    },
+    {
+      "source": "/offsec/graph",
+      "destination": "/intel/graph?tab=entity",
+      "statusCode": 301
+    },
+    {
+      "source": "/offsec/privacy",
+      "destination": "/vault/privacy?tab=stack",
       "statusCode": 301
     }
   ]

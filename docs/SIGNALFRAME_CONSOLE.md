@@ -10,7 +10,7 @@
 ## What loads on `/signalframe`
 
 1. `components/signalframe/signalframe-console-pipe.tsx` imports:
-   - `lib/signalframe/consciousness-bridge.ts` → binds **`window.signalframe`**
+   - `lib/signalframe/hub-bridge.ts` → binds **`window.signalframe`**
    - `lib/command-hub/dev-console-hub.ts` → binds **`window.CommandHubDev`** (dev-flagged)
 2. DevTools console shows glyph banners (`⟐` / `🕯`) when the pipe is ready.
 

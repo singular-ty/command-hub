@@ -8,7 +8,7 @@ export const ESIM_VERDICT = {
   whatIsProgrammableFromTheLaptop: [
     "Silent.link order status / balance / expiry via its public order API (already in the hub: SILENTLINK_ORDER_TOKEN).",
     "Top-ups and renewals: manual on silent.link (pay XMR); the hub can show the invoice target and track it with the XMR wallet.",
-    "Reading inbound SMS on US.PLUS: only on the device holding the eSIM (no API). With a phone attached by ADB, the hub's existing Phone Suite (/offsec/phone, adb) can read the SMS inbox of YOUR device with your consent.",
+    "Reading inbound SMS on US.PLUS: only on the device holding the eSIM (no API). With a phone attached by ADB, the hub's existing Phone Suite (/signal/phone, adb) can read the SMS inbox of YOUR device with your consent.",
     "Laptop with built-in WWAN + eSIM (some business laptops; Windows 'Cellular' settings): can hold the profile for DATA only. The RTX 5080 G18 has no WWAN modem — UNVERIFIED for your exact SKU; check Device Manager › Network adapters for a 'Mobile Broadband' device.",
   ],
   notFeasible: [

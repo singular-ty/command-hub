@@ -4,7 +4,7 @@
 // Re-audited 2026-11-24 (America/New_York) against the live code. Routes that were made real
 // in PR #12 / PR #16 and later sweeps were REMOVED from this list — they no longer wear a
 // banner: /beastwagon (/api/live/beastwagon), /command-prompt + /linux-terminal (/api/lab/shell),
-// /windows-terminal (/api/live/shell), /file-explorer (/api/live/fs), /conscious-terminal
+// /windows-terminal (/api/live/shell), /file-explorer (/api/live/fs)
 // (/api/llm/chat + /api/live/sys), /terminal (/api/live/shell|recon|sys), /intelligence/cctv
 // (/api/cctv/*), /intelligence/erd (/api/erd), /intelligence/osint (/api/live/recon),
 // /intelligence/messages (/api/live/messages), /intelligence/sigint (/api/sigint/spectrum →
@@ -36,7 +36,6 @@ export const VERIFIED_REAL_ROUTES: readonly string[] = [
   "/dev/terminal?tab=linux",
   "/dev/terminal?tab=windows",
   "/dev/files?tab=explorer",
-  "/dev/terminal?tab=conscious",
   "/dev/terminal?tab=terminal", "/dev/terminal",
   "/intel/cctv",
   "/intel/map?tab=erd",
@@ -53,8 +52,8 @@ export const VERIFIED_REAL_ROUTES: readonly string[] = [
   "/ops/security?tab=threats",
   "/ops/reports",
   "/ops/security?tab=healing",
-  "/ops/devices?tab=phone", "/ops/devices",
-  "/offsec/android-lab",
+  "/ops/devices?tab=phone", "/signal/phone",
+  "/signal/phone",
   "/dev/tests?tab=autonomy",
   "/",
 ]
