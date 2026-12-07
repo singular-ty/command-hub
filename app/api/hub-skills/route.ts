@@ -16,6 +16,8 @@ export async function GET(request: NextRequest) {
     skills: listSkills().map((s) => ({
       id: s.id,
       name: s.name,
+      aliases: s.aliases,
+      packDir: s.packDir,
       description: s.description,
       mode: getSkillMode(s.id),
       provenance: s.provenance,

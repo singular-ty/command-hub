@@ -23,8 +23,27 @@ export type HubSkill = {
   description: string
   body: string
   dir: string
+  aliases: string[]
+  packDir: string
   triggerCases: Array<{ input: string; should_trigger: boolean }>
   provenance: SkillProvenance
+}
+
+/** AURORA naming: canonical id + display, with the original pack folder/name kept as an alias. SKILL.md wording is never edited. */
+const PACK_NAMING: Record<string, { id: string; display: string; aliases: string[] }> = {
+  "echonexus-signal-lock": {
+    id: "aurora-signal-lock",
+    display: "EchoNexus Signal Lock",
+    aliases: ["echonexus-signal-lock"],
+  },
+}
+
+function namingFor(packDir: string, metaName: string) {
+  return PACK_NAMING[packDir] || { id: packDir, display: metaName || packDir, aliases: [] }
+}
+
+function sameSkill(s: HubSkill, id: string) {
+  return s.id === id || s.aliases.includes(id) || s.packDir === id
 }
 
 const ROOT = () => process.env.HUB_SKILLS_DIR || path.join(process.cwd(), "hub-skills")
@@ -89,28 +108,34 @@ export function listSkills(): HubSkill[] {
     } catch {
       /* no triggers */
     }
-    const prov = PROVENANCE[id] || { origin: "unknown origin", status: "IMPLEMENTED", tokenSavings: "UNVERIFIED" }
-    const mfile = path.join(process.cwd(), "docs", "hub-skills", `${id}-measurements.json`)
+    const naming = namingFor(id, meta.name || id)
+    const prov = PROVENANCE[id] || PROVENANCE[naming.id] || { origin: "unknown origin", status: "IMPLEMENTED", tokenSavings: "UNVERIFIED" }
+    const mfileCandidates = [naming.id, id, ...(naming.aliases || [])].map((n) => path.join(process.cwd(), "docs", "hub-skills", `${n}-measurements.json`))
+    const mfile = mfileCandidates.find((f) => fs.existsSync(f))
     out.push({
-      id,
-      name: meta.name || id,
+      id: naming.id,
+      name: naming.display,
       description: meta.description || "",
       body,
       dir,
+      aliases: naming.aliases,
+      packDir: id,
       triggerCases,
-      provenance: { ...prov, measurementsFile: fs.existsSync(mfile) ? path.relative(process.cwd(), mfile) : null },
+      provenance: { ...prov, measurementsFile: mfile ? path.relative(process.cwd(), mfile) : null },
     })
   }
   return out
 }
 
 export function getSkill(id: string): HubSkill | null {
-  return listSkills().find((s) => s.id === id) || null
+  return listSkills().find((s) => sameSkill(s, id)) || null
 }
 
 export function skillTriggers(id: string, message: string): boolean {
-  const rules = TRIGGERS[id]
-  if (!rules) return false
+  const skill = getSkill(id)
+  const keys = skill ? [skill.id, skill.packDir, ...skill.aliases] : [id]
+  const rules = keys.flatMap((k) => TRIGGERS[k] || [])
+  if (!rules.length) return false
   return rules.some((r) => r.test(String(message || "")))
 }
 
@@ -124,14 +149,18 @@ function readState(): Record<string, SkillMode> {
 }
 
 export function getSkillMode(id: string): SkillMode {
-  const m = readState()[id]
+  const skill = getSkill(id)
+  const st = readState()
+  const keys = skill ? [skill.id, skill.packDir, ...skill.aliases] : [id]
+  const m = keys.map((k) => st[k]).find((v) => v === "auto" || v === "always" || v === "off")
   return m === "auto" || m === "always" ? m : "off"
 }
 
 export function setSkillMode(id: string, mode: SkillMode): { ok: true } | { ok: false; error: string } {
-  if (!getSkill(id)) return { ok: false, error: "unknown_skill" }
+  const skill = getSkill(id)
+  if (!skill) return { ok: false, error: "unknown_skill" }
   if (!["off", "auto", "always"].includes(mode)) return { ok: false, error: "invalid_mode" }
-  const modes = { ...readState(), [id]: mode }
+  const modes = { ...readState(), [skill.id]: mode }
   fs.mkdirSync(path.dirname(STATE()), { recursive: true, mode: 0o700 })
   fs.writeFileSync(STATE(), JSON.stringify({ modes, updatedAt: new Date().toISOString() }, null, 2) + "\n", { mode: 0o600 })
   return { ok: true }

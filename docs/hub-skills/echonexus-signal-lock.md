@@ -1,12 +1,15 @@
-# Skill pack: echonexus-signal-lock
+# Skill pack: EchoNexus Signal Lock (AURORA id `aurora-signal-lock`)
 
 | Field | Value |
 |---|---|
+| Canonical id | **aurora-signal-lock** (AURORA naming) |
+| Alias | **echonexus-signal-lock** (original pack name; still resolves) |
+| Display | **EchoNexus Signal Lock** (AI Hub → `/ai/skills`, also the Dev Operator panel) |
 | Provenance | **USER/Grok-ORIGINATED** (written by Grok for the operator; installed exactly as written) |
-| Status | **IMPLEMENTED** (loaded from `hub-skills/echonexus-signal-lock/SKILL.md`, selectable in the Dev Operator panel) |
+| Status | **IMPLEMENTED** (loaded verbatim from `hub-skills/echonexus-signal-lock/SKILL.md`; the pack folder and SKILL.md wording are unchanged) |
 | Token savings | **NOT SHOWN** in the first measurement (2026-12-06, 2 local models, n=1 per case); still unverified as a saving. See below |
-| Installer | `hub-skills/_installers/install_echonexus_skill.sh` (committed verbatim, sha256 `d8f88a6db7c7bad48790bff394fb8b1c62d6413bbc175b6fbf873c379d09d8b8`) |
-| Installed with | `bash hub-skills/_installers/install_echonexus_skill.sh --path "$PWD/hub-skills"` |
+| Installer | `scripts/skills/install_echonexus_skill.sh` and `hub-skills/_installers/install_echonexus_skill.sh` (identical, sha256 `d8f88a6db7c7bad48790bff394fb8b1c62d6413bbc175b6fbf873c379d09d8b8`) |
+| Installed with | `bash scripts/skills/install_echonexus_skill.sh --path "$PWD/hub-skills"` |
 
 The hub does not edit, reword or "fix" the pack. `tests/hub-skills.test.ts` asserts SKILL.md is byte-identical to the
 installer's embedded copy.
