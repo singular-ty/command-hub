@@ -1,0 +1,2 @@
+# AURORA paired devices: name|addresses tried in order (LAN, Tailscale, 127.0.0.1 = phone-link)|ssh port|user|AURORA folder|hub port|Tailscale name
+g18|192.168.4.32,fortune,127.0.0.1|22022|s3v3n|/mnt/c/Users/FAVIENTES_5b2iczz/AURORA-portable-staging/AURORA|3310|fortune

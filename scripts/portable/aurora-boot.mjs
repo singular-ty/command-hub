@@ -43,7 +43,20 @@ const P = {
   conf: path.join(ROOT, "config", "aurora.json"),
   runFile: path.join(ROOT, "data", "run", "aurora.json"),
 }
-const OLLAMA_BIN = IS_WIN ? path.join(P.ai, "ollama-win", "ollama.exe") : path.join(P.ai, "ollama-linux", "bin", "ollama")
+const IS_TERMUX = !IS_WIN && /com\.termux/.test(process.env.PREFIX || "")
+// Ollama: AURORA_OLLAMA_BIN wins, then the stick's own build, then an ollama on PATH (Termux `pkg install ollama`,
+// or a PC that already has Ollama installed; see docs/AURORA_PHONE.md).
+function findOllama() {
+  const own = IS_WIN ? path.join(P.ai, "ollama-win", "ollama.exe") : path.join(P.ai, "ollama-linux", "bin", "ollama")
+  if (process.env.AURORA_OLLAMA_BIN) return process.env.AURORA_OLLAMA_BIN
+  if (fs.existsSync(own)) return own
+  for (const d of (process.env.PATH || "").split(path.delimiter)) {
+    const f = d && path.join(d, IS_WIN ? "ollama.exe" : "ollama")
+    if (f && fs.existsSync(f)) return f
+  }
+  return own
+}
+const OLLAMA_BIN = findOllama()
 const MODEL_ENV_KEYS = ["LOCAL_LLM_MODEL", "OLLAMA_OPS_MODEL", "OLLAMA_MODEL", "BRAIN_OLLAMA_MODEL", "HARMONIC_LOCAL_MODEL", "KEPLER_OLLAMA_MODEL", "COMPANION_MODEL"]
 // *_ROOT paths the hub resolves outside its own tree; on the stick they all live under data/roots/.
 const ROOT_KEYS = ["G18_DATA_ROOT", "TRANSLILUCENSE_ROOT", "VENICE_VAULT_ROOT", "VERCEL_V0_ROOT", "ENGINES_ROOT", "HEIMDALL_ENGINES_ROOT", "EVIDENCE_ROOT", "RECLAIM_PACKS_ROOT", "DIMM_ROOT"]
@@ -277,7 +290,7 @@ function wipeTmp() {
 function openBrowser(url) {
   try {
     if (IS_WIN) spawn("rundll32", ["url.dll,FileProtocolHandler", url], { detached: true, stdio: "ignore", windowsHide: true }).unref()
-    else spawn("xdg-open", [url], { detached: true, stdio: "ignore" }).unref()
+    else spawn(IS_TERMUX ? "termux-open-url" : "xdg-open", [url], { detached: true, stdio: "ignore" }).unref()
   } catch {
     say(`open ${url} in your browser`)
   }

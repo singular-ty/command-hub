@@ -1,0 +1,17 @@
+AURORA - OPEN ME FIRST
+
+The AURORA zip next to this file is locked (AES-256). This file has no passwords in it.
+
+1. The ZIP password is on your laptop, in this file:
+   C:\Users\FAVIENTES_5b2iczz\AURORA-portable-staging\AURORA-zip-password.txt
+   Open it on the laptop and read it there. Don't send it in chat, text or email.
+
+2. Apps that open AES-256 zips:
+   - Android: ZArchiver, or Termux (type: 7zz x <zip>)
+   - Windows: 7-Zip (the built-in Windows zip opener can't open AES-256 zips)
+   - Mac/Linux: 7-Zip (7zz / 7z) or Keka (Mac)
+
+3. Inside the zip, open AURORA/README-START-HERE.txt for step-by-step help with all 4 modes.
+
+On the phone, you don't need to unzip by hand. Follow README-START-HERE Part 1 (Termux unpacks it into
+private storage, not into Documents).

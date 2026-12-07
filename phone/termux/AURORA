@@ -1,0 +1,31 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# AURORA home-screen entry (Termux:Widget runs ~/.shortcuts/AURORA). One menu for all modes.
+. "$HOME/.aurora-phone/bin/aurora-common.sh"
+clear
+cat <<'BANNER'
+     _   _   _ ____   ___  ____      _
+    / \ | | | |  _ \ / _ \|  _ \    / \      AURORA BLACK
+   / _ \| | | | |_) | | | | |_) |  / _ \     phone launcher
+  / ___ \ |_| |  _ <| |_| |  _ <  / ___ \
+ /_/   \_\___/|_| \_\\___/|_| \_\/_/   \_\
+BANNER
+B="$AP/bin"
+c="$(ask_choice "What do you want to do?" \
+  "Run here (AURORA on this phone)" \
+  "Deploy to laptop (start AURORA on a paired laptop, view it here)" \
+  "Share nearby (send the locked zip to a device on this Wi-Fi)" \
+  "Remote in (reach your AURORA from anywhere over Tailscale)" \
+  "Pair a new device" \
+  "Stop AURORA on this phone" \
+  "Status" \
+  "Quit")" || fail "no choice made"
+case "$c" in
+  Run*)     exec bash "$B/aurora-run-here.sh" ;;
+  Deploy*)  exec bash "$B/aurora-deploy.sh" ;;
+  Share*)   exec bash "$B/aurora-share.sh" ;;
+  Remote*)  exec bash "$B/aurora-remote.sh" ;;
+  Pair*)    exec bash "$B/aurora-pair.sh" ;;
+  Stop*)    exec bash "$B/aurora-run-here.sh" stop ;;
+  Status*)  exec bash "$B/aurora-run-here.sh" status ;;
+  *)        exit 0 ;;
+esac
