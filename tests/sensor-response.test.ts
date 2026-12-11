@@ -156,11 +156,20 @@ describe("Tier A suspend (real SIGSTOP/SIGCONT on a spawned child)", () => {
     const db = await respondToSensorEvent(ev({ known_bad: true, target: { type: "process", pid: b.pid, image: b.image } }), { seq: 2 }, deps({ now }))
     expect(da.decision).toBe("applied")
     expect(db.decision).toBe("applied")
+    // `now` jumps the 4h/24h leases in this turn, but SIGSTOP is real: until the
+    // child is scheduled, /proc state stays R (stop pending). A SIGCONT in that
+    // window cancels the pending stop. Confirm both are T before ticking.
+    expect(await waitState(a.pid, /T/)).toBe("T")
+    expect(await waitState(b.pid, /T/)).toBe("T")
     await tickLeases(deps({ now: now + 4 * 3600_000 + 1 }))
     expect(await waitState(a.pid, /[SR]/)).toMatch(/[SR]/)
     expect(procState(b.pid)).toBe("T")
+    const mid = loadState().state.actions
+    expect(mid.find((x) => x.action_id === da.action_id)!.status).toBe("expired")
+    expect(mid.find((x) => x.action_id === db.action_id)!.status).toBe("applied")
     await tickLeases(deps({ now: now + 24 * 3600_000 + 1 }))
     expect(await waitState(b.pid, /[SR]/)).toMatch(/[SR]/)
+    expect(loadState().state.actions.find((x) => x.action_id === db.action_id)!.status).toBe("expired")
   })
   it("veto list: protected images / hub pid are alert-only and escalate", async () => {
     const d1 = await respondToSensorEvent(ev({ target: { type: "process", pid: 4242, image: "C:\\Windows\\System32\\lsass.exe" } }), { seq: 1 }, deps())
