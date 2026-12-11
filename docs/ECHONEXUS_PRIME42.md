@@ -11,7 +11,7 @@ Similarity (cosine, resonance, interference) is retrieval, not meaning or truth.
 
 EchoNexus = umbrella platform · NEX = day-to-day local assistant · Heimdall = watchdog/router/API bridge · GhostRelay = provider/model relay ·
 SignalFrame = message/event schema + workspace · WhisperMesh = voice/audio/comms/event bus + inter-AI envelope · MirrorNet = memory/reflection/offline knowledge ·
-VaultSync / Ghostlight Vault = memory · Pulsar = scheduler · AXIOS = evidence/analysis agent (not the whole stack) · ΣC²-L = constraint/drift · Command Hub = operator UI.
+VaultSync / Ghostlight Vault = memory · Pulsar = scheduler (`docs/PULSAR.md`, RUNNABLE as of 2026-12-11 — not a 13th layer; listed under layer 01) · AXIOS = evidence/analysis agent (not the whole stack) · ΣC²-L = constraint/drift · Command Hub = operator UI.
 
 ## Gap map (12 layers → hub)
 
@@ -30,6 +30,8 @@ VaultSync / Ghostlight Vault = memory · Pulsar = scheduler · AXIOS = evidence/
 | 11 | GhostRoot / VaultSync / MirrorNet | PARTIAL (vault + obsidian + sigil2vec + spiral memory, separate) | RUNNABLE unified read-only search; MirrorNet replication PLANNED | `lib/echonexus/ghostroot.ts` |
 | 12 | MCP / GhostRelay bridges | MISSING (hub API auth only; no per-bridge policy) | RUNNABLE default-deny policy + single-use approvals + hash-chained audit; standalone MCP server PLANNED | `config/echonexus/MCP_POLICY.yaml`, `lib/echonexus/bridge-policy.ts` |
 | — | Aether-Lite (mobile) | PLANNED | PLANNED (adb Phone Suite/Android Lab RUNNABLE, WRAITH Kotlin bridge PARTIAL) | `lib/phonesuite`, `lib/graphene`, `lib/mobile/graphene-bridge.ts` |
+
+The 12 rows above are the 2026-11-29 merge. Pulsar was only a name then. As of 2026-12-11 it is a RUNNABLE scheduler under layer 01 (`lib/pulsar`, `/api/pulsar`). It is not a new layer. What it does and does not do is in `docs/PULSAR.md`.
 
 ## Heimdall router (layer 03)
 
@@ -105,9 +107,15 @@ Active: **G18 Strix (RTX 5080 16 GB, 32 GB RAM)** + on-demand SigPod mesh (opera
 
 Five built-in add-ins with one-click install (`/echonexus` → Add-ins): `enx-heimdall`, `enx-bridges`, `enx-ghostroot`, `enx-sigils` (needs bridges), `enx-chain` (needs heimdall). Disabled add-ins make their API actions return `403 addin_disabled`. State: `local-data/echonexus/addins.json` (mode 600).
 
+## Pulsar (scheduler)
+
+RUNNABLE single-process scheduler. Code: `lib/pulsar`. API: `/api/pulsar`. State: `local-data/pulsar/state.json`. Contract and limits: `docs/PULSAR.md`.
+
+It registers cron, interval, and one-shot schedules, coalesces missed instants to the latest due one, refuses a second in-flight dispatch for the same schedule, and enqueues work with `submitFabricJob`. Any scheduled action that crosses a bridge calls `checkBridge` (default deny) before that enqueue. It does not execute model calls, mark fabric jobs complete, or run on more than one node.
+
 ## Still PLANNED (honest list)
 
-Omniverse/Isaac Sim 3D training environment · ΣC³-L / Σ0–VANTAS / DREAMLATTICE · MirrorNet multi-node replication · standalone MCP server exposing the bridges · LM Studio / llama.cpp / vLLM / LocalAI runtimes · local Stable Diffusion · Aether-Lite client · multi-node BlackFrame.
+Omniverse/Isaac Sim 3D training environment · ΣC³-L / Σ0–VANTAS / DREAMLATTICE · MirrorNet multi-node replication · standalone MCP server exposing the bridges · LM Studio / llama.cpp / vLLM / LocalAI runtimes · local Stable Diffusion · Aether-Lite client · multi-node BlackFrame · Pulsar multi-node scheduling and a calendar UI (the single-process scheduler is RUNNABLE; see `docs/PULSAR.md`).
 
 
 ## Model registry
