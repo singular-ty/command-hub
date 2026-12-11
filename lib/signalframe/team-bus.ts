@@ -27,14 +27,16 @@ type StoredEnvelope =
   | { v: 1; enc: true; blob: EncryptedBlob; meta: { id: string; channel: TeamChannel; from: string; createdAt: string; bodyHash: string } }
   | { v: 1; enc: false; message: TeamMessage }
 
-const STORE_DIR =
-  process.env.S3V3N_TEAM_BUS_DIR ||
-  path.join(process.cwd(), "data", "signalframe-team")
-const STORE_FILE = path.join(STORE_DIR, "messages.jsonl")
 const MAX_MESSAGES = 500
 
+/** Read on each call so S3V3N_TEAM_BUS_DIR set after import (tests, late config) is honored. */
+function storeFile(): string {
+  const dir = process.env.S3V3N_TEAM_BUS_DIR?.trim() || path.join(process.cwd(), "data", "signalframe-team")
+  return path.join(dir, "messages.jsonl")
+}
+
 function ensureStore(): void {
-  fs.mkdirSync(STORE_DIR, { recursive: true, mode: 0o700 })
+  fs.mkdirSync(path.dirname(storeFile()), { recursive: true, mode: 0o700 })
 }
 
 function bodyHash(body: string): string {
@@ -77,9 +79,10 @@ function decode(env: StoredEnvelope): TeamMessage | null {
 }
 
 function readAllEnvelopes(): StoredEnvelope[] {
+  const file = storeFile()
   try {
-    if (!fs.existsSync(STORE_FILE)) return []
-    const lines = fs.readFileSync(STORE_FILE, "utf8").split("\n").filter(Boolean)
+    if (!fs.existsSync(file)) return []
+    const lines = fs.readFileSync(file, "utf8").split("\n").filter(Boolean)
     const out: StoredEnvelope[] = []
     for (const line of lines) {
       try {
@@ -119,12 +122,13 @@ export function postTeamMessage(input: {
   }
   ensureStore()
   const env = encode(msg)
-  fs.appendFileSync(STORE_FILE, JSON.stringify(env) + "\n", { mode: 0o600 })
+  const file = storeFile()
+  fs.appendFileSync(file, JSON.stringify(env) + "\n", { mode: 0o600 })
   // trim file if oversized
   const all = readAllEnvelopes()
   if (all.length > MAX_MESSAGES) {
     const trimmed = all.slice(-MAX_MESSAGES)
-    fs.writeFileSync(STORE_FILE, trimmed.map((e) => JSON.stringify(e)).join("\n") + "\n", { mode: 0o600 })
+    fs.writeFileSync(file, trimmed.map((e) => JSON.stringify(e)).join("\n") + "\n", { mode: 0o600 })
   }
   return {
     ok: true,

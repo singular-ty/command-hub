@@ -18,6 +18,7 @@ export const LAYERS: Layer[] = [
       { name: "Inter-AI daisy chain (plan→reason→verify→synthesize→archive)", status: "RUNNABLE", paths: ["lib/echonexus/chain.ts"] },
       { name: "Brain hemispheres / constellations / sigma lane", status: "RUNNABLE", paths: ["lib/brain-hemisphere", "lib/constellation", "lib/sigma-lane"] },
       { name: "NEX day-to-day assistant loop", status: "RUNNABLE", paths: ["lib/nex", "app/api/nex/route.ts", "app/nex"] },
+      { name: "Pulsar scheduler", status: "RUNNABLE", paths: ["lib/pulsar", "app/api/pulsar/route.ts", "docs/PULSAR.md"], note: "cron, interval, and one-shot; missed runs coalesce to the latest due instant; in-flight no-overlap; bridge crossings use checkBridge (default deny). Dispatch enqueues a compute-fabric job and does not mark it complete. The process loop starts only when PULSAR_AUTOSTART=1." },
     ],
   },
   {
